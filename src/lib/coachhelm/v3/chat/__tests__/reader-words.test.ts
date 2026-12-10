@@ -10,7 +10,6 @@ import type { ScreenLoaders, TournamentsLoad } from '../screen-loaders';
 import { person, pgrst, type Tables } from './pgrst-double';
 
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: (name: string) => name === 'golf_tournaments_v1' }));
 
 /**
  * What the model reads it repeats. The Stats, Rounds and Qualifiers readers write their own lines; every other read

@@ -2,15 +2,13 @@
  * `BaseGenerator.run()` × root-cause wiring (PR #2073, ported for CoachHelm
  * supercharge Slice 2). The DB boundary is mocked; the shot context comes
  * from the A10 established-roster fixture so the counted branch runs the real
- * A1/A4 cores end to end through `run()`. With
- * `coachhelm_root_cause_diagnosis` off the row is written exactly as before
- * (the template diagnosis); on, the cause state decides it.
+ * A1/A4 cores end to end through `run()`. The cause state decides the
+ * diagnosis.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const upsertInsightV3Mock = vi.fn();
 const loadRootCauseContextMock = vi.fn();
-const isFlagEnabledMock = vi.fn();
 const logServerErrorMock = vi.fn();
 const logServerEventMock = vi.fn();
 
@@ -28,7 +26,6 @@ vi.mock('@/lib/server-error-logger', () => ({
   logServerError: (...a: unknown[]) => logServerErrorMock(...a),
   logServerEvent: (...a: unknown[]) => logServerEventMock(...a),
 }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: (...a: unknown[]) => isFlagEnabledMock(...a) }));
 vi.mock('@/lib/coachhelm/v3/engine/root-cause-context', () => ({
   loadRootCauseContext: (...a: unknown[]) => loadRootCauseContextMock(...a),
 }));
@@ -37,7 +34,6 @@ import {
   BaseGenerator,
   mergeRootCauseDiagnosis,
   buildDiagnosis,
-  ROOT_CAUSE_DIAGNOSIS_FLAG,
 } from '@/lib/coachhelm/v3/engine/generator-base';
 import type { ComposedContent, GeneratorAggregate, InsightCategory, MetricId } from '@/lib/coachhelm/v3/engine/types';
 import type { Diagnosis, InsightInput } from '@/lib/coachhelm/v2/insights/types';
@@ -105,7 +101,6 @@ function written(): InsightInput {
 beforeEach(() => {
   vi.clearAllMocks();
   upsertInsightV3Mock.mockResolvedValue('row-1');
-  isFlagEnabledMock.mockReturnValue(true);
   loadRootCauseContextMock.mockResolvedValue({
     facts: establishedRosterComplete.facts,
     holes: establishedRosterComplete.holes,
@@ -142,46 +137,7 @@ describe('BaseGenerator.run() — coach voice', () => {
 
 const TEMPLATE = /off its benchmark|inferred from the aggregate/;
 
-describe('BaseGenerator.run() — flag off (the default on main)', () => {
-  it('writes exactly the pre-Slice-2 template diagnosis, no cause, and never loads shots', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
-    await new ApproachLikeGenerator().run();
-    const ev = written().evidence;
-    const d = ev.diagnosis!;
-    expect(d.root_cause).toBe(
-      'Greens hit from 50-125 yds is off its benchmark. Likely cause inferred from the aggregate, not a measured shot sequence',
-    );
-    expect(d.causality_level).toBe('inferred_hypothesis');
-    expect(d.recommended_action).toBe('Target greens hit from 50-125 yds in the next practice block');
-    expect('basis' in d).toBe(false);
-    expect('cause' in ev).toBe(false);
-    expect('data_gap' in ev).toBe(false);
-    expect(loadRootCauseContextMock).not.toHaveBeenCalled();
-    expect(isFlagEnabledMock).toHaveBeenCalledWith('coachhelm_root_cause_diagnosis');
-  });
-
-  it('a strength row still carries the template diagnosis (unchanged), and a composed one keeps its text', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
-    await new ApproachLikeGenerator({ framing: 'strength' }).run();
-    expect(written().evidence.diagnosis!.root_cause).toMatch(TEMPLATE);
-    await new ApproachLikeGenerator({
-      diagnosis: {
-        symptom: 's',
-        root_cause: 'generator reading',
-        causality_level: 'observed_sequence',
-        drivers: [],
-        recommended_action: 'a',
-        confidence_reason: 'x',
-      },
-    }).run();
-    expect(written().evidence.diagnosis).toMatchObject({
-      root_cause: 'generator reading',
-      causality_level: 'inferred_hypothesis',
-    });
-  });
-});
-
-describe('BaseGenerator.run() — root cause (flag on)', () => {
+describe('BaseGenerator.run() — root cause', () => {
   it('a strength ships NO diagnosis and no cause, and never loads shots', async () => {
     const res = await new ApproachLikeGenerator({ framing: 'strength' }).run();
     expect(res.status).toBe('generated');
@@ -205,15 +161,7 @@ describe('BaseGenerator.run() — root cause (flag on)', () => {
     expect(d.confidence_reason).toContain('13 observations');
     expect(ev.cause).toMatchObject({ state: 'observed_sequence', occurrences: 10, denominator: 13 });
     expect('data_gap' in ev).toBe(false);
-    expect(ROOT_CAUSE_DIAGNOSIS_FLAG).toBe('coachhelm_root_cause_diagnosis');
-    expect(isFlagEnabledMock).not.toHaveBeenCalledWith('coachhelm_a4_sequence_attribution_surface');
     expect(loadRootCauseContextMock).toHaveBeenCalledWith('player-1', expect.objectContaining({ window_days: 90 }));
-  });
-
-  it('the Round Review surface flag off does not turn the root cause off (independent flags)', async () => {
-    isFlagEnabledMock.mockImplementation((id: string) => id !== 'coachhelm_a4_sequence_attribution_surface');
-    await new ApproachLikeGenerator().run();
-    expect(written().evidence.diagnosis!.causality_level).toBe('observed_sequence');
   });
 
   it('a row with no stamped window is not traced, and says so', async () => {

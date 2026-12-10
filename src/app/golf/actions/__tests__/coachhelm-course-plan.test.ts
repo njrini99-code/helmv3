@@ -1,5 +1,5 @@
 /**
- * Course plan actions (Slice 7c): flag off reads nothing, only a coach of the
+ * Course plan actions (Slice 7c): only a coach of the
  * player's team gets an answer, and the plan is built from the player's own
  * rounds on that course. Synthetic ids only.
  */
@@ -10,7 +10,6 @@ const COURSE = '22222222-2222-4222-8222-222222222222';
 const OTHER_COURSE = '33333333-3333-4333-8333-333333333333';
 
 const state = vi.hoisted(() => ({
-  flagOn: true,
   user: { id: 'user-1' } as { id: string } | null,
   coach: { id: 'coach-1' } as { id: string } | null,
   player: { id: '11111111-1111-4111-8111-111111111111' } as { id: string } | null,
@@ -28,9 +27,6 @@ const state = vi.hoisted(() => ({
   wrapped: [] as Array<{ name: string; meta: Record<string, unknown> }>,
 }));
 
-vi.mock('@/lib/flags/is-enabled', () => ({
-  isFlagEnabled: (id: string) => id === 'coachhelm_course_plan_v1' && state.flagOn,
-}));
 vi.mock('@/lib/admin/observed-action', () => ({
   withAdminObserved: (name: string, meta: Record<string, unknown>, fn: unknown) => {
     state.wrapped.push({ name, meta });
@@ -106,7 +102,6 @@ function addRound(id: string, courseId: string | null, date: string, over: Recor
 }
 
 beforeEach(() => {
-  state.flagOn = true;
   state.user = { id: 'user-1' };
   state.coach = { id: 'coach-1' };
   state.player = { id: PLAYER };
@@ -128,13 +123,6 @@ describe('course plan actions', () => {
     await import('../coachhelm-course-plan');
     expect(state.wrapped.map((w) => w.name).sort()).toEqual(['getCoursePlan', 'getMyCoursePlan', 'listCoursePlanCourses', 'listMyCoursePlanCourses']);
     for (const w of state.wrapped) expect(w.meta.demoSafe).toBeUndefined();
-  });
-
-  it('reads nothing with the flag off', async () => {
-    state.flagOn = false;
-    expect(await listCoursePlanCourses(PLAYER)).toEqual({ status: 'not_available' });
-    expect(await getCoursePlan(PLAYER, COURSE)).toEqual({ status: 'not_available' });
-    expect(state.tables).toEqual([]);
   });
 
   it('refuses a caller who does not coach the player, and a malformed id', async () => {
@@ -184,13 +172,6 @@ describe('course plan actions', () => {
 
 describe("the player's own course plan (chs-21)", () => {
   const SOMEONE_ELSE = '44444444-4444-4444-8444-444444444444';
-
-  it('reads nothing with the flag off', async () => {
-    state.flagOn = false;
-    expect(await listMyCoursePlanCourses()).toEqual({ status: 'not_available' });
-    expect(await getMyCoursePlan(COURSE)).toEqual({ status: 'not_available' });
-    expect(state.tables).toEqual([]);
-  });
 
   it('takes the player from the session, never from the caller, and reads only their rounds', async () => {
     state.player = { id: SOMEONE_ELSE };

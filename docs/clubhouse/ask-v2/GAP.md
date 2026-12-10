@@ -254,7 +254,7 @@ the allowance, tone and facts tables are HM2 to HM4 and already written.
 
 | Row | Was | Now | Evidence |
 | --- | --- | --- | --- |
-| Engine: team patterns | MISSING | DONE (only while `coachhelm_team_pattern_v1` is on) | `src/lib/coachhelm/v3/chat/ask-reads.ts` `getTeamPatterns`, `agent-tools.ts` registration |
+| Engine: team patterns | MISSING | DONE | `src/lib/coachhelm/v3/chat/ask-reads.ts` `getTeamPatterns`, `agent-tools.ts` registration |
 | Practice reviews and plans | MISSING | DONE for plans, practices and logged sessions; golf has no practice reviews table | `ask-reads.ts` `getPractice` |
 | Documents | MISSING | DONE | `ask-reads.ts` `getDocuments` |
 | Calendar and classes | PARTIAL | DONE: replies, check-ins and class conflicts | `engine-reads.ts` `getCalendar`, `ask-reads.ts` `classConflicts`, `attendanceByEvent` |

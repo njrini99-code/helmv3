@@ -1,11 +1,6 @@
 /**
  * Shared base for the insight-angle generators.
  *
- * - The flag `coachhelm_insight_angles_v1` is checked in `run()` itself. With
- *   it off, `run()` is a no-op: no read, no write and NO scope sweep. (The
- *   base's `isEnabled() === false` path archives every active row in scope,
- *   which is right for a team toggle but wrong for a release flag: turning
- *   the flag off must not retract anything by itself.)
  * - The reads are injected (`AngleLoaders`), one lazy load per
  *   `insightAngleGenerators(playerId)` call, shared by the angle generators of
  *   that call and never cached across calls.
@@ -17,9 +12,8 @@
  *   it back instead, never another family's.
  */
 import { BaseGenerator } from '@/lib/coachhelm/v3/engine/generator-base';
-import type { ComposedContent, GeneratorAggregate, RunResult } from '@/lib/coachhelm/v3/engine/types';
-import { isCoachHelmFlagEnabled } from '@/lib/coachhelm/canary';
-import { INSIGHT_ANGLES_FLAG, type AngleData, type PeerRound, type TourThreePutt } from './angle-data';
+import type { ComposedContent, GeneratorAggregate } from '@/lib/coachhelm/v3/engine/types';
+import type { AngleData, PeerRound, TourThreePutt } from './angle-data';
 import type { TeamShotData } from './counted-shots';
 
 /** The Slice 0b family key an angle read is stamped and judged under. */
@@ -52,10 +46,5 @@ export abstract class AngleGenerator<A extends GeneratorAggregate> extends BaseG
 
   protected override readFamilyKey(composed: ComposedContent): string {
     return angleReadFamilyKey(composed, this.insightType);
-  }
-
-  override async run(): Promise<RunResult> {
-    if (!isCoachHelmFlagEnabled(INSIGHT_ANGLES_FLAG)) return { id: null, gated: true, status: 'gated', retracted: 0 };
-    return super.run();
   }
 }

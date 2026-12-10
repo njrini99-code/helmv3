@@ -13,8 +13,6 @@ import { COACH_DATA_MAP, PLAYER_DATA_MAP } from '../data-map.generated';
 import { ABSENT_COLUMNS, FLAGGED_READERS, NOT_DATA_READERS, READER_GUIDE, THINGS, VALUE_LISTS } from '../data-map.source';
 
 vi.mock('server-only', () => ({}));
-const flags = vi.hoisted(() => ({ tournaments: false }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: (name: string) => name === 'golf_tournaments_v1' && flags.tournaments }));
 
 const root = process.cwd();
 const coach: CoachChatContext = { coach_id: 'c1', user_id: 'u1', team_id: 't1', team_name: 'Rini University', timezone: 'America/New_York', roster: [] };
@@ -43,15 +41,13 @@ describe('the data map: generated, and true', () => {
     expect(readFileSync(resolve(root, 'src/lib/coachhelm/v3/chat/knowledge/data-map.generated.ts'), 'utf8')).toBe(renderDataMapModule(maps));
   });
 
-  it('is the same bytes with the tournaments flag on or off, so the cached prefix does not move with a flag', () => {
-    const off = renderDataMaps(input());
-    flags.tournaments = true;
-    const on = renderDataMaps(input());
-    flags.tournaments = false;
-    expect(on.problems).toEqual([]);
-    expect(on.coach).toBe(off.coach);
-    expect(on.player).toBe(off.player);
-    for (const name of Object.keys(FLAGGED_READERS)) expect(off.coach).toContain(`${name} (${FLAGGED_READERS[name]})`);
+  it('names get_tournaments for a coach with no condition: Tournaments is always on', () => {
+    const maps = renderDataMaps(input());
+    expect(maps.problems).toEqual([]);
+    expect(input().tools.coach).toContain('get_tournaments');
+    expect(maps.coach).toContain('get_tournaments');
+    expect(maps.coach).not.toMatch(/turned on for the program/);
+    expect(FLAGGED_READERS).toEqual({});
   });
 
   it('refuses to render when a table, a column or a read it names is gone', () => {

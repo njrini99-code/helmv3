@@ -7614,8 +7614,7 @@ html[data-fw-theme='dark'] .ch-sv-mix .is-double {
 }
 
 /* CoachHelm chs-11: a focus area's prescription and verdict loop (layout 5), under its track or its line: target, progress, then
-   the verdict word in a pill with its line. Drawn only with coachhelm_verdicts_v1 on. The word carries the state; the tone is
-   decoration. Selectors are doubled so the phone list's own `span` and `b` rules do not reach the pill. */
+   the verdict word in a pill with its line. The word carries the state; the tone is decoration. Selectors are doubled so the phone list's own `span` and `b` rules do not reach the pill. */
 .ch-dv-loop {
   display: flex;
   flex-direction: column;

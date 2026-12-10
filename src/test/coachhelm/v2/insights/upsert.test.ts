@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // The real logServerError touches Sentry + an admin Supabase client; every
 // test here already exercised CAS-miss/lost-race paths that call it without
@@ -9,20 +9,6 @@ vi.mock('@/lib/server-error-logger', () => ({
   logServerError: vi.fn(async () => undefined),
   logServerEvent: vi.fn(async () => undefined),
 }));
-
-// Slice 0b: only `coachhelm_reads_v1_copy` is steered here; every other flag
-// keeps its registry value.
-const readsFlag = vi.hoisted(() => ({ on: false }));
-vi.mock('@/lib/flags/is-enabled', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/flags/is-enabled')>();
-  return {
-    ...actual,
-    isFlagEnabled: (key: string, ...rest: unknown[]) =>
-      key === 'coachhelm_reads_v1_copy'
-        ? readsFlag.on
-        : (actual.isFlagEnabled as (k: string, ...r: unknown[]) => boolean)(key, ...rest),
-  };
-});
 
 import { upsertInsight } from '@/lib/coachhelm/v2/insights/upsert';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
@@ -521,12 +507,7 @@ describe('upsertInsight', () => {
   });
 
   describe('Slice 0b revision key and stamp carry-over', () => {
-    afterEach(() => {
-      readsFlag.on = false;
-    });
-
-    it('flag on: persists the r:<newest round>|<window start> key into maturation_keys', async () => {
-      readsFlag.on = true;
+    it('persists the r:<newest round>|<window start> key into maturation_keys', async () => {
       const existing = {
         id: 'existing-r1',
         evidence: baseEvidence({ your_value: 0.38 }),

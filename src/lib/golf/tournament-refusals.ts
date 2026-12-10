@@ -9,7 +9,7 @@ import { isMissingSchemaError } from '@/lib/coachhelm/v3/verdicts/schema-missing
 export const TOUR_REFUSAL_CODES = [
   /** The tournament tables or RPCs are not there yet: the held migrations are not applied. */
   'not_set_up',
-  /** golf_tournaments_v1 (or Clubhouse) is off for this user. */
+  /** Tournaments is not open to this user's role. */
   'off',
   'not_signed_in',
   'not_coach',

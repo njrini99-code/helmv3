@@ -35,7 +35,7 @@ written for Ask (`loadPlayersFigures`, `loadPlayerPuttBands`, `loadTeamStrokesGa
 | get_course | a course's holes with team scoring | own | none: the Course page's `loadCourseHistory` is one player's history at a course (a player id, the Rounds page's course key and a window), and no screen draws the team's scoring by hole for a course id. It stays the chat's own read, inside `get_reference` topic course |
 | get_qualifiers | qualifiers and standings | own second implementation of the board (`rankStandings`) | Qualifiers `loadQualifierList`, `loadQualifierDetail` (`board`) |
 | get_qualifier_entries | who entered which qualifier | rows | `loadQualifierDetail` |
-| get_tournaments, get_tournament_notes | tournaments, results, notes (flag `golf_tournaments_v1`) | own, stored results | Tournaments `loadTournamentsHome` (injected as `ScreenLoaders.tournaments`; notes stay a direct read) |
+| get_tournaments, get_tournament_notes | tournaments, results, notes | own, stored results | Tournaments `loadTournamentsHome` (injected as `ScreenLoaders.tournaments`; notes stay a direct read) |
 | get_benchmarks | level, team average and Tour for a metric | `golf_pga_standards`, `golf_player_standing.team_avg` (a third team average) | `loadPlayerProfile` (`comparisons.team`, `.bench`) |
 | get_metric_definitions, get_golf_reference | what a stat means; golf knowledge | catalogue, generated reference | none |
 | get_player_insights, get_root_causes, get_team_patterns | CoachHelm's open signals and causes | direct | none (events of the engine, not screen figures) |
@@ -91,7 +91,7 @@ no screen draws it, the read is direct through the session client and says so in
 | get_shots | get_shot_pattern (approach), get_proximity_by_band with free bands | direct (`golf_shots`): only what no screen draws. Putting by distance is no longer here. |
 | get_season | get_season_scoring, compare_seasons | **screen**: Roster `loadRoster` for this season; last season's comparison is direct (no screen draws it). |
 | get_qualifiers | get_qualifiers, get_qualifier_entries | **screen**: Qualifiers `loadQualifierList`, and `loadQualifierDetail` for one board. |
-| get_tournaments | get_tournaments, get_tournament_notes | the Tournaments season home (`loadTournamentsHome`, injected), each player's rounds added up; the notes are a direct read (flag `golf_tournaments_v1`). |
+| get_tournaments | get_tournaments, get_tournament_notes | the Tournaments season home (`loadTournamentsHome`, injected), each player's rounds added up; the notes are a direct read. |
 | get_schedule | get_upcoming_events, get_calendar, get_class_times, get_team_travel, get_attendance_summary | direct: events between two dates with replies, check-ins and class conflicts; trips; attendance totals. |
 | get_coachhelm | get_player_insights, get_root_causes, get_team_patterns, get_focus_areas, get_focus_practice, get_goals, get_open_tasks, (player) get_my_reads | direct. |
 | get_practice | get_practice, get_drill_bank, get_plan_format | direct. |
@@ -163,7 +163,7 @@ in `create-tools.ts`, `practice-draft.ts`, `action-planners.ts` and `practice-pl
 | Publish a saved practice plan (and post it in Team chat) | `publish_practice_plan` | `publishPracticePlan` |
 | Publish a written piece to Documents | `publish_artifact` (Ask, practice helper) | `saveTextDocument` |
 | Send a message to a thread | `send_message` (quick chat only) | `sendGolfMessage` |
-| Set a tournament lineup | `set_lineup` (flag `golf_tournaments_v1`) | `setTournamentEntries` |
+| Set a tournament lineup | `set_lineup` | `setTournamentEntries` |
 | Lock a tournament lineup, no Undo | `lock_lineup` (same flag) | `lockTournamentLineup` |
 | Remind players about an event | `send_event_reminder` (CONTEXT's, `tasks/event-tasks.ts`) | `sendEventReminderToPlayers` |
 | Mark who came to an event | `record_attendance` (CONTEXT's, `tasks/event-tasks.ts`) | `markAttendance` |

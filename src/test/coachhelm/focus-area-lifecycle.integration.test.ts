@@ -74,14 +74,10 @@ vi.mock('@/lib/supabase/server', () => ({ createClient: () => createClientMock()
 const createAdminClientMock = vi.fn();
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => createAdminClientMock() }));
 
-// Only the two flags this flow touches are ever on — everything else stays
-// off, matching production default-off until each migration is applied.
-const ENABLED_FLAGS = new Set([
-  'coachhelm_focus_area_evidence_revision',
-  'coachhelm_focus_area_practice_log',
-]);
+// Every flag stays off: the evidence revision and the practice log this flow
+// touches are always on.
 vi.mock('@/lib/flags', () => ({
-  isFlagEnabled: (name: string) => ENABLED_FLAGS.has(name),
+  isFlagEnabled: () => false,
 }));
 
 import { createFakeSupabase } from '@/test/fixtures/fake-supabase';

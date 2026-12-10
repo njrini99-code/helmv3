@@ -25,3 +25,10 @@ Tests beside the code in `src/lib/coachhelm/**/__tests__/`; `npm run test:file -
 
 ## Gaps and history
 Older plans and audits stay where they are; link them here when they matter.
+
+- 2026-12-10: the hidden v2 writer is retired. The after-round run
+  (`triggerPlayerInsightsAfterRoundImpl`, `src/app/golf/actions/insights-coachhelm.ts`) writes no
+  `metadata.v2_engine` rows, no longer sweeps them to `dismissed` after 3 days, and pushes the coach only
+  the count of reads that run made visible (`metadata.first_visible_at`, through `applyInsightVisibility`).
+  The coach file's dismissed/Undo list reads v3 rows only (`V3_ENGINE_FILTER`). Existing v2 rows stay in
+  the table, unread.

@@ -324,9 +324,7 @@ export class BehaviorLearner {
    *
    * Bounded to ±`MAX_ADJUSTMENT` so a small, noisy sample can never swing a
    * threshold wildly — this nudges, it doesn't override the coach's own
-   * `CoachPhilosophy` setting. Callers gate this behind a feature flag
-   * (`coachhelm_v2_alert_personalization`); with the flag off, compute this
-   * for shadow-logging only and never apply it.
+   * `CoachPhilosophy` setting.
    */
   private static readonly PERSONALIZATION_MIN_SAMPLE = 8;
   private static readonly PERSONALIZATION_MAX_ADJUSTMENT = 0.25;

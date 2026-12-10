@@ -9,7 +9,6 @@ import { getGolfSessionProfile } from '@/lib/auth/session';
 import { getGolfDashboardRole } from '@/lib/auth/get-golf-dashboard-role';
 import { describeError } from '@/lib/utils/describe-error';
 import { isUuid } from '@/lib/utils/uuid';
-import { isFlagEnabled } from '@/lib/flags';
 import { getActivePlayerTeamMembership } from '@/lib/golf/dashboard-request-cache';
 import { TOUR_REFUSAL_COPY, tourRefusalOf, type TourRefusalCode } from '@/lib/golf/tournament-refusals';
 import { tourTable } from '@/lib/golf/tournaments-tables';
@@ -18,7 +17,7 @@ import type { ActionResult } from './golf-action-shared';
 /**
  * P016 Tournaments, the player's own write: their reflection on an event (`golf_tournament_reflections.body`, the text a
  * coach reads in the event's review). The held policies (20261024100100, applied) let a player write only their own row on
- * their own team, so this action asks the same two flags as the coach actions, checks the player and the event id, and
+ * their own team, so this action checks the role, the player and the event id, and
  * leaves the row's ownership to the policy: a refusal comes back as a `TourRefusalCode` beside its copy. It sends nothing
  * to anyone. Reveal, notes and the rest of the player's moments are held file 4 (100300).
  */
@@ -32,7 +31,6 @@ function refuse<T>(code: TourRefusalCode): ActionResult<T> {
 async function saveTournamentReflectionImpl(tournamentId: string, text: string): Promise<ActionResult<{ savedAt: string }>> {
   const parsed = body.safeParse(text);
   if (!isUuid(tournamentId) || !parsed.success) return refuse('invalid');
-  if (!isFlagEnabled('golf_tournaments_v1')) return refuse('off');
   if ((await getGolfDashboardRole()) !== 'player') return refuse('off');
   const session = await getGolfSessionProfile();
   if (!session?.player) return refuse('not_signed_in');

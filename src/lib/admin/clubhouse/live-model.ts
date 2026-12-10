@@ -650,7 +650,7 @@ export function isActiveHour(now: number, baselineCount: number | null): boolean
   return h >= 12 || h < 4;
 }
 
-export type PipeTone = 'live' | 'silent' | 'off' | 'no-signal' | 'unknown';
+export type PipeTone = 'live' | 'silent' | 'no-signal' | 'unknown';
 export interface PipeStatus {
   tone: PipeTone;
   /** Short text for the truth line. */
@@ -661,12 +661,11 @@ export interface PipeStatus {
   alert: BridgeAlert | null;
 }
 
-export function pipeStatus(i: { flagOn: boolean; state: LiveState; lastEnvelopeAt: string | null; now: number; activeHours: boolean }): PipeStatus {
-  if (!i.flagOn) return { tone: 'off', label: 'pipe: switched off', lastEnvelopeAt: i.lastEnvelopeAt, untrusted: true, alert: null };
+export function pipeStatus(i: { state: LiveState; lastEnvelopeAt: string | null; now: number; activeHours: boolean }): PipeStatus {
   if (i.state === 'error') return { tone: 'unknown', label: 'pipe: could not be read', lastEnvelopeAt: null, untrusted: true, alert: null };
   if (i.state === 'no-signal' || !i.lastEnvelopeAt) return { tone: 'no-signal', label: 'pipe: no signal yet', lastEnvelopeAt: null, untrusted: true, alert: null };
   const last = Date.parse(i.lastEnvelopeAt);
-  const alert = pipeSilent({ lastEnvelopeAt: last, now: i.now, activeHours: i.activeHours, switchedOff: false });
+  const alert = pipeSilent({ lastEnvelopeAt: last, now: i.now, activeHours: i.activeHours });
   const mins = Math.max(0, Math.floor((i.now - last) / 60_000));
   if (alert) return { tone: 'silent', label: `pipe: silent ${mins} min · all-clear untrusted`, lastEnvelopeAt: i.lastEnvelopeAt, untrusted: true, alert };
   return { tone: 'live', label: `pipe: live · ${mins < 1 ? 'under a minute' : `${mins} min`} ago`, lastEnvelopeAt: i.lastEnvelopeAt, untrusted: false, alert: null };

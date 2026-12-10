@@ -12,8 +12,6 @@ const inserted: Row[][] = [];
 vi.mock('@/lib/notifications', () => ({ notifyNewMessage: (...a: unknown[]) => notifyNewMessage(...a) }));
 vi.mock('@/lib/notifications/push', () => ({ sendPushNotification: (...a: unknown[]) => sendPushNotification(...a) }));
 vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn(async () => {}) }));
-// This file is about the message kinds' words, not the class gate: with class_awareness_v1 on under vitest the push data would also carry a hold instruction.
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: () => false }));
 
 function client(tables: Record<string, Row[]>) {
   return {
@@ -54,7 +52,8 @@ describe('notifyGolfMessageRecipients options (P-2 D22)', () => {
   it('a plain message is unchanged', async () => {
     const { notifyGolfMessageRecipients } = await import('../golf-message-fanout');
     await notifyGolfMessageRecipients('c1', 's1', 'Bus at 6');
-    expect(sendPushNotification).toHaveBeenCalledWith('new_message', 'r1', { senderName: 'Coach Reyes', preview: 'Bus at 6', conversationId: 'c1' });
+    // The conversation has no team here, so its class instruction is bypass (golf-message-fanout.notify-anyway.test.ts covers the rest).
+    expect(sendPushNotification).toHaveBeenCalledWith('new_message', 'r1', { senderName: 'Coach Reyes', preview: 'Bus at 6', conversationId: 'c1', hold: 'bypass' });
     expect(inserted[0]![0]).toMatchObject({ title: 'Message from Coach Reyes', message: 'Bus at 6' });
   });
 });

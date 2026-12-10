@@ -1,6 +1,5 @@
 /**
- * Idle-player stale refresh for the nightly roster sweep (flag
- * `coachhelm_stale_refresh_v1`, off).
+ * Idle-player stale refresh for the nightly roster sweep.
  *
  * The sweep skips a player whose most recent completed round is already
  * analyzed, and the Slice 0b freshness rule (`sweep-freshness.ts`) only
@@ -156,6 +155,3 @@ export function roundInsideEngineWindow(roundDate: string | null | undefined, no
   if (!Number.isFinite(t)) return false;
   return t >= nowMs - STALE_REFRESH_ROUND_WINDOW_DAYS * DAY_MS;
 }
-
-/** config/feature-flags.yml; read through the CoachHelm canary gate by the route. */
-export const STALE_REFRESH_FLAG = 'coachhelm_stale_refresh_v1';

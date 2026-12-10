@@ -1,5 +1,4 @@
 import 'server-only';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { isCountableRound } from '@/lib/golf/round-countable';
 import { rankEvidenceInsights } from '@/app/golf/actions/insight-delivery-ranking';
 import type { createClient } from '@/lib/supabase/server';
@@ -11,9 +10,6 @@ import type { ChRoundReview } from './round-review-shape';
 import { cachedPutts, loadRoundCache } from './stats-common';
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
-
-/** The flag the debrief follows: CoachHelm Slice 0's output copy (no flag of its own; supercharge 04 example 9 is output only). */
-export const DEBRIEF_FLAG = 'coachhelm_reads_v1_copy';
 
 const log = (what: string, err: unknown) => chLogServer('rounds.review', `debrief.${what}`, err);
 
@@ -91,12 +87,11 @@ async function readNext(supabase: Supabase, playerId: string, readId: string | n
 }
 
 /**
- * The player's 30-second debrief for their own round (CoachHelm chs-30). Null with `coachhelm_reads_v1_copy` off (no read is
- * made), for a coach's view, when CoachHelm is off for the player or its gate failed, and when nothing could be said; the page
+ * The player's 30-second debrief for their own round (CoachHelm chs-30). Null for a coach's view (no read is made), when CoachHelm is off for the player or its gate failed, and when nothing could be said; the page
  * then draws its recap block as before. Each part reads and fails on its own: a failed part is logged and its line is dropped.
  */
 export async function loadRoundDebrief(supabase: Supabase, review: ChRoundReview, viewer: { role: 'player' | 'coach' }): Promise<ChDebrief | null> {
-  if (viewer.role !== 'player' || !isFlagEnabled(DEBRIEF_FLAG)) return null;
+  if (viewer.role !== 'player') return null;
   try {
     const gate = await loadPlayerHelmGate(review.playerId);
     if (gate.status !== 'on') return null;

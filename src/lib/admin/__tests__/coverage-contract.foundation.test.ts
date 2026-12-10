@@ -407,8 +407,8 @@ describe('global tripwire', () => {
     // addFocusAreaCriterion and setFocusAreaCriterionMet in the new
     // src/app/golf/actions/focus-area-practice-log.ts, all withAdminObserved-
     // wrapped with feature `development_plans_coach`. Both surfaces they
-    // touch ship behind coachhelm_focus_area_practice_log (default off) and
-    // an unapplied migration. Total 429 -> 432.
+    // touch shipped behind coachhelm_focus_area_practice_log (a flag since
+    // removed) and its own migration. Total 429 -> 432.
     // 2026-09-23 (+2), A9 slice 3 (repair-plan §14.12): getInsightAttributionReadout
     // and getPlayerAttributionReadouts in the new
     // src/app/golf/actions/insight-attribution.ts — the coach-facing read of
@@ -418,9 +418,7 @@ describe('global tripwire', () => {
     // 2026-09-23 (+1), A4 slice 3b (repair-plan §13, work package A4):
     // getRoundReviewSequenceAttribution in the new
     // src/app/golf/actions/round-review-sequence-attribution.ts — a
-    // read-only, decorative Round Review mount, flag-gated
-    // (coachhelm_a4_sequence_attribution_surface, default off) with the
-    // flag check first so a flag-off call makes zero DB calls.
+    // read-only, decorative Round Review mount.
     // withAdminObserved-wrapped with feature `round_review_ai` (mirrors
     // getPlayerStandingForReview's 'player_or_coach' pattern on the same
     // page). This wrapping was added in the train-2 merge — the action
@@ -428,8 +426,7 @@ describe('global tripwire', () => {
     // 2026-09-23 (+1), PR #2046 (merged into train 2 independently of the
     // above): getRoundReviewNarrative (round-review-narrative.ts), the
     // round-review narrative action — withAdminObserved-wrapped with
-    // feature `round_review_ai`, gated behind
-    // `coachhelm_round_review_narrative` (default off). Total 435 -> 436.
+    // feature `round_review_ai`. Total 435 -> 436.
     // 2026-09-23: exact count (436) replaced by a floor — see the note on
     // this test. The history above stays as the record of what moved it.
     expect(total).toBeGreaterThanOrEqual(425);

@@ -110,7 +110,7 @@ async function loadTeamOff(supabase: Supabase, teamId: string): Promise<{ reason
 }
 
 /**
- * The coach's Track record for one team (P013 `?view=track-record`, flag `coachhelm_track_record_v1`; the route checks the flag).
+ * The coach's Track record for one team (P013 `?view=track-record`).
  * Read only once CoachHelm is on for this coach, as the board is, and for this team. Never throws: a read that failed is `failed`, and a function or
  * table that is not applied yet is "not available" (the counts it feeds are left out, never drawn as zeros).
  *
@@ -118,7 +118,7 @@ async function loadTeamOff(supabase: Supabase, teamId: string): Promise<{ reason
  * those reads' family, ladder and lifecycle block, and the corrections on them. The counting is `buildTrackRecord`'s (pure).
  *
  * "Shown" is only as good as the exposure rows (launch readiness DF-P-04): `hub_signal` rows are reads nobody saw, and the function
- * leaves them out once `20261115141500_golf_coachhelm_shown_reads_seen_only.sql` (held) is applied. Apply it before the flag turns on.
+ * leaves them out once `20261115141500_golf_coachhelm_shown_reads_seen_only.sql` (held) is applied; until then the counts include them.
  */
 export async function loadCoachTrackRecord(input: { coachId: string; teamId: string; now?: Date }): Promise<ChViewLoad<ChTrackRecord>> {
   // Never throws (audit sweep 2026-12-02: the gate, client and zone reads sat outside any try, and the view does not wrap this): a fault is `failed`.

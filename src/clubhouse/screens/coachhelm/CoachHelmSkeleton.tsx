@@ -15,9 +15,7 @@ import { YourWeekSkeleton } from './file/YourWeekSkeleton';
 import { ReadSkeleton } from './read/ReadSkeleton';
 import { TeamBoardSkeleton } from './team/TeamBoardSkeleton';
 import { MondayBriefSkeleton } from './views/MondayBrief';
-import { TeamReadsSkeleton } from './views/TeamReads';
 import { TrackRecordSkeleton } from './views/TrackRecord';
-import { TEAM_READS_VIEW } from '../../data/coachhelm-team-reads-shape';
 import { DiveSkeleton, StandingSkeleton } from './views/Skeletons';
 
 /** One text line's box at its loaded height, with the bar centred in it (the phone intro's lines). */
@@ -274,7 +272,6 @@ export function CoachHelmRouteSkeleton() {
   // is the board's address, so it draws the board's. The flagged pages draw their shape even with their flag off (this part
   // cannot read it), and the board lands in its place.
   if (which === 'coach') {
-    if (view === TEAM_READS_VIEW) return <TeamReadsSkeleton />;
     if (view === 'track-record') return <TrackRecordSkeleton />;
     if (view === 'monday-brief') return <MondayBriefSkeleton />;
     if (view === READ_VIEW && params?.has('player')) return <ReadSkeleton />;

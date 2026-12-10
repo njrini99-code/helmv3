@@ -33,7 +33,7 @@ import { fixtureGraph } from './fixtures';
 import { BASE_RELEASE, LIVE_RELEASE, NOW, U, at, badDay, ev, h, quietDay, session } from './fixtures-live';
 
 const livePipe = (): PipeStatus =>
-  pipeStatus({ flagOn: true, state: 'ok', lastEnvelopeAt: new Date(NOW - 2 * 60_000).toISOString(), now: NOW, activeHours: true });
+  pipeStatus({ state: 'ok', lastEnvelopeAt: new Date(NOW - 2 * 60_000).toISOString(), now: NOW, activeHours: true });
 
 function rulesFor(day: ReturnType<typeof badDay> | ReturnType<typeof quietDay>, pipe: PipeStatus = livePipe()) {
   return runRules({ now: NOW, release: LIVE_RELEASE, ...day, pipe, categoryOf: categoryLookup(fixtureGraph()) });
@@ -149,14 +149,13 @@ describe('sessions', () => {
 });
 
 describe('the pipe (R-09)', () => {
-  it('is live, silent, switched off or not there yet, and never claims a green it cannot see', () => {
+  it('is live, silent or not there yet, and never claims a green it cannot see', () => {
     expect(livePipe()).toMatchObject({ tone: 'live', untrusted: false });
-    const silent = pipeStatus({ flagOn: true, state: 'ok', lastEnvelopeAt: new Date(NOW - 20 * 60_000).toISOString(), now: NOW, activeHours: true });
+    const silent = pipeStatus({ state: 'ok', lastEnvelopeAt: new Date(NOW - 20 * 60_000).toISOString(), now: NOW, activeHours: true });
     expect(silent).toMatchObject({ tone: 'silent', untrusted: true });
     expect(silent.alert?.rule).toBe('R-09');
-    expect(pipeStatus({ flagOn: false, state: 'ok', lastEnvelopeAt: null, now: NOW, activeHours: true })).toMatchObject({ tone: 'off', label: 'pipe: switched off' });
-    expect(pipeStatus({ flagOn: true, state: 'no-signal', lastEnvelopeAt: null, now: NOW, activeHours: true })).toMatchObject({ tone: 'no-signal', label: 'pipe: no signal yet' });
-    expect(pipeStatus({ flagOn: true, state: 'error', lastEnvelopeAt: null, now: NOW, activeHours: true }).tone).toBe('unknown');
+    expect(pipeStatus({ state: 'no-signal', lastEnvelopeAt: null, now: NOW, activeHours: true })).toMatchObject({ tone: 'no-signal', label: 'pipe: no signal yet' });
+    expect(pipeStatus({ state: 'error', lastEnvelopeAt: null, now: NOW, activeHours: true }).tone).toBe('unknown');
   });
   it('counts an hour as active from its own history, else 12:00 to 03:59 UTC', () => {
     expect(isActiveHour(Date.parse('2026-11-25T08:00:00Z'), 5)).toBe(true);
@@ -169,7 +168,7 @@ describe('the rules runner over the seeded store', () => {
   it('fires each of R-01 to R-12 on the bad day (R-09 through a silent pipe)', () => {
     const fired = new Set(rulesFor(badDay()).map((a) => a.rule));
     for (const r of ['R-01', 'R-02', 'R-03', 'R-04', 'R-05', 'R-06', 'R-07', 'R-08', 'R-10', 'R-11', 'R-12']) expect(fired, r).toContain(r);
-    const silent = pipeStatus({ flagOn: true, state: 'ok', lastEnvelopeAt: new Date(NOW - 30 * 60_000).toISOString(), now: NOW, activeHours: true });
+    const silent = pipeStatus({ state: 'ok', lastEnvelopeAt: new Date(NOW - 30 * 60_000).toISOString(), now: NOW, activeHours: true });
     const withSilent = rulesFor(badDay(), silent);
     expect(withSilent[0]?.rule).toBe('R-09');
     // R-08 waits on a live pipe: a silent pipe would make every page look quiet.

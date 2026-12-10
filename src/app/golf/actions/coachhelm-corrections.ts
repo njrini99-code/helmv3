@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * CoachHelm corrections (Slice 6a, flag `coachhelm_corrections_v1`, off).
+ * CoachHelm corrections (Slice 6a).
  *
  * Records one coach or player answer to a read in `golf_coachhelm_corrections`
  * (04-output-specs §1.4; 03 §7.2): "Not this" (with an optional reason chip),
@@ -15,18 +15,14 @@
  * never from the client. A player may record only "Not this" and "Good read"
  * on their own read. RLS enforces the same rules (migration 20261020121000).
  *
- * Flag off, or the held table missing (42P01 / PGRST205): returns
- * `{ status: 'not_available' }` and writes nothing. Nothing here changes what
- * a coach or player sees until a surface renders the chips.
+ * The held table missing (42P01 / PGRST205): returns
+ * `{ status: 'not_available' }` and writes nothing.
  */
 
 import { createClient } from '@/lib/supabase/server';
 import { fromUntyped } from '@/lib/supabase/untyped';
 import { withAdminObserved } from '@/lib/admin/observed-action';
 import { logServerError } from '@/lib/server-error-logger';
-import { CORRECTIONS_FLAG, isCorrectionsEnabled } from '@/lib/coachhelm/v3/corrections/flag';
-import { coachhelmTeamAllowlist, runWithCoachHelmTeams } from '@/lib/coachhelm/canary';
-import { isFlagEnabled } from '@/lib/flags';
 import {
   parseCorrectionInput,
   type CorrectionInput,
@@ -118,15 +114,6 @@ async function failedLookup(userId: string, what: string): Promise<CorrectionRes
 }
 
 async function recordCoachHelmCorrectionImpl(input: CorrectionInput): Promise<CorrectionResult> {
-  // HELM_COACHHELM_TEAMS canary: with a team list the flag is decided below,
-  // in the player's team scope, once the read and its teams are known. Here
-  // only the global flag can turn the action away. Unset: the same check as
-  // before, before anything is read.
-  const canary = coachhelmTeamAllowlist() !== null;
-  if (!(canary ? isFlagEnabled(CORRECTIONS_FLAG) : isCorrectionsEnabled())) {
-    return { status: 'not_available', reason: 'flag_off' };
-  }
-
   const parsed = parseCorrectionInput(input);
   if (!parsed.ok) return { status: 'invalid', error: parsed.error };
   const value = parsed.value;
@@ -166,9 +153,6 @@ async function recordCoachHelmCorrectionImpl(input: CorrectionInput): Promise<Co
   const teams = await callerTeamsForPlayer(supabase, user.id, playerId);
   if (!teams) return failedLookup(user.id, 'team lookup failed');
   const { coachTeams, playerTeams } = teams;
-  if (canary && !runWithCoachHelmTeams(playerTeams, isCorrectionsEnabled)) {
-    return { status: 'not_available', reason: 'flag_off' };
-  }
   if (coachTeams.length > 0) {
     authorRole = 'coach';
     teamId = insight.team_id && coachTeams.includes(insight.team_id) ? insight.team_id : (coachTeams[0] ?? null);

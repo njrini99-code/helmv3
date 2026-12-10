@@ -157,9 +157,10 @@ async function importAtomically(
   return { success: true, data: { rows: out.inserted, skipped: out.skipped ?? [], known: out.known ?? [] } };
 }
 
-export function createLiveClassesWrites(ctx: { playerId: string; teamId: string; term: string; /** P-10: `class_awareness_v1` is on: rows carry `status_enabled`, and a new flexible class starts off. */ classAwareness?: boolean }): ChClassesWrites {
+export function createLiveClassesWrites(ctx: { playerId: string; teamId: string; term: string }): ChClassesWrites {
   const sb = createClient();
-  const COLS = ctx.classAwareness ? `${COLUMNS}, status_enabled` : COLUMNS;
+  // P-10: rows carry `status_enabled`, and a new flexible class starts off.
+  const COLS = `${COLUMNS}, status_enabled`;
   // The column list and `status_enabled` are not in the generated types until the migration is applied (and a list built at runtime is not
   // a literal the builder can parse), so this table is reached untyped, as the rest of this file's casts already treat its rows.
   const table = () => heldTable(sb, 'golf_player_classes');
@@ -176,7 +177,7 @@ export function createLiveClassesWrites(ctx: { playerId: string; teamId: string;
       if (editing) return update(editing.id, { ...values, color: editing.color });
       const { data, error } = await table()
         // A flexible class (no days, or no start or end) starts off for class status: it has no set time to be in class at (P-10, 8.9).
-        .insert({ id: newId, player_id: ctx.playerId, team_id: ctx.teamId, ...values, color: generateClassColor(), ...(ctx.classAwareness && (input.days.length === 0 || !input.start || !input.end) ? { status_enabled: false } : {}) })
+        .insert({ id: newId, player_id: ctx.playerId, team_id: ctx.teamId, ...values, color: generateClassColor(), ...(input.days.length === 0 || !input.start || !input.end ? { status_enabled: false } : {}) })
         .select(COLS)
         .single();
       if (!error && data) return { success: true, data: { row: data as ChClassRow } };

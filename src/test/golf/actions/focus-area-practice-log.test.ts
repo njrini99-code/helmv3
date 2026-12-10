@@ -3,20 +3,12 @@
  * and coach-authored criteria (golf_focus_area_criteria) actions. Criteria
  * live in their own table, not a jsonb column on golf_player_focus_areas —
  * the db-migration-reviewer's design change (see the migration's header).
- * Both surfaces sit behind coachhelm_focus_area_practice_log (default off);
- * every exported action here must make ZERO `.from()` calls while the flag
- * mock returns false, and validation failures must return BEFORE any
- * `createClient()` call.
+ * Validation failures must return BEFORE any `createClient()` call.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('@/lib/server-error-logger', () => ({
   logServerError: vi.fn().mockResolvedValue(undefined),
-}));
-
-const isFlagEnabledMock = vi.fn();
-vi.mock('@/lib/flags', () => ({
-  isFlagEnabled: (...args: unknown[]) => isFlagEnabledMock(...args),
 }));
 
 const verifyPlayerAccessMock = vi.fn();
@@ -134,22 +126,11 @@ function makeClient(opts: {
 }
 
 beforeEach(() => {
-  isFlagEnabledMock.mockReset().mockReturnValue(true);
   verifyPlayerAccessMock.mockReset();
   createClientMock.mockReset();
 });
 
 describe('logFocusAreaPracticeSession', () => {
-  it('returns Not enabled and never calls createClient when the flag is off', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
-    const result = await logFocusAreaPracticeSession({
-      focusAreaId: FOCUS_AREA_ID,
-      clientRequestId: REQ_ID,
-    });
-    expect(result).toEqual({ success: false, error: 'Not enabled' });
-    expect(createClientMock).not.toHaveBeenCalled();
-  });
-
   it('rejects a non-UUID focusAreaId before calling createClient', async () => {
     const result = await logFocusAreaPracticeSession({
       focusAreaId: 'not-a-uuid',
@@ -427,13 +408,6 @@ describe('logFocusAreaPracticeSession', () => {
 });
 
 describe('addFocusAreaCriterion', () => {
-  it('returns Not enabled and never calls createClient when the flag is off', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
-    const result = await addFocusAreaCriterion({ focusAreaId: FOCUS_AREA_ID, label: 'Tempo' });
-    expect(result).toEqual({ success: false, error: 'Not enabled' });
-    expect(createClientMock).not.toHaveBeenCalled();
-  });
-
   it('rejects a non-UUID focusAreaId before calling createClient', async () => {
     const result = await addFocusAreaCriterion({ focusAreaId: 'not-a-uuid', label: 'Tempo' });
     expect(result).toEqual({ success: false, error: 'Invalid focus area.' });
@@ -570,17 +544,6 @@ describe('addFocusAreaCriterion', () => {
 });
 
 describe('setFocusAreaCriterionMet', () => {
-  it('returns Not enabled and never calls createClient when the flag is off', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
-    const result = await setFocusAreaCriterionMet({
-      focusAreaId: FOCUS_AREA_ID,
-      criterionId: CRITERION_ID,
-      met: true,
-    });
-    expect(result).toEqual({ success: false, error: 'Not enabled' });
-    expect(createClientMock).not.toHaveBeenCalled();
-  });
-
   it('rejects a non-UUID focusAreaId', async () => {
     const result = await setFocusAreaCriterionMet({
       focusAreaId: 'not-a-uuid',

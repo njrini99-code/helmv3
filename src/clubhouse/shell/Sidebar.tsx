@@ -47,8 +47,8 @@ export function Sidebar({
   folded?: boolean;
 }) {
   const badges = useNotificationBadges();
-  const nav = navFor(userData.role, shell);
-  const current = activeNavItemFrom(pathname, search, userData.role, shell)?.id;
+  const nav = navFor(userData.role);
+  const current = activeNavItemFrom(pathname, search, userData.role)?.id;
   const sections = CH_NAV_SECTIONS;
 
   const brandWrite = useBrandWrite();

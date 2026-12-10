@@ -1,9 +1,8 @@
 /**
  * Root-cause diagnosis — pure core (no DB, no clock).
  *
- * Ported from PR #2073 (CoachHelm supercharge Slice 2) and run only behind
- * `coachhelm_root_cause_diagnosis` (`generator-base.ts`). With the flag on,
- * every LEAK row gets one of three honest cause states instead of the
+ * Ported from PR #2073 (CoachHelm supercharge Slice 2) and run from
+ * `generator-base.ts`: every LEAK row gets one of three honest cause states instead of the
  * templated "{metric} is off its benchmark. Likely cause inferred from the
  * aggregate" sentence; strength/neutral rows get no cause at all:
  *
@@ -1420,8 +1419,7 @@ export type RootCauseOutcome =
  * Decide the cause state and compose the diagnosis. `ctx === null` means no
  * shot context was loaded: `loadFailed` says the load threw, `noWindow` that
  * the row stamps no window (`scopeForEvidence` returned null); otherwise the
- * metric has no sequence target. The caller runs this only with the
- * `coachhelm_root_cause_diagnosis` flag on.
+ * metric has no sequence target.
  */
 export function diagnoseRootCause(input: {
   metricId: string;

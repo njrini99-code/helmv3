@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 /**
  * Class awareness (P-10): the player's writes, the Classes writes' new column, and the Classes loader's fallback. These
  * are the calls the migrations make real, shaped as the policies expect: a player inserts only their own rows, a coach
- * is never asked for, and with the flag off no call mentions a new column.
+ * is never asked for.
  */
 
 vi.mock('../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSession: vi.fn() }));
@@ -145,7 +145,7 @@ describe('Classes writes with class awareness', () => {
 
   it('a new flexible class starts off for class status, and rows come back with the column', async () => {
     client.answer = () => ({ data: row, error: null });
-    const writes = createLiveClassesWrites({ playerId: 'p1', teamId: 't1', term: 'Fall 2026', classAwareness: true });
+    const writes = createLiveClassesWrites({ playerId: 'p1', teamId: 't1', term: 'Fall 2026' });
     await writes.save(input(), null, 'n1');
     const insert = call(last(), 'insert')![0] as Record<string, unknown>;
     expect(insert.status_enabled).toBe(false);
@@ -154,16 +154,8 @@ describe('Classes writes with class awareness', () => {
 
   it('a class with days and times is left on', async () => {
     client.answer = () => ({ data: row, error: null });
-    const writes = createLiveClassesWrites({ playerId: 'p1', teamId: 't1', term: 'Fall 2026', classAwareness: true });
+    const writes = createLiveClassesWrites({ playerId: 'p1', teamId: 't1', term: 'Fall 2026' });
     await writes.save(input({ days: ['M', 'W'], start: '09:00', end: '10:00' }), null, 'n1');
     expect(call(last(), 'insert')![0]).not.toHaveProperty('status_enabled');
-  });
-
-  it('with class awareness off no call mentions the new column', async () => {
-    client.answer = () => ({ data: row, error: null });
-    const writes = createLiveClassesWrites({ playerId: 'p1', teamId: 't1', term: 'Fall 2026' });
-    await writes.save(input(), null, 'n1');
-    expect(call(last(), 'insert')![0]).not.toHaveProperty('status_enabled');
-    expect(call(last(), 'select')![0]).not.toMatch(/status_enabled/);
   });
 });

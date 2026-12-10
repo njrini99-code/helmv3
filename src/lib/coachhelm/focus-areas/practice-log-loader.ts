@@ -4,11 +4,7 @@ import 'server-only';
  * A8 slice 2 read side: batch-loads golf_focus_area_criteria and
  * golf_focus_area_practice_sessions for a set of focus areas, in one shared
  * helper both the coach grid (intelligence/page.tsx) and the player page
- * (coachhelm/page.tsx) call. Gated behind coachhelm_focus_area_practice_log
- * (default off everywhere) — that migration is not applied to production
- * yet, so this makes ZERO `.from()` calls against either table while the
- * flag is off, returning the same empty result the "flag on, no rows yet"
- * case would.
+ * (coachhelm/page.tsx) call.
  *
  * Deliberately a plain server module (no 'use server') — this is read-only
  * helper code called directly from server components, not a mutation
@@ -27,11 +23,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { fromUntyped } from '@/lib/supabase/untyped';
 import { fetchAllRows } from '@/lib/supabase/fetch-all-rows';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
-import { isFlagEnabled } from '@/lib/flags';
 import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
-
-const FLAG = 'coachhelm_focus_area_practice_log';
 
 export interface FocusAreaCriterionView {
   id: string;
@@ -164,7 +157,7 @@ export async function loadFocusAreaPracticeLogData(
   supabase: SupabaseClient<any>,
   focusAreaIds: readonly string[],
 ): Promise<FocusAreaPracticeLogData> {
-  if (!isFlagEnabled(FLAG) || focusAreaIds.length === 0) {
+  if (focusAreaIds.length === 0) {
     return emptyResult();
   }
 

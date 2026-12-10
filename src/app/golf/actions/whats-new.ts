@@ -26,7 +26,6 @@ import { applyInsightVisibility } from '@/lib/coachhelm/v3/insight-visibility';
 import { resolveCoachActiveTeamForRequest } from '@/lib/golf/dashboard-request-cache';
 import { withAdminObserved } from '@/lib/admin/observed-action';
 import { describeError } from '@/lib/utils/describe-error';
-import { withoutReadsHidden } from '@/lib/coachhelm/v3/analyst/reads/visibility';
 
 // ============================================================================
 // TYPES
@@ -362,9 +361,8 @@ async function getWhatsNewForCoachImpl(): Promise<{
       return { success: false, error: 'Every What’s new category failed to load', failed, timeZone };
     }
 
-    // CoachHelm reads (flag `coachhelm_reads_v1`, team listed): notes and good news leave the feed, as they leave the board.
-    const lifecycleRows = withoutReadsHidden(lifecycleResult.data ?? [], teamId);
-    const detectedRows = withoutReadsHidden(detectedResult.data ?? [], teamId);
+    const lifecycleRows = lifecycleResult.data ?? [];
+    const detectedRows = detectedResult.data ?? [];
     const patternRows = patternsResult.data ?? [];
     const focusCreatedRows = focusCreatedResult.data ?? [];
     const focusCompletedRows = focusCompletedResult.data ?? [];

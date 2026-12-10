@@ -15,14 +15,14 @@
  * canonical order.
  *
  * Who runs: every player whose most recent completed round is unanalyzed
- * (always) and, behind `coachhelm_reads_v1_copy` (CoachHelm Slice 0b), every
+ * and (CoachHelm Slice 0b) every
  * player whose newest countable round is newer than their newest visible
  * read and whose engine has not run in FRESHNESS_COOLDOWN_DAYS — in a
  * nightly rotation, at most MAX_FRESHNESS_REFRESHES_PER_RUN a night, and no
  * new freshness batch after FRESHNESS_TIME_BUDGET_MS.
  *
- * Idle-player stale refresh (flag `coachhelm_stale_refresh_v1`, off; see
- * engine/stale-refresh.ts): an analyzed player whose newest analysis is
+ * Idle-player stale refresh (see engine/stale-refresh.ts; through the
+ * HELM_COACHHELM_TEAMS canary when it is set): an analyzed player whose newest analysis is
  * STALE_REFRESH_DAYS+ days old, who has an open read and a round inside the
  * engine's 90-day window, is re-analyzed anyway: at most STALE_REFRESH_CAP a
  * night, in a nightly rotation through the stale players (oldest first),
@@ -44,17 +44,14 @@ import { recordJobRun } from '@/lib/admin/job-log';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { describeError } from '@/lib/utils/describe-error';
 import { applyInsightVisibility } from '@/lib/coachhelm/v3/insight-visibility';
-import { freshnessReadsEnabled } from '@/lib/coachhelm/v3/engine/read-floors';
-import { coachhelmTeamAllowlist, isCoachHelmFlagEnabled, runWithCoachHelmTeams } from '@/lib/coachhelm/canary';
+import { coachhelmTeamAllowlist, isCoachHelmCanaryOpen, runWithCoachHelmTeams } from '@/lib/coachhelm/canary';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
-import { refreshReadsNightly } from '@/lib/coachhelm/v3/analyst/reads/run';
 import { resolveEngineOwner } from '@/lib/coachhelm/engine-owner';
 import {
   orderStaleRefreshCandidates,
   roundInsideEngineWindow,
   STALE_REFRESH_CAP,
   STALE_REFRESH_DAYS,
-  STALE_REFRESH_FLAG,
   STALE_REFRESH_OWNER_CHECK_CAP,
   type StaleAnchorRow,
   type StaleRefreshPick,
@@ -83,12 +80,6 @@ const CONCURRENCY = 3;
  * Unanalyzed-latest-round players are not limited (unchanged behaviour).
  */
 export const FRESHNESS_TIME_BUDGET_MS = 240_000;
-
-/**
- * CoachHelm reads: no team's pass starts after this much of the run. Each team's pass is cut at its own 20 s limit
- * (reads/run.ts READS_TIME_LIMIT_MS), so the last one ends inside maxDuration.
- */
-export const READS_NIGHTLY_DEADLINE_MS = 270_000;
 
 export async function GET(req: NextRequest) {
   const unauthorized = requireCronAuth(req);
@@ -140,7 +131,7 @@ async function handleRosterSweep(): Promise<NextResponse> {
   // completed rounds at all, etc.) — not an error.
   let skipped = 0;
   let failed = 0;
-  // Slice 0b (flag `coachhelm_reads_v1_copy`): players whose engine run
+  // Slice 0b: players whose engine run
   // SUCCEEDED because their newest countable round was newer than their
   // newest read.
   let freshnessRefreshed = 0;
@@ -155,15 +146,14 @@ async function handleRosterSweep(): Promise<NextResponse> {
       teamsByPlayer.set(m.player_id, [...(teamsByPlayer.get(m.player_id) ?? []), m.team_id]);
     }
   }
-  const freshnessOn = canary ? false : freshnessReadsEnabled();
   const staleOn = canary ? false : staleRefreshEnabled();
   const startedAt = Date.now();
   const decide = (playerId: string): Promise<SweepDecision> =>
     canary
       ? runWithCoachHelmTeams(teamsByPlayer.get(playerId) ?? [], () =>
-          decideSweep(supabase, playerId, freshnessReadsEnabled(), staleRefreshEnabled(), startedAt),
+          decideSweep(supabase, playerId, staleRefreshEnabled(), startedAt),
         )
-      : decideSweep(supabase, playerId, freshnessOn, staleOn, startedAt);
+      : decideSweep(supabase, playerId, staleOn, startedAt);
 
   // Phase 1: decide per player (cheap reads only), in small batches.
   const decisions: SweepDecision[] = [];
@@ -183,7 +173,7 @@ async function handleRosterSweep(): Promise<NextResponse> {
   const freshnessCooldown = decisions.filter((d) => d.kind === 'freshness_cooldown').length;
   let freshnessDeferred = plan.deferred.length;
 
-  // Idle-player stale refresh (flag off unless the owner turns it on): from
+  // Idle-player stale refresh: from
   // the analyzed players nothing else will run tonight, up to
   // STALE_REFRESH_CAP whose newest analysis is STALE_REFRESH_DAYS+ old, in
   // tonight's rotation (engine/stale-refresh.ts). Nothing is written to mark
@@ -294,18 +284,8 @@ async function handleRosterSweep(): Promise<NextResponse> {
     );
   }
 
-  // CoachHelm reads (flag `coachhelm_reads_v1`, team scoped): a per-team pass for the listed teams, inside what is left
-  // of the run's budget. No listed team: nothing is read. Never throws; its own counts, apart from the engine's.
-  let reads: Awaited<ReturnType<typeof refreshReadsNightly>> | { error: string };
-  try {
-    reads = await refreshReadsNightly(supabase, { budgetMs: Math.max(0, READS_NIGHTLY_DEADLINE_MS - (Date.now() - startedAt)) });
-  } catch (err) {
-    reads = { error: describeError(err) };
-  }
-
   return NextResponse.json({
     success: true,
-    reads,
     playersTotal: uniquePlayerIds.length,
     playersProcessed: uniquePlayerIds.length - alreadyAnalyzedSkipped,
     alreadyAnalyzedSkipped,
@@ -321,14 +301,14 @@ async function handleRosterSweep(): Promise<NextResponse> {
   });
 }
 
-/** The idle-player stale refresh flag, read in the current canary team scope. */
+/** Whether the idle-player stale refresh runs, read in the current canary team scope (always, with no canary list). */
 function staleRefreshEnabled(): boolean {
-  return isCoachHelmFlagEnabled(STALE_REFRESH_FLAG);
+  return isCoachHelmCanaryOpen();
 }
 
 type RunMode = 'legacy' | 'freshness' | 'stale';
 type FreshnessDecision = { playerId: string; kind: 'freshness' };
-/** `staleEligible`: the stale flag is on for this player and they have a round inside the engine window. */
+/** `staleEligible`: the stale refresh is on for this player and they have a round inside the engine window. */
 type AlreadyAnalyzedDecision = { playerId: string; kind: 'already_analyzed'; staleEligible: boolean };
 type SweepDecision =
   | { playerId: string; kind: 'legacy' }
@@ -346,7 +326,7 @@ type SweepDecision =
  * round was re-analyzed inside the same 12h). Fails open on a lookup error:
  * a transient error must not silently skip a player forever.
  *
- * Slice 0b rule (flag on): an analyzed player is still refreshed when their
+ * Slice 0b rule: an analyzed player is still refreshed when their
  * newest countable round is newer than their newest visible read
  * (`readsBehindNewestRound`), unless their engine ran inside the cooldown
  * (`FRESHNESS_COOLDOWN_DAYS`). A lookup error there means "no refresh": the
@@ -355,7 +335,6 @@ type SweepDecision =
 async function decideSweep(
   supabase: ReturnType<typeof createAdminClient>,
   playerId: string,
-  freshnessOn: boolean,
   staleOn: boolean,
   nowMs: number,
 ): Promise<SweepDecision> {
@@ -388,7 +367,6 @@ async function decideSweep(
       kind: 'already_analyzed',
       staleEligible: staleOn && roundInsideEngineWindow(latestRound.round_date, nowMs),
     };
-    if (!freshnessOn) return analyzed;
 
     const freshness = await loadFreshnessInputs(supabase, playerId);
     if (!freshness || !readsBehindNewestRound(freshness.newest, freshness.reads)) {

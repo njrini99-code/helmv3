@@ -4,8 +4,8 @@
  * The nightly sweep used to skip any player whose latest completed round had
  * `coachhelm_analyzed_at` set, and nothing else ever re-analyzed them, so a
  * read made when a player had 6 rounds was still shown at 14 (production
- * 2026-10-19: median 13.1 days since a visible read was refreshed). Behind
- * `coachhelm_reads_v1_copy` the sweep also refreshes a player whose newest
+ * 2026-10-19: median 13.1 days since a visible read was refreshed). The
+ * sweep now also refreshes a player whose newest
  * countable round is newer than their newest visible read.
  *
  * "Newest read" is the read whose window reaches furthest. Comparing against

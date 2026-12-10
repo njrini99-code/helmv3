@@ -26,11 +26,6 @@ vi.mock('@/lib/utils/transient-error', async (importOriginal) => {
   return { ...actual, delay: vi.fn().mockResolvedValue(undefined) };
 });
 
-const isFlagEnabledMock = vi.fn().mockReturnValue(false);
-vi.mock('@/lib/flags', () => ({
-  isFlagEnabled: (id: string) => isFlagEnabledMock(id),
-}));
-
 import { logServerError } from '@/lib/server-error-logger';
 import {
   deriveTrustStatus,
@@ -349,18 +344,14 @@ describe('recordInsightExposure — bounded retry on transient network errors', 
 
 /**
  * Package 10 gap audit (repair-plan §14.12 item d — missingness) —
- * getInsightEffectivenessSignals' outcome-counting loop, gated behind
- * `coachhelm_trust_status_exclude_unmeasured_outcomes`. A null-`improvement`
+ * getInsightEffectivenessSignals' outcome-counting loop. A null-`improvement`
  * `golf_insight_outcome` row is a thin-sample attribution that never got a
  * real measurement (attribute.ts's own MIN_WINDOW_ROUNDS no-op), not "we
- * measured, nothing happened" — flag ON must exclude it from `measured`/
- * `worked`; flag OFF (the shipped default) must reproduce the prior,
- * unconditional-count behavior exactly.
+ * measured, nothing happened" — it is excluded from `measured`/`worked`.
  */
-describe('getInsightEffectivenessSignals — outcome counting vs. coachhelm_trust_status_exclude_unmeasured_outcomes', () => {
+describe('getInsightEffectivenessSignals — outcome counting excludes unmeasured outcomes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    isFlagEnabledMock.mockReturnValue(false);
   });
 
   function selectChain(rows: Array<Record<string, unknown>>) {
@@ -388,23 +379,7 @@ describe('getInsightEffectivenessSignals — outcome counting vs. coachhelm_trus
     return { from: (name: string) => tables[name] };
   }
 
-  test('flag OFF (default): a null-improvement row still counts into measured — unchanged prior behavior', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
-    adminClientMock.mockReturnValue(
-      makeClient({
-        outcome: [{ insight_id: 'i-1', improvement: null, measured_at: '2026-09-01T00:00:00Z' }],
-      }),
-    );
-
-    const result = await getInsightEffectivenessSignals(['i-1']);
-    const sig = result.get('i-1');
-    expect(sig?.measured).toBe(1);
-    expect(sig?.worked).toBe(0);
-    expect(sig?.status).toBe<TrustStatus>('needs_validation');
-  });
-
-  test('flag ON: a null-improvement row (thin-sample, insufficient evidence) is excluded from measured', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  test('a null-improvement row (thin-sample, insufficient evidence) is excluded from measured', async () => {
     adminClientMock.mockReturnValue(
       makeClient({
         outcome: [{ insight_id: 'i-1', improvement: null, measured_at: '2026-09-01T00:00:00Z' }],
@@ -419,8 +394,7 @@ describe('getInsightEffectivenessSignals — outcome counting vs. coachhelm_trus
     expect(sig?.status).toBe<TrustStatus>('new_hypothesis');
   });
 
-  test('flag ON: 3+ null-improvement rows no longer read as underperforming on zero real evidence', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  test('3+ null-improvement rows no longer read as underperforming on zero real evidence', async () => {
     adminClientMock.mockReturnValue(
       makeClient({
         outcome: [
@@ -438,8 +412,7 @@ describe('getInsightEffectivenessSignals — outcome counting vs. coachhelm_trus
     expect(sig?.status).toBe<TrustStatus>('new_hypothesis');
   });
 
-  test('flag ON: a real (non-null) improvement still counts normally alongside excluded null rows', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  test('a real (non-null) improvement still counts normally alongside excluded null rows', async () => {
     adminClientMock.mockReturnValue(
       makeClient({
         outcome: [
@@ -457,8 +430,7 @@ describe('getInsightEffectivenessSignals — outcome counting vs. coachhelm_trus
     expect(sig?.worked).toBe(1);
   });
 
-  test('shown/acted are unaffected by the flag either way', async () => {
-    isFlagEnabledMock.mockReturnValue(true);
+  test('shown/acted are unaffected by a null-improvement outcome row', async () => {
     adminClientMock.mockReturnValue(
       makeClient({
         exposure: [{ insight_id: 'i-1' }, { insight_id: 'i-1' }],

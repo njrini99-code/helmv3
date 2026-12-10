@@ -4,7 +4,6 @@ import { createContext, useContext, type ReactNode } from 'react';
 
 const InClubhouse = createContext(false);
 const Role = createContext<'coach' | 'player' | null>(null);
-const ClassAwareness = createContext(false);
 const UserId = createContext<string | null>(null);
 
 /** Which of CoachHelm's views are on: the flag registry is server-only, so the shell reads them once and hands them down. Outside the shell, none. */
@@ -21,23 +20,19 @@ export function ClubhouseMarker({
   children,
   role = null,
   userId = null,
-  classAwareness = false,
   helmViews,
 }: {
   children: ReactNode;
   role?: 'coach' | 'player' | null;
   /** The signed-in person's auth user id: what this device's drafts are kept under (lib/use-local-draft.ts). */
   userId?: string | null;
-  classAwareness?: boolean;
   helmViews?: ChHelmViews;
 }) {
   return (
     <InClubhouse.Provider value>
       <Role.Provider value={role}>
         <UserId.Provider value={userId}>
-          <ClassAwareness.Provider value={classAwareness}>
-            <HelmViews.Provider value={helmViews ?? NO_VIEWS}>{children}</HelmViews.Provider>
-          </ClassAwareness.Provider>
+          <HelmViews.Provider value={helmViews ?? NO_VIEWS}>{children}</HelmViews.Provider>
         </UserId.Provider>
       </Role.Provider>
     </InClubhouse.Provider>
@@ -71,13 +66,4 @@ export function useClubhouseRole(): 'coach' | 'player' | null {
  */
 export function useClubhouseUserId(): string | null {
   return useContext(UserId);
-}
-
-/**
- * P-10: whether class awareness (`class_awareness_v1`) is on for this session. The flag registry is server-only, so the
- * shell reads it once and hands it down here. Every class read and every class line starts from this: false means no
- * RPC, no new column in a query, nothing drawn. Outside the shell (a bare screen in a test) it reads false.
- */
-export function useClassAwareness(): boolean {
-  return useContext(ClassAwareness);
 }

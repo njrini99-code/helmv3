@@ -1,5 +1,5 @@
 /**
- * P-5: the four tournament actions. The flag is checked before any read; then signed in, zod, verifyTeamAccess and
+ * P-5: the four tournament actions. Signed in, zod, verifyTeamAccess and
  * the RPC through the request's client. Every refusal comes back as `code` beside its copy. A create with RSVP on
  * writes R1's Bell rows (never attendance) and fans out once; a replay, or the 23505 re-read, sends nothing.
  */
@@ -7,7 +7,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createFakeSupabase } from '@/test/fixtures/fake-supabase';
 
 const m = vi.hoisted(() => ({
-  flag: true,
   access: true,
   rpc: {} as Record<string, (args: unknown) => { data: unknown; error: unknown }>,
   rpcCalls: [] as Array<{ name: string; args: unknown }>,
@@ -21,7 +20,6 @@ const m = vi.hoisted(() => ({
   revalidate: vi.fn(),
 }));
 
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled: (id: string) => id === 'golf_tournaments_v1' && m.flag }));
 vi.mock('@/lib/auth/verify-player-access', () => ({ verifyTeamAccess: vi.fn(async () => (m.access ? { allowed: true, reason: 'coach', coachId: 'c1' } : { allowed: false })) }));
 vi.mock('@/lib/admin/observed-action', () => ({ withAdminObserved: (_n: string, _o: unknown, fn: unknown) => fn }));
 vi.mock('next/server', () => ({ after: (cb: () => unknown) => void m.after.push(cb) }));
@@ -73,7 +71,6 @@ const input = (over: Record<string, unknown> = {}) => ({
 const made = (replayed = false) => ({ data: { tournament_id: TID, version: 1, replayed, rounds: [R1, R2, R3].map((event_id, i) => ({ round_number: i + 1, event_id })) }, error: null });
 
 beforeEach(() => {
-  m.flag = true;
   m.access = true;
   m.rpc = {};
   m.rpcCalls = [];
@@ -90,17 +87,6 @@ beforeEach(() => {
     ],
   };
   vi.clearAllMocks();
-});
-
-describe('the flag comes first', () => {
-  it('with golf_tournaments_v1 off, every action refuses before any read', async () => {
-    m.flag = false;
-    for (const r of [await createTournamentFromCalendar(input()), await updateTournamentRound(R2, {}, 1), await setTournamentCancelled(TID, null, true, null, 1), await untrackTournament(TID, 1)]) {
-      expect(r).toMatchObject({ success: false, code: 'flag_off' });
-    }
-    expect(m.reads).toBe(0);
-    expect(m.rpcCalls).toHaveLength(0);
-  });
 });
 
 describe('createTournamentFromCalendar', () => {

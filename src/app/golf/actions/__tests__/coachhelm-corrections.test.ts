@@ -1,9 +1,9 @@
 /**
- * recordCoachHelmCorrection (Slice 6a): flag-off and missing-table paths,
+ * recordCoachHelmCorrection (Slice 6a): the missing-table path,
  * input validation, who may correct what, and the row that is written.
  * Synthetic ids only.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const INSIGHT = '3f2b8c1e-5a6d-4e7f-9a0b-1c2d3e4f5a6b';
 const USER = 'user-1';
@@ -20,7 +20,6 @@ interface Calls {
 }
 
 const state = vi.hoisted(() => ({
-  flagOn: true,
   user: { id: 'user-1' } as { id: string } | null,
   insight: { id: 'x', player_id: 'player-1', team_id: 'team-1' } as Record<string, unknown> | null,
   insightError: null as { code: string } | null,
@@ -39,9 +38,6 @@ const state = vi.hoisted(() => ({
   logServerError: vi.fn(async (..._args: unknown[]) => undefined),
 }));
 
-vi.mock('@/lib/flags/is-enabled', () => ({
-  isFlagEnabled: (id: string) => id === 'coachhelm_corrections_v1' && state.flagOn,
-}));
 vi.mock('@/lib/admin/observed-action', () => ({
   withAdminObserved: (_n: unknown, _m: unknown, fn: unknown) => fn,
 }));
@@ -111,7 +107,6 @@ function asCoach() {
 }
 
 beforeEach(() => {
-  state.flagOn = true;
   state.user = { id: USER };
   state.insight = { id: INSIGHT, player_id: PLAYER, team_id: TEAM };
   state.insightError = null;
@@ -127,17 +122,7 @@ beforeEach(() => {
   state.logServerError.mockClear();
 });
 
-describe('recordCoachHelmCorrection: flag and table', () => {
-  it('flag off: not available, touches nothing', async () => {
-    state.flagOn = false;
-    asCoach();
-    await expect(recordCoachHelmCorrection({ insightId: INSIGHT, kind: 'not_this' })).resolves.toEqual({
-      status: 'not_available',
-      reason: 'flag_off',
-    });
-    expect(state.tablesTouched).toEqual([]);
-  });
-
+describe('recordCoachHelmCorrection: the table', () => {
   it.each(['42P01', 'PGRST205'])('missing table (%s): not available, no throw, no log', async (code) => {
     asCoach();
     state.insertResult = { data: null, error: { code, message: 'relation does not exist' } };
@@ -154,38 +139,6 @@ describe('recordCoachHelmCorrection: flag and table', () => {
     const result = await recordCoachHelmCorrection({ insightId: INSIGHT, kind: 'confirm' });
     expect(result).toEqual({ status: 'failed', error: 'Could not save the correction.' });
     expect(state.logServerError).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('recordCoachHelmCorrection: HELM_COACHHELM_TEAMS canary', () => {
-  afterEach(() => {
-    delete process.env.HELM_COACHHELM_TEAMS;
-  });
-
-  it('a coach of a listed team: recorded (the flag is read in the player’s team scope)', async () => {
-    process.env.HELM_COACHHELM_TEAMS = TEAM;
-    asCoach();
-    const result = await recordCoachHelmCorrection({ insightId: INSIGHT, kind: 'not_this' });
-    expect(result).toEqual({ status: 'recorded', id: 'corr-1' });
-  });
-
-  it('a player on no listed team: flag off, nothing written', async () => {
-    process.env.HELM_COACHHELM_TEAMS = OTHER_TEAM;
-    asCoach();
-    const result = await recordCoachHelmCorrection({ insightId: INSIGHT, kind: 'not_this' });
-    expect(result).toEqual({ status: 'not_available', reason: 'flag_off' });
-    expect(state.inserts).toEqual([]);
-  });
-
-  it('the global flag off: flag off before any read', async () => {
-    process.env.HELM_COACHHELM_TEAMS = TEAM;
-    state.flagOn = false;
-    asCoach();
-    await expect(recordCoachHelmCorrection({ insightId: INSIGHT, kind: 'not_this' })).resolves.toEqual({
-      status: 'not_available',
-      reason: 'flag_off',
-    });
-    expect(state.tablesTouched).toEqual([]);
   });
 });
 

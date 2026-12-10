@@ -7,7 +7,8 @@ result, review), a season home, the comparison workspace, the lineup builder,
 the live round and the player's own view.
 
 Where it stands (as written 2026-10-25): **wired behind `golf_tournaments_v1`**
-(off in production). The nine routes, the loaders, the server actions and the
+(off in production). Since 2026-12-10 the flag is removed and Tournaments is
+always on. The nine routes, the loaders, the server actions and the
 nav entry are in (WIRING.md); held migration 3 (the RPCs and the lineup guard)
 is written. Built views: the season home, the event desk with its review,
 history and compare, and the new-event form; the edit-event form, lineup

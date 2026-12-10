@@ -10,8 +10,7 @@
  *
  * Floors (post-merge review, finding 4): the attempt, round and per-arm
  * floors are DERIVED from Slice 0b's shared table (`FAMILY_FLOORS` in
- * `engine/read-floor-table.ts`, 02 §7 and 04 §2), whatever
- * `coachhelm_reads_v1_copy` says, so the ladder can never hold a family to a
+ * `engine/read-floor-table.ts`, 02 §7 and 04 §2), so the ladder can never hold a family to a
  * looser floor than the one the generators publish under. The only floor not
  * in that table is the per-side minimum of the within-player putt contrasts,
  * which is the proportion test's own (`MIN_PUTTS_PER_SIDE`, 02 §7 #7). Every

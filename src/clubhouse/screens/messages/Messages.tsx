@@ -19,7 +19,6 @@ import { canHideGolfConversations } from '@/app/golf/actions/conversation-hide';
 import { getGolfConversationMute, setGolfConversationMute } from '@/app/golf/actions/message-mute';
 import { getAnnouncementDetail, getAnnouncementsWithMeta } from '@/app/golf/actions/announcements';
 import { useChClock } from '../../lib/use-clock';
-import { useClassAwareness } from '../../shell/context';
 import { useTeamClassDay } from '../../lib/use-class-day';
 import { useConversationTeam } from '../../lib/use-conversation-team';
 import { decodeMessageContent } from '@/lib/utils/decode-message-content';
@@ -72,9 +71,8 @@ export function Messages({ data }: { data: ChMessagesData }) {
   const now = clock ? clock.toISOString() : data.now;
   const { conversations, loading, error, refetch } = useGolfConversations(data.viewerUserId, data.teamId, { allowIds: data.activeConversationIds });
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  // P-10: class awareness is a coach's line. Off (the flag, a player, the migrations unapplied) it reads nothing.
-  const awareness = useClassAwareness();
-  const classOn = awareness && data.role === 'coach';
+  // P-10: class awareness is a coach's line. For a player (or with the migrations unapplied) it reads nothing.
+  const classOn = data.role === 'coach';
   const teamClass = useTeamClassDay(data.teamId, { enabled: classOn });
   const convTeamId = useConversationTeam(selectedId, classOn);
   const [autoOpened, setAutoOpened] = useState<string | null>(null);
@@ -163,7 +161,7 @@ export function Messages({ data }: { data: ChMessagesData }) {
     return () => window.clearTimeout(t);
   }, [railUnread]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const msgs = useGolfMessages(selectedId ?? '', data.viewerUserId, { ...({ typingExpiryMs: 5000 }), deferMarkRead: !!selectedId && selectedId === autoOpened, classAwareness: awareness });
+  const msgs = useGolfMessages(selectedId ?? '', data.viewerUserId, { ...({ typingExpiryMs: 5000 }), deferMarkRead: !!selectedId && selectedId === autoOpened });
   const privateTyping = usePrivateTyping(selectedId, data.viewerUserId);
   const liveIds = useMemo(() => msgs.messages.filter((m) => m.conversation_id === selectedId && !m.sendFailed && !m.waiting).map((m) => m.id), [msgs.messages, selectedId]);
   const reactions = useMessageReactions(selectedId ?? '', liveIds, data.viewerUserId);

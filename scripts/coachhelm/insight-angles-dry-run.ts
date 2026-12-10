@@ -1,12 +1,11 @@
 /**
  * insight-angles-dry-run.ts — READ-ONLY run of the five CoachHelm v3 insight
- * angles (flag `coachhelm_insight_angles_v1`) against production data.
+ * angles against production data.
  *
  * Uses the generators' OWN loader and pure compute/compose functions — the
  * same code `run()` would execute — but never calls `run()`, so nothing is
  * written (the only database calls are SELECTs and the read-only
- * `sg_scale_for_player` RPC). The flag is not consulted (the point is to
- * preview it off).
+ * `sg_scale_for_player` RPC).
  *
  * Output per angle: players evaluated, players qualifying, 3 example insight
  * sentences (no player ids or names), and sizing totals (sum and mean of

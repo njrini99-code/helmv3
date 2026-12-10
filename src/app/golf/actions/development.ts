@@ -4,7 +4,6 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/types/database';
 import { ACTIVE_FOCUS_DUPLICATE_ERROR } from '@/lib/coachhelm/focus-areas/duplicate-guard';
 import { computeInsightEvidenceRevision } from '@/lib/coachhelm/focus-areas/evidence-revision-source';
-import { isFlagEnabled } from '@/lib/flags';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { fromUntyped } from '@/lib/supabase/untyped';
@@ -19,8 +18,6 @@ import { describeError } from '@/lib/utils/describe-error';
 import { resolveFocusTargetMetric } from '@/lib/coachhelm/focus-areas/target-metric';
 import { describeWrongWayTarget } from '@/lib/coachhelm/focus-areas/direction';
 import { stampPrescriptionFromRead } from '@/lib/coachhelm/v3/verdicts/stamp-prescription';
-import { isVerdictsEnabled } from '@/lib/coachhelm/v3/verdicts/flag';
-import { runWithCoachHelmTeams } from '@/lib/coachhelm/canary';
 
 // ============================================================================
 // TYPES
@@ -254,15 +251,13 @@ async function findActiveFocusAreaForMetric(
 }
 
 /**
- * A8 slice 1 — behind `coachhelm_focus_area_evidence_revision` (off in every
- * environment until migration `20260923090000_golf_focus_area_evidence_
- * revision` is applied there — see that flag's `purpose` in
- * config/feature-flags.yml), resolves the fingerprint of a source insight's
- * evidence at the moment a focus area is approved from it, so a later read
- * can tell whether the live insight still matches what was approved (slice
- * 3) without this migration having landed for the read to even attempt.
+ * A8 slice 1 — resolves the fingerprint of a source insight's evidence at
+ * the moment a focus area is approved from it, so a later read can tell
+ * whether the live insight still matches what was approved (slice 3). The
+ * column comes with migration `20260923090000_golf_focus_area_evidence_
+ * revision`.
  *
- * Flag off, a missing/unreadable insight row, or a row whose `evidence`
+ * A missing/unreadable insight row, or a row whose `evidence`
  * isn't a well-formed `InsightEvidence` shape (a legacy/malformed row) all
  * degrade to `null`, never a thrown error or a blocked create — "don't
  * stamp a revision" is always safe; a focus area with `evidence_revision:
@@ -282,8 +277,6 @@ async function resolveEvidenceRevisionForInsight(
   insightId: string,
   playerId: string,
 ): Promise<string | null> {
-  if (!isFlagEnabled('coachhelm_focus_area_evidence_revision')) return null;
-
   const { data, error } = await client
     .from('golf_coach_insights')
     .select('lifecycle_state, evidence, engine_version')
@@ -446,10 +439,8 @@ async function createFocusAreaImpl(
   // The team the focus area belongs to is the coach's own team the player was just confirmed on: the player's CoachHelm
   // reads their proposals by team. The coach is the authenticated caller, never the id the browser sent.
   // Slice 4: a create linked to a read gets its prescription stamped after the
-  // insert, which needs the new id. Flag off, the insert is exactly as before.
-  // The flag is read in the focus area's team scope (HELM_COACHHELM_TEAMS
-  // canary; unset, the scope changes nothing).
-  const stampFromRead = !!data.from_insight_id && runWithCoachHelmTeams([verifiedTeamId], isVerdictsEnabled);
+  // insert, which needs the new id.
+  const stampFromRead = !!data.from_insight_id;
   const insertQuery = fromUntyped(supabase, 'golf_player_focus_areas').insert({
     player_id: data.player_id,
     team_id: verifiedTeamId,
@@ -1565,8 +1556,8 @@ async function createFocusAreaFromInsightV2Impl(
   // insight to a focus area was silently rejected by RLS.
   const writeClient = isCoachPromoting ? supabase : createAdminClient();
 
-  // A8 slice 1: resolved BEFORE building insertPayload so the flag-off (or
-  // read-failed, or malformed-evidence) case never puts an
+  // A8 slice 1: resolved BEFORE building insertPayload so the read-failed
+  // (or malformed-evidence) case never puts an
   // `evidence_revision` key in the object at all — absent, not `null`, so a
   // typed insert never even sees the column name. Reads through the same
   // client the write below uses, matching findActiveFocusAreaForMetric's
@@ -1623,8 +1614,8 @@ async function createFocusAreaFromInsightV2Impl(
     return { success: false, error: 'Failed to create focus area. Please try again.' };
   }
 
-  // Slice 4 (coachhelm_verdicts_v1, off: no read, no write): stamp the
-  // prescription fields from the read in a second, best-effort write.
+  // Slice 4: stamp the prescription fields from the read in a second,
+  // best-effort write.
   await stampPrescriptionFromRead(writeClient, {
     focusAreaId: row.id,
     insightId: args.insightId,
@@ -1863,7 +1854,7 @@ async function createFocusAreaFromInsightImpl(
     return { success: false, error: ACTIVE_FOCUS_DUPLICATE_ERROR, duplicateFocusAreaId: existingActive.id };
   }
 
-  // A8 slice 1: resolved before the insert so a flag-off (or read-failed, or
+  // A8 slice 1: resolved before the insert so a read-failed (or
   // malformed-evidence) case never puts an `evidence_revision` key in the
   // payload at all. See resolveEvidenceRevisionForInsight's doc comment.
   const evidenceRevision = await resolveEvidenceRevisionForInsight(supabase, data.insight_id, data.player_id);
@@ -1903,7 +1894,7 @@ async function createFocusAreaFromInsightImpl(
     return { success: false, error: 'Failed to create focus area. Please try again.' };
   }
 
-  // Slice 4 (coachhelm_verdicts_v1, off: no read, no write).
+  // Slice 4: stamp the prescription fields (best-effort).
   await stampPrescriptionFromRead(supabase, {
     focusAreaId: focusArea.id,
     insightId: data.insight_id,

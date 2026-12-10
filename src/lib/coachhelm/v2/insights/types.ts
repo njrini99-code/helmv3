@@ -257,22 +257,21 @@ export interface InsightEvidence {
   // rows written before that carry none until their next re-analyze.
   coach_copy?: InsightCoachCopy;
 
-  // Honest root cause (CoachHelm supercharge Slice 2, `v3/engine/root-cause.ts`,
-  // behind the `coachhelm_root_cause_diagnosis` flag). Which of the three cause
-  // states the read is in, with its counts. `diagnosis.root_cause` is the
-  // sentence generated from it for older readers. Absent on every row written
-  // with the flag off, and on strength/neutral rows.
+  // Honest root cause (CoachHelm supercharge Slice 2, `v3/engine/root-cause.ts`).
+  // Which of the three cause states the read is in, with its counts.
+  // `diagnosis.root_cause` is the sentence generated from it for older
+  // readers. Absent on rows written before the slice, and on strength/neutral
+  // rows.
   cause?: InsightCause;
   /** The one missing field that stops the cause being traced (mirrors
    *  `cause.data_gap`; drives the one-tap capture later). */
   data_gap?: InsightDataGap;
 
-  // Benchmark ladder (CoachHelm supercharge Slice 7a, `04` §1.1), behind the
-  // `coachhelm_team_pool_v1` flag. `primary` is the line the words use (the
+  // Benchmark ladder (CoachHelm supercharge Slice 7a, `04` §1.1). `primary` is the line the words use (the
   // team pool when it meets its floor); `lines` keeps the Tour as a further
   // line. Additive: the flat `comparison_*` fields, the standing block and
-  // the strokes arithmetic stay on the Tour. Absent on every row written with
-  // the flag off.
+  // the strokes arithmetic stay on the Tour. Absent when no pool met its
+  // floor.
   comparison?: InsightComparison;
 }
 

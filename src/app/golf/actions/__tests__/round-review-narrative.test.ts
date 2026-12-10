@@ -6,18 +6,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * reusing round-recap.ts's single-flight lock table with a distinct
  * `kind` ('round_review_narrative'). Mirrors
  * `round-recap-claim-gate.test.ts`'s lock/compose mocking harness, scoped
- * down to this surface's own guards: flag-off is zero cost, a published
+ * down to this surface's own guards: a published
  * or coach-annotated review is never overwritten, and a lock loser reads
  * ONLY this feature's own storage (never round-recap.ts's
  * `golf_rounds.ai_recap`).
  */
-
-const { isFlagEnabledMock } = vi.hoisted(() => ({
-  isFlagEnabledMock: vi.fn((_featureId?: string) => true),
-}));
-vi.mock('@/lib/flags', () => ({
-  isFlagEnabled: (featureId: string) => isFlagEnabledMock(featureId),
-}));
 
 vi.mock('@/lib/auth/verify-player-access', () => ({
   verifyPlayerAccess: vi.fn(async () => ({ allowed: true, reason: 'self' })),
@@ -277,21 +270,7 @@ describe('round-review-narrative.ts', () => {
     mockFrom.mockClear();
     generateTextMock.mockReset();
     recordSpendMock.mockClear();
-    isFlagEnabledMock.mockReset();
-    isFlagEnabledMock.mockReturnValue(true);
     vi.mocked(delay).mockImplementation(() => Promise.resolve());
-  });
-
-  it('flag off: zero DB reads, zero lock RPC calls, zero compose calls', async () => {
-    isFlagEnabledMock.mockReturnValue(false);
-
-    const result = await getRoundReviewNarrative('round-1');
-
-    expect(result).toEqual({ narrative: null, cached: false });
-    expect(isFlagEnabledMock).toHaveBeenCalledWith('coachhelm_round_review_narrative');
-    expect(mockFrom).not.toHaveBeenCalled();
-    expect(adminRpcMock).not.toHaveBeenCalled();
-    expect(generateTextMock).not.toHaveBeenCalled();
   });
 
   it('no review row yet: returns null without a lock claim', async () => {

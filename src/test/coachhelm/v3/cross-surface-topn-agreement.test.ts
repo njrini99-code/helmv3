@@ -146,12 +146,9 @@ describe('A6 cross-surface top-N agreement', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const feed = await getInsightsForPlayer('p1', {}, feedSb as any);
 
-    // Hub / PracticeRx: getTopInsightForPlayer — urgent pass empty (no urgent
-    // rows in this fixture), then the full ranked pass sees all 3 rows.
-    const hubSb = makeInsightDeliverySb([
-      { data: [], error: null },
-      { data: rawRows, error: null },
-    ]);
+    // Hub / PracticeRx: getTopInsightForPlayer — one ranked pass sees all 3
+    // rows (the old urgent-first pass went with flag coachhelm_reads_v1_copy).
+    const hubSb = makeInsightDeliverySb([{ data: rawRows, error: null }]);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const hubPick = await getTopInsightForPlayer('p1', hubSb as any);
 

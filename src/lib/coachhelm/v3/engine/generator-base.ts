@@ -40,7 +40,6 @@ import { calcConfidence, type InsightConfidenceFactors } from '@/lib/coachhelm/v
 import { buildConfidenceReason as sharedConfidenceReason } from '@/lib/coachhelm/shared/confidence-reason';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
 import { coachCopyIssues } from '@/lib/coachhelm/v3/engine/coach-voice';
-import { isCoachHelmFlagEnabled } from '@/lib/coachhelm/canary';
 import {
   diagnoseRootCause,
   resolveInsightFraming,
@@ -322,17 +321,10 @@ export function buildDiagnosis(
 }
 
 /**
- * CoachHelm supercharge Slice 2 (PR #2073's root cause, ported with raised
- * floors). Off → `run()` writes the {@link buildDiagnosis} template exactly as
- * before. On → `root-cause.ts` decides the cause state and the template is
- * never written.
- */
-export const ROOT_CAUSE_DIAGNOSIS_FLAG = 'coachhelm_root_cause_diagnosis';
-
-/**
  * Combine the base diagnosis, a generator-composed diagnosis (e.g.
  * approach-miss's dominant-axis reading) and the root-cause diagnosis into the
- * one the row ships when the root-cause flag is on. Pure + exported for tests.
+ * one the row ships (CoachHelm supercharge Slice 2: `root-cause.ts` decides
+ * the cause state). Pure + exported for tests.
  *
  * The root cause owns `root_cause` and `causality_level` (the cause state is
  * the only thing that may say `observed_sequence`). A generator's composed
@@ -809,48 +801,25 @@ export abstract class BaseGenerator<A extends GeneratorAggregate = GeneratorAggr
         evidence.confidence,
       );
 
-      // Slice 2 root cause (flag on): the cause state decides the diagnosis;
-      // a strength/neutral row ships neither. Flag off: the P0-05 block below,
-      // unchanged.
-      if (isCoachHelmFlagEnabled(ROOT_CAUSE_DIAGNOSIS_FLAG)) {
-        const rooted = await this.diagnoseRootCause(composed, evidence);
-        const { diagnosis: _composedDiagnosis, ...rest } = evidence;
-        void _composedDiagnosis;
-        evidence = (
-          rooted
-            ? {
-                ...rest,
-                diagnosis: rooted.diagnosis,
-                cause: rooted.cause,
-                ...(rooted.cause.data_gap ? { data_gap: rooted.cause.data_gap } : {}),
-              }
-            : rest
-        ) as typeof composed.evidence;
-      } else {
-        // P0-05: stamp a typed, machine-readable diagnosis on EVERY v3 row so the
-        // root cause is filterable/auditable instead of buried in prose. The base
-        // synthesizes an honest default from the cited metric; a generator that
-        // already composed a sharper, data-grounded diagnosis (its driver+action
-        // sentence promoted to a structure) is preserved verbatim. The confidence
-        // reason is always recomputed from the FINAL confidence factors so it can
-        // never disagree with the value the row ships. Never an observed sequence
-        // — a single-metric verdict is an inferred hypothesis, framed as such.
-        const baseDiagnosis = buildDiagnosis(this.metricId, evidence);
-        const diagnosis: Diagnosis = {
-          ...baseDiagnosis,
-          ...(evidence.diagnosis ?? {}),
-          // Single-metric generators never replay a measured sequence: pin the
-          // honesty level even if a generator forgot to.
-          causality_level: 'inferred_hypothesis',
-          // Always reflect the row's actual confidence factors.
-          confidence_reason: baseDiagnosis.confidence_reason,
-        };
-        evidence = { ...evidence, diagnosis } as typeof composed.evidence;
-      }
+      // Slice 2 root cause: the cause state decides the diagnosis; a
+      // strength/neutral row ships neither.
+      const rooted = await this.diagnoseRootCause(composed, evidence);
+      const { diagnosis: _composedDiagnosis, ...rest } = evidence;
+      void _composedDiagnosis;
+      evidence = (
+        rooted
+          ? {
+              ...rest,
+              diagnosis: rooted.diagnosis,
+              cause: rooted.cause,
+              ...(rooted.cause.data_gap ? { data_gap: rooted.cause.data_gap } : {}),
+            }
+          : rest
+      ) as typeof composed.evidence;
 
       const supabase = createAdminClient();
-      // Slice 7a (flag `coachhelm_team_pool_v1`, off): the team pool as the
-      // primary comparison line. Off, or no pool: the evidence is unchanged.
+      // Slice 7a: the team pool as the primary comparison line. No pool: the
+      // evidence is unchanged.
       evidence = await attachTeamPool({
         supabase,
         playerId: this.playerId,

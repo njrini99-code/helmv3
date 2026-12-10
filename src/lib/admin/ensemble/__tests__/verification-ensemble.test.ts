@@ -2,19 +2,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 /**
  * Mirrors `rca.test.ts`'s mocking shape: `generateText` is the only
- * network-shaped dependency. `isFlagEnabled` is mocked directly (rather than
- * exercised through the real generated registry) so this suite can flip the
- * ensemble on/off without depending on `config/feature-flags.yml`'s current
- * committed state.
+ * network-shaped dependency.
  */
-const { generateText, recordAi, isFlagEnabled } = vi.hoisted(() => ({
+const { generateText, recordAi } = vi.hoisted(() => ({
   generateText: vi.fn(),
   recordAi: vi.fn(),
-  isFlagEnabled: vi.fn(),
 }));
 vi.mock('ai', async (importOriginal) => ({ ...(await importOriginal<typeof import('ai')>()), generateText }));
 vi.mock('@/lib/observability/metrics', () => ({ recordAi }));
-vi.mock('@/lib/flags/is-enabled', () => ({ isFlagEnabled }));
 
 import {
   runVerificationEnsemble,
@@ -47,33 +42,10 @@ function healer(overrides: Partial<RcaAnalysis> = {}): RcaAnalysis {
 beforeEach(() => {
   generateText.mockReset();
   recordAi.mockReset();
-  isFlagEnabled.mockReset();
   process.env.ANTHROPIC_API_KEY = 'test-key';
 });
 
-describe('runVerificationEnsemble — inertness when disabled', () => {
-  it('makes ZERO calls to generateText when the flag is off', async () => {
-    isFlagEnabled.mockReturnValue(false);
-    const result = await runVerificationEnsemble(context, healer());
-    expect(result.status).toBe('disabled');
-    expect(generateText).not.toHaveBeenCalled();
-    expect(result.finalVerdict).toBeNull();
-  });
-
-  it('checks the flag before touching the model config', async () => {
-    isFlagEnabled.mockReturnValue(false);
-    delete process.env.ANTHROPIC_API_KEY;
-    const result = await runVerificationEnsemble(context, healer());
-    expect(result.status).toBe('disabled');
-    expect(generateText).not.toHaveBeenCalled();
-  });
-});
-
-describe('runVerificationEnsemble — enabled path', () => {
-  beforeEach(() => {
-    isFlagEnabled.mockReturnValue(true);
-  });
-
+describe('runVerificationEnsemble', () => {
   it('returns unconfigured with zero model calls when ANTHROPIC_API_KEY is absent', async () => {
     delete process.env.ANTHROPIC_API_KEY;
     const result = await runVerificationEnsemble(context, healer());

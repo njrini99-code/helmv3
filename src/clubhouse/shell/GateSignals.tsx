@@ -37,9 +37,9 @@ export function gateRole(pathname: string, declared: unknown): GateRole | null {
  * Signed in (onboarding, an invitation), it sends as the shell does. It reads only the session's user id and declared
  * role, which the shell already sends with every signal.
  */
-export function GateSignals({ enabled }: { enabled: boolean }) {
+export function GateSignals() {
   const pathname = usePathname() ?? '';
-  if (!enabled || pageForPath(pathname, '', '') !== GATE_PAGE) return null;
+  if (pageForPath(pathname, '', '') !== GATE_PAGE) return null;
   return <GateSignalsOn pathname={pathname} />;
 }
 

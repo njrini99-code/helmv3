@@ -17,7 +17,6 @@ import { loadAttendanceCounts } from './attendance-counts';
 import { loadRoundRefs } from './calendar-rounds';
 import { calendarTripRows, tripsInWindowFilter } from './calendar-trips';
 import { HOME_TRIP_COLUMNS, type ChHomeTripRow } from './home-trips';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import {
   addDays,
   expandBusyDates,
@@ -65,7 +64,7 @@ export interface ChCalendarData {
    * landing on the week with no word (calendar audit F25). False when the events read failed or a date was also given.
    */
   eventUnavailable?: boolean;
-  /** P-5: golf_tournaments_v1 is on, so the editor offers the tournament section and rounds carry refs. */
+  /** P-5: the tournament tables answered, so the editor offers the tournament section and rounds carry refs. */
   tournamentsEnabled?: boolean;
   /** P-5: the round refs failed to load: tournament events show their stored titles and can't be moved */
   roundRefsFailed?: boolean;
@@ -590,25 +589,19 @@ export async function loadCalendar(input: {
     }
   }
 
-  // P-5: round refs for the tournament events, only with golf_tournaments_v1 on (off: no tournament table is read).
-  let tournamentsEnabled = isFlagEnabled('golf_tournaments_v1');
-  let roundRefsFailed = false;
-  if (tournamentsEnabled) {
-    const tourIds = [...new Set(events.filter((e) => e.type === 'tournament').map((e) => e.id))];
-    const { refs, failed, missing, error } = await loadRoundRefs(supabase, tourIds, input.role);
-    // The held migrations aren't applied (a preview on production's data): the calendar is today's, with no section.
-    if (missing) tournamentsEnabled = false;
-    if (failed) {
-      chLogServer('calendar', 'roundRefs', error, 'calendar');
-      roundRefsFailed = true;
-    }
-    for (let i = 0; i < events.length; i++) {
-      const e = events[i]!;
-      if (e.type !== 'tournament') continue;
-      const ref = refs.get(e.id);
-      if (ref) events[i] = { ...e, round: ref };
-      else if (failed) events[i] = { ...e, roundRefFailed: true };
-    }
+  // P-5: round refs for the tournament events.
+  const tourIds = [...new Set(events.filter((e) => e.type === 'tournament').map((e) => e.id))];
+  const { refs, failed, missing, error } = await loadRoundRefs(supabase, tourIds, input.role);
+  // The tournament tables aren't there (a database without the migrations): the calendar is today's, with no section.
+  const tournamentsEnabled = !missing;
+  const roundRefsFailed = failed;
+  if (failed) chLogServer('calendar', 'roundRefs', error, 'calendar');
+  for (let i = 0; i < events.length; i++) {
+    const e = events[i]!;
+    if (e.type !== 'tournament') continue;
+    const ref = refs.get(e.id);
+    if (ref) events[i] = { ...e, round: ref };
+    else if (failed) events[i] = { ...e, roundRefFailed: true };
   }
 
   return {

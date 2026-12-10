@@ -51,8 +51,6 @@ vi.mock('@/lib/supabase/admin', () => ({
   },
 }));
 vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn() }));
-const flags = vi.hoisted(() => ({ on: new Set<string>() }));
-vi.mock('@/lib/flags', () => ({ isFlagEnabled: (name: string) => flags.on.has(name) }));
 vi.mock('@/lib/coachhelm/v3/read/flag', () => ({ isReadEnabled: () => true }));
 const field = vi.hoisted(() => ({ rounds: vi.fn() }));
 vi.mock('@/lib/coachhelm/v3/field-day/loader', () => ({ loadTeamFieldRounds: field.rounds }));
@@ -79,6 +77,7 @@ import { loadPlayerStanding, readStandingRows } from '../coachhelm-standing';
 import { loadCoachPlayerFile, loadFileRoster, loadFileField, loadFileIntent, loadFilePlan, loadPlayerYourWeek } from '../coachhelm-file';
 import type { ChCoachPlayerScope } from '../coachhelm-player';
 import { sgPolicy } from '../stats-sg-mix';
+import { V3_ENGINE_FILTER } from '@/lib/coachhelm/v3/insight-visibility';
 
 // These tests pin figures and reads written for every stored strokes gained figure, so they run under `include`. The shipped policy
 // (`exclude`, SC-07) and what it changes are pinned in src/clubhouse/data/__tests__/sg-mix.test.ts.
@@ -95,7 +94,6 @@ const FIELD_OF_FIVE = [round('p1', 2), round('mate-1', TEAMMATE_SCORE), round('m
 beforeEach(() => {
   db.tables = {};
   db.calls = [];
-  flags.on = new Set(['coachhelm_team_pattern_v1']);
   field.rounds.mockReset();
   goals.active.mockReset().mockResolvedValue([]);
   goals.done.mockReset().mockResolvedValue([]);
@@ -178,9 +176,8 @@ describe('loadFilePlan (W-LNS-1, W-LNS-5)', () => {
 describe('loadFileField (W-LNS-10)', () => {
   const at = { teamId: 'team-1', playerId: 'p1', lastRound: '2026-10-05' };
 
-  it('the team-pattern flag off never calls the loader', async () => {
-    flags.on = new Set();
-    await expect(loadFileField(at, { role: 'coach', first: 'Eli' }, 'UTC')).resolves.toBeNull();
+  it('no last round never calls the loader', async () => {
+    await expect(loadFileField({ ...at, lastRound: null }, { role: 'coach', first: 'Eli' }, 'UTC')).resolves.toBeNull();
     expect(field.rounds).not.toHaveBeenCalled();
   });
 
@@ -224,6 +221,17 @@ describe('the coach file and its lens (W-LNS-4, S-FILE 31)', () => {
     expect(lens?.dismissed).toEqual([]);
     expect(JSON.stringify(lens)).not.toContain(SECRET_NOTE);
     expect(JSON.stringify(lens)).not.toContain(SECRET_DISMISSED);
+  });
+
+  it('the Undo list reads v3 rows only: a v2 row the retired writer swept to dismissed is not a coach dismissal', async () => {
+    seedCoachOnly();
+    const load = await loadCoachPlayerFile({ scope });
+    if (load.status !== 'ready') throw new Error(`expected ready, got ${load.status}`);
+    const dismissedRead = db.calls.find((c) => c.table === 'golf_coach_insights' && c.filters.some(([op, col, v]) => op === 'eq' && col === 'status' && v === 'dismissed'));
+    expect(dismissedRead).toBeDefined();
+    expect(dismissedRead?.filters).toContainEqual(['eq', 'player_id', 'p1']);
+    expect(dismissedRead?.filters).toContainEqual(['or', V3_ENGINE_FILTER, null]);
+    expect(V3_ENGINE_FILTER).toBe('engine_version.eq.v3,signature.like.v3:%');
   });
 
   it('the lens field card is the player view: no dots, whatever the coach card has', async () => {

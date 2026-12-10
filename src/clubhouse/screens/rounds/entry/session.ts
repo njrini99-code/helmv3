@@ -80,11 +80,11 @@ export interface ChRoundSession {
   discardRecovery: () => void;
   closeRecovery: () => void;
 
-  /** CoachHelm Slice 8a: the player's open putt-miss asks (CH-11960); absent with `coachhelm_data_gap_prompt_v1` off. */
+  /** CoachHelm Slice 8a: the player's open putt-miss asks (CH-11960); absent for a player the HELM_COACHHELM_TEAMS canary leaves out. */
   dataGapAsks?: readonly DataGapAsk[];
-  /** CoachHelm Slice 8b (`coachhelm_data_prompts_v2`): the recovery tap (CH-11961). */
+  /** CoachHelm Slice 8b: the recovery tap (CH-11961). */
   recoveryPrompt?: boolean;
-  /** CoachHelm Slice 8b: the course nudge (CH-11962); null with the flag off or a round that has a course. */
+  /** CoachHelm Slice 8b: the course nudge (CH-11962); null with the prompts off for this player or a round that has a course. */
   courseNudge?: ChCourseNudgeView | null;
 }
 

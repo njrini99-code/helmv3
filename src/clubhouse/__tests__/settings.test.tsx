@@ -3092,12 +3092,12 @@ describe('Settings · P-10 Hold during class (CH-8030, CH-8216)', () => {
     const { setSlot } = usePhoneChromeState();
     return <div ref={setSlot} data-testid="phone-top-held" />;
   }
-  const show = (data: ChSettingsData, aware = true, opened = false) =>
+  const show = (data: ChSettingsData, opened = false) =>
     render(
       <LazyMotion features={domAnimation}>
         <ToastProvider>
           <PhoneChromeProvider>
-            <ClubhouseMarker role={data.role} classAwareness={aware}>
+            <ClubhouseMarker role={data.role}>
               <div className="ch-root" data-ui="clubhouse">
                 <SlotHost />
                 <SettingsView data={data} writes={makeWrites()} device={makeDevice()} initialSection="notifications" opened={opened} onDeleted={vi.fn()} />
@@ -3123,11 +3123,8 @@ describe('Settings · P-10 Hold during class (CH-8030, CH-8216)', () => {
     expect(code('CH-8216')!.textContent).toContain('Non-urgent pushes wait until class ends, then arrive as one. Urgent ones still come through.');
   });
 
-  it('is not drawn for a coach, with the flag off, or while the class day is not there', () => {
+  it('is not drawn for a coach, or while the class day is not there', () => {
     show(coachData());
-    expect(code('CH-8216')).toBeNull();
-    cleanup();
-    show(player(), false);
     expect(code('CH-8216')).toBeNull();
     cleanup();
     heldClass.day = null;
@@ -3173,7 +3170,7 @@ describe('Settings · P-10 Hold during class (CH-8030, CH-8216)', () => {
     const real = window.matchMedia;
     window.matchMedia = ((q: string) => ({ matches: q === '(max-width: 820px), (max-height: 500px) and (pointer: coarse)', media: q, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, onchange: null, dispatchEvent: () => false })) as never;
     window.history.replaceState(null, '', '/golf/dashboard/settings');
-    show(player(), true, true);
+    show(player(), true);
     const group = code('CH-8216');
     expect(group).not.toBeNull();
     expect(within(group as HTMLElement).getByRole('switch', { name: 'Hold during class' })).toBeTruthy();

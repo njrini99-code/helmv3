@@ -634,7 +634,7 @@ export function Plan({ d, voice, failed, proposed, removed = false }: { d: ChRea
   );
 }
 
-/** Is this read right: the correction chips, flush on the page, only when the loader put them on the read (`coachhelm_corrections_v1`). */
+/** Is this read right: the correction chips, flush on the page, only when the loader put them on the read. */
 export function Corrections({ d }: { d: ChReadDetail }) {
   const cx = d.insight.engine?.corrections;
   const [held, setHeld] = useState<number | null>(cx?.laterRounds ?? null);

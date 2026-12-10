@@ -1,11 +1,8 @@
 /**
- * CoachHelm Slice 0 delivery wiring (flag `coachhelm_reads_v1_copy`). Off
- * (the registry value everywhere): the feeds and the exposure rows are what
- * they were. On: the player feed, the coach feed, the roster sweep, the Hub
- * pick, the round takeaway and the coach chat tool fold overlapping reads;
- * all but the chat tool then hold each player to 3 open reads + 1 strength
- * (`includeMore` keeps the rest); exposure rows carry the rank factors.
- * Synthetic fixtures only.
+ * CoachHelm Slice 0 delivery wiring: the player feed, the coach feed, the
+ * roster sweep, the Hub pick, the round takeaway and the coach chat tool fold
+ * overlapping reads; all but the chat tool then hold each player to 3 open
+ * reads + 1 strength (`includeMore` keeps the rest). Synthetic fixtures only.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -31,16 +28,6 @@ vi.mock('@/lib/coachhelm/v3/effectiveness/event-ledger', async (importOriginal) 
   return { ...actual, recordInsightExposure: vi.fn(async () => undefined) };
 });
 
-const flagOn = { value: false };
-vi.mock('@/lib/flags/is-enabled', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/flags/is-enabled')>();
-  return {
-    ...actual,
-    isFlagEnabled: (id: string, ctx?: Parameters<typeof actual.isFlagEnabled>[1]) =>
-      id === 'coachhelm_reads_v1_copy' ? flagOn.value : actual.isFlagEnabled(id, ctx),
-  };
-});
-
 import {
   getInsightsForCoachWithMeta,
   getInsightsForPlayer,
@@ -48,7 +35,6 @@ import {
   getTopInsightForPlayer,
   getTopInsightsForPlayers,
 } from '@/app/golf/actions/insight-delivery';
-import { evaluateFlag } from '@/lib/flags/is-enabled';
 import { recordInsightExposure } from '@/lib/coachhelm/v3/effectiveness/event-ledger';
 import { getPlayerInsights } from '@/lib/coachhelm/v3/chat/read-tools';
 import type { CoachChatContext } from '@/lib/coachhelm/v3/chat/context';
@@ -177,30 +163,19 @@ function lastExposure(): ExposureArg[] {
 /** The tables a client was asked for. */
 const tablesRead = (client: SupabaseClient): string[] => vi.mocked(client.from).mock.calls.map(([t]) => String(t));
 
-describe('coachhelm_reads_v1_copy', () => {
-  it('is registered, on in production and preview (owner, 2026-10-31), off in development', () => {
-    for (const environment of ['production', 'preview', 'development'] as const) {
-      expect(evaluateFlag('coachhelm_reads_v1_copy', { environment, skipTelemetry: true })).toEqual({
-        value: environment !== 'development',
-        reason: 'environment_rollout',
-      });
-    }
-  });
-});
-
 const STRENGTHS = new Set(['s1', 's2']);
 const NOTES = new Set(['bal']);
 
 /**
- * What delivery should keep, from the flag-off order: the lower-ranked of the
- * driver and penalties reads (both findings) folds into the higher one, then
- * the first 3 findings and the first strength, in that order; a note is never
- * one of them.
+ * What the capped feed should keep, from the uncapped (`includeMore`) order,
+ * where the lower-ranked of the driver and penalties reads (both findings)
+ * has already folded into the higher one: the first 3 findings and the first
+ * strength, in that order; a note is never one of them.
  */
-function expectedKept(offOrder: string[], cap = true): { kept: string[]; leader: string; folded: string } {
-  const leader = offOrder.indexOf('tee') < offOrder.indexOf('pen') ? 'tee' : 'pen';
+function expectedKept(uncapped: string[], cap = true): { kept: string[]; leader: string; folded: string } {
+  const leader = uncapped.includes('tee') ? 'tee' : 'pen';
   const folded = leader === 'tee' ? 'pen' : 'tee';
-  const unfolded = offOrder.filter((id) => id !== folded);
+  const unfolded = uncapped.filter((id) => id !== folded);
   if (!cap) return { kept: unfolded, leader, folded };
   let findings = 0;
   let strengths = 0;
@@ -217,10 +192,12 @@ const FOLDED_TITLE: Record<string, string> = {
   pen: 'Penalty strokes: 0.8 per round',
 };
 
-async function offOrder(rows: unknown[] = ROWS): Promise<string[]> {
-  flagOn.value = false;
-  const out = await getInsightsForPlayer('p1', { limit: 20 }, makeClient(rows));
-  return ids(out);
+/** The player feed with `includeMore`: folded, uncapped. Exactly one of the driver and penalties reads is in it. */
+async function uncappedOrder(rows: unknown[] = ROWS): Promise<string[]> {
+  const out = ids(await getInsightsForPlayer('p1', { limit: 20, includeMore: true }, makeClient(rows)));
+  expect(out.filter((id) => id === 'tee' || id === 'pen')).toHaveLength(1);
+  expect(out).toHaveLength(ROWS.length - 1);
+  return out;
 }
 
 beforeEach(() => {
@@ -228,36 +205,9 @@ beforeEach(() => {
   vi.mocked(recordInsightExposure).mockClear();
 });
 
-describe('delivery with the flag off: unchanged', () => {
-  beforeEach(() => {
-    flagOn.value = false;
-  });
-
-  it('the player feed keeps every read, unfolded and uncapped', async () => {
-    const out = await getInsightsForPlayer('p1', { limit: 20 }, makeClient(ROWS));
-    expect([...ids(out)].sort()).toEqual(['bal', 'f2', 'f3', 'f4', 'pen', 's1', 's2', 'tee']);
-    expect(out.every((i) => i.also === undefined && i.content === `Content ${i.id}.`)).toBe(true);
-  });
-
-  it('exposure rows carry a score and no rank factors, and no focus area is read', async () => {
-    const client = makeClient(ROWS);
-    const out = await getInsightsForPlayer('p1', { limit: 20 }, client);
-    const rows = lastExposure();
-    expect(rows.map((r) => r.insight_id)).toEqual(ids(out));
-    expect(rows.every((r) => typeof r.rank_score === 'number' && !('rank_factors' in r))).toBe(true);
-    expect(tablesRead(client)).not.toContain('golf_player_focus_areas');
-  });
-
-  it('the Hub pick still runs its urgent-only query', async () => {
-    await getTopInsightForPlayer('p1', makeClient(ROWS));
-    expect(insightCalls).toContainEqual(['eq', 'priority', 'urgent']);
-  });
-});
-
-describe('delivery with the flag on', () => {
+describe('delivery', () => {
   it('the player feed folds driver and penalties into one read and holds 3 open + 1 strength', async () => {
-    const { kept, leader, folded } = expectedKept(await offOrder());
-    flagOn.value = true;
+    const { kept, leader, folded } = expectedKept(await uncappedOrder());
     const out = await getInsightsForPlayer('p1', { limit: 20 }, makeClient(ROWS));
     expect(ids(out)).toEqual(kept);
     expect(kept).toHaveLength(4);
@@ -267,8 +217,7 @@ describe('delivery with the flag on', () => {
   });
 
   it('includeMore keeps the reads past 3 + 1 (folded all the same)', async () => {
-    const { kept } = expectedKept(await offOrder(), false);
-    flagOn.value = true;
+    const { kept } = expectedKept(await uncappedOrder(), false);
     const out = await getInsightsForPlayer('p1', { limit: 20, includeMore: true }, makeClient(ROWS));
     expect(ids(out)).toEqual(kept);
     expect(kept).toHaveLength(7);
@@ -276,20 +225,18 @@ describe('delivery with the flag on', () => {
   });
 
   it('records exposure for exactly the reads kept, each with its score', async () => {
-    const { kept } = expectedKept(await offOrder());
-    flagOn.value = true;
+    const { kept } = expectedKept(await uncappedOrder());
     vi.mocked(recordInsightExposure).mockClear();
     await getInsightsForPlayer('p1', { limit: 20 }, makeClient(ROWS));
     const rows = lastExposure();
     expect(rows.map((r) => r.insight_id)).toEqual(kept);
-    // `rank_factors` is Slice 1's (flag coachhelm_support_v1, off here): this
-    // flag never writes it.
+    // `rank_factors` is Slice 1's: written only for a row the support pass
+    // stamped with a ladder, and these rows carry none.
     expect(rows.every((r) => typeof r.rank_score === 'number' && !('rank_factors' in r))).toBe(true);
   });
 
   it('a read the player dismissed never takes one of the 3 + 1', async () => {
-    const { kept } = expectedKept((await offOrder()).filter((id) => id !== 'f2'));
-    flagOn.value = true;
+    const { kept } = expectedKept((await uncappedOrder()).filter((id) => id !== 'f2'));
     const feedback = [{ insight_id: 'f2', rating: 'dismissed', created_at: '2026-10-02T00:00:00.000Z' }];
     const out = await getInsightsForPlayer('p1', { limit: 20 }, makeClient(ROWS, { feedback }));
     expect(ids(out)).toEqual(kept);
@@ -298,8 +245,7 @@ describe('delivery with the flag on', () => {
   });
 
   it('a read a live focus area came from stays its own card', async () => {
-    const { folded } = expectedKept(await offOrder());
-    flagOn.value = true;
+    const { folded } = expectedKept(await uncappedOrder());
     const client = makeClient(ROWS, { focus: [{ from_insight_id: folded }] });
     const out = await getInsightsForPlayer('p1', { limit: 20, includeMore: true }, client);
     expect(ids(out)).toEqual(expect.arrayContaining(['tee', 'pen']));
@@ -308,15 +254,13 @@ describe('delivery with the flag on', () => {
   });
 
   it('the coach feed keeps the same 3 + 1 and counts what it keeps', async () => {
-    const { kept } = expectedKept(await offOrder());
-    flagOn.value = true;
+    const { kept } = expectedKept(await uncappedOrder());
     const res = await getInsightsForCoachWithMeta('coach-1', { player_id: 'p1' }, makeClient(ROWS));
     expect(res.ok && ids(res.data)).toEqual(kept);
     expect(res.ok && res.total).toBe(4);
   });
 
   it('the coach team sweep caps each player on their own', async () => {
-    flagOn.value = true;
     const other = ROWS.map((r) => ({ ...r, id: `q-${r.id}`, player_id: 'p2' }));
     const res = await getInsightsForCoachWithMeta('coach-1', { limit: 100 }, makeClient([...ROWS, ...other]));
     expect(res.ok && res.data.filter((i) => i.player_id === 'p1').length).toBe(4);
@@ -324,8 +268,7 @@ describe('delivery with the flag on', () => {
   });
 
   it('the roster sweep and the Hub pick lead with the feed head, folded', async () => {
-    const { kept, folded } = expectedKept(await offOrder());
-    flagOn.value = true;
+    const { kept, folded } = expectedKept(await uncappedOrder());
     const roster = await getTopInsightsForPlayers(['p1'], { limit: 5 }, makeClient(ROWS));
     expect(ids(roster.get('p1') ?? [])).toEqual(kept);
     const top = await getTopInsightForPlayer('p1', makeClient(ROWS));
@@ -335,9 +278,8 @@ describe('delivery with the flag on', () => {
 
   it('the Hub pick with an urgent read: no urgent-only query, and the feed head, folded', async () => {
     const urgentRows = ROWS.map((r) => (r.id === 'pen' ? { ...r, priority: 'urgent' } : r));
-    const { kept, leader, folded } = expectedKept(await offOrder(urgentRows));
+    const { kept, leader, folded } = expectedKept(await uncappedOrder(urgentRows));
     expect(leader).toBe('pen');
-    flagOn.value = true;
     insightCalls = [];
     const top = await getTopInsightForPlayer('p1', makeClient(urgentRows));
     expect(insightCalls).not.toContainEqual(['eq', 'priority', 'urgent']);
@@ -346,8 +288,7 @@ describe('delivery with the flag on', () => {
   });
 
   it('the round-review takeaway leads with the feed head, folded', async () => {
-    const { kept, folded } = expectedKept(await offOrder());
-    flagOn.value = true;
+    const { kept, folded } = expectedKept(await uncappedOrder());
     const client = makeClient(ROWS, { round: { round_date: '2026-10-01' } });
     const takeaway = await getRoundTakeawayInsight('p1', 'round-1', client);
     expect(takeaway?.id).toBe(kept[0]);
@@ -355,8 +296,7 @@ describe('delivery with the flag on', () => {
   });
 
   it('the coach chat tool folds but lists every read (no 3 + 1 cap)', async () => {
-    const { kept, leader, folded } = expectedKept(await offOrder(), false);
-    flagOn.value = true;
+    const { kept, leader, folded } = expectedKept(await uncappedOrder(), false);
     const ctx: CoachChatContext = {
       coach_id: 'coach-1',
       user_id: 'user-1',
@@ -372,39 +312,24 @@ describe('delivery with the flag on', () => {
   });
 });
 
-describe('HELM_COACHHELM_TEAMS canary: the delivery plan is decided per player', () => {
+describe('HELM_COACHHELM_TEAMS canary: delivery is not narrowed by it', () => {
   const other = ROWS.map((r) => ({ ...r, id: `q-${r.id}`, player_id: 'p2' }));
   const members = [{ player_id: 'p1', team_id: 't1' }];
 
   beforeEach(() => {
-    flagOn.value = true;
     process.env.HELM_COACHHELM_TEAMS = 't1';
   });
   afterEach(() => {
     delete process.env.HELM_COACHHELM_TEAMS;
   });
 
-  it('the coach team sweep folds and caps the listed team’s player and leaves the other as it was', async () => {
-    const res = await getInsightsForCoachWithMeta('coach-1', { limit: 100 }, makeClient([...ROWS, ...other], { members }));
+  it('the coach team sweep folds and caps a listed and an unlisted team’s player alike', async () => {
+    const client = makeClient([...ROWS, ...other], { members });
+    const res = await getInsightsForCoachWithMeta('coach-1', { limit: 100 }, client);
     expect(res.ok && res.data.filter((i) => i.player_id === 'p1').length).toBe(4);
-    expect(res.ok && res.data.filter((i) => i.player_id === 'p2').length).toBe(ROWS.length);
-    expect(res.ok && res.data.filter((i) => i.player_id === 'p2').every((i) => i.also === undefined)).toBe(true);
-  });
-
-  it('the roster sweep does the same, player by player', async () => {
-    const { kept } = expectedKept(await offOrder());
-    flagOn.value = true;
-    const roster = await getTopInsightsForPlayers(['p1', 'p2'], { limit: 20 }, makeClient([...ROWS, ...other], { members }));
-    expect(ids(roster.get('p1') ?? [])).toEqual(kept);
-    expect(roster.get('p2')?.length).toBe(ROWS.length);
-  });
-
-  it('a failed team read: every player as it was (fail closed)', async () => {
-    const res = await getInsightsForCoachWithMeta(
-      'coach-1',
-      { limit: 100 },
-      makeClient([...ROWS, ...other], { members, membersError: true }),
-    );
-    expect(res.ok && res.data.length).toBe(ROWS.length * 2);
+    expect(res.ok && res.data.filter((i) => i.player_id === 'p2').length).toBe(4);
+    // golf_team_members is read once, by the corrections weights (each player's primary coach; corrections are always on
+    // since the flags went, 2026-12-10), never by the canary: the unlisted team's player keeps all 4 reads above.
+    expect((client.from as ReturnType<typeof vi.fn>).mock.calls.filter(([t]) => t === 'golf_team_members').length).toBeLessThanOrEqual(1);
   });
 });

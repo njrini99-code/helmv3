@@ -3,7 +3,7 @@ import { LADDER_RUNG_WORD } from '@/lib/coachhelm/v3/monday-brief/words';
 import { pluralWord } from '../lib/plural';
 
 /**
- * The coach Monday brief as the Clubhouse view draws it (P013 `?view=monday-brief`, flag `coachhelm_monday_brief_v1`; CoachHelm
+ * The coach Monday brief as the Clubhouse view draws it (P013 `?view=monday-brief`; CoachHelm
  * task chs-28, supercharge 04 §4 and Layout 1). Pure: the engine's brief in, the view's words out. Words and raw strokes, never a
  * percent or a priority word.
  */

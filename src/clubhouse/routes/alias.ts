@@ -2,7 +2,7 @@ import 'server-only';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getGolfDashboardRole } from '@/lib/auth/get-golf-dashboard-role';
-import { isClubhouseFor, isTournamentsFor } from '../gate';
+import { isClubhouseFor } from '../gate';
 import { isRebuilt } from '../shell/nav';
 
 /**
@@ -53,7 +53,5 @@ export async function redirectToClubhouse(target: Partial<Record<'coach' | 'play
   if (!to) return;
   const href = typeof to === 'function' ? to(await incomingSearch()) : to;
   const path = href ? (href.split('?')[0] ?? href) : '';
-  // Tournaments is a flagged page (golf_tournaments_v1): it is rebuilt only where the flag is on (L-004's player moves).
-  const features = path.startsWith('/golf/dashboard/tournaments') ? { tournaments: await isTournamentsFor(role) } : undefined;
-  if (href && isRebuilt(path, role, features)) redirect(href);
+  if (href && isRebuilt(path, role)) redirect(href);
 }

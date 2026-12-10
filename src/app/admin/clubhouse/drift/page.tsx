@@ -290,10 +290,6 @@ function PipePanel({ runtime, open }: { runtime: RuntimeDrift; open: boolean }) 
       </summary>
       <div className="space-y-2 px-3 pb-3">
         <NoSignal code={BR.drift.noSignal} what="Ingest per minute and lag, rejected envelopes and why, the last envelope per page, R-08 and R-09" />
-        <p className="text-caption text-text-secondary">
-          The kill switch is the <span className="font-fw-mono">clubhouse_signals</span> flag (Releases, Shift+K); POST /api/ch/signal answers 204 while
-          it is off.
-        </p>
       </div>
     </details>
   );

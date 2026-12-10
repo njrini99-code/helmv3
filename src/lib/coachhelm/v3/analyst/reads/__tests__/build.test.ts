@@ -5,7 +5,6 @@ import { sgOver } from '@/clubhouse/data/stats-weight';
 import { countedRounds } from '../../rounds';
 import { buildTeamReads } from '../build';
 import { contentHash, stableJson } from '../hash';
-import { changedRows, rowFor } from '../store';
 import { readsTeam } from './team';
 
 vi.mock('server-only', () => ({}));
@@ -73,31 +72,12 @@ describe('the saved payload against the Stats screens (parity)', () => {
   });
 });
 
-describe('saving only what changed', () => {
+describe('the content hash', () => {
   it('the hash ignores the day it was built for and nothing else', () => {
     const p = payloads[0]!;
     expect(contentHash({ ...p, as_of: '2030-01-01' })).toBe(contentHash(p));
     expect(contentHash({ ...p, figures: { ...p.figures, lost_per_round: '9.9' } })).not.toBe(contentHash(p));
     expect(stableJson({ b: 1, a: [2, { d: 3, c: 4 }] })).toBe('{"a":[2,{"c":4,"d":3}],"b":1}');
-  });
-
-  it('writes a row only for players whose content changed', () => {
-    const latest = new Map(payloads.map((p) => [p.player_id, { content_hash: contentHash(p) }]));
-    expect(changedRows(payloads, latest, 'nightly', null)).toEqual([]);
-    const moved = new Map(latest);
-    moved.set(payloads[2]!.player_id, { content_hash: 'older' });
-    const out = changedRows(payloads, moved, 'round', 'round-1');
-    expect(out.map((r) => r.player_id)).toEqual([payloads[2]!.player_id]);
-    expect(out[0]).toMatchObject({ trigger: 'round', round_id: 'round-1', analyst_version: 'reads-1', team_id: payloads[2]!.team_id });
-    // A player with no saved read is written.
-    expect(changedRows(payloads, new Map(), 'manual', null)).toHaveLength(payloads.length);
-  });
-
-  it('the row carries the read\'s through date, rounds, signature and certainty', () => {
-    const p = payloads[0]!;
-    const r = rowFor(p, 'nightly', null);
-    expect(r).toMatchObject({ through_date: p.through_date, n_rounds: p.n_rounds, certainty: p.priority!.certainty });
-    expect(r.signature).toMatch(/^strokes_gained_/);
   });
 
   it('is deterministic: the same rows give the same payloads', () => {

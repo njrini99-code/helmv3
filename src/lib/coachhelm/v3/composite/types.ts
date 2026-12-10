@@ -94,10 +94,10 @@ export interface CompositeContext {
   hole_scores: HoleScore[];
   short_game_shots: ShortGameShot[];
   /**
-   * Slice 5b: `coachhelm_insight_angles_v1` is on, so the counted families
-   * exist and the composites that estimated them (C6 lag → 3-putt, C8 short
-   * approach + scrambling) read the counted rows instead. Absent or false:
-   * every rule behaves exactly as before.
+   * Slice 5b: the counted families exist, so the composites that estimated
+   * them (C6 lag → 3-putt, C8 short approach + scrambling) read the counted
+   * rows instead. `synthesis.ts` always sets it; absent or false (direct rule
+   * calls in tests) every rule is the pre-slice estimate.
    */
   counted_families?: boolean;
 }

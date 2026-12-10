@@ -1,6 +1,5 @@
 /**
- * The per-run support pass, server half (Slice 1, flag `coachhelm_support_v1`,
- * off). Runs after the Tier-1 generators and the composite synthesis have
+ * The per-run support pass, server half (Slice 1). Runs after the Tier-1 generators and the composite synthesis have
  * written a player's rows for this run:
  *
  *   1. read the v3 rows this run wrote: exactly the ids `upsertInsightV3`
@@ -13,12 +12,10 @@
  *      `updated_at`, so a concurrent newer write wins and this pass skips it);
  *   4. write one `golf_coachhelm_run_log` row (missing table = not available).
  *
- * With the flag off this module is never entered: nothing is read, nothing is
- * written. With it on, the only row change is additive evidence keys
- * (`support`, `ladder`, `what_ladder`, `ladder_reasons`, `strokes_shrunk`,
- * `shrink`, `stability`); `confidence`, `title`, `content`, `priority` and the
- * lifecycle are untouched, so "Solid / Early / Thin" read exactly as before
- * until a renderer reads `ladder` (a later PR).
+ * The only row change is additive evidence keys (`support`, `ladder`,
+ * `what_ladder`, `ladder_reasons`, `strokes_shrunk`, `shrink`, `stability`);
+ * `confidence`, `title`, `content`, `priority` and the lifecycle are
+ * untouched.
  *
  * Failure-isolated: every error is logged and swallowed; the engine run that
  * called it is never failed by it.
@@ -31,11 +28,7 @@ import { describeError, toDbErrorMetadata } from '@/lib/utils/describe-error';
 import { isCountableRound } from '@/lib/golf/round-countable';
 import type { Database, Json } from '@/lib/types/database';
 import { evaluatePlayerRun, SUPPORT_VERSION, type RunSummary, type SupportRow } from './evaluate';
-import { isSupportPassEnabled } from './flag';
-import { teamPoolEnabled } from '@/lib/coachhelm/v3/team-pool/flag';
 import { buildRunLogRow, writeRunLog, type RunLogWriteResult, type RunTrigger } from './run-log';
-
-export { isSupportPassEnabled, SUPPORT_FLAG } from './flag';
 
 export interface SupportPassResult {
   summary: RunSummary;
@@ -54,9 +47,8 @@ export interface SupportPassOptions {
   /** Writes `upsertInsight` refused this run (`collector.refused()`): in BH's m at p = 1. */
   refused?: number;
   trigger?: RunTrigger;
-  /** Test seams. */
+  /** Test seam. */
   supabase?: SupabaseClient<Database>;
-  enabled?: boolean;
 }
 
 /** Rounds scanned for the newest countable one; a run of more than this many
@@ -117,8 +109,6 @@ async function loadRunRows(
 }
 
 export async function runSupportPass(opts: SupportPassOptions): Promise<SupportPassResult | null> {
-  const enabled = opts.enabled ?? isSupportPassEnabled();
-  if (!enabled) return null;
   const { playerId, insightIds } = opts;
   try {
     const supabase = opts.supabase ?? createAdminClient();
@@ -136,13 +126,12 @@ export async function runSupportPass(opts: SupportPassOptions): Promise<SupportP
     // carry it (`support.run_id`) next to `support.run_at` (finding 9).
     const runAt = new Date().toISOString();
     const runId = randomUUID();
-    // Slice 7a: test and shrink against a row's team pool line when the flag is on.
+    // Slice 7a: a row carrying a team pool line is tested and shrunk against it.
     const evaluation = evaluatePlayerRun(list, {
       gated: opts.gated,
       refused: opts.refused,
       runAt,
       runId,
-      teamPool: teamPoolEnabled(),
     });
 
     let rowsUpdated = 0;
