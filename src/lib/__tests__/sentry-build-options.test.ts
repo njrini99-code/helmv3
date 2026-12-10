@@ -47,16 +47,14 @@ describe('buildSentryBuildOptions — a single merged options object', () => {
     const opts = asFn(baseParams);
     expect(opts.widenClientFileUpload).toBe(true);
     expect(opts.tunnelRoute).toBe('/monitoring');
-    expect(opts.disableLogger).toBe(true);
+    expect((opts.webpack as { treeshake?: unknown } | undefined)?.treeshake).toEqual({ removeDebugLogging: true });
     expect(opts.reactComponentAnnotation).toEqual({ enabled: true });
   });
 
-  it('annotates React components under Turbopack too (the SDK reads a separate key there)', () => {
-    // `reactComponentAnnotation` only reaches the webpack path; a Turbopack
-    // build (`npm run build`) reads `_experimental.turbopackReactComponentAnnotation`
-    // (@sentry/nextjs config/turbopack/constructTurbopackConfig.js).
+  it('annotates React components with the one top-level option both bundlers read (Sentry 11)', () => {
     const opts = asFn(baseParams);
-    expect(opts._experimental).toEqual({ turbopackReactComponentAnnotation: { enabled: true } });
+    expect(opts.reactComponentAnnotation).toEqual({ enabled: true });
+    expect(opts._experimental).toBeUndefined();
   });
 
   it('sets automaticVercelMonitors to false — cron-monitors.ts is the single Cron Monitor authority', () => {
@@ -70,7 +68,7 @@ describe('buildSentryBuildOptions — a single merged options object', () => {
     // (#4-#6) exist to eliminate, not recreate. See this module's own header
     // comment and docs/observability/SENTRY_CRON_MONITORS.md §2.
     const opts = asFn(baseParams);
-    expect(opts.automaticVercelMonitors).toBe(false);
+    expect((opts.webpack as { automaticVercelMonitors?: unknown } | undefined)?.automaticVercelMonitors).toBe(false);
   });
 
   it('does NOT set hideSourceMaps — not a real 10.71.0 option', () => {

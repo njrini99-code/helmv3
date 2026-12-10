@@ -257,20 +257,25 @@ describe('Sentry.init — metrics enabled, second-line PII defence wired', () =>
     mocks.init.mockClear();
   });
 
-  it('enables metrics and wires beforeSendMetric on the Node runtime', async () => {
+  // Sentry 11 removed enableMetrics/enableLogs: metrics and logs are always on, so the init carries neither.
+  it('wires beforeSendMetric, keeps the v10 trace model and data baseline on the Node runtime', async () => {
     vi.stubEnv('NEXT_RUNTIME', 'nodejs');
     await register();
     const opts = mocks.init.mock.calls[0]![0];
-    expect(opts.enableMetrics).toBe(true);
+    expect(opts.enableMetrics).toBeUndefined();
+    expect(opts.traceLifecycle).toBe('static');
+    expect(opts.dataCollection).toMatchObject({ userInfo: false, cookies: false, httpBodies: [] });
     expect(opts.beforeSendMetric).toBe(enforceMetricAttributeAllowlist);
     vi.unstubAllEnvs();
   });
 
-  it('enables metrics and wires beforeSendMetric on the Edge runtime too', async () => {
+  it('wires beforeSendMetric, keeps the v10 trace model and data baseline on the Edge runtime too', async () => {
     vi.stubEnv('NEXT_RUNTIME', 'edge');
     await register();
     const opts = mocks.init.mock.calls[0]![0];
-    expect(opts.enableMetrics).toBe(true);
+    expect(opts.enableMetrics).toBeUndefined();
+    expect(opts.traceLifecycle).toBe('static');
+    expect(opts.dataCollection).toMatchObject({ userInfo: false, cookies: false, httpBodies: [] });
     expect(opts.beforeSendMetric).toBe(enforceMetricAttributeAllowlist);
     vi.unstubAllEnvs();
   });

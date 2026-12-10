@@ -402,25 +402,25 @@ export async function register() {
         // Capture console.error/.warn AS issues too (high-signal, errors only).
         Sentry.captureConsoleIntegration({ levels: ['error'] }),
       ],
-
-      // Enable Sentry SDK structured logs (separate from error events).
-      enableLogs: true,
-
-      // Sentry Metrics (Sentry.metrics.count/gauge/distribution — Phase C's
-      // helm.workflow.*/helm.ai.*/helm.job.* catalogue, metrics.ts). Set
-      // explicitly rather than relying on the installed SDK's own default:
-      // read live from node_modules/@sentry/core/build/cjs/metrics/internal.js
-      // (`metricsEnabled = enableMetrics ?? _experiments?.enableMetrics ??
-      // true`) and confirmed by an actual captured envelope, metrics already
-      // send with this option absent — contradicting
-      // docs/observability/SENTRY_SDK_API_VERIFICATION.md's claim that they
-      // "would currently be dropped" unset. Kept explicit anyway so the
-      // intent survives a future SDK default change, same reasoning as
-      // `sourcemaps.deleteSourcemapsAfterUpload` in sentry-build-options.mjs.
-      enableMetrics: true,
+      // Sentry 11: logs and metrics are always on (enableLogs/enableMetrics were removed).
 
       // Page loads stay sampled; db.* spans are kept at 1.0 — see makeTracesSampler.
       tracesSampler: makeTracesSampler(isDev),
+      dataCollection: {
+        // Sentry 11 collects more by default than v10 did (v10 ran with sendDefaultPii off). Pinned to the v10
+        // baseline: no auto-filled user, cookies, HTTP bodies, DB query values or AI/MCP content.
+        // Explicit Sentry.setUser calls still apply.
+        userInfo: false,
+        cookies: false,
+        httpBodies: [],
+        databaseQueryData: false,
+        genAI: { inputs: false, outputs: false },
+        mcp: { inputs: false, outputs: false },
+        graphQL: { document: true, variables: false },
+      },
+      // Keep the v10 transaction model: the Clubhouse INP/LCP monitors and the custom dashboards query transaction
+      // names and ops that span streaming renames. Move to 'stream' together with those queries.
+      traceLifecycle: 'static',
       profileSessionSampleRate: isDev ? 0 : 0.3,
       profileLifecycle: 'trace',
 
@@ -465,12 +465,22 @@ export async function register() {
         Sentry.consoleLoggingIntegration({ levels: ['log', 'warn', 'error'] }),
         Sentry.captureConsoleIntegration({ levels: ['error'] }),
       ],
-      enableLogs: true,
-      // Same rationale as the Node block above — kept identical on both
-      // runtimes since a metric call could in principle originate from
-      // Edge/proxy code.
-      enableMetrics: true,
       tracesSampler: makeTracesSampler(isDev),
+      dataCollection: {
+        // Sentry 11 collects more by default than v10 did (v10 ran with sendDefaultPii off). Pinned to the v10
+        // baseline: no auto-filled user, cookies, HTTP bodies, DB query values or AI/MCP content.
+        // Explicit Sentry.setUser calls still apply.
+        userInfo: false,
+        cookies: false,
+        httpBodies: [],
+        databaseQueryData: false,
+        genAI: { inputs: false, outputs: false },
+        mcp: { inputs: false, outputs: false },
+        graphQL: { document: true, variables: false },
+      },
+      // Keep the v10 transaction model: the Clubhouse INP/LCP monitors and the custom dashboards query transaction
+      // names and ops that span streaming renames. Move to 'stream' together with those queries.
+      traceLifecycle: 'static',
       beforeSend: scrubPii,
       beforeSendMetric: enforceMetricAttributeAllowlist,
       beforeSendLog: enforceLogAttributeAllowlist,
