@@ -132,8 +132,8 @@ export interface ChRoundReview {
   /** The team's read failed: which Tour the strokes gained is measured against is unknown, and the card says so (no team at all is not this). */
   tourError?: boolean;
   /**
-   * CoachHelm's 30-second debrief on the player's own round (chs-30, `round-debrief-shape.ts`): set only with
-   * `coachhelm_reads_v1_copy` on and something to say. Absent, the review draws its recap block as before.
+   * CoachHelm's 30-second debrief on the player's own round (chs-30, `round-debrief-shape.ts`): set only when there is
+   * something to say. Absent (a coach's view, nothing to say), the review draws its recap block.
    */
   debrief?: ChDebrief | null;
   /** P-7: the round against the player's other rounds (`round-history-shape.ts`); null when that read failed, absent in a fixture. */

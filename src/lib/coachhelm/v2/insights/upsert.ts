@@ -53,7 +53,7 @@ import {
   type LifecycleWriteDecision,
 } from './lifecycle-policy';
 import { getActiveGate, incrementGatedCount } from './gate-context';
-import { carryForwardStamp, evidenceRevisionKey as currentRevisionKey } from './revision-key';
+import { carryForwardStamp, revisionKeyFor as currentRevisionKey } from './revision-key';
 import { notifyInsightLanded } from '@/lib/notifications/insight-notifier';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
