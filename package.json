@@ -306,7 +306,7 @@
     "@lhci/cli": "^0.16.1",
     "@next/bundle-analyzer": "^16.5.1",
     "@next/eslint-plugin-next": "^16.5.0",
-    "@noble/curves": "1.9.7",
+    "@noble/curves": "2.4.0",
     "@playwright/test": "^1.65.2",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
