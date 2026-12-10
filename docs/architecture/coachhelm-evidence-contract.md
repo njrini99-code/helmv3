@@ -493,14 +493,11 @@ closes that gap for a `compose()` caller that opts in.
   a season figure.
 - **Package 8 addendum checklist item (f), "a concise evidence-backed
   review narrative," remains UNBUILT** (audited 2026-09-23): no caller
-  and no persistence path. `round-review.ts`'s `composeRoundReview` has a
-  server-action wrapper (`src/app/golf/actions/v3/llm.ts`,
-  `generateLlmRoundReview`) whose OWN header comment used to claim "a
-  client component on the round-review page" calls it — false;
-  `round-regime.ts:132` documents that the action has zero callers
-  outside its own file, and `llm.ts`'s header now says so instead. No
-  persistence path from `composeRoundReview` into `golf_round_reviews`
-  exists either. Building this needs its own spec (an owner decision, not
+  and no persistence path. `round-review.ts`'s `composeRoundReview` had a
+  server-action wrapper, `generateLlmRoundReview`, with zero callers; it
+  was deleted as dead code on 2026-12-10. No persistence path from
+  `composeRoundReview` into `golf_round_reviews` exists either. Building
+  this needs its own spec (an owner decision, not
   a slice) — see the "Not wired in slice 1" bullet above for the same
   finding at the `round-review.ts` level.
 

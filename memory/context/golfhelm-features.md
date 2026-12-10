@@ -1315,7 +1315,7 @@ Features:
 | Type | Path |
 |------|------|
 | Route | `src/app/admin/page.tsx` (Helm Bridge — the `/golf/admin` shell was removed 2026-08-26) |
-| Actions | `src/app/golf/actions/admin-dashboard-data.ts`, `admin-incidents-data.ts` (split out of the former `admin-data.ts`) |
+| Actions | `src/app/golf/actions/admin-dashboard-data.ts` (split out of the former `admin-data.ts`) |
 
 ### DB Tables
 Reads from ALL major tables: users, golf_coaches, golf_players, golf_teams, golf_team_members, golf_rounds, golf_shots, golf_announcements, golf_conversations, golf_messages, golf_tasks, golf_events, golf_event_attendance, golf_coach_philosophy, golf_patterns_v2, golf_predictions, golf_round_reviews, golf_insights
