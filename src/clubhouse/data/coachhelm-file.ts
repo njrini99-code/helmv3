@@ -22,6 +22,7 @@ import { sgMixOf, type ChSgMix } from './stats-sg-mix';
 import { holeRounds } from './round-scope';
 import { teamLastTenStrokesGained } from './stats-team-sg';
 import { readTextFor } from './coachhelm-voice';
+import { V3_ENGINE_FILTER } from '@/lib/coachhelm/v3/insight-visibility';
 import { fileDay, teamFigureOf, toChFileField, toChFilePlan, toChFileSgOver, toChFileTrack, type ChFileCards, type ChFileField, type ChFileIntent, type ChFilePlan, type ChFileRosterRow, type ChFileTrack, type ChFocusRow, type ChPlayerFile, type ChPlayerWeek } from './coachhelm-file-shape';
 import type { ChViewLoad } from './coachhelm-views-shape';
 import type { ChStanding } from './coachhelm-standing-shape';
@@ -259,11 +260,15 @@ export async function loadFileSgRounds(supabase: Supabase, input: { playerId: st
   return { rounds: policy.rounds, roster, mix: sgMixOf(own, source) };
 }
 
-/** Reads the coach dismissed, for Undo on reload (S-FILE.undo 3). A player route never ships them. */
+/**
+ * Reads the coach dismissed, for Undo on reload (S-FILE.undo 3). A player route never ships them. v3 rows only (V3_ENGINE_FILTER,
+ * the same engine filter every visible read uses): the retired v2 writer's age sweep marked its hidden rows 'dismissed', and those
+ * were never a coach's dismissal.
+ */
 async function loadFileDismissed(scope: ChCoachPlayerScope): Promise<ChFileCards['dismissed'] | null> {
   try {
     const supabase = await createClient();
-    const { data, error } = await supabase.from('golf_coach_insights').select('id, title, lifecycle_state').eq('player_id', scope.playerId).eq('status', 'dismissed').order('updated_at', { ascending: false }).limit(30);
+    const { data, error } = await supabase.from('golf_coach_insights').select('id, title, lifecycle_state').eq('player_id', scope.playerId).eq('status', 'dismissed').or(V3_ENGINE_FILTER).order('updated_at', { ascending: false }).limit(30);
     if (error) throw error;
     return (data ?? []).map((r) => ({ id: r.id, title: r.title ?? '', lifecycle: (r.lifecycle_state ?? 'detected') as ChHelmLifecycle }));
   } catch (err) {

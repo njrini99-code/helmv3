@@ -16605,16 +16605,6 @@
         {
           "kind": "import_graph",
           "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/upsert"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-coachhelm.ts",
-          "anchor": "src/lib/coachhelm/v2/insights/to-insight-input"
-        },
-        {
-          "kind": "import_graph",
-          "path": "src/app/golf/actions/insights-coachhelm.ts",
           "anchor": "src/lib/coachhelm/v2/dashboard-error-classifier"
         },
         {

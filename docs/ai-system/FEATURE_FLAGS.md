@@ -9,7 +9,8 @@
 > the 31 on in production were baked in
 > on, `coachhelm_miss_compass_v1` shipped on, and the never-live
 > `coachhelm_reads_v1`, `coachhelm_reads_written_v1`,
-> `coachhelm_v2_writer_stop_v1` and `golf_demo_refresh_v1` were deleted. Flags
+> `coachhelm_v2_writer_stop_v1` (the writer it would have stopped was retired
+> the same day, `docs/features/coachhelm/README.md`) and `golf_demo_refresh_v1` were deleted. Flags
 > named below are history. The schema,
 > reader and CI gate stay for the next flag.
 

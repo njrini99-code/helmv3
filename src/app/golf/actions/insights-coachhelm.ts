@@ -15,9 +15,7 @@ import type { InsightType, InsightPriority } from '@/lib/coachhelm/insight-types
 import { applyInsightVisibility } from '@/lib/coachhelm/v3/insight-visibility';
 import { effectiveConfidenceThreshold } from '@/lib/coachhelm/constants';
 import type { PhilosophyGate } from '@/lib/coachhelm/v2/insights/gate-context';
-import { upsertInsight } from '@/lib/coachhelm/v2/insights/upsert';
 import { loadAlertPostureForPlayer } from '@/lib/coachhelm/v3/intent/loader';
-import { toInsightInput } from '@/lib/coachhelm/v2/insights/to-insight-input';
 import { classifyDashboardFailure } from '@/lib/coachhelm/v2/dashboard-error-classifier';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
 import { loadCoachWeightsForPlayer, rankInsights } from '@/lib/coachhelm/v3/ranking/score';
@@ -38,8 +36,8 @@ import {
 import { classifyThrown } from '@/lib/coachhelm/v3/engine/analysis-outcome';
 import { describeError } from '@/lib/utils/describe-error';
 import { isAuthSessionMissingError } from '@supabase/supabase-js';
-import { buildFocusAreasFromAnalysis, convertV2ToInsightRecord, getCoachPhilosophy, shouldIncludeInsight, verifyPlayerAccessForInsights, weightInsightsByPhilosophy } from './insights-shared';
-import type { InsightRecord, PlayerCoachHelmDashboardData } from './insights-shared';
+import { buildFocusAreasFromAnalysis, getCoachPhilosophy, shouldIncludeInsight, verifyPlayerAccessForInsights } from './insights-shared';
+import type { PlayerCoachHelmDashboardData } from './insights-shared';
 
 // ============================================================================
 // GET COACHHELM STATUS
@@ -415,7 +413,8 @@ async function loadEvidenceBackedInsights(
 
 /**
  * Lightweight per-player insight generation triggered after a round is submitted.
- * Runs the V2 engine for just one player and stores any new insights.
+ * Runs analyzePlayer for just one player: its v3 generators write the reads a
+ * coach sees. Writes no v2 rows (retired 2026-12-10).
  * Designed to be called fire-and-forget (errors are logged, not thrown).
  * SEMGREP-ALLOW: fire-and-forget post-response; caller submitGolfRoundComprehensive already revalidates dashboards
  */
@@ -695,148 +694,44 @@ async function triggerPlayerInsightsAfterRoundImpl(
     // src/lib/coachhelm/v2/insights/gate-context.ts. Gated insights are
     // now never written, instead of written-then-archived.
 
-    // Age out stale V2 insights so post-round analysis can refresh them.
-    // Without this, insights from weeks ago block new ones via dedup, causing 0-insight generations.
+    // 2026-12-10: the hidden v2 writer is retired. This path used to turn
+    // `analysis.insights` and the mined high-impact patterns into
+    // `metadata.v2_engine=true` rows (engine_version 'v2'), age those rows to
+    // 'dismissed' after 3 days, and push the coach a count of them. No screen
+    // reads v2 rows (every reader applies V3_ENGINE_FILTER), so the coach was
+    // told about insights they could never open, and the swept rows surfaced
+    // in the file's dismissed/Undo list as dismissals the coach never made.
+    // What a coach sees from this run is what analyzePlayer's v3 generators,
+    // composite synthesis and support pass wrote above; the legacy analysis
+    // it returns still feeds patterns, predictions and the run's logging.
     //
-    // P1 B3 (2026-07-23 accuracy audit): this sweep used to write
-    // status='resolved' on every aged-out row WITHOUT checking whether the
-    // underlying metric actually improved. 'resolved' is the exact value
-    // `resolveInsightImpl` writes for genuine coach/outcome-validated
-    // resolution (paired with resolved_at + lifecycle_state='resolved', and
-    // read by InsightCard's confetti gate on lifecycle_state='resolved',
-    // insight-management.ts's stats.resolved counter, and
-    // coachhelm-analytics.ts effectiveness metrics) — reusing it here
-    // silently hid live problems, including a coach's biggest insight,
-    // under a label that means "this got fixed."
-    //
-    // Fix: age-sweep into a status that does not collide with any genuine
-    // resolution path. `golf_coach_insights_status_check` (verified against
-    // the live schema via pg_constraint, 2026-07-23) only permits
-    // 'active' | 'acknowledged' | 'dismissed' | 'resolved' — there is no
-    // 'superseded'/'stale' enum member, and adding one needs a migration,
-    // which is out of scope (this task is additive APP-code only, no DB
-    // migrations). Of the two remaining non-'active', non-'resolved' values:
-    // 'acknowledged' stays searchable — command-palette.ts's insight search
-    // explicitly whitelists status IN ('active','acknowledged') — so it
-    // would leave the aged row visible in the very surface this sweep exists
-    // to clear it from. 'dismissed' is excluded there and everywhere else
-    // that scopes to 'active', and carries no resolution-outcome semantics,
-    // so it's the correct choice.
-    const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
-    await admin
-      .from('golf_coach_insights')
-      .update({ status: 'dismissed' })
-      .eq('coach_id', coach.id)
-      .eq('player_id', playerId)
-      .eq('status', 'active')
-      .lt('created_at', threeDaysAgo)
-      .contains('metadata', { v2_engine: true });
-
-    // Check remaining active insights to avoid duplicates within the 3-day window
-    const { data: existingInsights } = await admin
-      .from('golf_coach_insights')
-      .select('player_id, insight_type')
-      .eq('coach_id', coach.id)
-      .eq('player_id', playerId)
-      .eq('status', 'active');
-
-    const existingKeys = new Set(
-      (existingInsights || [])
-        .filter((i): i is { player_id: string; insight_type: string } =>
-          i.player_id !== null && i.insight_type !== null,
-        )
-        .map((i) => `${i.player_id}:${i.insight_type}`),
-    );
-
-    // Convert V2 insights to records
-    const newInsights: InsightRecord[] = [];
-    for (let i = 0; i < analysis.insights.length; i++) {
-      const insight = analysis.insights[i];
-      if (!insight || insight.confidence < confidenceThreshold) continue;
-
-      const pattern = analysis.patterns[i];
-      const prediction = analysis.predictions[0];
-
-      const record = convertV2ToInsightRecord(
-        insight, playerId, coach.id, teamId, pattern, prediction
+    // Count the reads this run made visible: rows that pass the product
+    // visibility contract and whose `first_visible_at` stamp (set by the
+    // shared upsert when a row is born visible or promoted to visible) falls
+    // inside this run. A refresh of an already-visible read does not count.
+    // `evidence` non-null matches the coach's CoachHelm read path.
+    const runStartIso = new Date(startTime).toISOString();
+    const { count: visibleCount, error: visibleCountError } = await applyInsightVisibility(
+      admin
+        .from('golf_coach_insights')
+        .select('id', { count: 'exact', head: true })
+        .eq('player_id', playerId)
+        .not('evidence', 'is', null),
+    ).gte('metadata->>first_visible_at', runStartIso);
+    if (visibleCountError) {
+      await logServerError(
+        `[insights.triggerPlayerInsightsAfterRound] new visible reads count failed: ${visibleCountError.message}`,
+        { action: 'insights.triggerPlayerInsightsAfterRound.visibleCount', playerId },
+        'warning',
       );
-
-      if (!shouldIncludeInsight(record.insight_type as InsightType, philosophy)) continue;
-
-      const key = `${playerId}:${record.insight_type}`;
-      if (!existingKeys.has(key)) {
-        newInsights.push(record);
-        existingKeys.add(key);
-      }
     }
+    const newVisibleReads = visibleCountError ? 0 : (visibleCount ?? 0);
 
-    // Add high-impact pattern insights
-    if (shouldIncludeInsight('recurring_weakness', philosophy)) {
-      for (const pattern of analysis.patterns.filter(p => p.isActive && p.strokeImpact > 1 && p.confidence >= confidenceThreshold)) {
-        const patternInsight: InsightRecord = {
-          coach_id: coach.id,
-          team_id: teamId,
-          insight_type: 'pattern_detected',
-          priority: Number(pattern.strokeImpact ?? 0) > 2 ? 'high' : 'medium',
-          player_id: playerId,
-          title: `Pattern: ${pattern.description || 'Performance Pattern'}`,
-          content: pattern.recommendation || `Pattern detected with ${(Number(pattern.confidence ?? 0) * 100).toFixed(0)}% confidence.`,
-          metadata: {
-            v2_engine: true,
-            auto_triggered: true,
-            pattern_type: pattern.patternType,
-            support: pattern.support,
-            sample_n: pattern.sampleSize ?? pattern.occurrenceCount,
-            occurrence_count: pattern.occurrenceCount,
-            confidence: pattern.confidence,
-            stroke_impact: pattern.strokeImpact,
-            recommendation: pattern.recommendation || 'Work with coach to address this pattern.',
-          },
-          status: 'active',
-        };
-
-        const patternKey = `${playerId}:${patternInsight.insight_type}:${pattern.id}`;
-        if (!existingKeys.has(patternKey)) {
-          newInsights.push(patternInsight);
-          existingKeys.add(patternKey);
-        }
-      }
-    }
-
-    // Apply philosophy weighting and insert
-    if (newInsights.length > 0) {
-      const weighted = weightInsightsByPhilosophy(newInsights, philosophy);
-      const cleanInsights = weighted.map(insight => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { philosophyScore, matchesCoachPriority, priorityCategory, strokeImpactScore, ...clean } = insight;
-        return {
-          ...clean,
-          metadata: {
-            ...clean.metadata,
-            philosophy_score: philosophyScore,
-            matches_coach_priority: matchesCoachPriority,
-          },
-        } as InsightRecord;
-      });
-
-      // 2026-05-17: toInsightInput now returns null when sample_n < MIN_SAMPLE_N.
-      // Filter + log skipped legacy records rather than upsert inflated values.
-      // Console-only — fires per round and was generating ~18 Sentry
-      // events/day on operational telemetry, not real errors.
-      const inputs = cleanInsights
-        .map((record) => toInsightInput(record))
-        .filter((x): x is NonNullable<typeof x> => x !== null);
-      const skipped = cleanInsights.length - inputs.length;
-      if (skipped > 0) {
-        console.warn(
-          `[insights.triggerPlayerInsightsAfterRound] skipped ${skipped} legacy records (insufficient sample_n)`,
-        );
-      }
-      await Promise.all(
-        inputs.map((input) => upsertInsight(admin, input)),
-      );
-
-      // Push notification to coach: new insights generated (fire-and-forget)
+    // v3 notifications reach the PLAYER only (insight matured/resolved via
+    // the dispatcher); nothing else tells the coach a round produced new
+    // reads, so the coach push stays here, counted from visible rows only.
+    // Fire-and-forget.
+    if (newVisibleReads > 0) {
       (async () => {
         try {
           const { data: coachUser } = await admin
@@ -848,7 +743,7 @@ async function triggerPlayerInsightsAfterRoundImpl(
           if (coachUser?.user_id) {
             const { sendPushNotification } = await import('@/lib/notifications/push');
             await sendPushNotification('coachhelm_insight', coachUser.user_id, {
-              insightTitle: `${newInsights.length} new insight${newInsights.length > 1 ? 's' : ''} after round`,
+              insightTitle: `${newVisibleReads} new insight${newVisibleReads > 1 ? 's' : ''} after round`,
               // Explicit even though it is the default — this recipient is the
               // team COACH (resolved from golf_coaches above), and the payload
               // picks a coach-vs-player destination off this field.
@@ -861,12 +756,16 @@ async function triggerPlayerInsightsAfterRoundImpl(
       })();
     }
 
+    // The run marker the roster sweep and stale refresh key on
+    // (`insight_type = 'post_round_v2'`): written on every run that reaches
+    // generation, whatever it produced. Both `post_round_v2` and
+    // engine_version 'v2' are historical labels for the run, not its rows.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (admin as any).from('golf_insight_generation_log').insert({
       team_id: teamId,
       player_id: playerId,
       insight_type: 'post_round_v2',
-      insights_generated: newInsights.length,
+      insights_generated: newVisibleReads,
       rounds_analyzed: 1,
       engine_version: 'v2',
       duration_ms: Date.now() - startTime,
@@ -876,7 +775,7 @@ async function triggerPlayerInsightsAfterRoundImpl(
     // after the server action response has been sent, which is outside the allowed
     // context for revalidation. The caller (submitGolfRoundComprehensive) already
     // revalidates all relevant paths before invoking this.
-    return { success: true, insights_created: newInsights.length, partial: hadGeneratorFailures };
+    return { success: true, insights_created: newVisibleReads, partial: hadGeneratorFailures };
   } catch (error) {
     await logServerError(
       `CoachHelm post-round trigger failed: ${describeError(error)}`,
