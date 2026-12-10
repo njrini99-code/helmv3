@@ -234,7 +234,7 @@ function Timeline({ events, graph, scope, live }: { events: SessionEventRow[]; g
                 <li key={e.seq} className="min-w-0">
                   <details data-br={BR.sessions.mark} className="group/mark min-w-0">
                     <summary
-                      className={`inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-full border px-2 text-caption [@media(pointer:coarse)]:min-h-10 ${failure ? 'border-fw-danger/40 bg-fw-danger/5 text-fw-danger-ink' : 'border-border-subtle bg-surface text-text-secondary'}`}
+                      className={`inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-full border px-2 text-caption pointer-coarse:min-h-10 ${failure ? 'border-fw-danger/40 bg-fw-danger/5 text-fw-danger-ink' : 'border-border-subtle bg-surface text-text-secondary'}`}
                     >
                       {category ? <CategoryDot category={category} /> : null}
                       <span className="font-fw-mono tabular-nums text-text-tertiary">#{e.seq}</span>
@@ -249,7 +249,7 @@ function Timeline({ events, graph, scope, live }: { events: SessionEventRow[]; g
                       {e.control_id ? (<><dt>control</dt><dd>{e.control_id}</dd></>) : null}
                       {e.duration_ms !== null ? (<><dt>took</dt><dd>{msText(e.duration_ms)}</dd></>) : null}
                       {e.server_code ? (<><dt>server</dt><dd>{e.server_code}</dd></>) : null}
-                      {e.message ? (<><dt>message</dt><dd className="whitespace-pre-wrap break-words font-fw-sans">{e.message}</dd></>) : null}
+                      {e.message ? (<><dt>message</dt><dd className="whitespace-pre-wrap wrap-break-word font-fw-sans">{e.message}</dd></>) : null}
                       {e.drift.length ? (<><dt>drift</dt><dd>{e.drift.join(', ')}</dd></>) : null}
                       {e.trail?.length ? (
                         <>
@@ -257,7 +257,7 @@ function Timeline({ events, graph, scope, live }: { events: SessionEventRow[]; g
                           <dd>
                             <ol className="list-decimal pl-4 font-fw-sans">
                               {e.trail.map((t, i) => (
-                                <li key={i} className="break-words">{t}</li>
+                                <li key={i} className="wrap-break-word">{t}</li>
                               ))}
                             </ol>
                           </dd>

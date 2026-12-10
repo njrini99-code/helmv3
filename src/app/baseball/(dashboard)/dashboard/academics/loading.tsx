@@ -29,7 +29,7 @@ export default function AcademicsLoading() {
         ))}
       </div>
 
-      <div className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-4">
+      <div className="rounded-card border border-(--hairline) bg-(--paper) p-4">
         <Skeleton variant="text" width={160} height={18} className="mb-4" />
         <div className="space-y-3">
           {[0, 1, 2, 3, 4].map((i) => (

@@ -141,7 +141,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               )}
               style={{ minWidth: 260, maxWidth: 380 }}
             >
-              <Icon size={16} className={cn('flex-shrink-0', config.iconClass)} />
+              <Icon size={16} className={cn('shrink-0', config.iconClass)} />
               <span className="text-sm font-medium text-text-primary flex-1">{item.message}</span>
               <IconButton variant="default" aria-label="Close"
                 onClick={() => {
@@ -150,7 +150,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                   timersRef.current.delete(item.id);
                   dismiss(item.id);
                 }}
-                className="flex-shrink-0 p-0.5 rounded-fw-sm text-text-tertiary hover:text-text-secondary transition-colors"
+                className="shrink-0 p-0.5 rounded-fw-sm text-text-tertiary hover:text-text-secondary transition-colors"
               >
                 <IconX size={12} />
               </IconButton>

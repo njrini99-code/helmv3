@@ -63,8 +63,8 @@ function InvariantRow({ result, partialRead }: { result: QualifierInvariantResul
     <Inset padding="sm" className={cn(!holding && (result.severity === 'critical' ? 'ring-1 ring-fw-danger/30' : 'ring-1 ring-fw-warning/30'))}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="break-words text-sm font-medium text-warm-900">{result.label}</p>
-          <p className="mt-1 break-words text-xs italic leading-relaxed text-warm-600">&ldquo;{result.rule}&rdquo;</p>
+          <p className="wrap-break-word text-sm font-medium text-warm-900">{result.label}</p>
+          <p className="mt-1 wrap-break-word text-xs italic leading-relaxed text-warm-600">&ldquo;{result.rule}&rdquo;</p>
         </div>
         <StatusPill tone={holding ? (partialRead ? 'neutral' : 'success') : SEVERITY_TONE[result.severity]} dot size="sm" className="shrink-0">
           {holding

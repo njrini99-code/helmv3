@@ -32,12 +32,12 @@ function SessionRow({ session }: { session: LiftingSessionFeedRow }) {
   return (
     <div className="py-3">
       <div className="flex items-start justify-between gap-3">
-        <p className="min-w-0 flex-1 break-words text-sm font-medium text-warm-900">{session.athleteName}</p>
+        <p className="min-w-0 flex-1 wrap-break-word text-sm font-medium text-warm-900">{session.athleteName}</p>
         <StatusPill tone={isDone ? 'success' : SPORT_TONE[session.sport] ?? 'neutral'} dot size="sm" className="shrink-0">
           {session.status}
         </StatusPill>
       </div>
-      <p className="mt-0.5 break-words font-fw-mono text-xs leading-5 text-warm-500 [overflow-wrap:anywhere]">
+      <p className="mt-0.5 wrap-break-word font-fw-mono text-xs leading-5 text-warm-500 wrap-anywhere">
         {session.orgName} · {session.sport} · scheduled {session.scheduledDate} ·{' '}
         <span className="whitespace-nowrap tabular-nums">
           {session.completedAt ? (

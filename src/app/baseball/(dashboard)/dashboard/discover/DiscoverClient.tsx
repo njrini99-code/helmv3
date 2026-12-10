@@ -415,7 +415,7 @@ function DiscoverContent() {
               title="Something went wrong"
               body={error}
               action={
-                <Button variant="ghost" onClick={() => setError(null)} className="text-pursuit hover:bg-[color:var(--paper-canvas)]">
+                <Button variant="ghost" onClick={() => setError(null)} className="text-pursuit hover:bg-(--paper-canvas)">
                   Dismiss
                 </Button>
               }
@@ -425,7 +425,7 @@ function DiscoverContent() {
 
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Filters Sidebar - hidden on mobile */}
-          <aside className="hidden lg:block lg:w-64 lg:flex-shrink-0">
+          <aside className="hidden lg:block lg:w-64 lg:shrink-0">
             <FilterPanel currentFilters={filters} mode={filters.mode} />
           </aside>
 

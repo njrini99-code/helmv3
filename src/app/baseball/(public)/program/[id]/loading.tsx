@@ -3,12 +3,12 @@ import { Card } from '@/components/ui/card';
 
 export default function Loading() {
   return (
-    <div className="min-h-dvh bg-[var(--paper-canvas)]">
+    <div className="min-h-dvh bg-(--paper-canvas)">
       {/* Header */}
       {/* Must color-match the real header in page.tsx (bg-[var(--paper)] on
           border-[color:var(--hairline)], root canvas bg-[var(--paper-canvas)])
           or the header visibly shifts tone the instant content mounts. */}
-      <div className="border-b border-[color:var(--hairline)] bg-[var(--paper)]">
+      <div className="border-b border-(--hairline) bg-(--paper)">
         <div className="max-w-[720px] mx-auto px-6 py-4">
           <div className="flex items-center gap-4">
             <Skeleton className="w-8 h-8 rounded-lg" />
@@ -24,7 +24,7 @@ export default function Loading() {
           <div className="lg:col-span-2 space-y-6">
             {/* Program Header */}
             <Card className="overflow-hidden">
-              <div className="bg-gradient-to-br from-primary-50 to-white p-8 border-b border-warm-200">
+              <div className="bg-linear-to-br from-primary-50 to-white p-8 border-b border-warm-200">
                 <div className="flex flex-col items-start gap-4 sm:flex-row sm:gap-6">
                   <Skeleton className="w-24 h-24 rounded-lg" />
                   <div className="w-full flex-1 space-y-3">

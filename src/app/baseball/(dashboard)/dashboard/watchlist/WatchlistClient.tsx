@@ -132,7 +132,7 @@ function SortableHeader({ label, sortKeyValue, sortKey, sortDirection, onSort }:
       tabIndex={0}
       onClick={() => onSort(sortKeyValue)}
       onKeyDown={(e) => activateOnKey(e, () => onSort(sortKeyValue))}
-      className="inline-flex cursor-pointer items-center gap-1 text-eyebrow font-semibold uppercase tracking-[0.14em] text-text-tertiary outline-none transition-colors hover:text-text-primary focus-visible:ring-2 focus-visible:ring-pursuit"
+      className="inline-flex cursor-pointer items-center gap-1 text-eyebrow font-semibold uppercase tracking-[0.14em] text-text-tertiary outline-hidden transition-colors hover:text-text-primary focus-visible:ring-2 focus-visible:ring-pursuit"
     >
       {label}
       {sortKey === sortKeyValue ? (
@@ -169,7 +169,7 @@ function WatchlistSkeleton() {
               </div>
               <Skeleton className="h-6 w-20 shrink-0 rounded-full" />
             </div>
-            <div className="my-3 h-px w-full bg-[color:var(--hairline)]" />
+            <div className="my-3 h-px w-full bg-(--hairline)" />
             <div className="grid grid-cols-2 gap-3">
               <Skeleton className="h-3 w-16" />
               <Skeleton className="h-3 w-16" />
@@ -187,7 +187,7 @@ function WatchlistSkeleton() {
       {/* Desktop table skeleton — shown at lg and up only, matching the real
           `hidden overflow-hidden p-0 lg:block` PaperCard. */}
       <PaperCard className="hidden overflow-hidden p-0 lg:block">
-        <div className="border-b border-[color:var(--hairline)] px-6 py-4">
+        <div className="border-b border-(--hairline) px-6 py-4">
           <div className="flex items-center gap-6">
             <Skeleton className="h-4 w-4" />
             <Skeleton className="h-4 w-24" />
@@ -196,7 +196,7 @@ function WatchlistSkeleton() {
           </div>
         </div>
         {[0, 1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="border-b border-[color:var(--hairline)] px-6 py-4 last:border-b-0">
+          <div key={i} className="border-b border-(--hairline) px-6 py-4 last:border-b-0">
             <div className="flex items-center gap-6">
               <Skeleton className="h-4 w-4" />
               <div className="flex items-center gap-3">
@@ -251,7 +251,7 @@ function WatchlistMobileCard({
           onClick={onOpenPeek}
           onKeyDown={(e) => activateOnKey(e, onOpenPeek)}
           className={cn(
-            'flex min-w-0 flex-1 items-center gap-3 rounded-fw-sm px-1 py-1 text-left outline-none',
+            'flex min-w-0 flex-1 items-center gap-3 rounded-fw-sm px-1 py-1 text-left outline-hidden',
             pressableClass({ ink: 'pursuit' }),
           )}
         >
@@ -879,7 +879,7 @@ export function WatchlistClient() {
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="border-b border-[color:var(--hairline)]">
+                        <tr className="border-b border-(--hairline)">
                           <th className="w-12 px-4 py-3">
                             <Checkbox
                               checked={selectedIds.size === filteredWatchlist.length && filteredWatchlist.length > 0}
@@ -913,12 +913,12 @@ export function WatchlistClient() {
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[color:var(--hairline)]">
+                      <tbody className="divide-y divide-(--hairline)">
                         {filteredWatchlist.map(item => {
                           const name = getFullName(item.player?.first_name, item.player?.last_name);
                           const stage = (item.pipeline_stage ?? 'watchlist') as PipelineStage;
                           return (
-                            <tr key={item.id} className="align-middle transition-colors hover:bg-pursuit/[0.03]">
+                            <tr key={item.id} className="align-middle transition-colors hover:bg-pursuit/3">
                               <td className="px-4 py-4">
                                 <Checkbox checked={selectedIds.has(item.id)} onCheckedChange={() => toggleSelection(item.id)} aria-label={`Select ${name}`} />
                               </td>
@@ -928,7 +928,7 @@ export function WatchlistClient() {
                                   tabIndex={0}
                                   onClick={() => setPeekPlayerId(item.player?.id || null)}
                                   onKeyDown={(e) => activateOnKey(e, () => setPeekPlayerId(item.player?.id || null))}
-                                  className={cn('flex w-full items-center gap-3 rounded-fw-sm px-1 py-1 text-left outline-none', pressableClass({ ink: 'pursuit' }))}
+                                  className={cn('flex w-full items-center gap-3 rounded-fw-sm px-1 py-1 text-left outline-hidden', pressableClass({ ink: 'pursuit' }))}
                                 >
                                   <Avatar decorative src={item.player?.avatar_url} name={name} size="md" />
                                   <div className="min-w-0">
@@ -951,7 +951,7 @@ export function WatchlistClient() {
                                   />
                                 </div>
                               </td>
-                              <td className="px-6 py-4 text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+                              <td className="px-6 py-4 text-eyebrow uppercase tracking-widest text-text-tertiary">
                                 {formatDate(item.added_at || item.created_at)}
                               </td>
                               <td className="px-6 py-4">
@@ -961,7 +961,7 @@ export function WatchlistClient() {
                                   onClick={() => setNoteModal({ id: item.id, note: item.notes || '' })}
                                   onKeyDown={(e) => activateOnKey(e, () => setNoteModal({ id: item.id, note: item.notes || '' }))}
                                   title={item.notes || 'Add note'}
-                                  className="block max-w-[140px] cursor-pointer truncate rounded-fw-sm px-1 py-1 text-left font-annual text-body-sm text-text-secondary underline decoration-[color:var(--hairline)] underline-offset-2 outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-pursuit"
+                                  className="block max-w-[140px] cursor-pointer truncate rounded-fw-sm px-1 py-1 text-left font-annual text-body-sm text-text-secondary underline decoration-(--hairline) underline-offset-2 outline-hidden hover:text-text-primary focus-visible:ring-2 focus-visible:ring-pursuit"
                                 >
                                   {item.notes
                                     ? (item.notes.length > 20 ? `${item.notes.slice(0, 20)}…` : item.notes)
@@ -1019,7 +1019,7 @@ export function WatchlistClient() {
             key="commit-seal"
             role="status"
             aria-live="polite"
-            className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+var(--golf-mobile-bottom-nav-offset,0px))] z-[var(--fw-z-toast)] flex flex-col items-center gap-2"
+            className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+var(--golf-mobile-bottom-nav-offset,0px))] z-(--fw-z-toast) flex flex-col items-center gap-2"
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -1063,7 +1063,7 @@ export function WatchlistClient() {
             ) : null}
 
             {playerSearchResults.length > 0 ? (
-              <div className="max-h-64 divide-y divide-[color:var(--hairline)] overflow-y-auto rounded-fw-sm border border-[color:var(--hairline)]">
+              <div className="max-h-64 divide-y divide-(--hairline) overflow-y-auto rounded-fw-sm border border-(--hairline)">
                 {playerSearchResults.map(player => (
                   <div
                     key={player.id}
@@ -1073,7 +1073,7 @@ export function WatchlistClient() {
                     onClick={() => !addingPlayer && handleAddPlayer(player)}
                     onKeyDown={(e) => !addingPlayer && activateOnKey(e, () => handleAddPlayer(player))}
                     className={cn(
-                      'flex w-full items-center gap-3 p-3 text-left outline-none',
+                      'flex w-full items-center gap-3 p-3 text-left outline-hidden',
                       addingPlayer ? 'cursor-not-allowed opacity-50' : pressableClass({ ink: 'pursuit' }),
                     )}
                   >
@@ -1098,7 +1098,7 @@ export function WatchlistClient() {
               </p>
             ) : null}
 
-            <div className="border-t border-[color:var(--hairline)] pt-4">
+            <div className="border-t border-(--hairline) pt-4">
               <p className="text-center text-eyebrow text-text-tertiary">
                 Or{' '}
                 <span
@@ -1106,7 +1106,7 @@ export function WatchlistClient() {
                   tabIndex={0}
                   onClick={() => { setShowAddModal(false); router.push('/baseball/dashboard/discover'); }}
                   onKeyDown={(e) => activateOnKey(e, () => { setShowAddModal(false); router.push('/baseball/dashboard/discover'); })}
-                  className="cursor-pointer text-pursuit underline decoration-[color:var(--hairline)] underline-offset-2 outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-pursuit"
+                  className="cursor-pointer text-pursuit underline decoration-(--hairline) underline-offset-2 outline-hidden hover:text-text-primary focus-visible:ring-2 focus-visible:ring-pursuit"
                 >
                   browse all players
                 </span>
@@ -1193,7 +1193,7 @@ export function WatchlistClient() {
                 onClick={() => handleBulkStageChange(stage.id)}
                 onKeyDown={(e) => activateOnKey(e, () => handleBulkStageChange(stage.id))}
                 className={cn(
-                  'w-full rounded-fw-sm border border-[color:var(--hairline)] px-4 py-3 text-left font-annual text-body-sm text-text-primary outline-none',
+                  'w-full rounded-fw-sm border border-(--hairline) px-4 py-3 text-left font-annual text-body-sm text-text-primary outline-hidden',
                   pressableClass({ ink: 'pursuit' }),
                 )}
               >

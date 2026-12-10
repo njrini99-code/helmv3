@@ -98,7 +98,7 @@ export function PlayerHoverPreview({
       <div className="p-4 pb-3 border-b border-warm-100">
         <div className="flex items-start gap-3">
           {/* Avatar */}
-          <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-warm-200 to-warm-300 flex items-center justify-center flex-shrink-0 overflow-hidden">
+          <div className="w-14 h-14 rounded-xl bg-linear-to-br from-warm-200 to-warm-300 flex items-center justify-center shrink-0 overflow-hidden">
             {player.avatar ? (
               <Image
                 src={player.avatar}

@@ -45,7 +45,7 @@ export function KpiTile({
         // painted through on tap (iOS Safari can retain :focus-visible on a
         // tapped link after an in-page refresh). This is the stray blue ring
         // fix, not a new interaction — no other affordance changes.
-        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
+        'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
         tone === 'danger' && 'ring-1 ring-fw-danger/40',
         tone === 'warning' && 'ring-1 ring-fw-warning/40',
       )}

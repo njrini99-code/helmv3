@@ -192,7 +192,7 @@ function RosterRow({
             onClick={onToggleExpand}
             aria-expanded={expanded}
             aria-label={expanded ? 'Collapse' : 'Expand'}
-            className="shrink-0 rounded-lg p-1.5 text-warm-400 transition-colors hover:bg-warm-100 hover:text-warm-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-300"
+            className="shrink-0 rounded-lg p-1.5 text-warm-400 transition-colors hover:bg-warm-100 hover:text-warm-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-warm-300"
           >
             <IconChevronDown
               size={16}
@@ -264,7 +264,7 @@ function RosterRow({
                     recognizeToTeam
                       ? 'border-primary-400 bg-primary-50'
                       : 'border-warm-200 bg-cream-50 hover:border-primary-300'
-                  } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40`}
+                  } focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40`}
                 >
                   <span
                     className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${

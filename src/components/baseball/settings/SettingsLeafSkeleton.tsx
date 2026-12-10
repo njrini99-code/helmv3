@@ -51,7 +51,7 @@ export function SettingsLeafSkeleton({ label, sections = 3 }: SettingsLeafSkelet
       {Array.from({ length: sections }).map((_, i) => (
         <div
           key={i}
-          className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-6"
+          className="rounded-card border border-(--hairline) bg-(--paper) p-6"
         >
           <div className="flex items-start gap-3">
             <Skeleton variant="rectangular" width={36} height={36} className="rounded-fw-md" />

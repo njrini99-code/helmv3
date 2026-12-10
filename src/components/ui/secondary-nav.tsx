@@ -81,17 +81,17 @@ export const SecondaryNav = React.forwardRef<HTMLElement, SecondaryNavProps>(
         {...props}
       >
         {/* ===== Mobile: horizontally-scrollable chip row ===== */}
-        <ul className="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 sm:hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <ul className="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 sm:hidden scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {items.map((item) => {
             const active = isItemActive(currentRoute, item);
             return (
-              <li key={`m-${item.href}`} className="flex-shrink-0">
+              <li key={`m-${item.href}`} className="shrink-0">
                 <Link
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
-                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40',
+                    'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40',
                     active
                       ? 'bg-primary-50 text-primary-700'
                       : 'text-warm-500 hover:text-warm-800 hover:bg-warm-100/60',
@@ -117,7 +117,7 @@ export const SecondaryNav = React.forwardRef<HTMLElement, SecondaryNavProps>(
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'inline-flex items-center gap-1.5 border-b-2 px-0.5 pb-2.5 pt-1 text-sm font-medium transition-colors',
-                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 rounded-t-sm',
+                    'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 rounded-t-sm',
                     active
                       ? 'border-primary-600 text-primary-700'
                       : 'border-transparent text-warm-500 hover:text-warm-800 hover:border-warm-300',

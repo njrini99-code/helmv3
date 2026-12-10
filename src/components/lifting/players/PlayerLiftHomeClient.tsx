@@ -136,7 +136,7 @@ export function PlayerLiftHomeClient({
             </div>
             <Link
               href={`${base}/readiness`}
-              className="shrink-0 rounded-xl bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
+              className="shrink-0 rounded-xl bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
             >
               Check in
             </Link>
@@ -174,7 +174,7 @@ export function PlayerLiftHomeClient({
               </div>
               <Link
                 href={`${base}/lift/${todaysSession.id}`}
-                className="shrink-0 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
+                className="shrink-0 rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-primary-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
               >
                 {todaysSession.status === 'started' ? 'Continue' : 'Start'}
               </Link>
@@ -203,7 +203,7 @@ export function PlayerLiftHomeClient({
                   <li key={s.id}>
                     <Link
                       href={`${base}/lift/${s.id}`}
-                      className="group flex items-center justify-between gap-3 rounded-lg border border-warm-100 px-3 py-2 transition-colors hover:border-primary-200 hover:bg-cream-100/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40"
+                      className="group flex items-center justify-between gap-3 rounded-lg border border-warm-100 px-3 py-2 transition-colors hover:border-primary-200 hover:bg-cream-100/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium text-warm-800">
@@ -244,7 +244,7 @@ export function PlayerLiftHomeClient({
                 <li key={s.id}>
                   <Link
                     href={`${base}/lift/${s.id}`}
-                    className="group flex items-center justify-between gap-3 rounded-lg border border-warm-50 px-3 py-2 transition-colors hover:border-warm-200 hover:bg-cream-100/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40"
+                    className="group flex items-center justify-between gap-3 rounded-lg border border-warm-50 px-3 py-2 transition-colors hover:border-warm-200 hover:bg-cream-100/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-warm-700">

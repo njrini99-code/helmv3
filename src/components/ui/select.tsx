@@ -329,11 +329,11 @@ export function Select({
           aria-expanded={isOpen}
           aria-controls={listboxId}
           className={cn(
-            'w-full min-h-[48px] [@media(pointer:coarse)]:min-h-[44px] px-4 rounded-xl border bg-cream-50/92 text-base lg:text-sm text-left',
+            'w-full min-h-12 pointer-coarse:min-h-[44px] px-4 rounded-xl border bg-cream-50/92 text-base lg:text-sm text-left',
             'flex items-center justify-between gap-2',
             'transition-all duration-200',
-            'focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500',
-            'focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2',
+            'focus:outline-hidden focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500',
+            'focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2',
             'disabled:bg-warm-50 disabled:text-warm-400 disabled:cursor-not-allowed',
             error
               ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20'
@@ -349,7 +349,7 @@ export function Select({
             'truncate flex items-center gap-2',
             selectedOption ? 'text-warm-900' : 'text-warm-400'
           )}>
-            {selectedOption?.icon && <span className="flex-shrink-0">{selectedOption.icon}</span>}
+            {selectedOption?.icon && <span className="shrink-0">{selectedOption.icon}</span>}
             {selectedOption?.label || placeholder}
             {/* Carries the requirement into the trigger's accessible name. The
                 visible asterisk sits on the label, which does NOT name a button
@@ -361,7 +361,7 @@ export function Select({
             <IconChevronDown
               size={16}
               className={cn(
-                'text-warm-400 transition-transform duration-200 flex-shrink-0',
+                'text-warm-400 transition-transform duration-200 shrink-0',
                 isOpen && 'rotate-180'
               )}
             />
@@ -386,7 +386,7 @@ export function Select({
           <button
             type="button"
             onClick={handleClear}
-            className="absolute right-9 top-1/2 z-[1] -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center text-warm-400 hover:text-warm-600 hover:bg-warm-100 transition-colors cursor-pointer bg-transparent border-0 p-0"
+            className="absolute right-9 top-1/2 z-1 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center text-warm-400 hover:text-warm-600 hover:bg-warm-100 transition-colors cursor-pointer bg-transparent border-0 p-0"
             aria-label="Clear selection"
           >
             <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -424,8 +424,8 @@ export function Select({
                   onKeyDown={handleKeyDown}
                   placeholder="Search..."
                   className="w-full h-10 px-3 rounded-lg border border-warm-200 text-base lg:text-sm
-                             focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30
-                             focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2
+                             focus:outline-hidden focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30
+                             focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2
                              transition-colors duration-200"
                   autoCorrect="off"
                   autoCapitalize="none"
@@ -452,7 +452,7 @@ export function Select({
                     className={cn(
                       'w-full min-h-[44px] px-3 py-2 text-base lg:text-sm text-left flex items-center justify-between gap-2',
                       'transition-colors duration-100',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2',
+                      'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2',
                       option.disabled
                         ? 'text-warm-300 cursor-not-allowed'
                         : 'text-warm-700',
@@ -461,11 +461,11 @@ export function Select({
                     )}
                   >
                     <span className="truncate flex items-center gap-2">
-                      {option.icon && <span className="flex-shrink-0">{option.icon}</span>}
+                      {option.icon && <span className="shrink-0">{option.icon}</span>}
                       {option.label}
                     </span>
                     {option.value === value && (
-                      <span className="flex-shrink-0 animate-scale-in">
+                      <span className="shrink-0 animate-scale-in">
                         <IconCheck size={16} className="text-primary-600" />
                       </span>
                     )}
@@ -482,7 +482,7 @@ export function Select({
       )}
       {error && (
         <p className="mt-1.5 text-xs text-red-600 flex items-center gap-1 animate-fade-in">
-          <svg className="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+          <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
             <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
           </svg>
           {error}
@@ -619,11 +619,11 @@ export function MultiSelect({
           aria-expanded={isOpen}
           aria-controls={listboxId}
           className={cn(
-            'w-full min-h-[48px] [@media(pointer:coarse)]:min-h-[44px] px-4 rounded-xl border bg-cream-50/92 text-base lg:text-sm text-left',
+            'w-full min-h-12 pointer-coarse:min-h-[44px] px-4 rounded-xl border bg-cream-50/92 text-base lg:text-sm text-left',
             'flex items-center justify-between gap-2',
             'transition-all duration-200',
-            'focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500',
-            'focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2',
+            'focus:outline-hidden focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500',
+            'focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2',
             'disabled:bg-warm-50 disabled:text-warm-400 disabled:cursor-not-allowed',
             error
               ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20'
@@ -643,7 +643,7 @@ export function MultiSelect({
             <IconChevronDown
               size={16}
               className={cn(
-                'text-warm-400 transition-transform duration-200 flex-shrink-0',
+                'text-warm-400 transition-transform duration-200 shrink-0',
                 isOpen && 'rotate-180'
               )}
             />
@@ -655,7 +655,7 @@ export function MultiSelect({
           <button
             type="button"
             onClick={handleClearAll}
-            className="absolute right-9 top-1/2 z-[1] -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center text-warm-400 hover:text-warm-600 hover:bg-warm-100 transition-colors cursor-pointer bg-transparent border-0 p-0"
+            className="absolute right-9 top-1/2 z-1 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center text-warm-400 hover:text-warm-600 hover:bg-warm-100 transition-colors cursor-pointer bg-transparent border-0 p-0"
             aria-label="Clear all selections"
           >
             <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -696,7 +696,7 @@ export function MultiSelect({
                     className={cn(
                       'w-full min-h-[44px] px-3 py-2 text-base lg:text-sm text-left flex items-center gap-3',
                       'transition-colors duration-100',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2',
+                      'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2',
                       option.disabled
                         ? 'text-warm-300 cursor-not-allowed'
                         : 'text-warm-700 hover:bg-warm-50',
@@ -730,7 +730,7 @@ export function MultiSelect({
                 <button
                   type="button"
                   onClick={handleClearAll}
-                  className="text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2"
+                  className="text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2"
                 >
                   Clear all
                 </button>
@@ -745,7 +745,7 @@ export function MultiSelect({
       )}
       {error && (
         <p className="mt-1.5 text-xs text-red-600 flex items-center gap-1 animate-fade-in">
-          <svg className="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+          <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
             <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
           </svg>
           {error}
@@ -779,10 +779,10 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
         ref={ref}
         id={selectId}
         className={cn(
-          'w-full min-h-[48px] px-4 rounded-xl border bg-cream-50/92 text-warm-900 text-base lg:text-sm',
+          'w-full min-h-12 px-4 rounded-xl border bg-cream-50/92 text-warm-900 text-base lg:text-sm',
           'transition-all duration-200 appearance-none cursor-pointer',
-          'focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500',
-          'focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2',
+          'focus:outline-hidden focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500',
+          'focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2',
           'disabled:bg-warm-50 disabled:text-warm-400 disabled:cursor-not-allowed',
           error
             ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20'
@@ -816,7 +816,7 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
       )}
       {error && (
         <p className="mt-1.5 text-xs text-red-600 flex items-center gap-1 animate-fade-in">
-          <svg className="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+          <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
             <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
           </svg>
           {error}

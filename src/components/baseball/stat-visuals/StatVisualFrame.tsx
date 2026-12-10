@@ -259,8 +259,8 @@ export const StatVisualFrame = React.forwardRef<HTMLDivElement, StatVisualFrameP
             // Paper surface (Living Annual ink system) — cream card, hairline
             // border, letterpress inset depth. No glass blur, no drop shadow;
             // this is reading stock, not a floating panel (spec §4.3).
-            'group/stat relative flex flex-col gap-4 rounded-2xl bg-[var(--paper)]',
-            'border border-[color:var(--hairline)] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(0,0,0,0.06)]',
+            'group/stat relative flex flex-col gap-4 rounded-2xl bg-(--paper)',
+            'border border-(--hairline) shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(0,0,0,0.06)]',
             padding === 'hero' ? 'p-8' : 'p-6',
             className,
           )}
@@ -412,7 +412,7 @@ function ViewToggle({
         'inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium',
         'text-warm-600 transition-colors duration-200',
         'hover:bg-warm-100 hover:text-warm-900',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white',
         'active:translate-y-px',
         showTable && 'bg-warm-100 text-warm-900',
       )}

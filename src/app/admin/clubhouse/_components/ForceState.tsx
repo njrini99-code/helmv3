@@ -12,7 +12,7 @@ export function ForceState({ page, code, state }: { page: PageId; code: string; 
   if (!path) return null;
   const href = state ? `${path}?state=${encodeURIComponent(state)}` : path;
   const className =
-    'inline-flex min-h-9 items-center gap-1.5 rounded-fw-sm border border-border-control bg-surface px-3 text-caption font-medium text-text-secondary [@media(pointer:coarse)]:min-h-11';
+    'inline-flex min-h-9 items-center gap-1.5 rounded-fw-sm border border-border-control bg-surface px-3 text-caption font-medium text-text-secondary pointer-coarse:min-h-11';
   if (!previewServed()) {
     return (
       <span
@@ -32,7 +32,7 @@ export function ForceState({ page, code, state }: { page: PageId; code: string; 
       target="_blank"
       rel="noreferrer"
       data-br={code}
-      className={`${className} hover:border-border-strong hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500`}
+      className={`${className} hover:border-border-strong hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500`}
     >
       <MonitorSmartphone size={14} aria-hidden />
       Force this state

@@ -148,11 +148,11 @@ export function Combobox(props: ComboboxProps) {
         className={cn(
           "flex w-full flex-wrap items-center gap-1.5 rounded-fw-sm",
           "bg-surface-sunken border border-border-control",
-          "transition-[border-color,box-shadow] [transition-duration:var(--fw-dur-fast)] [transition-timing-function:var(--fw-ease-soft)]",
+          "transition-[border-color,box-shadow] duration-(--fw-dur-fast) ease-(--fw-ease-soft)",
           "hover:border-text-tertiary",
           "focus-within:border-border-focus focus-within:ring-2 focus-within:ring-accent-500/70 focus-within:ring-offset-1 focus-within:ring-offset-canvas",
-          "has-[[data-invalid]]:border-fw-danger/60",
-          "has-[:disabled]:opacity-50",
+          "has-data-invalid:border-fw-danger/60",
+          "has-disabled:opacity-50",
           // tighten vertical padding; chips/input set their own height
           size === "sm" ? "min-h-[2rem] px-2 py-1" : size === "lg" ? "min-h-[3rem] px-3 py-1.5" : "min-h-[2.5rem] px-2.5 py-1.5",
           className,
@@ -175,8 +175,8 @@ export function Combobox(props: ComboboxProps) {
                       aria-label={`Remove ${item.label}`}
                       className={cn(
                         "flex h-4 w-4 items-center justify-center rounded-full text-accent-700/70",
-                        "transition-colors [transition-duration:var(--fw-dur-fast)] hover:bg-accent-200/60 hover:text-accent-900",
-                        "outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70",
+                        "transition-colors duration-(--fw-dur-fast) hover:bg-accent-200/60 hover:text-accent-900",
+                        "outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500/70",
                       )}
                     >
                       <CloseGlyph />
@@ -194,7 +194,7 @@ export function Combobox(props: ComboboxProps) {
           aria-labelledby={ariaLabelledBy}
           placeholder={placeholder}
           className={cn(
-            "min-w-[6rem] flex-1 bg-transparent font-fw-sans text-text-primary outline-none",
+            "min-w-24 flex-1 bg-transparent font-fw-sans text-text-primary outline-hidden",
             "placeholder:text-text-tertiary",
             size === "sm" ? "py-0.5 text-body-sm" : size === "lg" ? "py-1 text-body-lg" : "py-0.5 text-body",
           )}

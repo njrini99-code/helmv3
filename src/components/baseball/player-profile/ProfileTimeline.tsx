@@ -210,7 +210,7 @@ function AckChip({
       onClick={() => onToggle(!acknowledged)}
       disabled={pending}
       aria-pressed={acknowledged}
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-eyebrow font-semibold transition-colors disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300/60 ${
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-eyebrow font-semibold transition-colors disabled:opacity-60 disabled:cursor-wait focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-300/60 ${
         acknowledged ? ackCls : unackCls
       }`}
     >
@@ -355,7 +355,7 @@ export function ProfileTimeline({
                   className="relative flex gap-4"
                 >
                   {/* Timeline node */}
-                  <div className="relative z-[1] shrink-0 w-9 h-9 rounded-full bg-cream-50 border border-warm-200 flex items-center justify-center text-warm-600 shadow-sm">
+                  <div className="relative z-1 shrink-0 w-9 h-9 rounded-full bg-cream-50 border border-warm-200 flex items-center justify-center text-warm-600 shadow-sm">
                     {eventIcon(ev.eventType)}
                   </div>
 

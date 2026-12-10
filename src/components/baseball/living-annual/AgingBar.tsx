@@ -36,7 +36,7 @@ export function AgingBar({ days, max = 21, className }: AgingBarProps) {
       aria-valuemin={0}
       aria-valuemax={max}
       aria-label={label}
-      className={cn('h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--hairline)]', className)}
+      className={cn('h-1.5 w-full overflow-hidden rounded-full bg-(--hairline)', className)}
     >
       <div className="h-full rounded-full" style={{ width: `${fillPct}%`, backgroundColor: fillColor }} />
     </div>

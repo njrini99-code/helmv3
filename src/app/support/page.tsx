@@ -72,7 +72,7 @@ export default function SupportPage() {
           <a href="mailto:admin@helmsportslabs.com" className="group block">
             <Card variant="overlay" padding="md">
               <div className="flex items-start gap-4">
-                <div className="w-11 h-11 rounded-xl bg-primary-600/10 text-primary-600 flex items-center justify-center flex-shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-primary-600/10 text-primary-600 flex items-center justify-center shrink-0">
                   <Mail size={20} />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -93,7 +93,7 @@ export default function SupportPage() {
 
           <Card variant="overlay" hover={false} padding="md">
             <div className="flex items-start gap-4">
-              <div className="w-11 h-11 rounded-xl bg-primary-600/10 text-primary-600 flex items-center justify-center flex-shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-primary-600/10 text-primary-600 flex items-center justify-center shrink-0">
                 <Clock size={20} />
               </div>
               <div className="flex-1 min-w-0">
@@ -128,7 +128,7 @@ export default function SupportPage() {
                   <span className="font-medium text-warm-900 pr-4">
                     {item.q}
                   </span>
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-warm-100 text-warm-600 flex items-center justify-center text-lg leading-none group-open:rotate-45 transition-transform">
+                  <span className="shrink-0 w-6 h-6 rounded-full bg-warm-100 text-warm-600 flex items-center justify-center text-lg leading-none group-open:rotate-45 transition-transform">
                     +
                   </span>
                 </summary>
@@ -148,13 +148,13 @@ export default function SupportPage() {
           <div className="grid sm:grid-cols-2 gap-4">
             <Link href="/privacy" className="block">
               <Card variant="overlay" padding="sm" className="flex items-center gap-3 p-5">
-                <Shield size={18} className="text-primary-600 flex-shrink-0" />
+                <Shield size={18} className="text-primary-600 shrink-0" />
                 <span className="font-medium text-warm-900">Privacy Policy</span>
               </Card>
             </Link>
             <Link href="/terms" className="block">
               <Card variant="overlay" padding="sm" className="flex items-center gap-3 p-5">
-                <FileText size={18} className="text-primary-600 flex-shrink-0" />
+                <FileText size={18} className="text-primary-600 shrink-0" />
                 <span className="font-medium text-warm-900">Terms of Service</span>
               </Card>
             </Link>

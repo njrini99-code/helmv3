@@ -89,7 +89,7 @@ export function AddCoachModal({ onClose, onSuccess, statusConfig }: AddCoachModa
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between flex-shrink-0">
+        <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <IconUser size={16} className="text-text-secondary" />
             <h2 id={`${uid}-title`} className="text-lg font-semibold text-text-primary">Add New Coach</h2>
@@ -259,7 +259,7 @@ export function AddCoachModal({ onClose, onSuccess, statusConfig }: AddCoachModa
         </form>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-border-subtle flex justify-end gap-3 flex-shrink-0">
+        <div className="px-6 py-4 border-t border-border-subtle flex justify-end gap-3 shrink-0">
           <Button variant="ghost"
             type="button"
             onClick={onClose}

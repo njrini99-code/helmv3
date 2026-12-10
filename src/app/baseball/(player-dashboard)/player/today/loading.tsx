@@ -27,7 +27,7 @@ export default function PlayerTodayLoading() {
         </div>
 
         {/* Next-event hero */}
-        <div className="mt-6 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-5">
+        <div className="mt-6 rounded-card border border-(--hairline) bg-(--paper) p-5">
           <div className="flex items-start gap-4">
             <Skeleton className="h-10 w-10 rounded-full" />
             <div className="flex-1 space-y-2">

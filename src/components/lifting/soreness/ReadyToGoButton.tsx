@@ -73,7 +73,7 @@ export function ReadyToGoButton({ onConfirm, submittedAt }: Props) {
           disabled={state === 'loading'}
           className="w-full rounded-2xl bg-primary-600 px-6 py-4 text-base font-semibold text-white
             shadow-sm transition-all duration-150 hover:bg-primary-700 active:scale-[0.98]
-            disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2
+            disabled:opacity-70 focus-visible:outline-hidden focus-visible:ring-2
             focus-visible:ring-primary-400 focus-visible:ring-offset-2"
           whileTap={prefersReducedMotion ? {} : { scale: 0.97 }}
         >

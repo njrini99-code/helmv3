@@ -129,9 +129,9 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
       >
         <span className="font-medium text-warm-900 pr-4">{question}</span>
         {isOpen ? (
-          <ChevronDown size={20} className="text-warm-400 flex-shrink-0" />
+          <ChevronDown size={20} className="text-warm-400 shrink-0" />
         ) : (
-          <ChevronRight size={20} className="text-warm-400 flex-shrink-0" />
+          <ChevronRight size={20} className="text-warm-400 shrink-0" />
         )}
       </Button>
       {isOpen && (
@@ -189,7 +189,7 @@ export default function HelpPage() {
             placeholder="Search for help..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 bg-cream-50 border border-warm-200 rounded-xl text-warm-900 placeholder:text-warm-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            className="w-full pl-12 pr-4 py-3 bg-cream-50 border border-warm-200 rounded-xl text-warm-900 placeholder:text-warm-400 focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:border-transparent"
           />
         </div>
 
@@ -224,7 +224,7 @@ export default function HelpPage() {
         )}
 
         {/* Contact Section */}
-        <div className="mt-12 bg-gradient-to-br from-warm-900 to-warm-800 rounded-2xl p-8 text-center">
+        <div className="mt-12 bg-linear-to-br from-warm-900 to-warm-800 rounded-2xl p-8 text-center">
           <h2 className="text-2xl font-bold text-white mb-2">Still need help?</h2>
           <p className="text-warm-300 mb-6">
             Our support team is here to assist you

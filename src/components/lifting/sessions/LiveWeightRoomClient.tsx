@@ -539,7 +539,7 @@ export function LiveWeightRoomClient({ initialAthletes, orgId, canEdit, loading 
                       onClick={() =>
                         setSelectedAthleteId(isSelected ? null : athlete.athlete_id)
                       }
-                      className={`w-full text-left rounded-2xl border p-4 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-2 ${
+                      className={`w-full text-left rounded-2xl border p-4 transition-all duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-2 ${
                         isSelected
                           ? 'border-primary-400 bg-primary-50 shadow-md'
                           : 'border-warm-100 glass-standard hover:border-warm-200 hover:shadow-sm'
@@ -628,7 +628,7 @@ export function LiveWeightRoomClient({ initialAthletes, orgId, canEdit, loading 
                   size="icon-sm"
                   onClick={() => setSelectedAthleteId(null)}
                   onKeyDown={(e) => { if (e.key === 'Escape') setSelectedAthleteId(null); }}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-warm-400 hover:text-warm-700 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50"
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-warm-400 hover:text-warm-700 transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50"
                   aria-label="Close drawer"
                 >
                   <span aria-hidden className="text-lg leading-none">×</span>

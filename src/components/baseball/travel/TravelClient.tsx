@@ -308,11 +308,11 @@ function ItineraryCard({
       <div
         role="button"
         tabIndex={0}
-        className="flex cursor-pointer items-center gap-4 p-5 transition-colors hover:bg-[color:var(--paper-canvas)]"
+        className="flex cursor-pointer items-center gap-4 p-5 transition-colors hover:bg-(--paper-canvas)"
         onClick={onToggleExpand}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggleExpand(); } }}
       >
-        <div className="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center flex-shrink-0">
+        <div className="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center shrink-0">
           <IconMapPin size={24} className="text-primary-600" />
         </div>
 
@@ -349,7 +349,7 @@ function ItineraryCard({
             transition={prefersReducedMotion ? { duration: 0 } : ({ duration: 0.2 })}
             className="overflow-hidden"
           >
-            <div className="space-y-6 border-t border-[color:var(--hairline)] px-5 pb-5 pt-4">
+            <div className="space-y-6 border-t border-(--hairline) px-5 pb-5 pt-4">
               {/* Trip Details */}
               <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                 {itinerary.accommodation && (
@@ -390,7 +390,7 @@ function ItineraryCard({
                     {[0, 1, 2].map((i) => (
                       <div
                         key={i}
-                        className="flex items-center gap-4 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] p-4"
+                        className="flex items-center gap-4 rounded-fw-md border border-(--hairline) bg-(--paper) p-4"
                       >
                         <Skeleton variant="circular" width={40} height={40} />
                         <div className="flex-1 space-y-2">
@@ -419,12 +419,12 @@ function ItineraryCard({
 
               {/* Actions */}
               {isCoach && (
-                <div className="flex items-center gap-2 border-t border-[color:var(--hairline)] pt-4">
+                <div className="flex items-center gap-2 border-t border-(--hairline) pt-4">
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={(e) => { e.stopPropagation(); onEdit(); }}
-                    className="gap-2 text-text-secondary hover:bg-[color:var(--paper-canvas)] hover:text-text-primary"
+                    className="gap-2 text-text-secondary hover:bg-(--paper-canvas) hover:text-text-primary"
                   >
                     <IconEdit size={14} />
                     Edit Trip

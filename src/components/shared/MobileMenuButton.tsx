@@ -50,13 +50,13 @@ export function MobileMenuButton({ className, onClick, label = 'Open navigation 
       type="button"
       onClick={handleClick}
       className={cn(
-        'lg:hidden p-2.5 -ml-2 rounded-fw-sm flex-shrink-0',
+        'lg:hidden p-2.5 -ml-2 rounded-fw-sm shrink-0',
         'text-text-tertiary hover:text-warm-700 hover:bg-warm-100/80',
         'transition-colors duration-150',
         fwPress,
         'active:bg-warm-200/60',
         'touch-manipulation',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40',
+        'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40',
         className
       )}
       aria-label={label}

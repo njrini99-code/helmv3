@@ -172,10 +172,10 @@ export function DocumentPreview({
       return (
         <div className="flex items-center justify-center h-[60vh]">
           <div className="text-center max-w-md">
-            <div className="w-12 h-12 rounded-full bg-[var(--notice-error-ink)]/10 flex items-center justify-center mx-auto mb-4">
-              <IconFile size={24} className="text-[color:var(--notice-error-ink)]" />
+            <div className="w-12 h-12 rounded-full bg-(--notice-error-ink)/10 flex items-center justify-center mx-auto mb-4">
+              <IconFile size={24} className="text-(--notice-error-ink)" />
             </div>
-            <p className="text-[color:var(--notice-error-ink)] font-medium mb-2">Preview unavailable</p>
+            <p className="text-(--notice-error-ink) font-medium mb-2">Preview unavailable</p>
             <p className="text-warm-500 text-sm mb-4">{error}</p>
             <div className="flex gap-2 justify-center">
               <Button variant="secondary" onClick={handleDownload}>
@@ -343,7 +343,7 @@ export function DocumentPreview({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-5xl max-h-[90dvh] flex flex-col p-0">
         {/* Header */}
-        <DialogHeader className="px-6 py-4 border-b flex-shrink-0">
+        <DialogHeader className="px-6 py-4 border-b shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <FileTypeIcon mimeType={mimeType} className="h-6 w-6" />

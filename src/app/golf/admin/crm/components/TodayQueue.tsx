@@ -283,7 +283,7 @@ export function TodayQueue({
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="rounded-card border border-border-subtle bg-surface [box-shadow:var(--fw-shadow-card)] p-3">
               <div className="flex items-center gap-3">
-                <div className="h-7 w-7 flex-shrink-0 rounded-full bg-surface-sunken skeleton-shimmer" />
+                <div className="h-7 w-7 shrink-0 rounded-full bg-surface-sunken skeleton-shimmer" />
                 <div className="flex-1 space-y-1.5">
                   <div className="h-3.5 w-40 rounded bg-surface-sunken skeleton-shimmer" />
                   <div className="h-2.5 w-28 rounded bg-surface-sunken skeleton-shimmer" />
@@ -345,7 +345,7 @@ export function TodayQueue({
                   onClick={() => onCoachClick(coach)}
                   className="group flex flex-1 items-start justify-start gap-3 rounded-none px-0 py-0 text-left min-h-0"
                 >
-                  <span className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-surface-sunken text-xs font-bold tabular-nums text-text-secondary">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-xs font-bold tabular-nums text-text-secondary">
                     {idx + 1}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -355,14 +355,14 @@ export function TodayQueue({
                       </span>
                       <span
                         className={cn(
-                          'inline-flex flex-shrink-0 items-center rounded-full px-2 py-0.5 text-caption font-semibold uppercase tracking-wide ring-1',
+                          'inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-caption font-semibold uppercase tracking-wide ring-1',
                           chip,
                         )}
                       >
                         {div || '—'}
                       </span>
                       {coach.assigned_to && (
-                        <span className="inline-flex flex-shrink-0 items-center gap-1 rounded-full bg-accent-50 px-2 py-0.5 text-caption font-medium text-accent-700 ring-1 ring-accent-200">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-50 px-2 py-0.5 text-caption font-medium text-accent-700 ring-1 ring-accent-200">
                           <IconUser size={11} />
                           {coach.assigned_to}
                         </span>
@@ -379,7 +379,7 @@ export function TodayQueue({
                 </Button>
 
                 {/* Quick actions */}
-                <div className="flex flex-wrap items-center gap-1.5 sm:flex-shrink-0">
+                <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
                   {(() => {
                     const armed = manualTemplateArmed && !!coach.email;
                     // Direct mode: a real <button> that SENDS via the Gmail API
@@ -457,7 +457,7 @@ export function TodayQueue({
                             e.target.value ? (e.target.value as CrmAssignee) : null,
                           )
                         }
-                        className="min-h-[44px] cursor-pointer rounded-fw-md border-border-subtle border border-border-subtle bg-surface-tint pl-7 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-tint focus:outline-none focus:ring-2 focus:ring-border-focus/30"
+                        className="min-h-[44px] cursor-pointer rounded-fw-md border-border-subtle border border-border-subtle bg-surface-tint pl-7 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-tint focus:outline-hidden focus:ring-2 focus:ring-border-focus/30"
                       >
                         <option value="">Unassigned</option>
                         {CRM_ASSIGNEES.map((a) => (

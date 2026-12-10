@@ -26,7 +26,7 @@ describe('HoverReveal — hover-reveal wrapper with a touch fallback', () => {
   it('forces the reveal slot visible on coarse (touch) pointers via an arbitrary media variant', () => {
     render(<HoverReveal reveal={<span data-testid="reveal-content">chevron</span>}>row</HoverReveal>);
     const wrapper = screen.getByTestId('reveal-content').parentElement;
-    expect(wrapper?.className).toContain('[@media(pointer:coarse)]:opacity-100');
+    expect(wrapper?.className).toContain('pointer-coarse:opacity-100');
   });
 
   it('reveals on hover AND keyboard focus-within (not hover-only)', () => {

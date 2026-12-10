@@ -280,7 +280,7 @@ export function ScrimmageLineupBuilder({
                         'flex min-w-[52px] flex-col items-center rounded-lg border px-1.5 py-1 text-center shadow-sm',
                         // Living Annual ink: true conflict reads --notice-error-ink, never raw red.
                         conflict
-                          ? 'border-[color:var(--notice-error-ink)] bg-[var(--notice-error-ink)]/10'
+                          ? 'border-(--notice-error-ink) bg-(--notice-error-ink)/10'
                           : player
                             ? 'border-primary-300 bg-cream-50'
                             : 'border-dashed border-warm-300 bg-cream-50/70 hover:bg-cream-100',
@@ -290,7 +290,7 @@ export function ScrimmageLineupBuilder({
                         {position}
                       </span>
                       {player ? (
-                        <span className="max-w-[64px] truncate text-micro font-semibold text-warm-900">
+                        <span className="max-w-16 truncate text-micro font-semibold text-warm-900">
                           {player.name}
                         </span>
                       ) : (
@@ -301,7 +301,7 @@ export function ScrimmageLineupBuilder({
                           {player.bats ? `B:${player.bats}` : ''} {player.throws ? `T:${player.throws}` : ''}
                         </span>
                       )}
-                      {conflict && <AlertTriangle className="h-3 w-3 text-[color:var(--notice-error-ink)]" />}
+                      {conflict && <AlertTriangle className="h-3 w-3 text-(--notice-error-ink)" />}
                     </Button>
                   </div>
                 );
@@ -354,7 +354,7 @@ export function ScrimmageLineupBuilder({
                             onClick={() => removeSlot(s.playerId)}
                             haptic="none"
                             aria-label="Remove"
-                            className="min-h-[44px] min-w-[44px] shrink-0 p-2 text-warm-400 hover:bg-transparent hover:text-[color:var(--notice-error-ink)]"
+                            className="min-h-[44px] min-w-[44px] shrink-0 p-2 text-warm-400 hover:bg-transparent hover:text-(--notice-error-ink)"
                           >
                             <X className="h-3 w-3" aria-hidden />
                           </Button>
@@ -455,7 +455,7 @@ export function ScrimmageLineupBuilder({
                         className={cn(
                           'w-12 rounded border px-1 py-0.5 text-xs tabular-nums',
                           // Living Annual ink: true duplicate reads --notice-error-ink, never raw red.
-                          orderDup ? 'border-[color:var(--notice-error-ink)] bg-[var(--notice-error-ink)]/10' : 'border-warm-200',
+                          orderDup ? 'border-(--notice-error-ink) bg-(--notice-error-ink)/10' : 'border-warm-200',
                         )}
                       >
                         <option value="">—</option>
@@ -474,7 +474,7 @@ export function ScrimmageLineupBuilder({
                         </span>
                       )}
                       {p?.bats && <span className="shrink-0 text-micro text-warm-400">B:{p.bats}</span>}
-                      {orderDup && <AlertTriangle className="h-3 w-3 shrink-0 text-[color:var(--notice-error-ink)]" />}
+                      {orderDup && <AlertTriangle className="h-3 w-3 shrink-0 text-(--notice-error-ink)" />}
                     </li>
                   );
                 })}

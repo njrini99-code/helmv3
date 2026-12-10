@@ -100,7 +100,7 @@ export function GameVsPracticeChart({ stats, className }: GameVsPracticeChartPro
 
       <div className="mt-4 grid grid-cols-1 gap-8 sm:grid-cols-2">
         <SideColumn label="Practice" totals={practice} />
-        <SideColumn label="Game" totals={game} className="sm:border-l sm:border-[color:var(--hairline)] sm:pl-8" />
+        <SideColumn label="Game" totals={game} className="sm:border-l sm:border-(--hairline) sm:pl-8" />
       </div>
 
       {gap !== null ? (

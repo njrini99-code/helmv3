@@ -105,7 +105,7 @@ export function ReleaseWatchPanel({ releaseWatch }: { releaseWatch: CurrentRelea
             <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-3">
               <div>
                 <dt className="text-eyebrow uppercase tracking-wide text-warm-500">App SHA</dt>
-                <dd className="break-words font-fw-mono text-caption text-warm-800 [overflow-wrap:anywhere]">
+                <dd className="wrap-break-word font-fw-mono text-caption text-warm-800 wrap-anywhere">
                   {triplet.appSha ? triplet.appSha.slice(0, 12) : <UnknownInline label="unknown" />}
                   {currentCard ? (
                     <span className="text-warm-500">
@@ -117,7 +117,7 @@ export function ReleaseWatchPanel({ releaseWatch }: { releaseWatch: CurrentRelea
               </div>
               <div>
                 <dt className="text-eyebrow uppercase tracking-wide text-warm-500">DB migration head</dt>
-                <dd className="break-words font-fw-mono text-caption text-warm-800 [overflow-wrap:anywhere]">
+                <dd className="wrap-break-word font-fw-mono text-caption text-warm-800 wrap-anywhere">
                   {triplet.dbMigrationHeadState === 'known' && triplet.dbMigrationHead ? (
                     triplet.dbMigrationHead
                   ) : (
@@ -127,7 +127,7 @@ export function ReleaseWatchPanel({ releaseWatch }: { releaseWatch: CurrentRelea
               </div>
               <div>
                 <dt className="text-eyebrow uppercase tracking-wide text-warm-500">AI config identity</dt>
-                <dd className="break-words font-fw-mono text-caption text-warm-800 [overflow-wrap:anywhere]">
+                <dd className="wrap-break-word font-fw-mono text-caption text-warm-800 wrap-anywhere">
                   {triplet.aiConfigIdentity}
                 </dd>
               </div>

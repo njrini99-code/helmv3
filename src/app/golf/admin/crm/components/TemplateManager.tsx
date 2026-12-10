@@ -198,7 +198,7 @@ function PreviewPane({
       </div>
       <div className="px-4 py-3 border-b border-border-subtle">
         <p className="text-caption text-text-tertiary mb-0.5">Subject</p>
-        <p className="text-sm font-semibold text-text-primary break-words">
+        <p className="text-sm font-semibold text-text-primary wrap-break-word">
           {mergedSubject || <span className="text-text-tertiary italic">No subject</span>}
         </p>
       </div>
@@ -209,7 +209,7 @@ function PreviewPane({
               title="HTML email preview"
               sandbox=""
               srcDoc={mergedBody}
-              className="w-full min-h-[16rem] rounded-fw-sm border border-border-subtle bg-surface"
+              className="w-full min-h-64 rounded-fw-sm border border-border-subtle bg-surface"
             />
           ) : (
             <p className="text-sm text-text-tertiary italic">No HTML body yet</p>
@@ -432,7 +432,7 @@ function TemplateEditor({
               })}
             </div>
             <p className="mt-2 flex items-start gap-1.5 text-caption text-text-tertiary leading-relaxed">
-              <IconInfo size={13} className="mt-px flex-shrink-0 text-text-tertiary" aria-hidden />
+              <IconInfo size={13} className="mt-px shrink-0 text-text-tertiary" aria-hidden />
               <span>{FORMAT_META[state.format].help}</span>
             </p>
           </div>

@@ -65,7 +65,7 @@ export function RcaAnalysisView({ analysis }: { analysis: RcaAnalysis }) {
 
       <div>
         <p className="text-caption uppercase tracking-widest text-warm-500">Probable cause</p>
-        <p className="mt-1 break-words text-sm text-warm-900 [overflow-wrap:anywhere]">{analysis.probableCause}</p>
+        <p className="mt-1 wrap-break-word text-sm text-warm-900 wrap-anywhere">{analysis.probableCause}</p>
       </div>
 
       {analysis.suspectFiles.length > 0 ? (
@@ -75,7 +75,7 @@ export function RcaAnalysisView({ analysis }: { analysis: RcaAnalysis }) {
             {analysis.suspectFiles.map((f, i) => (
               <li key={`${f.path}-${i}`} className="min-w-0 rounded-fw-md bg-surface-sunken px-2 py-1.5">
                 <FieldCopy label={`suspect file ${f.path}`} value={f.line ? `${f.path}:${f.line}` : f.path} />
-                <p className="mt-0.5 break-words text-caption text-warm-500 [overflow-wrap:anywhere]">{f.reason}</p>
+                <p className="mt-0.5 wrap-break-word text-caption text-warm-500 wrap-anywhere">{f.reason}</p>
               </li>
             ))}
           </ul>
@@ -84,11 +84,11 @@ export function RcaAnalysisView({ analysis }: { analysis: RcaAnalysis }) {
 
       <div>
         <p className="text-caption uppercase tracking-widest text-warm-500">Suggested fix</p>
-        <p className="mt-1 break-words text-sm text-warm-900 [overflow-wrap:anywhere]">{analysis.suggestedFix}</p>
+        <p className="mt-1 wrap-break-word text-sm text-warm-900 wrap-anywhere">{analysis.suggestedFix}</p>
       </div>
 
       {analysis.relatedFingerprints.length > 0 ? (
-        <p className="break-words font-fw-mono text-caption text-warm-500 [overflow-wrap:anywhere]">
+        <p className="wrap-break-word font-fw-mono text-caption text-warm-500 wrap-anywhere">
           Related fingerprints: {analysis.relatedFingerprints.join(', ')}
         </p>
       ) : null}

@@ -502,7 +502,7 @@ function Section({
   return (
     <section>
       <div className="mb-4 flex items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-fw-sm bg-grade-plus/[0.08] text-grade-plus">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-fw-sm bg-grade-plus/8 text-grade-plus">
           {icon}
         </span>
         <div className="min-w-0">

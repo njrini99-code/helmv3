@@ -194,7 +194,7 @@ export function BandHistogram({ bands, unit, benchmarkPct, benchmarkLabel, ariaL
     <div
       role="img"
       aria-label={ariaLabel}
-      className="w-full rounded-card border border-border-subtle bg-surface-sunken p-4 [container-type:inline-size] sm:p-5"
+      className="w-full rounded-card border border-border-subtle bg-surface-sunken p-4 @container sm:p-5"
     >
       {/* The overlay's containing block starts exactly at the row's content
           top — NOT the padded card — so `computeBenchmarkTop`'s slot math maps

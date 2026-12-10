@@ -23,7 +23,7 @@ export default function PlayerPracticeLoading() {
         {/* Practice cards */}
         <div className="mt-8 space-y-4">
           {[0, 1].map((i) => (
-            <div key={i} className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-5">
+            <div key={i} className="rounded-card border border-(--hairline) bg-(--paper) p-5">
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div className="space-y-1.5">
                   <Skeleton className="h-5 w-48" />

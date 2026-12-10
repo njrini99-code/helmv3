@@ -285,12 +285,12 @@ export function TimeRailBuilder({
                 onClick={() => onSelect(b.key)}
                 className={cn(
                   'absolute left-0 right-0 overflow-hidden rounded-xl border px-2.5 py-1.5 text-left transition-colors',
-                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50',
+                  'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50',
                   selected
                     ? 'border-primary-400 bg-primary-50/90 shadow-card'
-                    : 'border-warm-200 bg-[color:var(--paper)] hover:bg-cream-100',
+                    : 'border-warm-200 bg-(--paper) hover:bg-cream-100',
                   // Living Annual ink: true error reads --notice-error-ink, never raw red.
-                  hasError && 'border-[color:var(--notice-error-ink)] bg-[var(--notice-error-ink)]/10',
+                  hasError && 'border-(--notice-error-ink) bg-(--notice-error-ink)/10',
                 )}
                 style={{
                   top: b.startOffsetMin * PX_PER_MIN,
@@ -338,7 +338,7 @@ export function TimeRailBuilder({
                     )}
                     {/* True error — reads --notice-error-ink, never raw red. */}
                     {codes.has('overlap') && (
-                      <span className="mt-0.5 inline-flex items-center gap-1 text-micro text-[color:var(--notice-error-ink)]">
+                      <span className="mt-0.5 inline-flex items-center gap-1 text-micro text-(--notice-error-ink)">
                         <AlertTriangle className="h-2.5 w-2.5" /> Overlaps another block
                       </span>
                     )}

@@ -116,7 +116,7 @@ export function StatusRibbon({ value, onChange, readonly = false, className }: S
             aria-pressed={isSelected}
             className={cn(
               chipBase,
-              'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2',
+              'cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2',
               'active:scale-[0.96] active:duration-75',
               isSelected
                 ? cn(cfg.activeBg, cfg.activeText, 'border-transparent shadow-sm')

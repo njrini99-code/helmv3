@@ -1392,7 +1392,7 @@ export default function CRMPage() {
           <a
             href="/admin"
             aria-label="Back to Helm Bridge"
-            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-fw-md text-nav-text-dim hover:bg-nav-surface hover:text-nav-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nav-accent transition-colors"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-fw-md text-nav-text-dim hover:bg-nav-surface hover:text-nav-text focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-nav-accent transition-colors"
           >
             <ArrowLeft size={18} />
           </a>
@@ -1408,7 +1408,7 @@ export default function CRMPage() {
             variant="primary"
             aria-label="Add coach"
             onClick={() => setShowAddModal(true)}
-            className="min-h-10 flex-shrink-0 gap-1.5 rounded-fw-md bg-accent-650 px-3 text-sm font-semibold text-text-on-accent hover:bg-accent-750 focus-visible:ring-2 focus-visible:ring-nav-accent"
+            className="min-h-10 shrink-0 gap-1.5 rounded-fw-md bg-accent-650 px-3 text-sm font-semibold text-text-on-accent hover:bg-accent-750 focus-visible:ring-2 focus-visible:ring-nav-accent"
           >
             <IconPlus size={16} />
             Add
@@ -1440,7 +1440,7 @@ export default function CRMPage() {
             'text-nav-text-dim hover:bg-nav-surface hover:text-nav-text transition duration-200',
             sidebarCollapsed && 'justify-center'
           )}>
-            <ArrowLeft size={16} className="flex-shrink-0" />
+            <ArrowLeft size={16} className="shrink-0" />
             {!sidebarCollapsed && <span className="text-sm font-medium">Helm Bridge</span>}
           </a>
         </div>
@@ -1482,7 +1482,7 @@ export default function CRMPage() {
                         )}
                       >
                         {isActive && <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 bg-nav-accent rounded-r-full" />}
-                        <TabIcon size={20} className={cn('flex-shrink-0', isActive ? 'text-nav-accent' : 'text-nav-text-dim group-hover:text-nav-text')} />
+                        <TabIcon size={20} className={cn('shrink-0', isActive ? 'text-nav-accent' : 'text-nav-text-dim group-hover:text-nav-text')} />
                         {!sidebarCollapsed && <span className="text-sm font-medium flex-1 text-left">{tab.label}</span>}
                         {!sidebarCollapsed && (
                           <span className={cn('px-2 py-0.5 rounded-full text-xs font-medium', isActive ? 'bg-accent-500/20 text-nav-accent' : 'bg-nav-surface text-nav-text-dim')}>
@@ -1521,7 +1521,7 @@ export default function CRMPage() {
               'bg-accent-650 text-text-on-accent hover:bg-accent-750'
             )}
           >
-            <IconPlus size={16} className="flex-shrink-0" />
+            <IconPlus size={16} className="shrink-0" />
             {!sidebarCollapsed && <span>Add Coach</span>}
           </Button>
           {!sidebarCollapsed && (
@@ -1564,7 +1564,7 @@ export default function CRMPage() {
             `bg-surface` fallback where backdrop-filter is unsupported. The
             meta cluster uses the ONE Fairway StatusPill so these counters
             can't drift from every other status chip in the product. */}
-        <header className="hidden lg:block sticky top-0 z-30 border-b border-border-subtle bg-surface/85 backdrop-blur-xl supports-[backdrop-filter]:bg-surface/75 px-6 py-3">
+        <header className="hidden lg:block sticky top-0 z-30 border-b border-border-subtle bg-surface/85 backdrop-blur-xl supports-backdrop-filter:bg-surface/75 px-6 py-3">
           <div className="flex items-center justify-between gap-6">
             <div className="min-w-0">
               <h2 className="font-fw-display text-h3 font-semibold tracking-[-0.015em] text-text-primary">
@@ -1878,7 +1878,7 @@ export default function CRMPage() {
         className={cn(
           'lg:hidden fixed bottom-0 left-0 right-0 z-40',
           'bg-elevated/95 backdrop-blur-xl border-t border-border-subtle rounded-t-card shadow-flat',
-          'pb-[env(safe-area-inset-bottom)]',
+          'pb-safe',
         )}
       >
         <div className="flex items-stretch justify-around h-16 px-1">
@@ -1898,7 +1898,7 @@ export default function CRMPage() {
                   isActive ? 'bg-accent-50 text-accent-700' : 'text-text-tertiary hover:text-text-primary',
                 )}
               >
-                <TabIcon size={22} className="flex-shrink-0" />
+                <TabIcon size={22} className="shrink-0" />
                 <span className="text-caption font-medium leading-none">{tab.label}</span>
               </Button>
             );
@@ -1918,7 +1918,7 @@ export default function CRMPage() {
                   moreActive || moreSheetOpen ? 'bg-accent-50 text-accent-700' : 'text-text-tertiary hover:text-text-primary',
                 )}
               >
-                <IconMoreHorizontal size={22} className="flex-shrink-0" />
+                <IconMoreHorizontal size={22} className="shrink-0" />
                 <span className="text-caption font-medium leading-none">More</span>
               </Button>
             );
@@ -1939,7 +1939,7 @@ export default function CRMPage() {
           >
             <span className="sr-only">Close menu</span>
           </IconButton>
-          <div className="absolute bottom-0 left-0 right-0 rounded-t-card bg-elevated shadow-raise pb-[env(safe-area-inset-bottom)] animate-in slide-in-from-bottom-4 duration-200">
+          <div className="absolute bottom-0 left-0 right-0 rounded-t-card bg-elevated shadow-raise pb-safe animate-in slide-in-from-bottom-4 duration-200">
             <div className="flex items-center justify-between px-4 pt-4 pb-2">
               <h2 className="text-sm font-semibold text-text-primary">More</h2>
               <IconButton
@@ -1970,7 +1970,7 @@ export default function CRMPage() {
                         : 'text-text-secondary hover:bg-surface-sunken',
                     )}
                   >
-                    <TabIcon size={20} className={cn('flex-shrink-0', isActive ? 'text-accent-700' : 'text-text-tertiary')} />
+                    <TabIcon size={20} className={cn('shrink-0', isActive ? 'text-accent-700' : 'text-text-tertiary')} />
                     <span className="flex-1 min-w-0 truncate">{tab.label}</span>
                   </Button>
                 );
@@ -2294,7 +2294,7 @@ function ManualGmailTemplateBar({
           disabled={templates.length === 0}
           className={cn(
             'appearance-none cursor-pointer min-h-[44px] rounded-fw-md border pl-3 pr-9 py-2 text-sm font-medium transition-colors',
-            'focus:outline-none focus:ring-2 focus:ring-border-focus/30 disabled:opacity-50 disabled:cursor-not-allowed',
+            'focus:outline-hidden focus:ring-2 focus:ring-border-focus/30 disabled:opacity-50 disabled:cursor-not-allowed',
             active
               ? 'bg-accent-50 border-accent-200 text-accent-700'
               : 'bg-surface/80 border-border-subtle text-text-secondary hover:bg-surface/90',
@@ -2412,7 +2412,7 @@ function AssigneeScopeBar({
           onChange={(e) => onChange(e.target.value as 'all' | 'unassigned' | CrmAssignee)}
           className={cn(
             'appearance-none cursor-pointer min-h-[44px] rounded-fw-md border pl-3 pr-9 py-2 text-sm font-medium transition-colors',
-            'focus:outline-none focus:ring-2 focus:ring-border-focus/30',
+            'focus:outline-hidden focus:ring-2 focus:ring-border-focus/30',
             active
               ? 'bg-accent-50 border-accent-200 text-accent-700'
               : 'bg-surface/80 border-border-subtle text-text-secondary hover:bg-surface/90',

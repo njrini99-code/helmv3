@@ -219,7 +219,7 @@ export function ConferenceGroupView({
             type="button"
             onClick={toggleSelectAllFiltered}
             className={cn(
-              'px-3 py-1.5 text-xs font-semibold rounded-fw-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/30',
+              'px-3 py-1.5 text-xs font-semibold rounded-fw-sm transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/30',
               allFilteredSelected
                 ? 'text-accent-700 bg-accent-50 hover:bg-accent-100'
                 : 'text-accent-700 hover:bg-accent-50'
@@ -230,14 +230,14 @@ export function ConferenceGroupView({
           <Button variant="ghost"
             type="button"
             onClick={expandAll}
-            className="px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-sunken active:bg-surface-sunken rounded-fw-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/30"
+            className="px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-sunken active:bg-surface-sunken rounded-fw-sm transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/30"
           >
             Expand All
           </Button>
           <Button variant="ghost"
             type="button"
             onClick={collapseAll}
-            className="px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-sunken active:bg-surface-sunken rounded-fw-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/30"
+            className="px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-sunken active:bg-surface-sunken rounded-fw-sm transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/30"
           >
             Collapse All
           </Button>
@@ -274,25 +274,25 @@ export function ConferenceGroupView({
                 onClick={() => toggleConference(group.conference)}
                 aria-expanded={isExpanded}
                 aria-controls={panelId}
-                className="flex-1 min-w-0 flex items-center gap-3 -m-2 p-2 rounded-fw-sm hover:bg-surface-sunken/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/30 transition-colors text-left"
+                className="flex-1 min-w-0 flex items-center gap-3 -m-2 p-2 rounded-fw-sm hover:bg-surface-sunken/60 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/30 transition-colors text-left"
               >
-                <span className="text-text-tertiary flex-shrink-0" aria-hidden="true">
+                <span className="text-text-tertiary shrink-0" aria-hidden="true">
                   {isExpanded ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
                 </span>
 
                 <span className="flex-1 min-w-0 flex items-center gap-2">
                   <h3 className="text-sm font-semibold text-text-primary truncate">{group.conference}</h3>
-                  <span className="flex-shrink-0 px-2 py-0.5 rounded-full bg-surface-sunken text-microlabel font-bold text-text-secondary tabular-nums">
+                  <span className="shrink-0 px-2 py-0.5 rounded-full bg-surface-sunken text-microlabel font-bold text-text-secondary tabular-nums">
                     {group.coaches.length}
                   </span>
                   {activeCount > 0 && (
-                    <span className="flex-shrink-0 px-2 py-0.5 rounded-full bg-accent-50 text-microlabel font-bold text-accent-700 tabular-nums">
+                    <span className="shrink-0 px-2 py-0.5 rounded-full bg-accent-50 text-microlabel font-bold text-accent-700 tabular-nums">
                       {activeCount} active
                     </span>
                   )}
                 </span>
 
-                <span className="hidden sm:flex items-center gap-1.5 flex-shrink-0">
+                <span className="hidden sm:flex items-center gap-1.5 shrink-0">
                   {Object.entries(group.divisions)
                     .sort(([, a], [, b]) => b - a)
                     .slice(0, 3)
@@ -306,7 +306,7 @@ export function ConferenceGroupView({
                     ))}
                 </span>
 
-                <span className="hidden sm:flex items-center gap-0.5 flex-shrink-0">
+                <span className="hidden sm:flex items-center gap-0.5 shrink-0">
                   {Object.entries(group.statusBreakdown)
                     .sort(([, a], [, b]) => b - a)
                     .slice(0, 3)
@@ -381,7 +381,7 @@ export function ConferenceGroupView({
                               aria-label={coach.is_starred ? `Unstar ${coach.name}` : `Star ${coach.name}`}
                               aria-pressed={coach.is_starred}
                               className={cn(
-                                'transition-transform hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/30 rounded',
+                                'transition-transform hover:scale-110 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/30 rounded',
                                 coach.is_starred ? 'opacity-100' : 'opacity-20 group-hover:opacity-50'
                               )}
                             >
@@ -435,7 +435,7 @@ export function ConferenceGroupView({
                                   'inline-flex items-center gap-1 px-2 py-0.5 rounded-fw-sm text-microlabel font-medium transition',
                                   statusConfig[coach.status]?.bgColor,
                                   statusConfig[coach.status]?.color,
-                                  'hover:ring-1 hover:ring-border-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/30'
+                                  'hover:ring-1 hover:ring-border-subtle focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/30'
                                 )}
                               >
                                 {statusConfig[coach.status]?.icon}
@@ -479,7 +479,7 @@ export function ConferenceGroupView({
                                 aria-haspopup="menu"
                                 aria-expanded={openActionMenu === coach.id}
                                 aria-label={`More actions for ${coach.name}`}
-                                className="p-1.5 rounded-fw-sm text-text-tertiary hover:text-text-secondary hover:bg-surface-sunken active:bg-surface-sunken opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/30 transition"
+                                className="p-1.5 rounded-fw-sm text-text-tertiary hover:text-text-secondary hover:bg-surface-sunken active:bg-surface-sunken opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/30 transition"
                               >
                                 <IconMoreHorizontal size={14} />
                               </IconButton>

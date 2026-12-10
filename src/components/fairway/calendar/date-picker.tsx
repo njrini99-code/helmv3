@@ -281,7 +281,7 @@ function DatePickerInner<M extends CalendarMode = 'single'>(
         data-slot="date-picker-trigger"
         data-empty={hasValue ? undefined : ''}
         className={cn(
-          'group inline-flex min-h-[40px] w-full items-center gap-2 rounded-fw-sm px-3 py-2',
+          'group inline-flex min-h-10 w-full items-center gap-2 rounded-fw-sm px-3 py-2',
           'border border-border-subtle bg-surface text-left font-fw-sans text-body',
           hasValue ? 'text-text-primary' : 'text-text-tertiary',
           'transition-colors duration-150 ease-out',
@@ -330,7 +330,7 @@ function DatePickerInner<M extends CalendarMode = 'single'>(
              * `z-dropdown` is the same fix already used for Select's popup
              * positioner (forms/styles.ts) for the identical footgun.
              */
-            'z-dropdown rounded-fw-md p-1 outline-none',
+            'z-dropdown rounded-fw-md p-1 outline-hidden',
             /*
              * Fit the space that actually exists, and scroll if it does not.
              *
@@ -347,7 +347,7 @@ function DatePickerInner<M extends CalendarMode = 'single'>(
              * panel shrink instead of overflow, and `overflow-y-auto` keeps the
              * clipped weeks reachable rather than lost.
              */
-            'max-h-[var(--radix-popover-content-available-height)] overflow-y-auto',
+            'max-h-(--radix-popover-content-available-height) overflow-y-auto',
             // cinematic materialize: opacity + scale + slight directional drift
             'data-[state=open]:animate-in data-[state=closed]:animate-out',
             'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',

@@ -111,7 +111,7 @@ export function PipelineStats({ coaches, statusConfig }: PipelineStatsProps) {
                         return (
                           <div key={status} className="flex items-center justify-between text-xs">
                             <span className="flex items-center gap-1.5 min-w-0">
-                              <span className={cn('w-2 h-2 rounded-full flex-shrink-0', colors?.dot)} aria-hidden="true" />
+                              <span className={cn('w-2 h-2 rounded-full shrink-0', colors?.dot)} aria-hidden="true" />
                               <span className="text-text-tertiary truncate">
                                 {statusConfig[status as CoachStatus]?.label}
                               </span>
@@ -164,7 +164,7 @@ export function PipelineStats({ coaches, statusConfig }: PipelineStatsProps) {
         )}>
           <div className="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-1">Follow-ups Due</div>
           <div className={cn(
-            'text-h1 md:text-h1 font-light tabular-nums tracking-[-0.025em]',
+            'text-h1 md:text-h1 font-light tabular-nums tracking-tighter',
             followUpsDue > 0 ? 'text-fw-warning-ink' : 'text-text-primary'
           )}>
             {followUpsDue}
@@ -179,7 +179,7 @@ export function PipelineStats({ coaches, statusConfig }: PipelineStatsProps) {
         )}>
           <div className="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-1">Hot Leads</div>
           <div className={cn(
-            'text-h1 md:text-h1 font-light tabular-nums tracking-[-0.025em]',
+            'text-h1 md:text-h1 font-light tabular-nums tracking-tighter',
             hotLeads > 0 ? 'text-fw-danger-ink' : 'text-text-primary'
           )}>
             {hotLeads}

@@ -97,14 +97,14 @@ export function CrmCommandPalette({
     : [];
 
   const itemClass = cn(
-    'flex items-center gap-3 min-h-[44px] px-3 py-2.5 rounded-fw-md cursor-pointer outline-none',
+    'flex items-center gap-3 min-h-[44px] px-3 py-2.5 rounded-fw-md cursor-pointer outline-hidden',
     'transition-colors duration-200 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]',
     'text-text-secondary data-[selected=true]:bg-accent-50 data-[selected=true]:text-fw-success-ink',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/40',
+    'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/40',
   );
 
   return (
-    <div className="fixed inset-0 z-[60] animate-in fade-in-0 duration-200">
+    <div className="fixed inset-0 z-tooltip animate-in fade-in-0 duration-200">
       {/* Backdrop — click closes (cmdk.Dialog isn't used; we own the frame) */}
       <Button
         variant="ghost"
@@ -140,7 +140,7 @@ export function CrmCommandPalette({
               value={search}
               onValueChange={setSearch}
               placeholder="Search coaches, jump to a tab, run an action…"
-              className="flex-1 bg-transparent outline-none text-base text-text-primary placeholder:text-text-tertiary tracking-[-0.005em] focus-visible:outline-none"
+              className="flex-1 bg-transparent outline-hidden text-base text-text-primary placeholder:text-text-tertiary tracking-[-0.005em] focus-visible:outline-hidden"
             />
             <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-caption font-medium text-text-tertiary bg-surface-tint rounded-fw-sm border border-border-subtle">
               ESC
@@ -156,7 +156,7 @@ export function CrmCommandPalette({
             {/* Go to — navigable destinations */}
             <Command.Group
               heading="Go to"
-              className="text-text-tertiary [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:font-semibold"
+              className="text-text-tertiary **:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-caption **:[[cmdk-group-heading]]:font-semibold"
             >
               {destinations.map((d) => (
                 <Command.Item
@@ -178,7 +178,7 @@ export function CrmCommandPalette({
             {/* Actions */}
             <Command.Group
               heading="Actions"
-              className="text-text-tertiary [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:font-semibold"
+              className="text-text-tertiary **:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-caption **:[[cmdk-group-heading]]:font-semibold"
             >
               <Command.Item
                 value="New Coach add create coach"
@@ -231,7 +231,7 @@ export function CrmCommandPalette({
             {matchedCoaches.length > 0 && (
               <Command.Group
                 heading="Coaches"
-                className="text-text-tertiary [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:font-semibold"
+                className="text-text-tertiary **:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-caption **:[[cmdk-group-heading]]:font-semibold"
               >
                 {matchedCoaches.map((c) => (
                   <Command.Item

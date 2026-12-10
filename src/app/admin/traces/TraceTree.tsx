@@ -152,7 +152,7 @@ function StepRow({
       aria-current={selected ? 'true' : undefined}
       className={cn(
         'group flex w-full items-stretch rounded-md text-left transition-colors motion-reduce:transition-none',
-        'hover:bg-warm-100/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-500',
+        'hover:bg-warm-100/60 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-500',
         selected && 'bg-warm-100',
         // MISSING is deliberate and calm, not a second alarm: a dashed
         // outline (a "ghost" convention) rather than a solid danger fill.
@@ -233,7 +233,7 @@ function DetailRow({ label, value, mono = true }: { label: string; value: ReactN
   // 2026-08-27 (src/lib/utils.ts registers the custom font-size group, and
   // src/lib/__tests__/cn-font-size.test.ts pins it), so cn() is safe here
   // now — this stays a plain string only because it needs no merging.
-  const valueClassName = `min-w-0 flex-1 break-words text-caption ${mono ? 'font-fw-mono' : 'font-fw-sans'} ${empty ? 'text-warm-500' : 'text-warm-900'}`;
+  const valueClassName = `min-w-0 flex-1 wrap-break-word text-caption ${mono ? 'font-fw-mono' : 'font-fw-sans'} ${empty ? 'text-warm-500' : 'text-warm-900'}`;
   return (
     <div className="flex gap-3 py-1">
       <span className="w-28 shrink-0 text-caption text-warm-500">{label}</span>
@@ -263,7 +263,7 @@ function StepDetail({ node }: { node: TraceStepNode }) {
           : 'border border-warm-200/70 bg-warm-50/50',
       )}
     >
-      <p className="break-words font-fw-mono text-caption font-medium text-warm-900">{node.key}</p>
+      <p className="wrap-break-word font-fw-mono text-caption font-medium text-warm-900">{node.key}</p>
 
       {/* identity / timing / failure / invariants — always all four groups,
           every field always a row (em dash when absent), so the panel's shape
@@ -488,7 +488,7 @@ export function TraceTree({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <div className="overflow-x-auto">
-            <div className="min-w-[36rem] space-y-0.5">
+            <div className="min-w-xl space-y-0.5">
               {tree.flat.map((node) => (
                 <StepRow
                   key={node.key}

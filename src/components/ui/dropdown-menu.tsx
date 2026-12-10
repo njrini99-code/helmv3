@@ -51,13 +51,13 @@ const DropdownMenuItem = React.forwardRef<
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex cursor-pointer select-none items-center px-4 py-2.5 text-[13px] outline-none',
+      'relative flex cursor-pointer select-none items-center px-4 py-2.5 text-[13px] outline-hidden',
       'transition-colors duration-300 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2',
-      'data-[disabled]:pointer-events-none data-[disabled]:opacity-40',
+      'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2',
+      'data-disabled:pointer-events-none data-disabled:opacity-40',
       selected
         ? 'text-primary-700 bg-primary-50/55 font-medium'
-        : 'text-warm-700 data-[highlighted]:bg-cream-50/70 data-[highlighted]:text-warm-900',
+        : 'text-warm-700 data-highlighted:bg-cream-50/70 data-highlighted:text-warm-900',
       className,
     )}
     {...props}
@@ -72,11 +72,11 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      'relative flex cursor-pointer select-none items-center pl-9 pr-4 py-2.5 text-[13px] outline-none',
+      'relative flex cursor-pointer select-none items-center pl-9 pr-4 py-2.5 text-[13px] outline-hidden',
       'transition-colors duration-300 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2',
-      'text-warm-700 data-[highlighted]:bg-cream-50/70 data-[highlighted]:text-warm-900',
-      'data-[disabled]:pointer-events-none data-[disabled]:opacity-40',
+      'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2',
+      'text-warm-700 data-highlighted:bg-cream-50/70 data-highlighted:text-warm-900',
+      'data-disabled:pointer-events-none data-disabled:opacity-40',
       className,
     )}
     checked={checked}
@@ -126,10 +126,10 @@ const DropdownMenuSubTrigger = React.forwardRef<
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      'flex cursor-pointer select-none items-center px-4 py-2.5 text-[13px] outline-none',
+      'flex cursor-pointer select-none items-center px-4 py-2.5 text-[13px] outline-hidden',
       'transition-colors duration-300 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2',
-      'text-warm-700 data-[state=open]:bg-cream-50/70 data-[highlighted]:bg-cream-50/70',
+      'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2',
+      'text-warm-700 data-[state=open]:bg-cream-50/70 data-highlighted:bg-cream-50/70',
       className,
     )}
     {...props}

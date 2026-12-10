@@ -36,7 +36,7 @@ export default function OrganizationDashboardPage() {
             <Link
               key={href}
               href={href}
-              className="group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2"
+              className="group block rounded-2xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2"
             >
               <PaperCard className="flex h-full items-start gap-4 p-5 transition-shadow duration-200 group-hover:shadow-card-hover group-hover:-translate-y-0.5">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary-600/10 text-primary-600">

@@ -51,7 +51,7 @@ const SORENESS_TAGS = [
 // desktop and with the keyboard down) instead of pinning to the literal
 // viewport edge.
 const KEYBOARD_LIFT =
-  'bottom-[var(--keyboard-height,0px)] transition-[bottom] [transition-duration:250ms] motion-reduce:transition-none';
+  'bottom-(--keyboard-height,0px) transition-[bottom] duration-250 motion-reduce:transition-none';
 
 // ---------------------------------------------------------------------------
 // Component
@@ -105,7 +105,7 @@ export function SorenessRegionBottomSheet({ regionId, existing, onSave, onClose 
           {/* Backdrop */}
           <motion.div
             key="backdrop"
-            className="fixed inset-0 z-40 bg-warm-900/25 backdrop-blur-[2px]"
+            className="fixed inset-0 z-40 bg-warm-900/25 backdrop-blur-xs"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -207,7 +207,7 @@ export function SorenessRegionBottomSheet({ regionId, existing, onSave, onClose 
                   maxLength={280}
                   className="w-full resize-none rounded-xl bg-warm-50 border border-warm-200 px-4 py-3
                     text-sm text-warm-900 placeholder:text-warm-400
-                    focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400
+                    focus:outline-hidden focus:ring-2 focus:ring-primary-400 focus:border-primary-400
                     transition-shadow"
                 />
               </div>

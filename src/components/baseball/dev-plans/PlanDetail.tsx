@@ -76,7 +76,7 @@ export function PlanDetail({ plan, onComplete, onUncomplete, pendingGoalId }: Pl
           <ProgressTracker completed={completedGoals} total={goals.length} />
 
           {plan.description && (
-            <div className="rounded-fw-md border border-[color:var(--hairline)] bg-[color:var(--paper-canvas)] p-4">
+            <div className="rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-4">
               <div className="flex items-center gap-2 font-annual text-body-sm font-medium text-text-secondary">
                 <IconNote size={16} />
                 <span>Plan Overview</span>
@@ -85,7 +85,7 @@ export function PlanDetail({ plan, onComplete, onUncomplete, pendingGoalId }: Pl
             </div>
           )}
 
-          <div className="flex flex-wrap gap-3 font-annual text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+          <div className="flex flex-wrap gap-3 font-annual text-eyebrow uppercase tracking-widest text-text-tertiary">
             {plan.start_date && (
               <span className="flex items-center gap-1">
                 <IconCalendar size={12} />
@@ -114,7 +114,7 @@ export function PlanDetail({ plan, onComplete, onUncomplete, pendingGoalId }: Pl
                 const isCompleted = goal.status === 'completed';
                 const goalBadge = GOAL_STATUS_BADGE[goal.status];
                 return (
-                  <div key={goal.id} className="rounded-fw-md border border-[color:var(--hairline)] p-4">
+                  <div key={goal.id} className="rounded-fw-md border border-(--hairline) p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <h3 className="font-annual text-body-sm font-semibold text-text-primary">{goal.title}</h3>
@@ -132,11 +132,11 @@ export function PlanDetail({ plan, onComplete, onUncomplete, pendingGoalId }: Pl
 
                     {!isCompleted && goal.progress > 0 && (
                       <div className="mt-3">
-                        <div className="mb-1 flex items-center justify-between font-annual text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+                        <div className="mb-1 flex items-center justify-between font-annual text-eyebrow uppercase tracking-widest text-text-tertiary">
                           <span>Progress</span>
                           <span className="font-medium text-text-secondary">{goal.progress}%</span>
                         </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-[color:var(--hairline)]">
+                        <div className="h-1.5 overflow-hidden rounded-full bg-(--hairline)">
                           <div className="h-full rounded-full bg-grade-plus" style={{ width: `${goal.progress}%` }} />
                         </div>
                       </div>
@@ -144,7 +144,7 @@ export function PlanDetail({ plan, onComplete, onUncomplete, pendingGoalId }: Pl
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                       {goal.target_date ? (
-                        <p className="font-annual text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+                        <p className="font-annual text-eyebrow uppercase tracking-widest text-text-tertiary">
                           Target: {parseDateOnly(goal.target_date).toLocaleDateString('en-US')}
                         </p>
                       ) : (

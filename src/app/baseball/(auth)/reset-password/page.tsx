@@ -160,7 +160,7 @@ export default function ResetPasswordPage() {
               <p>{error}</p>
               <Link
                 href="/baseball/forgot-password"
-                className="mt-2 block rounded font-medium text-primary-700 underline underline-offset-2 hover:text-primary-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2"
+                className="mt-2 block rounded font-medium text-primary-700 underline underline-offset-2 hover:text-primary-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2"
               >
                 Request a new reset link
               </Link>

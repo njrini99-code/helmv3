@@ -40,15 +40,15 @@ export function OptionCard({
         onClick={onClick}
         disabled={disabled}
         className={cn(
-          'group w-full rounded-2xl border border-[color:var(--hairline)] bg-[var(--paper)] p-5 text-left',
+          'group w-full rounded-2xl border border-(--hairline) bg-(--paper) p-5 text-left',
           'shadow-[inset_0_1px_0_rgba(255,255,255,0.55),inset_0_-1px_0_rgba(0,0,0,0.05)]',
-          'h-auto min-h-0 justify-start hover:bg-[var(--paper)]',
+          'h-auto min-h-0 justify-start hover:bg-(--paper)',
           pressableClass({ ink: 'team', lift: true }),
           className,
         )}
       >
         <div className="flex w-full items-center gap-4">
-          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-fw-sm border border-[color:var(--hairline)] bg-[var(--paper-canvas)] text-grade-plus transition-transform duration-200 [@media(hover:hover)]:group-hover:scale-105">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-fw-sm border border-(--hairline) bg-(--paper-canvas) text-grade-plus transition-transform duration-200 [@media(hover:hover)]:group-hover:scale-105">
             <Icon size={22} />
           </div>
           <div className="min-w-0 flex-1">
@@ -57,7 +57,7 @@ export function OptionCard({
           </div>
           <IconArrowRight
             size={16}
-            className="ml-auto flex-shrink-0 text-text-tertiary transition-colors [@media(hover:hover)]:group-hover:text-grade-plus"
+            className="ml-auto shrink-0 text-text-tertiary transition-colors [@media(hover:hover)]:group-hover:text-grade-plus"
           />
         </div>
       </Button>

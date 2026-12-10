@@ -50,7 +50,7 @@ const PHASE_BASE =
   'rounded-fw-sm border px-3 py-1.5 text-sm font-medium transition-colors duration-200';
 const PHASE_SELECTED = 'border-grade-plus bg-grade-plus/10 text-text-primary';
 const PHASE_IDLE =
-  'border-[color:var(--hairline)] bg-[var(--paper-canvas)] text-text-secondary hover:border-grade-plus/40';
+  'border-(--hairline) bg-(--paper-canvas) text-text-secondary hover:border-grade-plus/40';
 
 import {
   BASEBALL_SEASON_PHASES,

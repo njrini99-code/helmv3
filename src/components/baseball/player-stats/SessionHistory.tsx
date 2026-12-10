@@ -76,7 +76,7 @@ function SessionRow({ stat, isExpanded, onToggle }: SessionRowProps) {
   // (src/lib/baseball/format-date.ts), so this can't shift a day west of
   // UTC — no hand-anchoring needed at either call site below.
   return (
-    <div className="border-b border-[color:var(--hairline)] last:border-b-0">
+    <div className="border-b border-(--hairline) last:border-b-0">
       <Button
         variant="ghost"
         onClick={onToggle}
@@ -111,7 +111,7 @@ function SessionRow({ stat, isExpanded, onToggle }: SessionRowProps) {
           <SlashLine avg={avg} obp={obp} slg={slg} leader="avg" size="sm" />
           <KPIContentsStrip columns={4} items={detailItems} />
           {stat.notes ? (
-            <div className="border-t border-[color:var(--hairline)] pt-3">
+            <div className="border-t border-(--hairline) pt-3">
               <span className="text-eyebrow font-semibold uppercase tracking-[0.14em] text-text-tertiary">Notes</span>
               <p className="mt-1 font-annual text-body-sm leading-relaxed text-text-secondary">{stat.notes}</p>
             </div>
@@ -145,7 +145,7 @@ export function SessionHistory({ stats, className }: SessionHistoryProps) {
 
   return (
     <PaperCard className={cn('overflow-hidden', className)}>
-      <div className="flex flex-col gap-4 border-b border-[color:var(--hairline)] px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-(--hairline) px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <Eyebrow ink="team">Session History</Eyebrow>
           <p className="mt-1 font-annual text-body-sm text-text-secondary">
@@ -156,7 +156,7 @@ export function SessionHistory({ stats, className }: SessionHistoryProps) {
         <div
           role="radiogroup"
           aria-label="Filter sessions"
-          className="inline-flex items-center gap-1 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] p-1"
+          className="inline-flex items-center gap-1 rounded-fw-md border border-(--hairline) bg-(--paper) p-1"
         >
           {(['all', 'game', 'practice'] as const).map((f) => (
             <Button
@@ -169,7 +169,7 @@ export function SessionHistory({ stats, className }: SessionHistoryProps) {
               haptic="none"
               className={cn(
                 'min-h-0 rounded-md px-3 py-1.5 text-body-sm font-medium capitalize',
-                filter === f ? 'bg-grade-plus text-white hover:bg-grade-plus' : 'text-text-secondary hover:bg-[color:var(--paper-canvas)]',
+                filter === f ? 'bg-grade-plus text-white hover:bg-grade-plus' : 'text-text-secondary hover:bg-(--paper-canvas)',
               )}
             >
               {f}

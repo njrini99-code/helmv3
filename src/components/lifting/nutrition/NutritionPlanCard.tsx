@@ -115,7 +115,7 @@ export function NutritionPlanCard({ card, orgId, onAcknowledged }: Props) {
       >
         {/* Top accent bar */}
         <div
-          className={`h-0.5 w-full ${acknowledged ? 'bg-primary-200' : 'bg-gradient-to-r from-primary-400 to-primary-300'}`}
+          className={`h-0.5 w-full ${acknowledged ? 'bg-primary-200' : 'bg-linear-to-r from-primary-400 to-primary-300'}`}
         />
 
         <CardContent className="p-5">

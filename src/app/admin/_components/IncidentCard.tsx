@@ -156,7 +156,7 @@ export function IncidentCard({
           <Link
             href={`/admin/errors/${item.fingerprint}#rca`}
             title="A root-cause analysis exists for this incident — open it"
-            className="rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+            className="rounded focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
           >
             <StateChip tone="accent">
               <Sparkles size={10} aria-hidden />

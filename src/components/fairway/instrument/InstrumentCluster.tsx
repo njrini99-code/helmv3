@@ -80,11 +80,11 @@ const TERTIARY_PHONE_GROUP = [
   'max-sm:rounded-card max-sm:border max-sm:border-border-subtle',
   'max-sm:bg-surface max-sm:p-4',
   // Cells stop being cards: no surface, no rim, no shadow, no radius, no pad.
-  'max-sm:[&_[data-slot=instrument-panel]]:!border-0',
-  'max-sm:[&_[data-slot=instrument-panel]]:!bg-transparent',
-  'max-sm:[&_[data-slot=instrument-panel]]:!shadow-none',
-  'max-sm:[&_[data-slot=instrument-panel]]:!rounded-none',
-  'max-sm:[&_[data-slot=instrument-panel]]:!p-0',
+  'max-sm:**:data-[slot=instrument-panel]:border-0!',
+  'max-sm:**:data-[slot=instrument-panel]:bg-transparent!',
+  'max-sm:**:data-[slot=instrument-panel]:shadow-none!',
+  'max-sm:**:data-[slot=instrument-panel]:rounded-none!',
+  'max-sm:**:data-[slot=instrument-panel]:p-0!',
   // VALUE FIRST, label under it. A tertiary label is free-form ("Players",
   // "With recent rounds") and at 136px the long ones wrap — which, with the
   // cockpit's label-above-value order, drops that cell's numeral a line below
@@ -95,18 +95,18 @@ const TERTIARY_PHONE_GROUP = [
   //
   // `order-last` on the label only (not flex-col-reverse on the container):
   // reversing would hoist a Readout's delta line ABOVE its own value.
-  'max-sm:[&_[data-slot=readout-label]]:!order-last',
-  'max-sm:[&_[data-slot=readout-label]]:!tracking-[0.05em]',
+  'max-sm:**:data-[slot=readout-label]:order-last!',
+  'max-sm:**:data-[slot=readout-label]:tracking-wider!',
   // A cockpit hero numeral (40px) is not a foot-row numeral. Stepping it to
   // 30px is what lets four stats sit in ~190px instead of ~290px — the
   // difference between a glanceable block and half a phone screen.
   // `>*:first-child` = the figure itself. Not `>*` — that would also catch
   // the unit suffix ("%", "PPR"), which is deliberately a smaller step.
-  'max-sm:[&_[data-slot=readout-value]>*:first-child]:!text-[30px]',
-  'max-sm:[&_[data-slot=readout-value]>*:first-child]:!leading-[34px]',
+  'max-sm:[&_[data-slot=readout-value]>*:first-child]:text-[30px]!',
+  'max-sm:[&_[data-slot=readout-value]>*:first-child]:leading-[34px]!',
   // StatStrip's gap-y-6 is calibrated for a 40px numeral; at 30px it leaves a
   // visible trough between the two rows.
-  'max-sm:!gap-y-4',
+  'max-sm:gap-y-4!',
 ].join(' ');
 
 export interface InstrumentClusterProps extends HTMLAttributes<HTMLDivElement> {

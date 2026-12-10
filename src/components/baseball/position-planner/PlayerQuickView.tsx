@@ -57,7 +57,7 @@ export function PlayerQuickView({ player, watchlistItem, onClose }: PlayerQuickV
         transition={prefersReducedMotion ? { duration: 0 } : ({ type: 'spring', damping: 35, stiffness: 350 })}
         className={cn(
           'fixed right-0 top-0 bottom-0 w-full max-w-md z-50',
-          'bg-gradient-to-b from-white via-white to-warm-50/50',
+          'bg-linear-to-b from-white via-white to-warm-50/50',
           'border-l border-warm-200/50',
           'shadow-2xl shadow-warm-900/10',
           'flex flex-col',
@@ -65,7 +65,7 @@ export function PlayerQuickView({ player, watchlistItem, onClose }: PlayerQuickV
         )}
       >
         {/* Ambient glow at top */}
-        <div className="absolute top-0 left-0 right-0 h-48 bg-gradient-to-b from-primary-500/5 to-transparent pointer-events-none" />
+        <div className="absolute top-0 left-0 right-0 h-48 bg-linear-to-b from-primary-500/5 to-transparent pointer-events-none" />
 
         {/* Header with premium treatment */}
         <div className="relative">
@@ -174,7 +174,7 @@ export function PlayerQuickView({ player, watchlistItem, onClose }: PlayerQuickV
           </div>
 
           {/* Divider with gradient */}
-          <div className="h-px bg-gradient-to-r from-transparent via-warm-200 to-transparent" />
+          <div className="h-px bg-linear-to-r from-transparent via-warm-200 to-transparent" />
         </div>
 
         {/* Content Area */}
@@ -349,7 +349,7 @@ export function PlayerQuickView({ player, watchlistItem, onClose }: PlayerQuickV
           transition={prefersReducedMotion ? { duration: 0 } : ({ delay: 0.3 })}
           className={cn(
             'p-4 border-t border-warm-100',
-            'bg-gradient-to-t from-warm-50/80 to-white/50'
+            'bg-linear-to-t from-warm-50/80 to-white/50'
           )}
         >
           <Button
@@ -357,7 +357,7 @@ export function PlayerQuickView({ player, watchlistItem, onClose }: PlayerQuickV
             variant="primary"
             className={cn(
               'w-full py-3 rounded-xl',
-              'bg-gradient-to-r from-primary-600 to-primary-500',
+              'bg-linear-to-r from-primary-600 to-primary-500',
               'hover:from-primary-700 hover:to-primary-600',
               'shadow-lg shadow-primary-500/25',
               'hover:shadow-xl hover:shadow-primary-500/30',
@@ -386,12 +386,12 @@ function StatBox({ label, value, unit }: { label: string; value: string; unit?: 
   return (
     <div className={cn(
       'relative p-3 rounded-xl text-center',
-      'bg-gradient-to-br from-white to-warm-50/50',
+      'bg-linear-to-br from-white to-warm-50/50',
       'border border-warm-200/40',
       'shadow-sm',
       // Inner highlight
       'before:absolute before:inset-0 before:rounded-xl',
-      'before:bg-gradient-to-b before:from-white/60 before:to-transparent',
+      'before:bg-linear-to-b before:from-white/60 before:to-transparent',
       'before:pointer-events-none'
     )}>
       <p className="text-micro font-semibold uppercase tracking-wider text-warm-400 mb-1">
@@ -431,7 +431,7 @@ function MetricCard({
   return (
     <div className={cn(
       'relative p-3 rounded-xl',
-      'bg-gradient-to-br',
+      'bg-linear-to-br',
       colorClasses[color],
       'border'
     )}>
@@ -453,7 +453,7 @@ function SectionHeader({ title }: { title: string }) {
       <h3 className="text-xs font-bold uppercase tracking-wider text-warm-500">
         {title}
       </h3>
-      <div className="flex-1 h-px bg-gradient-to-r from-warm-200 to-transparent" />
+      <div className="flex-1 h-px bg-linear-to-r from-warm-200 to-transparent" />
     </div>
   );
 }
@@ -478,8 +478,8 @@ function DetailRow({
       'hover:bg-warm-50/80',
       'transition-colors duration-200'
     )}>
-      <span className="text-warm-400 flex-shrink-0">{icon}</span>
-      <span className="text-xs font-medium text-warm-500 w-20 flex-shrink-0">{label}</span>
+      <span className="text-warm-400 shrink-0">{icon}</span>
+      <span className="text-xs font-medium text-warm-500 w-20 shrink-0">{label}</span>
       {isLink && href ? (
         <a
           href={href}

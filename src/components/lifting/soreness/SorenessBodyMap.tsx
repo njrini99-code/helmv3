@@ -126,7 +126,7 @@ export function SorenessBodyMap({ value, onChange, allowedRegions, readOnly = fa
                 }}
                 aria-pressed={active}
                 className={`relative rounded-xl px-6 py-2 text-sm font-semibold transition-all duration-200
-                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400
+                  focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400
                   ${active
                     ? 'bg-primary-600 text-white shadow-sm'
                     : 'text-warm-500 hover:text-warm-700'

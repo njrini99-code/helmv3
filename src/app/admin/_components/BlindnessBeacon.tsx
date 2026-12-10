@@ -39,7 +39,7 @@ export function BlindnessBeacon({
       <div className="flex items-start gap-2">
         <AlertTriangle size={16} className="mt-0.5 shrink-0 text-fw-warning-ink" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="break-words text-caption font-medium leading-5 text-warm-800 [overflow-wrap:anywhere]">{note}</p>
+          <p className="wrap-break-word text-caption font-medium leading-5 text-warm-800 wrap-anywhere">{note}</p>
           {blindCount > 0 ? (
             // A native <details>/<summary> — no client React state, the
             // browser owns open/closed and the summary is a real, natively
@@ -47,7 +47,7 @@ export function BlindnessBeacon({
             // same pattern as `KpiSourceNote.tsx` and `PostureDisclosure.tsx`.
             <details className="group mt-1.5">
               <summary
-                className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded px-0.5 text-caption font-medium text-fw-warning-ink underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 [&::-webkit-details-marker]:hidden"
+                className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded px-0.5 text-caption font-medium text-fw-warning-ink underline-offset-2 hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 [&::-webkit-details-marker]:hidden"
               >
                 {blindCount} source{blindCount === 1 ? '' : 's'} blind — details
               </summary>

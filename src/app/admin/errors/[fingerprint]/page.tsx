@@ -87,12 +87,12 @@ function EventDetailLine({
   return (
     <div className="mt-1.5 space-y-1">
       {parts.length > 0 ? (
-        <p className="break-words font-fw-mono text-caption leading-4 text-warm-500 [overflow-wrap:anywhere]">
+        <p className="wrap-break-word font-fw-mono text-caption leading-4 text-warm-500 wrap-anywhere">
           {parts.join(' · ')}
         </p>
       ) : null}
       {filePath ? (
-        <p className="break-words font-fw-mono text-caption leading-4 text-accent-700 [overflow-wrap:anywhere]">
+        <p className="wrap-break-word font-fw-mono text-caption leading-4 text-accent-700 wrap-anywhere">
           source file: {filePath}
         </p>
       ) : null}
@@ -146,11 +146,11 @@ export default async function FingerprintDetailPage({
                 artefact actually keys on. This is the human-readable Phase 0
                 title (present.ts), prominent but a step below it in the
                 heading hierarchy. */}
-            <h2 className="break-words text-h3 font-medium text-warm-900 [overflow-wrap:anywhere]">{presentation.title}</h2>
+            <h2 className="wrap-break-word text-h3 font-medium text-warm-900 wrap-anywhere">{presentation.title}</h2>
             {presentation.operationContext ? (
               <p className="mt-0.5 text-body-sm text-warm-600">{presentation.operationContext}</p>
             ) : null}
-            <p className="mt-1 break-words font-fw-mono text-caption text-warm-500 [overflow-wrap:anywhere]">
+            <p className="mt-1 wrap-break-word font-fw-mono text-caption text-warm-500 wrap-anywhere">
               {presentation.technicalSignature}
             </p>
             <div className="mt-2">
@@ -390,7 +390,7 @@ export default async function FingerprintDetailPage({
             </div>
           </StatStrip>
           {summary.nearbyDeploys.length > 0 ? (
-            <p className="mt-2 break-words font-fw-mono text-caption text-warm-500 [overflow-wrap:anywhere]">
+            <p className="mt-2 wrap-break-word font-fw-mono text-caption text-warm-500 wrap-anywhere">
               Bracketing deploys:{' '}
               {summary.nearbyDeploys.map((d) => d.sha ?? 'unknown-sha').join(' · ')}
             </p>
@@ -415,7 +415,7 @@ export default async function FingerprintDetailPage({
               {/* flex-wrap: two pills held beside the title left it ~170px on
                   a phone; now they drop under a long title instead. */}
               <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-1">
-                <p className="min-w-0 flex-1 basis-48 break-words text-sm font-medium text-warm-900 [overflow-wrap:anywhere]">{e.title}</p>
+                <p className="min-w-0 flex-1 basis-48 wrap-break-word text-sm font-medium text-warm-900 wrap-anywhere">{e.title}</p>
                 <div className="flex shrink-0 items-center gap-2">
                   <SportBadge sport={normalizeSport(e.sport)} />
                   <StatusPill tone={severityTone(e.severity)} dot size="sm">
@@ -423,7 +423,7 @@ export default async function FingerprintDetailPage({
                   </StatusPill>
                 </div>
               </div>
-              <p className="break-words font-fw-mono text-xs tabular-nums text-warm-500 [overflow-wrap:anywhere]">
+              <p className="wrap-break-word font-fw-mono text-xs tabular-nums text-warm-500 wrap-anywhere">
                 {e.created_at ? <LocalTime iso={e.created_at} variant="datetime" /> : 'unknown time'} · {e.url ?? 'no url'}
               </p>
               <EventDetailLine source={e.source} feature={e.feature} metadata={e.metadata} />
@@ -431,7 +431,7 @@ export default async function FingerprintDetailPage({
                 <span className="inline-flex max-w-full flex-wrap items-center gap-1.5">
                   <Link
                     href={`/admin/users/${e.user_id}`}
-                    className="inline-flex min-w-0 items-center break-all text-xs text-accent-700 underline [@media(pointer:coarse)]:min-h-11"
+                    className="inline-flex min-w-0 items-center break-all text-xs text-accent-700 underline pointer-coarse:min-h-11"
                   >
                     {e.user_email ?? e.user_id}
                   </Link>
@@ -471,11 +471,11 @@ export default async function FingerprintDetailPage({
           it from Errors); 44px tall so it is a real target on a phone. */}
       <Link
         href="/admin/errors"
-        className="inline-flex items-center text-body-sm text-warm-600 underline [@media(pointer:coarse)]:min-h-11"
+        className="inline-flex items-center text-body-sm text-warm-600 underline pointer-coarse:min-h-11"
       >
         ← Incidents
       </Link>
-      <h1 className="break-words font-fw-mono text-lg text-warm-900 [overflow-wrap:anywhere]">fingerprint {fingerprint}</h1>
+      <h1 className="wrap-break-word font-fw-mono text-lg text-warm-900 wrap-anywhere">fingerprint {fingerprint}</h1>
       {/* B06 additions (bridge plan §8): the Clubhouse code, page, action,
           release, platform and session. Its own read and boundary, so a held
           migration can never take the forensics below down. */}

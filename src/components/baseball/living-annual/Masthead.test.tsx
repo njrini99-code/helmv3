@@ -57,6 +57,6 @@ describe('Masthead — surname wrap/shrink in narrow embeds', () => {
   it('allows the surname to wrap/break instead of overflowing past its box', () => {
     render(<Masthead given="Marcus" surname="Rodriguez" />);
     const surnameEl = screen.getByText('Rodriguez');
-    expect(surnameEl.className).toMatch(/\bbreak-words\b/);
+    expect(surnameEl.className).toMatch(/\bwrap-break-word\b/);
   });
 });

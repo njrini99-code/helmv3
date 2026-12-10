@@ -112,15 +112,15 @@ function ControlRows({
             <Link
               href={withScope(clubhouseHref.control(c.id), scope)}
               data-br={BR.controls.row}
-              className="flex min-h-11 min-w-0 flex-col justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+              className="flex min-h-11 min-w-0 flex-col justify-center rounded focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
             >
               <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                <span className="min-w-0 break-words text-body font-semibold text-text-primary hover:underline">{summary.headline}</span>
+                <span className="min-w-0 wrap-break-word text-body font-semibold text-text-primary hover:underline">{summary.headline}</span>
                 {summary.runTime ? <span className="text-caption text-text-tertiary">label set at run time</span> : null}
               </span>
               <span className="font-fw-mono text-caption text-text-tertiary">{c.id}</span>
             </Link>
-            {summary.detail ? <p className="mt-1 break-words text-body-sm text-text-secondary">{summary.detail}</p> : null}
+            {summary.detail ? <p className="mt-1 wrap-break-word text-body-sm text-text-secondary">{summary.detail}</p> : null}
             {audience || c.verdict ? (
               <p className="mt-1 text-caption text-text-tertiary">
                 {audience ?? ''}
@@ -172,10 +172,10 @@ function ActionRows({ rows, graph, scope, grouped }: { rows: readonly ActionRow[
             <Link
               href={withScope(clubhouseHref.action(a.id), scope)}
               data-br={BR.actions.row}
-              className="inline-flex min-h-11 min-w-0 flex-1 basis-64 flex-col justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+              className="inline-flex min-h-11 min-w-0 flex-1 basis-64 flex-col justify-center rounded focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
             >
-              <span className="break-words text-body font-semibold text-text-primary hover:underline">{a.label}</span>
-              <span className="break-words font-fw-mono text-caption text-text-tertiary [overflow-wrap:anywhere]">{a.id}</span>
+              <span className="wrap-break-word text-body font-semibold text-text-primary hover:underline">{a.label}</span>
+              <span className="wrap-break-word font-fw-mono text-caption text-text-tertiary wrap-anywhere">{a.id}</span>
             </Link>
           </div>
           <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-1.5">

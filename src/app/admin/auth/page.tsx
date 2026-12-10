@@ -155,7 +155,7 @@ async function AuthBody({ filters }: { filters: AuthTabFilters }) {
                     <StatusPill tone={isLocked ? 'danger' : isNotable ? 'warning' : 'neutral'} dot size="sm">
                       {isLocked ? 'locked' : 'failed'}
                     </StatusPill>
-                    <span className="min-w-0 flex-1 basis-full break-words text-warm-900 [overflow-wrap:anywhere] sm:basis-auto">
+                    <span className="min-w-0 flex-1 basis-full wrap-break-word text-warm-900 wrap-anywhere sm:basis-auto">
                       <UserLink userId={l.user_id}>{l.email}</UserLink>
                     </span>
                     <span className="whitespace-nowrap font-fw-mono text-xs tabular-nums text-warm-500">
@@ -199,7 +199,7 @@ async function AuthBody({ filters }: { filters: AuthTabFilters }) {
                   <span className="shrink-0 font-fw-mono text-caption uppercase text-warm-500">
                     {row.event_type}
                   </span>
-                  <span className="min-w-0 flex-1 basis-full break-words text-warm-900 [overflow-wrap:anywhere] sm:basis-auto">
+                  <span className="min-w-0 flex-1 basis-full wrap-break-word text-warm-900 wrap-anywhere sm:basis-auto">
                     {row.title}
                     {row.user_email ? (
                       <>

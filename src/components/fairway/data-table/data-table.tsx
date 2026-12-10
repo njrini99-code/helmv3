@@ -68,14 +68,14 @@ const TableCheckbox = React.forwardRef<
       type="checkbox"
       className={cn(
         'size-[18px] cursor-pointer appearance-none rounded border border-border-strong bg-surface',
-        'transition-colors [transition-duration:180ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)]',
+        'transition-colors duration-180 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
         'checked:border-accent-500 checked:bg-accent-500',
         'indeterminate:border-accent-500 indeterminate:bg-accent-500',
         // Tick mark via background image when checked.
-        "checked:bg-[length:13px_13px] checked:bg-center checked:bg-no-repeat",
+        "checked:bg-size-[13px_13px] checked:bg-center checked:bg-no-repeat",
         "checked:[background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFEFA' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E\")]",
         'hover:border-accent-500',
-        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
+        'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
@@ -101,7 +101,7 @@ function SortGlyph({ dir }: { dir: false | 'asc' | 'desc' }) {
         height="5"
         viewBox="0 0 8 5"
         className={cn(
-          'transition-colors [transition-duration:180ms]',
+          'transition-colors duration-180',
           dir === 'asc' ? 'text-accent-ink' : 'text-text-tertiary',
         )}
       >
@@ -112,7 +112,7 @@ function SortGlyph({ dir }: { dir: false | 'asc' | 'desc' }) {
         height="5"
         viewBox="0 0 8 5"
         className={cn(
-          'transition-colors [transition-duration:180ms]',
+          'transition-colors duration-180',
           dir === 'desc' ? 'text-accent-ink' : 'text-text-tertiary',
         )}
       >
@@ -138,7 +138,7 @@ function RowActions<TData extends RowData>({
       className={cn(
         'flex items-center justify-end gap-0.5',
         // Quiet at rest; reveal on row hover or any focus within the row.
-        'opacity-0 transition-opacity [transition-duration:180ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)]',
+        'opacity-0 transition-opacity duration-180 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
         'group-hover/row:opacity-100 group-focus-within/row:opacity-100',
         // Always visible for touch / reduced-motion / no-hover environments.
         '[@media(hover:none)]:opacity-100 motion-reduce:opacity-100',
@@ -161,10 +161,10 @@ function RowActions<TData extends RowData>({
             }}
             className={cn(
               'inline-flex size-7 min-h-0 p-0 items-center justify-center rounded-fw-sm',
-              'text-text-tertiary transition-colors [transition-duration:180ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)]',
+              'text-text-tertiary transition-colors duration-180 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
               'hover:bg-surface-sunken hover:text-text-secondary',
               action.tone === 'danger' && 'hover:bg-fw-danger-bg hover:text-fw-danger-ink',
-              'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
+              'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
               'active:translate-y-[0.5px]',
               'disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent',
             )}
@@ -198,10 +198,10 @@ function MobileCardRow<TData extends RowData>({
   return (
     <div
       className={cn(
-        'relative transition-colors [transition-duration:180ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)]',
+        'relative transition-colors duration-180 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
         clickable && 'cursor-pointer active:bg-surface-tint',
         clickable &&
-          'focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent-500',
+          'focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent-500',
       )}
       {...(clickable
         ? {
@@ -392,9 +392,9 @@ export function DataTable<TData extends RowData>({
               className={cn(
                 'inline-flex h-9 min-h-0 items-center rounded-full border border-border-strong bg-surface px-4',
                 'text-label text-text-primary',
-                'transition-all [transition-duration:180ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)]',
+                'transition-all duration-180 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
                 'hover:shadow-soft hover:border-border-strong',
-                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
+                'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
                 'active:translate-y-[0.5px]',
               )}
             >
@@ -458,7 +458,7 @@ export function DataTable<TData extends RowData>({
           <thead
             className={cn(
               'bg-surface',
-              stickyHeader && 'sticky top-0 z-[1]',
+              stickyHeader && 'sticky top-0 z-1',
               // Opaque (no glass on data tables) + a strong warm divider underline.
               'after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-strong',
             )}
@@ -531,9 +531,9 @@ export function DataTable<TData extends RowData>({
                           className={cn(
                             'group/sort -mx-1.5 inline-flex max-w-full min-h-0 items-center rounded-fw-sm px-1.5 py-1',
                             'font-fw-sans text-caption',
-                            'transition-colors [transition-duration:180ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)]',
+                            'transition-colors duration-180 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
                             'hover:text-text-secondary',
-                            'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
+                            'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
                             'active:translate-y-[0.5px]',
                             sortDir && 'text-text-secondary',
                             (meta?.align === 'right' || meta?.align === 'center') &&
@@ -604,7 +604,7 @@ export function DataTable<TData extends RowData>({
                     aria-selected={enableRowSelection ? isSelected : undefined}
                     className={cn(
                       'group/row relative border-b border-border-subtle/70 last:border-b-0',
-                      'transition-colors [transition-duration:180ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)]',
+                      'transition-colors duration-180 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
                       // Warm zebra (opt-in) — spacing is preferred, but supported.
                       zebra && idx % 2 === 1 && !isSelected && 'bg-surface-tint/40',
                       // Subtle hover.
@@ -614,7 +614,7 @@ export function DataTable<TData extends RowData>({
                         'bg-accent-50 hover:bg-accent-50 before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-accent-500',
                       clickable && 'cursor-pointer',
                       clickable &&
-                        'focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent-500',
+                        'focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent-500',
                     )}
                     {...(clickable
                       ? {

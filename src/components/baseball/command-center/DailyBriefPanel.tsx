@@ -167,7 +167,7 @@ export function DailyBriefPanel({
   return (
     <section
       aria-label="AI daily brief"
-      className="relative overflow-hidden rounded-2xl border border-primary-200/50 bg-gradient-to-br from-primary-50/80 via-cream-100/75 to-cream-100/75 p-5 sm:p-6"
+      className="relative overflow-hidden rounded-2xl border border-primary-200/50 bg-linear-to-br from-primary-50/80 via-cream-100/75 to-cream-100/75 p-5 sm:p-6"
     >
       {/* Header */}
       <div className="flex items-center gap-2.5 mb-4">
@@ -193,7 +193,7 @@ export function DailyBriefPanel({
             onClick={() => void onGenerate()}
             aria-label={generating ? 'Refreshing brief' : 'Refresh brief'}
             title="Refresh brief"
-            className="flex-shrink-0 text-primary-600"
+            className="shrink-0 text-primary-600"
           >
             <IconRefresh size={16} />
           </Button>
@@ -248,7 +248,7 @@ export function DailyBriefPanel({
               const rowBusy = busyInsightId === item.id;
               const summary = (
                 <div className="flex items-start gap-2.5">
-                  <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-primary-500" />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-500" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-warm-900">{item.title}</p>
                     {item.body && (
@@ -265,7 +265,7 @@ export function DailyBriefPanel({
                   {clickable && (
                     <IconExternalLink
                       size={13}
-                      className="text-primary-500 flex-shrink-0 mt-0.5"
+                      className="text-primary-500 shrink-0 mt-0.5"
                     />
                   )}
                 </div>
@@ -286,7 +286,7 @@ export function DailyBriefPanel({
                     <button
                       type="button"
                       onClick={() => item.playerId && onOpenPlayer?.(item.playerId)}
-                      className="block w-full text-left rounded-t-xl p-3 transition-[transform,box-shadow,background-color] hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-300"
+                      className="block w-full text-left rounded-t-xl p-3 transition-[transform,box-shadow,background-color] hover:shadow-sm focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-300"
                     >
                       {summary}
                     </button>
@@ -307,7 +307,7 @@ export function DailyBriefPanel({
                           isLoading={rowBusy}
                           leftIcon={<IconArrowRight size={13} />}
                           onClick={() => void onConvert(item.id)}
-                          className="!px-2 !py-1 text-eyebrow font-medium text-primary-700 hover:bg-primary-50"
+                          className="px-2! py-1! text-eyebrow font-medium text-primary-700 hover:bg-primary-50"
                         >
                           Add to actions
                         </Button>
@@ -345,7 +345,7 @@ export function DailyBriefPanel({
                             size="sm"
                             disabled={rowBusy}
                             onClick={() => void onDismiss(item.id)}
-                            className="!px-2 !py-1 text-eyebrow font-medium text-warm-500 hover:text-warm-800 hover:bg-warm-100"
+                            className="px-2! py-1! text-eyebrow font-medium text-warm-500 hover:text-warm-800 hover:bg-warm-100"
                           >
                             Dismiss
                           </Button>

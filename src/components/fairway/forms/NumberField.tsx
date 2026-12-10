@@ -37,10 +37,10 @@ export interface NumberFieldProps
 const stepperClasses = cn(
   "flex w-9 shrink-0 select-none items-center justify-center",
   "text-text-secondary",
-  "transition-colors [transition-duration:var(--fw-dur-fast)] [transition-timing-function:var(--fw-ease-soft)]",
+  "transition-colors duration-(--fw-dur-fast) ease-(--fw-ease-soft)",
   "hover:bg-accent-50 hover:text-accent-700",
   "active:translate-y-[0.5px]",
-  "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500/70",
+  "outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500/70",
   "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-text-secondary",
 );
 
@@ -58,11 +58,11 @@ export const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(
           className={cn(
             "flex w-full items-stretch overflow-hidden rounded-fw-sm",
             "bg-surface-sunken border border-border-control",
-            "transition-[border-color,box-shadow] [transition-duration:var(--fw-dur-fast)] [transition-timing-function:var(--fw-ease-soft)]",
+            "transition-[border-color,box-shadow] duration-(--fw-dur-fast) ease-(--fw-ease-soft)",
             "hover:border-text-tertiary",
             "focus-within:border-border-focus focus-within:ring-2 focus-within:ring-accent-500/70 focus-within:ring-offset-1 focus-within:ring-offset-canvas",
-            "has-[[data-invalid]]:border-fw-danger/60",
-            "has-[:disabled]:opacity-50",
+            "has-data-invalid:border-fw-danger/60",
+            "has-disabled:opacity-50",
             className,
           )}
         >
@@ -80,7 +80,7 @@ export const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(
               data-slot="number-field-input"
               className={cn(
                 "w-full bg-transparent text-center font-fw-mono tabular-nums text-text-primary",
-                "outline-none placeholder:text-text-tertiary",
+                "outline-hidden placeholder:text-text-tertiary",
                 // size-aware padding (Group already sets the height floor)
                 sizeClasses[size],
                 "border-0",

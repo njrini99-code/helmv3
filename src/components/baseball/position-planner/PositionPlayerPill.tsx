@@ -25,16 +25,16 @@ interface StageColorConfig {
 // Note: Only 5 valid PipelineStage values: watchlist, high_priority, offer_extended, committed, uninterested
 const STAGE_COLORS: Record<PipelineStage, StageColorConfig> = {
   uninterested: {
-    bg: 'bg-pursuit/[0.04]',
-    border: 'border-pursuit/[0.1]',
+    bg: 'bg-pursuit/4',
+    border: 'border-pursuit/10',
     text: 'text-pursuit/[0.55]',
-    dot: 'bg-pursuit/[0.15]',
+    dot: 'bg-pursuit/15',
   },
   watchlist: {
-    bg: 'bg-pursuit/[0.08]',
-    border: 'border-pursuit/[0.18]',
-    text: 'text-pursuit/[0.75]',
-    dot: 'bg-pursuit/[0.3]',
+    bg: 'bg-pursuit/8',
+    border: 'border-pursuit/18',
+    text: 'text-pursuit/75',
+    dot: 'bg-pursuit/30',
   },
   high_priority: {
     bg: 'bg-pursuit/[0.14]',
@@ -43,10 +43,10 @@ const STAGE_COLORS: Record<PipelineStage, StageColorConfig> = {
     dot: 'bg-pursuit/[0.55]',
   },
   offer_extended: {
-    bg: 'bg-pursuit/[0.2]',
-    border: 'border-pursuit/[0.38]',
+    bg: 'bg-pursuit/20',
+    border: 'border-pursuit/38',
     text: 'text-pursuit',
-    dot: 'bg-pursuit/[0.8]',
+    dot: 'bg-pursuit/80',
   },
   committed: {
     // Deepest tone in the funnel (watchlist → high_priority → offer_extended
@@ -54,7 +54,7 @@ const STAGE_COLORS: Record<PipelineStage, StageColorConfig> = {
     // is reserved for seals/stamps only, spec §4.2) and never a second
     // "success green" (primary-*).
     bg: 'bg-pursuit/[0.28]',
-    border: 'border-pursuit/[0.5]',
+    border: 'border-pursuit/50',
     text: 'text-pursuit',
     dot: 'bg-pursuit',
   },
@@ -80,10 +80,10 @@ interface PositionPlayerPillProps {
 // Default colors for fallback (declared after STAGE_COLORS to ensure it's available)
 // Mirrors `watchlist` — the same clay-ink ramp, never a raw warm swatch.
 const DEFAULT_COLORS: StageColorConfig = {
-  bg: 'bg-pursuit/[0.08]',
-  border: 'border-pursuit/[0.18]',
-  text: 'text-pursuit/[0.75]',
-  dot: 'bg-pursuit/[0.3]',
+  bg: 'bg-pursuit/8',
+  border: 'border-pursuit/18',
+  text: 'text-pursuit/75',
+  dot: 'bg-pursuit/30',
 };
 
 export function PositionPlayerPill({
@@ -133,7 +133,7 @@ export function PositionPlayerPill({
         'hover:border-pursuit',
 
         // Selection state — clay-ink ring, never a raw primary swatch
-        isSelected && 'ring-2 ring-pursuit ring-offset-2 ring-offset-[var(--paper)]'
+        isSelected && 'ring-2 ring-pursuit ring-offset-2 ring-offset-(--paper)'
       )}
     >
       {/* Avatar with ring effect */}
@@ -249,10 +249,10 @@ export function PositionPlayerStack({
         'pointer-events-auto',
         expanded && [
           'gap-2 p-3',
-          'bg-[var(--paper)]',
+          'bg-(--paper)',
           'rounded-2xl',
           'shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(0,0,0,0.06)]',
-          'border border-[color:var(--hairline)]',
+          'border border-(--hairline)',
         ],
         !expanded && 'gap-1'
       )}
@@ -304,7 +304,7 @@ export function PositionPlayerStack({
           className={cn(
             'relative flex items-center justify-center',
             'w-7 h-7 rounded-full',
-            'bg-gradient-to-br from-warm-100/90 to-warm-50/70',
+            'bg-linear-to-br from-warm-100/90 to-warm-50/70',
             'border border-warm-200/60',
             'text-micro font-bold text-warm-600',
             'transition-all duration-200',
@@ -313,7 +313,7 @@ export function PositionPlayerStack({
             'pointer-events-auto',
             // Inner highlight
             'before:absolute before:inset-0 before:rounded-full',
-            'before:bg-gradient-to-b before:from-white/50 before:to-transparent',
+            'before:bg-linear-to-b before:from-white/50 before:to-transparent',
             'before:pointer-events-none'
           )}
           style={{

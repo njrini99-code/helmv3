@@ -51,7 +51,7 @@ function JoinSeal() {
         animate="visible"
         variants={stampPress(reduced)}
         style={{ rotate: -1.5 }}
-        className="relative inline-grid h-20 w-20 place-items-center rounded-full text-[color:var(--paper)] shadow-[inset_0_2px_4px_rgba(0,0,0,0.3),inset_0_-1px_2px_rgba(255,255,255,0.15),0_2px_6px_rgba(0,0,0,0.2)]"
+        className="relative inline-grid h-20 w-20 place-items-center rounded-full text-(--paper) shadow-[inset_0_2px_4px_rgba(0,0,0,0.3),inset_0_-1px_2px_rgba(255,255,255,0.15),0_2px_6px_rgba(0,0,0,0.2)]"
       >
         <span aria-hidden className="absolute inset-0 rounded-full" style={{ background: 'var(--team-ink)' }} />
         <span aria-hidden className="absolute inset-[12%] rounded-full border border-[rgba(255,255,255,0.32)]" />

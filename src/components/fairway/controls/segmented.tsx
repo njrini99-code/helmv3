@@ -117,7 +117,7 @@ export function segmentedTrackClassName(
 ): string {
   return cn(
     'inline-flex max-w-full items-center overflow-x-auto rounded-fw-sm bg-surface-sunken',
-    '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+    'scrollbar-none [&::-webkit-scrollbar]:hidden',
     // 3:1 control edge (WCAG 1.4.11): the track is the control's boundary.
     'border border-border-control',
     sizeTrack[size],
@@ -127,11 +127,11 @@ export function segmentedTrackClassName(
 }
 
 const sizeItem: Record<'sm' | 'md' | 'lg', string> = {
-  sm: 'min-h-[30px] [@media(pointer:coarse)]:min-h-[44px] px-3 text-[13px] leading-4 gap-1.5',
+  sm: 'min-h-[30px] pointer-coarse:min-h-[44px] px-3 text-[13px] leading-4 gap-1.5',
   // Dense (36px) on fine pointers, but expands to the WCAG 2.2 AA 2.5.8 / DoD
   // 44px touch target on coarse pointers (touch) — mirrors the Button `sm`
   // pattern so the toolbar stays calm on desktop yet tappable on mobile.
-  md: 'min-h-[36px] [@media(pointer:coarse)]:min-h-[44px] px-4 text-[13px] leading-4 gap-1.5',
+  md: 'min-h-[36px] pointer-coarse:min-h-[44px] px-4 text-[13px] leading-4 gap-1.5',
   // 44px touch target (WCAG 2.2 AA 2.5.8) — the item itself is the hit area.
   lg: 'min-h-[44px] px-4 text-[13px] leading-4 gap-1.5',
 };
@@ -155,7 +155,7 @@ export function segmentedItemClassName(
     fwFocusRing,
     'disabled:opacity-40 disabled:pointer-events-none',
     sizeItem[size],
-    fullWidth ? 'flex-1' : 'flex-shrink-0',
+    fullWidth ? 'flex-1' : 'shrink-0',
     // Crisper active/inactive hierarchy: the selected label sits on the
     // elevated pill and reads semibold + primary; everything else stays
     // medium-weight and secondary until hovered.
@@ -368,7 +368,7 @@ export function Segmented<T extends string = string>({
                 quiet={quiet}
               />
             )}
-            {opt.icon && <span className="flex-shrink-0 [&_svg]:h-4 [&_svg]:w-4">{opt.icon}</span>}
+            {opt.icon && <span className="shrink-0 [&_svg]:h-4 [&_svg]:w-4">{opt.icon}</span>}
             {/* No truncate: the label is what was being masked at 1 char wide.
                 whitespace-nowrap keeps it on one line inside the fixed-height
                 pill instead of wrapping now that the item can't shrink below

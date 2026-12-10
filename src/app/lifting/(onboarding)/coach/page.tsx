@@ -105,12 +105,12 @@ export default function LiftingCoachOnboardingPage() {
       {/* Orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
-          className="absolute w-[500px] h-[500px] -top-32 -right-32 rounded-full bg-gradient-to-br from-primary-400/30 to-primary-600/20 blur-3xl"
+          className="absolute w-[500px] h-[500px] -top-32 -right-32 rounded-full bg-linear-to-br from-primary-400/30 to-primary-600/20 blur-3xl"
           animate={{ x: [0, 30, 0], y: [0, -20, 0] }}
           transition={prefersReducedMotion ? { duration: 0 } : { duration: 15, repeat: Infinity, ease: 'easeInOut' }}
         />
         <motion.div
-          className="absolute w-[400px] h-[400px] -bottom-24 -left-24 rounded-full bg-gradient-to-tr from-primary-400/25 to-primary-400/20 blur-3xl"
+          className="absolute w-[400px] h-[400px] -bottom-24 -left-24 rounded-full bg-linear-to-tr from-primary-400/25 to-primary-400/20 blur-3xl"
           animate={{ x: [0, -25, 0], y: [0, 25, 0] }}
           transition={prefersReducedMotion ? { duration: 0 } : { duration: 18, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
         />
@@ -162,7 +162,7 @@ export default function LiftingCoachOnboardingPage() {
                     className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl flex items-start gap-2.5"
                     role="alert"
                   >
-                    <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                     <span>{error}</span>
                   </div>
                 )}
@@ -202,7 +202,7 @@ export default function LiftingCoachOnboardingPage() {
                   </label>
                   {orgsLoading ? (
                     <div className="flex items-center gap-2 px-4 py-3 bg-cream-50 border border-warm-200 rounded-xl">
-                      <Loader2 className="w-4 h-4 text-primary-600 animate-spin flex-shrink-0" />
+                      <Loader2 className="w-4 h-4 text-primary-600 animate-spin shrink-0" />
                       <span className="text-warm-400 text-sm">Loading organizations…</span>
                     </div>
                   ) : orgs.length === 0 ? (

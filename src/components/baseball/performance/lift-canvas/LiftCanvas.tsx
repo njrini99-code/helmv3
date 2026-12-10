@@ -748,7 +748,7 @@ export function LiftCanvas({
           as="aside"
           className={[
             'flex-col p-3',
-            'lg:w-64 lg:flex-shrink-0',
+            'lg:w-64 lg:shrink-0',
             activeTab === 'library' ? 'flex' : 'hidden lg:flex',
           ].join(' ')}
           aria-label="Exercise library"
@@ -801,7 +801,7 @@ export function LiftCanvas({
                   type="button"
                   onClick={() => moveBlockUp(block.id)}
                   disabled={idx === 0}
-                  className="rounded p-0.5 text-warm-300 hover:text-warm-600 disabled:pointer-events-none disabled:opacity-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40"
+                  className="rounded p-0.5 text-warm-300 hover:text-warm-600 disabled:pointer-events-none disabled:opacity-20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40"
                   aria-label={`Move ${block.title} block up`}
                 >
                   <IconChevronUp size={14} />
@@ -811,7 +811,7 @@ export function LiftCanvas({
                   type="button"
                   onClick={() => moveBlockDown(block.id)}
                   disabled={idx === blocks.length - 1}
-                  className="rounded p-0.5 text-warm-300 hover:text-warm-600 disabled:pointer-events-none disabled:opacity-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40"
+                  className="rounded p-0.5 text-warm-300 hover:text-warm-600 disabled:pointer-events-none disabled:opacity-20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40"
                   aria-label={`Move ${block.title} block down`}
                 >
                   <IconChevronDown size={14} />
@@ -839,7 +839,7 @@ export function LiftCanvas({
         <aside
           className={[
             'flex-col gap-3',
-            'lg:w-72 lg:flex-shrink-0',
+            'lg:w-72 lg:shrink-0',
             activeTab === 'details' ? 'flex' : 'hidden lg:flex',
           ].join(' ')}
           aria-label="Exercise detail"

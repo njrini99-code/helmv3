@@ -132,7 +132,7 @@ export function SuppressionsAdminPanel() {
       {/* Header */}
       <header className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <span className="w-10 h-10 rounded-fw-md bg-fw-danger-bg flex items-center justify-center flex-shrink-0">
+          <span className="w-10 h-10 rounded-fw-md bg-fw-danger-bg flex items-center justify-center shrink-0">
             <IconShield size={18} className="text-fw-danger-ink" />
           </span>
           <div>

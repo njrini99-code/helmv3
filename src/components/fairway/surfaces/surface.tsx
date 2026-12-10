@@ -126,12 +126,12 @@ const SurfaceRoot = forwardRef<HTMLDivElement, SurfaceProps>(function Surface(
         // weight looks like.
         interactive && [
           'cursor-pointer transition-[box-shadow,transform,border-color,filter] will-change-transform',
-          '[transition-duration:240ms] [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]',
-          '[@media(hover:hover)]:hover:shadow-raise [@media(hover:hover)]:hover:-translate-y-[2px]',
+          'duration-240 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]',
+          '[@media(hover:hover)]:hover:shadow-raise [@media(hover:hover)]:hover:translate-y-[-2px]',
           'active:translate-y-0 active:scale-[0.994] active:shadow-flat active:brightness-[0.985]',
-          'active:[transition-duration:110ms] active:[transition-timing-function:var(--fw-ease-spring)]',
+          'active:duration-110 active:ease-(--fw-ease-spring)',
           // green focus-visible ring that survives black + cream
-          'outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
+          'outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
           // honor reduced motion — collapse transforms, keep the shadow cue
           'motion-reduce:transition-none motion-reduce:active:translate-y-0',
           'motion-reduce:active:scale-100 motion-reduce:active:brightness-100',

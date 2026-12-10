@@ -95,7 +95,7 @@ export function CollegeCard({
       <Link
         href={`/baseball/program/${college.id}`}
         aria-label={`View ${college.name}`}
-        className="absolute inset-0 z-10 rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2"
+        className="absolute inset-0 z-10 rounded-card focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2"
       />
       <div className="relative">
         <div className="flex items-start gap-4">
@@ -111,7 +111,7 @@ export function CollegeCard({
                   className={cn(
                     // z-20 keeps this above the stretched-link overlay (z-10);
                     // without it the link would swallow every click on the heart.
-                    'relative z-20 flex-shrink-0 p-1.5',
+                    'relative z-20 shrink-0 p-1.5',
                     interested ? 'text-grade-plus' : 'text-text-tertiary hover:text-grade-plus',
                     loading && 'cursor-not-allowed opacity-50',
                   )}

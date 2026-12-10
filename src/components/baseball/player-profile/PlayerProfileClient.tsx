@@ -664,7 +664,7 @@ export function PlayerProfileClient({
               href="/baseball/dashboard/command-center"
               className={cn('group flex items-center gap-2 text-text-secondary', pressableClass({ ink: 'team', className: '-m-1 rounded-fw-md p-1' }))}
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(0,0,0,0.06)] transition-colors group-hover:text-grade-plus">
+              <span className="flex h-8 w-8 items-center justify-center rounded-card border border-(--hairline) bg-(--paper) shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(0,0,0,0.06)] transition-colors group-hover:text-grade-plus">
                 <IconArrowLeft size={16} />
               </span>
               <span className="hidden font-annual text-body-sm font-medium sm:inline">Back to Command Center</span>
@@ -675,7 +675,7 @@ export function PlayerProfileClient({
           <Button
             variant="ghost"
             onClick={() => setRemoveOpen(true)}
-            className="px-2.5 py-1.5 text-xs font-medium text-[color:var(--notice-error-ink)] hover:bg-[var(--notice-error-ink)]/10"
+            className="px-2.5 py-1.5 text-xs font-medium text-(--notice-error-ink) hover:bg-(--notice-error-ink)/10"
           >
             Remove from team
           </Button>
@@ -697,7 +697,7 @@ export function PlayerProfileClient({
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
             {/* Portrait */}
             <div className="relative shrink-0 self-start">
-              <div className="h-28 w-28 overflow-hidden rounded-card border border-[color:var(--hairline)] bg-[var(--paper-canvas)] sm:h-32 sm:w-32">
+              <div className="h-28 w-28 overflow-hidden rounded-card border border-(--hairline) bg-(--paper-canvas) sm:h-32 sm:w-32">
                 {player.avatar_url ? (
                   <Image
                     src={player.avatar_url}
@@ -714,7 +714,7 @@ export function PlayerProfileClient({
               </div>
               {/* Jersey badge */}
               {player.jersey_number && (
-                <span className="absolute -right-2 -top-2 flex h-7 min-w-[28px] items-center justify-center rounded-full border border-[color:var(--hairline)] bg-[var(--paper)] px-1.5 font-annual text-eyebrow font-semibold tabular-nums text-text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(0,0,0,0.06)]">
+                <span className="absolute -right-2 -top-2 flex h-7 min-w-[28px] items-center justify-center rounded-full border border-(--hairline) bg-(--paper) px-1.5 font-annual text-eyebrow font-semibold tabular-nums text-text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(0,0,0,0.06)]">
                   #{player.jersey_number}
                 </span>
               )}
@@ -971,7 +971,7 @@ export function PlayerProfileClient({
                           onClick={() => { setSelectedVideo(v); setActiveTab('videos'); }}
                           aria-label={`Play ${v.title ?? 'video'}`}
                           className={cn(
-                            'group relative aspect-video w-full overflow-hidden rounded-card border border-[color:var(--hairline)] bg-[var(--paper-canvas)] hover:ring-2 hover:ring-grade-plus',
+                            'group relative aspect-video w-full overflow-hidden rounded-card border border-(--hairline) bg-(--paper-canvas) hover:ring-2 hover:ring-grade-plus',
                             pressableClass({ ink: 'team' }),
                           )}
                         >
@@ -983,7 +983,7 @@ export function PlayerProfileClient({
                             </div>
                           )}
                           <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/25">
-                            <div className="flex h-9 w-9 scale-75 items-center justify-center rounded-full bg-[var(--paper)]/92 opacity-0 transition-[opacity,transform] group-hover:scale-100 group-hover:opacity-100">
+                            <div className="flex h-9 w-9 scale-75 items-center justify-center rounded-full bg-(--paper)/92 opacity-0 transition-[opacity,transform] group-hover:scale-100 group-hover:opacity-100">
                               <IconPlay size={16} className="ml-0.5 text-text-primary" />
                             </div>
                           </div>
@@ -1054,7 +1054,7 @@ export function PlayerProfileClient({
                   type="button"
                   onClick={() => setActiveTab('stats')}
                   className={cn(
-                    'mt-4 flex w-full items-center justify-center gap-1 rounded-fw-md border border-[color:var(--hairline)] py-2 font-annual text-body-sm font-medium text-grade-plus',
+                    'mt-4 flex w-full items-center justify-center gap-1 rounded-fw-md border border-(--hairline) py-2 font-annual text-body-sm font-medium text-grade-plus',
                     pressableClass({ ink: 'team' }),
                   )}
                 >
@@ -1086,7 +1086,7 @@ export function PlayerProfileClient({
             <Link
               href={`/baseball/dashboard/players/${player.id}/stats`}
               className={cn(
-                'group flex items-center justify-between rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-5 py-3.5',
+                'group flex items-center justify-between rounded-card border border-(--hairline) bg-(--paper) px-5 py-3.5',
                 pressableClass({ ink: 'team' }),
               )}
             >
@@ -1103,7 +1103,7 @@ export function PlayerProfileClient({
 
             {/* Filter toggle */}
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1 rounded-fw-lg border border-[color:var(--hairline)] bg-[var(--paper)] p-1" role="group" aria-label="Filter games by type">
+              <div className="flex items-center gap-1 rounded-fw-lg border border-(--hairline) bg-(--paper) p-1" role="group" aria-label="Filter games by type">
                 {(['all', 'game', 'scrimmage'] as const).map((f) => (
                   // eslint-disable-next-line helm/no-raw-button
                   <button
@@ -1154,7 +1154,7 @@ export function PlayerProfileClient({
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
-                      <tr className="border-b border-[color:var(--hairline)] bg-[var(--paper-canvas)]">
+                      <tr className="border-b border-(--hairline) bg-(--paper-canvas)">
                         <SortHeader label="Date" sortKey="date" currentKey={sortKey} dir={sortDir} onSort={handleSort} align="left" />
                         <th className="px-3 py-3 text-left font-annual text-eyebrow font-semibold uppercase tracking-[0.14em] text-text-tertiary">Type</th>
                         <SortHeader label="AB" sortKey="ab" currentKey={sortKey} dir={sortDir} onSort={handleSort} />
@@ -1173,7 +1173,7 @@ export function PlayerProfileClient({
                         return (
                           <tr
                             key={stat.id}
-                            className="border-b border-[color:var(--hairline)]/60 transition-colors last:border-0 hover:bg-[color:var(--paper-canvas)]"
+                            className="border-b border-(--hairline)/60 transition-colors last:border-0 hover:bg-(--paper-canvas)"
                           >
                             <td className="whitespace-nowrap px-3 py-3 font-annual text-body-sm text-text-secondary">
                               {stat.game?.game_date ? formatDate(stat.game.game_date) : '—'}
@@ -1235,7 +1235,7 @@ export function PlayerProfileClient({
             {/* Sub-tabs */}
             {videoTabs.length > 1 && (
               <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
-                <div className="flex items-center gap-1 rounded-fw-lg border border-[color:var(--hairline)] bg-[var(--paper)] p-1" role="group" aria-label="Filter videos by type">
+                <div className="flex items-center gap-1 rounded-fw-lg border border-(--hairline) bg-(--paper) p-1" role="group" aria-label="Filter videos by type">
                   {videoTabs.map(({ key, label }) => {
                     const active = videoFilter === key;
                     const count = key === 'all' ? videos.length : videoTypeCounts[key] ?? 0;
@@ -1271,7 +1271,7 @@ export function PlayerProfileClient({
                       onClick={() => setSelectedVideo(video)}
                       aria-label={`Play ${video.title ?? 'video'}`}
                       className={cn(
-                        'group relative aspect-video w-full overflow-hidden rounded-card border border-[color:var(--hairline)] bg-[var(--paper-canvas)] hover:ring-2 hover:ring-grade-plus',
+                        'group relative aspect-video w-full overflow-hidden rounded-card border border-(--hairline) bg-(--paper-canvas) hover:ring-2 hover:ring-grade-plus',
                         pressableClass({ ink: 'team' }),
                       )}
                     >
@@ -1290,7 +1290,7 @@ export function PlayerProfileClient({
 
                       {/* Hover overlay */}
                       <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/30">
-                        <div className="flex h-12 w-12 scale-75 items-center justify-center rounded-full bg-[var(--paper)]/92 opacity-0 transition-[opacity,transform] duration-200 group-hover:scale-100 group-hover:opacity-100">
+                        <div className="flex h-12 w-12 scale-75 items-center justify-center rounded-full bg-(--paper)/92 opacity-0 transition-[opacity,transform] duration-200 group-hover:scale-100 group-hover:opacity-100">
                           <IconPlay size={20} className="ml-0.5 text-text-primary" />
                         </div>
                       </div>
@@ -1306,7 +1306,7 @@ export function PlayerProfileClient({
 
                       {/* Title */}
                       {video.title && (
-                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2.5">
+                        <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent p-2.5">
                           <p className="truncate font-annual text-body-sm font-medium text-white">{video.title}</p>
                         </div>
                       )}
@@ -1402,7 +1402,7 @@ export function PlayerProfileClient({
             <PaperCard className="p-6 sm:p-8">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[color:var(--hairline)] text-text-secondary">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-(--hairline) text-text-secondary">
                     <IconShieldCheck size={20} />
                   </span>
                   <div>
@@ -1416,7 +1416,7 @@ export function PlayerProfileClient({
                 <Link
                   href={`/baseball/dashboard/players/${player.id}/scout-packet`}
                   className={cn(
-                    'flex shrink-0 items-center gap-1.5 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-2 font-annual text-body-sm font-semibold text-text-primary',
+                    'flex shrink-0 items-center gap-1.5 rounded-card border border-(--hairline) bg-(--paper) px-4 py-2 font-annual text-body-sm font-semibold text-text-primary',
                     pressableClass({ ink: 'team' }),
                   )}
                 >
@@ -1556,7 +1556,7 @@ export function PlayerProfileClient({
           transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.18, ease: 'easeOut' }}
         >
           <PaperCard className="overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[color:var(--hairline)] px-6 py-4">
+            <div className="flex items-center justify-between border-b border-(--hairline) px-6 py-4">
               <Eyebrow ink="team">Tasks</Eyebrow>
               {tasks.length > 0 && <InkBadge label={String(tasks.length)} tone="neutral" variant="soft" />}
             </div>
@@ -1566,7 +1566,7 @@ export function PlayerProfileClient({
                 <EditorsLetter ink="team" title="No tasks assigned." body="Tasks assigned to this player will appear here." />
               </div>
             ) : (
-              <ul className="divide-y divide-[color:var(--hairline)]">
+              <ul className="divide-y divide-(--hairline)">
                 {tasks.map((task, i) => {
                   const isOverdue =
                     task.due_date &&
@@ -1582,7 +1582,7 @@ export function PlayerProfileClient({
                               ? 'bg-grade-plus'
                               : isOverdue
                               ? 'bg-text-primary'
-                              : 'bg-[color:var(--hairline)]',
+                              : 'bg-(--hairline)',
                           )}
                           aria-hidden="true"
                         />

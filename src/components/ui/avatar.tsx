@@ -34,9 +34,9 @@ const HELM_GREEN = 'bg-primary-600';
 
 // Status ring gradients (more visible than dots)
 const statusRingStyles = {
-  online: 'bg-gradient-to-br from-primary-400 to-primary-600',
-  away: 'bg-gradient-to-br from-amber-400 to-amber-600',
-  busy: 'bg-gradient-to-br from-rose-400 to-rose-600',
+  online: 'bg-linear-to-br from-primary-400 to-primary-600',
+  away: 'bg-linear-to-br from-amber-400 to-amber-600',
+  busy: 'bg-linear-to-br from-rose-400 to-rose-600',
   offline: 'bg-warm-200',
 };
 
@@ -84,7 +84,7 @@ export function Avatar({
   // If showStatusRing is true, wrap avatar in a gradient ring
   if (shouldShowRing && status) {
     return (
-      <div className="relative inline-block flex-shrink-0">
+      <div className="relative inline-block shrink-0">
         {/* Gradient ring container */}
         <div className={cn(
           'rounded-xl',
@@ -118,7 +118,7 @@ export function Avatar({
                 'w-full h-full flex items-center justify-center',
                 HELM_GREEN
               )}>
-                <span className="text-white drop-shadow-sm select-none">
+                <span className="text-white drop-shadow-xs select-none">
                   {getInitials(name)}
                 </span>
               </div>
@@ -131,7 +131,7 @@ export function Avatar({
 
   // Standard avatar with optional status dot
   return (
-    <div className="relative inline-block flex-shrink-0">
+    <div className="relative inline-block shrink-0">
       <div
         className={cn(
           'rounded-xl flex items-center justify-center font-semibold overflow-hidden',
@@ -159,7 +159,7 @@ export function Avatar({
             'w-full h-full flex items-center justify-center',
             HELM_GREEN
           )}>
-            <span className="text-white drop-shadow-sm select-none">
+            <span className="text-white drop-shadow-xs select-none">
               {getInitials(name)}
             </span>
           </div>

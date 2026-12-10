@@ -41,7 +41,7 @@ export default function StaffSettingsLoading() {
         {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
-            className="flex flex-wrap items-start justify-between gap-3 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-4"
+            className="flex flex-wrap items-start justify-between gap-3 rounded-card border border-(--hairline) bg-(--paper) p-4"
           >
             <div className="flex items-center gap-3">
               <Skeleton className="h-10 w-10 rounded-full" />

@@ -66,7 +66,7 @@ export function IntentRankingPanel({ onCoachClick }: IntentRankingPanelProps) {
   return (
     <div className="rounded-card border border-border-subtle bg-surface [box-shadow:var(--fw-shadow-card)] p-5">
       <div className="mb-3 flex items-center gap-2.5">
-        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-fw-sm bg-accent-50">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-fw-sm bg-accent-50">
           <IconMonitor size={16} className="text-accent-700" />
         </span>
         <div className="min-w-0">
@@ -153,7 +153,7 @@ function IntentRow({ coach, onCoachClick }: { coach: IntentCoach; onCoachClick: 
           </span>
           <span
             className={cn(
-              'inline-flex flex-shrink-0 items-center rounded-full border px-2 py-0.5 text-microlabel font-medium',
+              'inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-microlabel font-medium',
               stageColors?.bg, stageColors?.text, stageColors?.border,
             )}
           >

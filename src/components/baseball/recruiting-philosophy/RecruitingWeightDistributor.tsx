@@ -172,9 +172,9 @@ export function RecruitingWeightDistributor({
                 className={cn(
                   'absolute inset-y-0 left-0 transition-all duration-150',
                   values[metric.key] >= 20
-                    ? 'bg-gradient-to-r from-primary-400 to-primary-500'
+                    ? 'bg-linear-to-r from-primary-400 to-primary-500'
                     : values[metric.key] >= 10
-                      ? 'bg-gradient-to-r from-primary-300 to-primary-400'
+                      ? 'bg-linear-to-r from-primary-300 to-primary-400'
                       : 'bg-warm-300'
                 )}
                 style={{ width: `${values[metric.key]}%` }}

@@ -83,12 +83,12 @@ export default function LiftingResetPasswordPage() {
       {/* Animated orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
-          className="absolute w-[500px] h-[500px] -top-32 -right-32 rounded-full bg-gradient-to-br from-primary-400/30 to-primary-600/20 blur-3xl"
+          className="absolute w-[500px] h-[500px] -top-32 -right-32 rounded-full bg-linear-to-br from-primary-400/30 to-primary-600/20 blur-3xl"
           animate={{ x: [0, 30, 0], y: [0, -20, 0], scale: [1, 1.05, 1] }}
           transition={prefersReducedMotion ? { duration: 0 } : { duration: 15, repeat: Infinity, ease: 'easeInOut' }}
         />
         <motion.div
-          className="absolute w-[400px] h-[400px] -bottom-24 -left-24 rounded-full bg-gradient-to-tr from-primary-400/25 to-primary-400/20 blur-3xl"
+          className="absolute w-[400px] h-[400px] -bottom-24 -left-24 rounded-full bg-linear-to-tr from-primary-400/25 to-primary-400/20 blur-3xl"
           animate={{ x: [0, -25, 0], y: [0, 25, 0], scale: [1, 0.95, 1] }}
           transition={prefersReducedMotion ? { duration: 0 } : { duration: 18, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
         />
@@ -149,7 +149,7 @@ export default function LiftingResetPasswordPage() {
             ) : sessionValid === false ? (
               <div className="space-y-4">
                 <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl flex items-start gap-2.5" role="alert">
-                  <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                  <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                   <div>
                     <p>{error}</p>
                     <Link
@@ -171,7 +171,7 @@ export default function LiftingResetPasswordPage() {
                     className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl flex items-start gap-2.5"
                     role="alert"
                   >
-                    <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                     <span>{error}</span>
                   </div>
                 )}
@@ -188,7 +188,7 @@ export default function LiftingResetPasswordPage() {
                     // eslint-disable-next-line jsx-a11y/no-autofocus -- intentional: primary input on a single-field auth page
                     autoFocus
                     autoComplete="new-password"
-                    className="border-warm-200 rounded-xl text-warm-900 text-base lg:text-sm placeholder:text-warm-400 transition-all focus:outline-none focus:border-primary-600 focus:ring-[3px] focus:ring-primary-600/10"
+                    className="border-warm-200 rounded-xl text-warm-900 text-base lg:text-sm placeholder:text-warm-400 transition-all focus:outline-hidden focus:border-primary-600 focus:ring-[3px] focus:ring-primary-600/10"
                   />
                   <PasswordStrengthIndicator password={password} />
                 </div>
@@ -203,7 +203,7 @@ export default function LiftingResetPasswordPage() {
                     placeholder="Confirm your new password"
                     required
                     autoComplete="new-password"
-                    className={`border rounded-xl text-warm-900 text-base lg:text-sm placeholder:text-warm-400 transition-all focus:outline-none focus:ring-[3px] ${
+                    className={`border rounded-xl text-warm-900 text-base lg:text-sm placeholder:text-warm-400 transition-all focus:outline-hidden focus:ring-[3px] ${
                       confirmPassword && confirmPassword !== password
                         ? 'border-red-300 focus:border-red-500 focus:ring-red-500/10'
                         : confirmPassword && confirmPassword === password

@@ -66,35 +66,34 @@ describe('cn — custom font-size tokens survive a merge with a text colour', ()
   });
 });
 
-describe('cn — the token list must not drift from tailwind.config.ts', () => {
-  /** Top-level keys of `theme.extend.fontSize`, read from the real config. */
-  function configFontSizeTokens(): string[] {
-    const source = readFileSync(resolve(__dirname, '../../../tailwind.config.ts'), 'utf8');
-    const start = source.indexOf('fontSize: {');
-    expect(start).toBeGreaterThan(-1);
-
-    const open = source.indexOf('{', start);
-    let depth = 0;
-    let end = -1;
-    for (let i = open; i < source.length; i += 1) {
-      if (source[i] === '{') depth += 1;
-      else if (source[i] === '}') {
-        depth -= 1;
-        if (depth === 0) { end = i; break; }
-      }
+/** Keys of one theme namespace (`--<ns>-<key>`) in the @theme block of src/app/globals.css (Tailwind 4). */
+function themeKeys(ns: string): string[] {
+  const css = readFileSync(resolve(__dirname, '../../app/globals.css'), 'utf8');
+  const start = css.search(/@theme( inline)? \{/);
+  expect(start).toBeGreaterThan(-1);
+  const open = css.indexOf('{', start);
+  let depth = 0;
+  let end = -1;
+  for (let i = open; i < css.length; i += 1) {
+    if (css[i] === '{') depth += 1;
+    else if (css[i] === '}') {
+      depth -= 1;
+      if (depth === 0) { end = i; break; }
     }
-    expect(end).toBeGreaterThan(open);
-
-    const block = source.slice(open, end);
-    const keys: string[] = [];
-    let level = 0;
-    for (const line of block.split('\n')) {
-      const match = /^\s*'?([A-Za-z0-9-]+)'?\s*:/.exec(line);
-      if (level === 1 && match) keys.push(match[1]!);
-      level += (line.split('{').length - 1) - (line.split('}').length - 1);
-    }
-    return keys;
   }
+  const keys: string[] = [];
+  const re = new RegExp(`^\\s*--${ns}(?:-([A-Za-z0-9-]+))?:`);
+  for (const line of css.slice(open + 1, end).split('\n')) {
+    const m = re.exec(line);
+    if (!m) continue;
+    const key = m[1] ?? 'DEFAULT';
+    if (!key.includes('--')) keys.push(key);
+  }
+  return keys;
+}
+
+describe('cn — the token list must not drift from the Tailwind theme (globals.css @theme)', () => {
+  const configFontSizeTokens = () => themeKeys('text');
 
   it('registers every NON-default font-size token from the config', () => {
     // Sizes tailwind-merge already knows are deliberately excluded from our
@@ -111,7 +110,7 @@ describe('cn — the token list must not drift from tailwind.config.ts', () => {
 
     expect(
       missing,
-      `tailwind.config.ts declares font-size token(s) that cn() does not register, so ` +
+      `the @theme block declares font-size token(s) that cn() does not register, so ` +
         `text-<token> will be silently dropped when merged with a text colour: ${missing.join(', ')}`,
     ).toEqual([]);
   });
@@ -122,6 +121,6 @@ describe('cn — the token list must not drift from tailwind.config.ts', () => {
     // started.
     const declared = new Set(configFontSizeTokens());
     const stale = [...__CUSTOM_FONT_SIZE_TOKENS].filter((token) => !declared.has(token));
-    expect(stale, `cn() registers token(s) absent from tailwind.config.ts: ${stale.join(', ')}`).toEqual([]);
+    expect(stale, `cn() registers token(s) absent from the @theme block: ${stale.join(', ')}`).toEqual([]);
   });
 });

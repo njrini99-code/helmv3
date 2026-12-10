@@ -442,7 +442,7 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
       {/* ── Content column (offset by the rail) ── */}
       <div
         className={cn(
-          'relative flex min-h-dvh flex-col transition-[padding] [transition-duration:var(--fw-dur-slow)] [transition-timing-function:var(--fw-ease-glide)] motion-reduce:transition-none',
+          'relative flex min-h-dvh flex-col transition-[padding] duration-(--fw-dur-slow) ease-(--fw-ease-glide) motion-reduce:transition-none',
           railOffset,
           // `--fw-shell-offset`: everything this shell puts ABOVE and BELOW the
           // page, for the rare surface that wants to fill exactly one viewport
@@ -491,8 +491,8 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
             data-testid="fw-accent-wash"
             className={cn(
               'pointer-events-none absolute inset-x-0 top-0 z-[-1] h-[220px]',
-              '[mask-image:linear-gradient(180deg,#000_0%,transparent_100%)] [-webkit-mask-image:linear-gradient(180deg,#000_0%,transparent_100%)]',
-              'transition-[background-color] [transition-duration:var(--fw-dur-slow)] [transition-timing-function:var(--fw-ease-glide)] motion-reduce:transition-none',
+              'mask-[linear-gradient(180deg,#000_0%,transparent_100%)] [-webkit-mask-image:linear-gradient(180deg,#000_0%,transparent_100%)]',
+              'transition-[background-color] duration-(--fw-dur-slow) ease-(--fw-ease-glide) motion-reduce:transition-none',
             )}
             style={{ backgroundColor: `color-mix(in oklch, ${accentColor} 12%, transparent)` }}
           />

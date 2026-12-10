@@ -30,7 +30,7 @@ export default function PublicPlayerProfileLoading() {
   const tabWidths = ['w-20', 'w-20', 'w-32', 'w-28', 'w-20'];
 
   return (
-    <div className="min-h-dvh bg-[var(--paper-canvas)]">
+    <div className="min-h-dvh bg-(--paper-canvas)">
       {/* Banner skeleton — matches the real hero's h-32 sm:h-36 md:h-64 */}
       <div className="h-32 sm:h-36 md:h-64 relative overflow-hidden">
         <Skeleton className="absolute inset-0 rounded-none" />
@@ -45,7 +45,7 @@ export default function PublicPlayerProfileLoading() {
             {/* Avatar */}
             <Skeleton
               variant="circular"
-              className="w-20 h-20 md:w-40 md:h-40 shrink-0 ring-4 ring-[color:var(--paper)]"
+              className="w-20 h-20 md:w-40 md:h-40 shrink-0 ring-4 ring-(--paper)"
             />
 
             {/* Masthead + quick stats. The real layout stacks these on mobile
@@ -133,8 +133,8 @@ export default function PublicPlayerProfileLoading() {
                 <Skeleton className="h-3 w-14" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Skeleton className="aspect-[16/10] rounded-card" />
-                <Skeleton className="aspect-[16/10] rounded-card" />
+                <Skeleton className="aspect-16/10 rounded-card" />
+                <Skeleton className="aspect-16/10 rounded-card" />
               </div>
             </PaperCard>
           </div>

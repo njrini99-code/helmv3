@@ -72,7 +72,7 @@ export function CompareBar({
         'flex items-center gap-4 px-5 py-3 rounded-2xl',
         // Constrain to the viewport and scroll internally instead of
         // silently rendering the Compare/Clear buttons off-screen.
-        'max-w-[calc(100vw-2rem)] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        'max-w-[calc(100vw-2rem)] overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden',
         'bg-warm-900/95 backdrop-blur-lg border border-warm-700/50',
         'shadow-2xl shadow-black/20',
         'animate-slide-up',

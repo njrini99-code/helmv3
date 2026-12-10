@@ -91,7 +91,7 @@ export function FeatureDrawer({
                   <li key={u.userId} className="flex items-center justify-between gap-2 py-1.5">
                     <Link
                       href={`/admin/users/${u.userId}`}
-                      className="flex min-w-0 items-center text-body-sm text-accent-700 underline-offset-2 hover:underline [@media(pointer:coarse)]:min-h-11"
+                      className="flex min-w-0 items-center text-body-sm text-accent-700 underline-offset-2 hover:underline pointer-coarse:min-h-11"
                     >
                       <span className="truncate">
                       {u.userEmail ?? u.userId}
@@ -133,7 +133,7 @@ export function FeatureDrawer({
 
           <Link
             href={`/admin/errors?feature=${feature.key}`}
-            className="inline-flex items-center text-body-sm text-accent-700 underline-offset-2 hover:underline [@media(pointer:coarse)]:min-h-11"
+            className="inline-flex items-center text-body-sm text-accent-700 underline-offset-2 hover:underline pointer-coarse:min-h-11"
           >
             View error trace for this feature →
           </Link>

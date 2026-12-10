@@ -571,7 +571,7 @@ export function AdminShell({
   const brand = useMemo(
     () => (
       <span className="flex min-w-0 items-center gap-2">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.08] bg-nav-surface font-fw-mono text-caption text-accent-400">
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/8 bg-nav-surface font-fw-mono text-caption text-accent-400">
           HB
         </span>
         <span className="min-w-0 text-sm font-semibold tracking-wide text-white">

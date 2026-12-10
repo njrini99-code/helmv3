@@ -32,8 +32,8 @@ const LETTERPRESS = 'shadow-[inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_
 function RegistrationTick() {
   return (
     <span aria-hidden className="pointer-events-none absolute right-3 top-3 h-3.5 w-3.5">
-      <span className="absolute right-0 top-0 h-px w-3.5 bg-[color:var(--hairline)]" />
-      <span className="absolute right-0 top-0 h-3.5 w-px bg-[color:var(--hairline)]" />
+      <span className="absolute right-0 top-0 h-px w-3.5 bg-(--hairline)" />
+      <span className="absolute right-0 top-0 h-3.5 w-px bg-(--hairline)" />
     </span>
   );
 }
@@ -43,7 +43,7 @@ export function PaperCard({ children, registrationTick = false, grain = true, as
   return (
     <Comp
       className={cn(
-        'relative overflow-hidden rounded-card border border-[color:var(--hairline)] bg-[var(--paper)]',
+        'relative overflow-hidden rounded-card border border-(--hairline) bg-(--paper)',
         LETTERPRESS,
         className,
       )}

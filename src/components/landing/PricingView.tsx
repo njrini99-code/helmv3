@@ -56,7 +56,7 @@ function PricingCapture() {
             <path d="M20 6L9 17l-5-5" />
           </svg>
         </div>
-        <p ref={successRef} tabIndex={-1} className="mt-4 text-body-lg font-semibold text-text-primary outline-none">
+        <p ref={successRef} tabIndex={-1} className="mt-4 text-body-lg font-semibold text-text-primary outline-hidden">
           Request received.
         </p>
         <p className="mx-auto mt-2 max-w-[26em] text-body-sm leading-relaxed text-text-secondary">
@@ -111,7 +111,7 @@ function PricingCapture() {
             />
           </div>
           {/* Honeypot — hidden from real users and assistive tech */}
-          <div aria-hidden="true" className="absolute -left-[9999px] top-0 h-px w-px overflow-hidden">
+          <div aria-hidden="true" className="absolute left-[-9999px] top-0 h-px w-px overflow-hidden">
             <label>
               Company
               <input name="company" type="text" tabIndex={-1} autoComplete="off" />
@@ -147,7 +147,7 @@ export function PricingView() {
         {/* Sunlit glow + concentric rings, echoing the landing's CTA motif */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-[18%] left-1/2 h-[54vw] max-h-[820px] w-[54vw] max-w-[820px] -translate-x-1/2 rounded-full blur-[10px]"
+          className="pointer-events-none absolute top-[-18%] left-1/2 h-[54vw] max-h-[820px] w-[54vw] max-w-[820px] -translate-x-1/2 rounded-full blur-[10px]"
           style={{ background: 'radial-gradient(circle at 50% 50%, oklch(0.9 0.07 120 / 0.2), transparent 62%)' }}
         />
         <div
@@ -175,7 +175,7 @@ export function PricingView() {
               <span>s. Tailwind's preflight resets heading font-size and weight
               to `inherit`, so the two spans below still own every visual
               property and this renders pixel-identically. */}
-          <Reveal as="h1" delay={60} className="mt-7 [text-wrap:balance]">
+          <Reveal as="h1" delay={60} className="mt-7 text-balance">
             <span
               className="block text-[clamp(2.6rem,6vw,5rem)] leading-[1.02] tracking-[-0.028em] text-text-primary"
               style={{ fontWeight: 640 }}
@@ -195,14 +195,14 @@ export function PricingView() {
           <Reveal
             as="p"
             delay={120}
-            className="mx-auto mt-7 max-w-[30em] text-[clamp(1.1rem,1.7vw,1.45rem)] leading-normal text-text-secondary [text-wrap:pretty]"
+            className="mx-auto mt-7 max-w-[30em] text-[clamp(1.1rem,1.7vw,1.45rem)] leading-normal text-text-secondary text-pretty"
           >
             We built Helm Sports Labs so managing your team efficiently doesn&apos;t take your whole budget.
           </Reveal>
           <Reveal
             as="p"
             delay={160}
-            className="mx-auto mt-4 max-w-[32em] text-[clamp(0.95rem,1.25vw,1.1rem)] leading-relaxed text-text-tertiary [text-wrap:pretty]"
+            className="mx-auto mt-4 max-w-[32em] text-[clamp(0.95rem,1.25vw,1.1rem)] leading-relaxed text-text-tertiary text-pretty"
           >
             Request a demo and we&apos;ll walk your program through it — rounds, stats, and
             what your roster looks like inside Helm.

@@ -473,7 +473,7 @@ export function CollegeProfileEditor({ player, onUpdate, className }: CollegePro
                   </FormField>
                 </div>
 
-                <div className="border-t border-[color:var(--hairline)] pt-5">
+                <div className="border-t border-(--hairline) pt-5">
                   <Eyebrow ink="muted" className="mb-3">Performance Metrics</Eyebrow>
                   <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
                     <FormField label="Pitch velo" showOptional>
@@ -645,8 +645,8 @@ export function CollegeProfileEditor({ player, onUpdate, className }: CollegePro
               </TabsContent>
 
               {/* Save Button */}
-              <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-[color:var(--hairline)] pt-6 sm:flex-row">
-                <div className="order-2 min-h-[20px] sm:order-1">
+              <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-(--hairline) pt-6 sm:flex-row">
+                <div className="order-2 min-h-5 sm:order-1">
                   {saveMessage ? (
                     <Reveal key={saveMessage}>
                       <p

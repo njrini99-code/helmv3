@@ -187,9 +187,9 @@ function CommandRow({ item, onPick }: RowProps) {
       {...item.dataAttributes}
       data-slot="command-item"
       className={cn(
-        'group flex cursor-pointer select-none items-center gap-3 rounded-fw-md px-3 py-2.5 outline-none',
+        'group flex cursor-pointer select-none items-center gap-3 rounded-fw-md px-3 py-2.5 outline-hidden',
         'text-text-secondary',
-        'transition-colors [transition-duration:180ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)]',
+        'transition-colors duration-180 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
         // cmdk drives selection via [data-selected]; keep mouse hover in sync
         'data-[selected=true]:bg-accent-50 data-[selected=true]:text-text-primary',
         'data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-40',
@@ -199,7 +199,7 @@ function CommandRow({ item, onPick }: RowProps) {
         <span
           aria-hidden="true"
           className={cn(
-            'flex h-8 w-8 shrink-0 items-center justify-center rounded-fw-sm transition-colors [transition-duration:180ms]',
+            'flex h-8 w-8 shrink-0 items-center justify-center rounded-fw-sm transition-colors duration-180',
             '[&_svg]:h-[18px] [&_svg]:w-[18px]',
             toneChip(item.tone),
           )}
@@ -231,7 +231,7 @@ function CommandRow({ item, onPick }: RowProps) {
       {/* "go" affordance appears only on the active row */}
       <GoGlyph
         aria-hidden="true"
-        className="ml-1 h-4 w-4 shrink-0 text-accent-ink opacity-0 transition-opacity [transition-duration:180ms] group-data-[selected=true]:opacity-100"
+        className="ml-1 h-4 w-4 shrink-0 text-accent-ink opacity-0 transition-opacity duration-180 group-data-[selected=true]:opacity-100"
       />
     </Command.Item>
   );
@@ -374,7 +374,7 @@ export function CommandMenu({
         <motion.div
           key="fw-command-root"
           data-fw-command-root=""
-          className="fixed inset-0 z-[70] flex items-start justify-center"
+          className="fixed inset-0 z-70 flex items-start justify-center"
           // pad from top — palette sits in the upper third (Apple/Raycast feel)
           style={{ paddingTop: 'max(12vh, 4rem)', paddingLeft: '1rem', paddingRight: '1rem' }}
         >
@@ -383,7 +383,7 @@ export function CommandMenu({
             type="button"
             aria-label="Close command menu"
             onClick={close}
-            className="absolute inset-0 cursor-default bg-[oklch(0.18_0.01_55_/_0.28)]"
+            className="absolute inset-0 cursor-default bg-[oklch(0.18_0.01_55/0.28)]"
             {...motionProps.scrim}
             transition={reduceMotion ? { duration: 0.18 } : undefined}
           />
@@ -451,7 +451,7 @@ export function CommandMenu({
                     aria-controls={listId}
                     className={cn(
                       'min-w-0 flex-1 bg-transparent font-fw-sans text-body text-text-primary',
-                      'placeholder:text-text-tertiary outline-none focus:outline-none',
+                      'placeholder:text-text-tertiary outline-hidden focus:outline-hidden',
                     )}
                   />
                   <kbd

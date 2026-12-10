@@ -257,7 +257,7 @@ export function AutomationsList() {
                             disabled={togglingId === a.id}
                             aria-label={a.is_active ? 'Deactivate automation' : 'Activate automation'}
                             aria-pressed={a.is_active}
-                            className="mt-0.5 min-h-11 min-w-11 flex-shrink-0 rounded-fw-md bg-transparent p-0 hover:bg-surface-tint"
+                            className="mt-0.5 min-h-11 min-w-11 shrink-0 rounded-fw-md bg-transparent p-0 hover:bg-surface-tint"
                           >
                             <span
                               className={cn(
@@ -308,7 +308,7 @@ export function AutomationsList() {
                           </div>
 
                           {/* Actions */}
-                          <div className="flex items-center gap-1 flex-shrink-0">
+                          <div className="flex items-center gap-1 shrink-0">
                             <IconButton
                               variant="default"
                               type="button"

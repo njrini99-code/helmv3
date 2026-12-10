@@ -39,7 +39,7 @@ function JoinSeal() {
         animate="visible"
         variants={stampPress(reduced)}
         style={{ rotate: -1.5 }}
-        className="relative inline-grid h-24 w-24 place-items-center rounded-full text-[color:var(--paper)] shadow-[inset_0_2px_4px_rgba(0,0,0,0.3),inset_0_-1px_2px_rgba(255,255,255,0.15),0_2px_6px_rgba(0,0,0,0.2)]"
+        className="relative inline-grid h-24 w-24 place-items-center rounded-full text-(--paper) shadow-[inset_0_2px_4px_rgba(0,0,0,0.3),inset_0_-1px_2px_rgba(255,255,255,0.15),0_2px_6px_rgba(0,0,0,0.2)]"
       >
         <span aria-hidden className="absolute inset-0 rounded-full" style={{ background: 'var(--team-ink)' }} />
         <span aria-hidden className="absolute inset-[12%] rounded-full border border-[rgba(255,255,255,0.32)]" />
@@ -146,7 +146,7 @@ export function JoinTeamClient({
     <div className="min-h-dvh bg-auth-baseball flex items-center justify-center p-4 sm:p-6">
       <PaperCard className="max-w-lg w-full rounded-2xl">
         {/* Header */}
-        <div className="bg-gradient-to-br from-primary-50/80 to-white/60 border-b border-[color:var(--hairline)] p-6 sm:p-8 text-center">
+        <div className="bg-linear-to-br from-primary-50/80 to-white/60 border-b border-(--hairline) p-6 sm:p-8 text-center">
           {team.organization?.logoUrl ? (
             <Image
               src={team.organization.logoUrl}
@@ -197,7 +197,7 @@ export function JoinTeamClient({
         <div className="p-6 sm:p-8">
           <div className="mb-6">
             <div className="flex items-center gap-3 p-4 bg-warm-50/80 rounded-lg border border-warm-200/50">
-              <div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center shrink-0">
                 <IconUser size={20} className="text-primary-600" />
               </div>
               <div className="min-w-0 flex-1">

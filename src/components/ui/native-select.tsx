@@ -23,7 +23,7 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
       ref={ref}
       className={cn(
         'rounded-lg border border-warm-200 bg-cream-50 px-2 py-1.5 text-base sm:text-sm text-warm-900',
-        'focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-300/45',
+        'focus:border-primary-400 focus:outline-hidden focus:ring-2 focus:ring-primary-300/45',
         'disabled:cursor-not-allowed disabled:opacity-60',
         className,
       )}

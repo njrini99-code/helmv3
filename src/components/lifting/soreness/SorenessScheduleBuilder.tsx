@@ -299,7 +299,7 @@ export function SorenessScheduleBuilder({
                   onChange={(e) => set('title', e.target.value)}
                   placeholder="e.g. Pitcher Daily Arm Care Check"
                   maxLength={200}
-                  className="w-full rounded-xl border border-warm-200 bg-warm-50 px-4 py-2.5 text-sm text-warm-900 placeholder:text-warm-400 focus:outline-none focus:ring-2 focus:ring-primary-400"
+                  className="w-full rounded-xl border border-warm-200 bg-warm-50 px-4 py-2.5 text-sm text-warm-900 placeholder:text-warm-400 focus:outline-hidden focus:ring-2 focus:ring-primary-400"
                 />
               </div>
 
@@ -380,7 +380,7 @@ export function SorenessScheduleBuilder({
                     type="date"
                     value={form.startDate}
                     onChange={(e) => set('startDate', e.target.value)}
-                    className="w-full rounded-xl border border-warm-200 bg-warm-50 px-3 py-2.5 text-sm text-warm-900 focus:outline-none focus:ring-2 focus:ring-primary-400"
+                    className="w-full rounded-xl border border-warm-200 bg-warm-50 px-3 py-2.5 text-sm text-warm-900 focus:outline-hidden focus:ring-2 focus:ring-primary-400"
                   />
                 </div>
                 <div>
@@ -393,7 +393,7 @@ export function SorenessScheduleBuilder({
                     type="date"
                     value={form.endDate}
                     onChange={(e) => set('endDate', e.target.value)}
-                    className="w-full rounded-xl border border-warm-200 bg-warm-50 px-3 py-2.5 text-sm text-warm-900 focus:outline-none focus:ring-2 focus:ring-primary-400"
+                    className="w-full rounded-xl border border-warm-200 bg-warm-50 px-3 py-2.5 text-sm text-warm-900 focus:outline-hidden focus:ring-2 focus:ring-primary-400"
                   />
                 </div>
               </div>
@@ -410,7 +410,7 @@ export function SorenessScheduleBuilder({
                     value={form.dueWindowStart}
                     onChange={(e) => set('dueWindowStart', e.target.value)}
                     aria-label="Window start time"
-                    className="flex-1 rounded-xl border border-warm-200 bg-warm-50 px-3 py-2.5 text-sm text-warm-900 focus:outline-none focus:ring-2 focus:ring-primary-400"
+                    className="flex-1 rounded-xl border border-warm-200 bg-warm-50 px-3 py-2.5 text-sm text-warm-900 focus:outline-hidden focus:ring-2 focus:ring-primary-400"
                   />
                   <span className="text-warm-400 text-sm">to</span>
                   <Input
@@ -418,7 +418,7 @@ export function SorenessScheduleBuilder({
                     value={form.dueWindowEnd}
                     onChange={(e) => set('dueWindowEnd', e.target.value)}
                     aria-label="Window end time"
-                    className="flex-1 rounded-xl border border-warm-200 bg-warm-50 px-3 py-2.5 text-sm text-warm-900 focus:outline-none focus:ring-2 focus:ring-primary-400"
+                    className="flex-1 rounded-xl border border-warm-200 bg-warm-50 px-3 py-2.5 text-sm text-warm-900 focus:outline-hidden focus:ring-2 focus:ring-primary-400"
                   />
                 </div>
               </div>
@@ -482,7 +482,7 @@ export function SorenessScheduleBuilder({
                   rows={2}
                   maxLength={1000}
                   placeholder="e.g. Mark anything above normal soreness."
-                  className="w-full resize-none rounded-xl border border-warm-200 bg-warm-50 px-4 py-2.5 text-sm text-warm-900 placeholder:text-warm-400 focus:outline-none focus:ring-2 focus:ring-primary-400"
+                  className="w-full resize-none rounded-xl border border-warm-200 bg-warm-50 px-4 py-2.5 text-sm text-warm-900 placeholder:text-warm-400 focus:outline-hidden focus:ring-2 focus:ring-primary-400"
                 />
               </div>
 
@@ -518,7 +518,7 @@ export function SorenessScheduleBuilder({
                   variant="primary"
                   onClick={handleSubmit}
                   disabled={isPending}
-                  className="flex-[2] flex items-center justify-center gap-2 rounded-2xl bg-primary-600 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-primary-700 transition-all disabled:opacity-60"
+                  className="flex-2 flex items-center justify-center gap-2 rounded-2xl bg-primary-600 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-primary-700 transition-all disabled:opacity-60"
                 >
                   {isPending ? (
                     <>Saving…</>

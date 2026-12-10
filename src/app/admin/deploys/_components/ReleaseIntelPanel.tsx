@@ -58,7 +58,7 @@ async function RollbackBanner() {
       </div>
       <ul className="mt-2 space-y-1">
         {evidence.map((e, i) => (
-          <li key={i} className="break-words text-xs text-warm-600 [overflow-wrap:anywhere]">
+          <li key={i} className="wrap-break-word text-xs text-warm-600 wrap-anywhere">
             {e.detail}
           </li>
         ))}

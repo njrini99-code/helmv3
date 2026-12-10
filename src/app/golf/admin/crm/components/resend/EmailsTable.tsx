@@ -116,7 +116,7 @@ export function EmailsTable({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search subject, sender, or recipient..."
-              className="w-full pl-9 pr-9 py-2 text-sm bg-surface border border-border-subtle rounded-fw-sm focus:outline-none focus:ring-2 focus:ring-border-focus/30 focus:border-accent-400 placeholder:text-text-tertiary min-h-0"
+              className="w-full pl-9 pr-9 py-2 text-sm bg-surface border border-border-subtle rounded-fw-sm focus:outline-hidden focus:ring-2 focus:ring-border-focus/30 focus:border-accent-400 placeholder:text-text-tertiary min-h-0"
             />
             {search && (
               <IconButton variant="default"

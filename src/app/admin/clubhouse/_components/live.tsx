@@ -48,7 +48,7 @@ export function AlertList({
               <span className="font-fw-mono text-caption tabular-nums text-text-tertiary">{a.rule}</span>
               <SeverityTag severity={a.severity} />
             </span>
-            <span className="mt-0.5 block min-w-0 break-words text-body-sm text-text-primary">{a.title}</span>
+            <span className="mt-0.5 block min-w-0 wrap-break-word text-body-sm text-text-primary">{a.title}</span>
             <span className="mt-0.5 block font-fw-mono text-caption tabular-nums text-text-tertiary">
               {[a.page, a.code, a.action, a.control, a.release ? a.release.slice(0, 7) : null].filter(Boolean).join(' · ')}
             </span>
@@ -60,7 +60,7 @@ export function AlertList({
               <Link
                 href={withLive(href, scope, live)}
                 data-br={br}
-                className="block min-w-0 px-1 py-2.5 hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+                className="block min-w-0 px-1 py-2.5 hover:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
               >
                 {body}
               </Link>
@@ -155,7 +155,7 @@ export function LensLinks({ scope, live }: { scope: ClubhouseScope; live: LiveSc
         <Link
           key={id}
           href={href.startsWith('/admin/clubhouse') ? withLive(href, scope, live) : href}
-          className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border-control bg-surface px-2.5 text-caption font-medium text-text-secondary hover:border-border-strong hover:text-text-primary [@media(pointer:coarse)]:min-h-10"
+          className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border-control bg-surface px-2.5 text-caption font-medium text-text-secondary hover:border-border-strong hover:text-text-primary pointer-coarse:min-h-10"
         >
           <span className="font-fw-mono tabular-nums text-text-tertiary">{id}</span>
           {label}

@@ -79,7 +79,7 @@ export function RosterTable({ roster }: { roster: RosterDisplayRow[] }) {
                 padding="sm"
                 className={cn(
                   'flex items-start gap-2 transition-colors hover:bg-surface',
-                  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
+                  'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
                   isLeader && 'bg-accent-50 hover:bg-accent-100/70',
                 )}
               >

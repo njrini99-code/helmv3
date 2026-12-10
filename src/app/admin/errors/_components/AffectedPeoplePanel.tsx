@@ -69,12 +69,12 @@ export function AffectedPeoplePanel({
                   {person.href ? (
                     <Link
                       href={person.href}
-                      className="inline-flex items-center break-words text-body-sm text-warm-900 underline [overflow-wrap:anywhere] [@media(pointer:coarse)]:min-h-11"
+                      className="inline-flex items-center wrap-break-word text-body-sm text-warm-900 underline wrap-anywhere pointer-coarse:min-h-11"
                     >
                       {person.name}
                     </Link>
                   ) : (
-                    <span className="break-words text-body-sm text-warm-900 [overflow-wrap:anywhere]">{person.name}</span>
+                    <span className="wrap-break-word text-body-sm text-warm-900 wrap-anywhere">{person.name}</span>
                   )}
                   {/* Its own line, and breakable: inline beside the name, an
                       unspaced address ran past the card's right edge. */}

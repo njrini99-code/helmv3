@@ -97,7 +97,7 @@ export function SpamCompliancePanel({
             const CheckIcon = meta.Icon;
             return (
               <li key={c.id} className="flex items-start gap-2.5 px-4 py-2.5">
-                <CheckIcon size={14} className={cn('mt-0.5 flex-shrink-0', meta.iconClass)} aria-hidden />
+                <CheckIcon size={14} className={cn('mt-0.5 shrink-0', meta.iconClass)} aria-hidden />
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-text-primary">{c.label}</p>
                   <p className="text-xs text-text-secondary leading-relaxed">{c.detail}</p>

@@ -197,7 +197,7 @@ export function NotificationCenter() {
               className="fixed left-4 right-4 top-full mt-2 sm:absolute sm:left-auto sm:right-0 sm:w-[380px] surface-matte rounded-3xl shadow-[0_12px_40px_rgba(16,24,40,0.18)] z-50 overflow-clip"
             >
               {/* Header */}
-              <div className="relative px-4 py-3 border-b border-warm-200/60 bg-gradient-to-br from-white/70 via-warm-50/40 to-primary-50/15 flex items-center justify-between">
+              <div className="relative px-4 py-3 border-b border-warm-200/60 bg-linear-to-br from-white/70 via-warm-50/40 to-primary-50/15 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <h3 className="text-subhead font-medium text-warm-900">Notifications</h3>
                   {unreadCount > 0 && (
@@ -274,7 +274,7 @@ export function NotificationCenter() {
 function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center py-14 px-6 text-center">
-      <div className="w-14 h-14 rounded-full bg-gradient-to-br from-primary-100/60 to-primary-200/50 flex items-center justify-center mb-4">
+      <div className="w-14 h-14 rounded-full bg-linear-to-br from-primary-100/60 to-primary-200/50 flex items-center justify-center mb-4">
         <IconBell size={22} className="text-primary-600/70" />
       </div>
       <p className="text-subhead font-medium text-warm-900">All caught up</p>
@@ -375,7 +375,7 @@ function NotificationRow({
         )}
       >
         {/* Icon */}
-        <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-warm-50 flex items-center justify-center">
+        <div className="shrink-0 w-9 h-9 rounded-xl bg-warm-50 flex items-center justify-center">
           {getNotificationIcon(notification.type)}
         </div>
 
@@ -401,7 +401,7 @@ function NotificationRow({
 
         {/* Unread indicator — iOS blue dot */}
         {!notification.read && (
-          <div className="flex-shrink-0 pt-1">
+          <div className="shrink-0 pt-1">
             <span
               className="w-2 h-2 rounded-full inline-block"
               style={{ backgroundColor: '#007AFF' }}

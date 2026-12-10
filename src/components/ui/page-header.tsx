@@ -84,7 +84,7 @@ export const Eyebrow = React.forwardRef<HTMLParagraphElement, EyebrowProps>(
     <p
       ref={ref}
       className={cn(
-        'font-serif text-[11px] uppercase tracking-[0.16em] text-warm-500',
+        'font-serif text-2xs uppercase tracking-[0.16em] text-warm-500',
         'inline-flex items-center gap-2',
         className,
       )}
@@ -193,7 +193,7 @@ function DefaultHeader({
           <PageTitle>{title}</PageTitle>
           {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
         </div>
-        {actions && <div className="flex items-center gap-2 md:flex-shrink-0">{actions}</div>}
+        {actions && <div className="flex items-center gap-2 md:shrink-0">{actions}</div>}
       </div>
     </div>
   );
@@ -365,10 +365,10 @@ function LargeTitleHeader({
       backLabel={backLabel}
       router={router}
       className={cn(
-        'flex items-center gap-1 -ml-2 px-2 h-11 rounded-lg lg:hidden flex-shrink-0',
+        'flex items-center gap-1 -ml-2 px-2 h-11 rounded-lg lg:hidden shrink-0',
         'text-warm-600 hover:text-warm-900 hover:bg-warm-100/60 active:bg-warm-200/60',
         'transition-colors duration-150',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40',
+        'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40',
       )}
       labelClassName="text-subhead font-medium max-w-[120px] truncate"
     />
@@ -427,7 +427,7 @@ function LargeTitleHeader({
   // iOS easing; falls back to instant if reduced motion
   const transitionClass = reducedMotion
     ? ''
-    : 'transition-opacity duration-200 [transition-timing-function:cubic-bezier(0.25,0.1,0.25,1)]';
+    : 'transition-opacity duration-200 ease-ios';
 
   return (
     <div ref={wrapperRef} className={cn('relative', className)}>
@@ -451,7 +451,7 @@ function LargeTitleHeader({
         <div className="max-w-7xl mx-auto px-4 md:px-6">
           <div className="flex items-center justify-between gap-2 h-11 md:h-14">
             {/* Left: hamburger or back button */}
-            <div className="flex items-center flex-shrink-0">
+            <div className="flex items-center shrink-0">
               {backChevron ?? <MobileMenuButton />}
             </div>
 
@@ -494,7 +494,7 @@ function LargeTitleHeader({
 
             {/* Right: action buttons */}
             {children && (
-              <div className="flex items-center gap-2 flex-shrink-0 [&_button]:whitespace-nowrap [&_a]:whitespace-nowrap">
+              <div className="flex items-center gap-2 shrink-0 [&_button]:whitespace-nowrap [&_a]:whitespace-nowrap">
                 {children}
               </div>
             )}
@@ -598,7 +598,7 @@ function MobileNavHeader({
         'flex items-center gap-1 -ml-2 px-2 py-2 rounded-lg',
         'text-warm-600 hover:text-warm-900 hover:bg-warm-100/60 active:bg-warm-200/60',
         'transition-colors duration-150 lg:hidden',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40',
+        'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40',
       )}
       labelClassName="text-sm font-medium max-w-[140px] truncate"
     />
@@ -631,7 +631,7 @@ function MobileNavHeader({
             </div>
           </div>
           {children && (
-            <div className="flex items-center gap-2 flex-shrink-0 [&_button]:whitespace-nowrap [&_a]:whitespace-nowrap">
+            <div className="flex items-center gap-2 shrink-0 [&_button]:whitespace-nowrap [&_a]:whitespace-nowrap">
               {children}
             </div>
           )}
@@ -852,7 +852,7 @@ function CalendarHeader({
             'lg:hidden p-2.5 -ml-2 rounded-2xl',
             'text-warm-500 hover:text-warm-700 hover:bg-warm-100/65',
             'transition-colors duration-500 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40'
+            'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40'
           )}
           aria-label="Open navigation menu"
         >
@@ -917,7 +917,7 @@ function CalendarHeader({
       </div>
 
       {/* Right: View Toggle + Add Event */}
-      <div className="flex items-center gap-2 md:gap-3 flex-shrink-0">
+      <div className="flex items-center gap-2 md:gap-3 shrink-0">
         {/* View Toggle — soft segmented control */}
         {!isMobile && (
           <div
@@ -1175,9 +1175,9 @@ function RoundHeader({
               initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={prefersReducedMotion ? { duration: 0 } : ({ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] })}
-              className="text-right flex-shrink-0"
+              className="text-right shrink-0"
             >
-              <div className="text-display font-light tracking-[-0.025em] text-warm-900 tabular-nums">
+              <div className="text-display font-light tracking-tighter text-warm-900 tabular-nums">
                 {totalScore ?? '--'}
               </div>
               {scoreDisplay !== null && (

@@ -33,7 +33,7 @@ export default function Loading() {
 
       <div className="mt-8 flex gap-4 overflow-x-auto pb-4 -mx-6 px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
         {BOARD_STAGES.map((s) => (
-          <div key={s.id} className="w-[280px] flex-shrink-0 lg:w-auto">
+          <div key={s.id} className="w-[280px] shrink-0 lg:w-auto">
             <PaperCard className="flex h-full min-h-[520px] flex-col p-4">
               <div className="mb-4 flex items-center justify-between gap-2">
                 <Skeleton variant="text" width={72} height={11} />

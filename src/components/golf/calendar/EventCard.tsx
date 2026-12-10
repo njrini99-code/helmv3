@@ -97,7 +97,7 @@ const EventCardInner = forwardRef<
     >
       <div className="flex items-start gap-2">
         {isDraggable && (
-          <GripVertical className="w-3 h-3 opacity-35 flex-shrink-0 mt-0.5" />
+          <GripVertical className="w-3 h-3 opacity-35 shrink-0 mt-0.5" />
         )}
         <span className={cn('mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full', styles.dotColor)} aria-hidden="true" />
         <div className="flex-1 min-w-0">
@@ -107,7 +107,7 @@ const EventCardInner = forwardRef<
           </p>
           {location && (
             <p className="text-eyebrow opacity-55 leading-tight flex items-center gap-0.5 mt-0.5">
-              <MapPin className="w-2.5 h-2.5 flex-shrink-0" />
+              <MapPin className="w-2.5 h-2.5 shrink-0" />
               <span className="truncate">{location}</span>
             </p>
           )}

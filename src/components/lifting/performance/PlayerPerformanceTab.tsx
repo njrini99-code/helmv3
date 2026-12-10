@@ -435,7 +435,7 @@ export function PlayerPerformanceTab({ orgId, athleteId }: Props) {
             type="button"
             variant="ghost"
             onClick={() => setActiveTab(tab.key)}
-            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/60 ${
+            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-medium transition-all duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/60 ${
               activeTab === tab.key
                 ? 'bg-cream-50 text-warm-900 shadow-sm'
                 : 'text-warm-500 hover:text-warm-700'

@@ -75,7 +75,7 @@ function PrLink({ resolution }: { resolution: ArchivedResolution }) {
         href={resolution.prUrl}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center text-accent-700 underline [@media(pointer:coarse)]:min-h-11"
+        className="inline-flex items-center text-accent-700 underline pointer-coarse:min-h-11"
       >
         {label}
       </a>
@@ -137,7 +137,7 @@ function ArchiveRow({ resolution }: { resolution: ArchivedResolution }) {
           <RegressionPill resolution={resolution} />
           <Link
             href={`/admin/errors/${encodeURIComponent(resolution.fingerprint)}`}
-            className="inline-flex min-w-0 items-center break-all font-fw-mono text-sm text-accent-700 underline [@media(pointer:coarse)]:min-h-11"
+            className="inline-flex min-w-0 items-center break-all font-fw-mono text-sm text-accent-700 underline pointer-coarse:min-h-11"
           >
             {resolution.fingerprint}
           </Link>
@@ -159,7 +159,7 @@ function ArchiveRow({ resolution }: { resolution: ArchivedResolution }) {
       </div>
 
       {resolution.note ? (
-        <p className="break-words text-xs text-warm-500 [overflow-wrap:anywhere]">{resolution.note}</p>
+        <p className="wrap-break-word text-xs text-warm-500 wrap-anywhere">{resolution.note}</p>
       ) : null}
     </Inset>
   );

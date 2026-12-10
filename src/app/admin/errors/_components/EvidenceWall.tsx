@@ -127,7 +127,7 @@ function SourceCard({ source }: { source: IncidentSourceEvidence }) {
         </div>
         <div>
           <dt className="uppercase tracking-widest text-warm-500">Reference</dt>
-          <dd className="mt-0.5 break-all font-fw-mono text-warm-900 [overflow-wrap:anywhere]">
+          <dd className="mt-0.5 break-all font-fw-mono text-warm-900 wrap-anywhere">
             {source.ref === null ? (
               '—'
             ) : source.permalink ? (
@@ -135,7 +135,7 @@ function SourceCard({ source }: { source: IncidentSourceEvidence }) {
                 href={source.permalink}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-accent-700 underline [@media(pointer:coarse)]:min-h-11"
+                className="inline-flex items-center gap-1 text-accent-700 underline pointer-coarse:min-h-11"
               >
                 {source.ref}
                 <ExternalLink size={11} aria-hidden />
@@ -148,7 +148,7 @@ function SourceCard({ source }: { source: IncidentSourceEvidence }) {
       </dl>
 
       {source.summary ? (
-        <p className="mt-2.5 break-words text-caption leading-5 text-warm-700 [overflow-wrap:anywhere]">{source.summary}</p>
+        <p className="mt-2.5 wrap-break-word text-caption leading-5 text-warm-700 wrap-anywhere">{source.summary}</p>
       ) : null}
     </div>
   );
@@ -224,7 +224,7 @@ export function RootCauseCard({ analysis }: { analysis: IncidentAnalysis | null 
 
       <div className="mt-3">
         <p className="text-caption uppercase tracking-widest text-warm-500">Probable cause</p>
-        <p className="mt-1 break-words text-sm text-warm-900 [overflow-wrap:anywhere]">{analysis.probableCause}</p>
+        <p className="mt-1 wrap-break-word text-sm text-warm-900 wrap-anywhere">{analysis.probableCause}</p>
       </div>
 
       {analysis.suspectFiles.length > 0 ? (
@@ -232,7 +232,7 @@ export function RootCauseCard({ analysis }: { analysis: IncidentAnalysis | null 
           <p className="text-caption uppercase tracking-widest text-warm-500">Suspect files</p>
           <ul className="mt-1 space-y-1">
             {analysis.suspectFiles.map((f, i) => (
-              <li key={`${f.path}-${i}`} className="break-words text-caption leading-5 text-warm-700 [overflow-wrap:anywhere]">
+              <li key={`${f.path}-${i}`} className="wrap-break-word text-caption leading-5 text-warm-700 wrap-anywhere">
                 <span className="font-fw-mono text-warm-900">{f.line ? `${f.path}:${f.line}` : f.path}</span>
                 {' — '}
                 {f.reason}
@@ -244,7 +244,7 @@ export function RootCauseCard({ analysis }: { analysis: IncidentAnalysis | null 
 
       <div className="mt-3">
         <p className="text-caption uppercase tracking-widest text-warm-500">Suggested fix</p>
-        <p className="mt-1 break-words text-sm text-warm-900 [overflow-wrap:anywhere]">{analysis.suggestedFix}</p>
+        <p className="mt-1 wrap-break-word text-sm text-warm-900 wrap-anywhere">{analysis.suggestedFix}</p>
       </div>
 
       <p className="mt-3 font-fw-mono text-caption text-warm-500">
@@ -353,7 +353,7 @@ export function RepairCard({ repair }: { repair: IncidentRepair | null }) {
                 href={repair.prUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center text-accent-700 underline [@media(pointer:coarse)]:min-h-11"
+                className="inline-flex items-center text-accent-700 underline pointer-coarse:min-h-11"
               >
                 {repair.prNumber ? `PR #${repair.prNumber}` : 'open PR'}
               </a>
@@ -366,7 +366,7 @@ export function RepairCard({ repair }: { repair: IncidentRepair | null }) {
         </div>
         <div>
           <dt className="uppercase tracking-widest text-warm-500">Branch</dt>
-          <dd className="mt-0.5 break-all font-fw-mono text-warm-900 [overflow-wrap:anywhere]">{repair.branch ?? '—'}</dd>
+          <dd className="mt-0.5 break-all font-fw-mono text-warm-900 wrap-anywhere">{repair.branch ?? '—'}</dd>
         </div>
       </dl>
 
@@ -411,7 +411,7 @@ export function RepairCard({ repair }: { repair: IncidentRepair | null }) {
       </div>
 
       {repair.note ? (
-        <p className="mt-3 break-words text-caption text-warm-600 [overflow-wrap:anywhere]">{repair.note}</p>
+        <p className="mt-3 wrap-break-word text-caption text-warm-600 wrap-anywhere">{repair.note}</p>
       ) : null}
 
       <RepairBoundaryNote />
@@ -467,13 +467,13 @@ export function DeploymentProofCard({
           <dl className="mt-3 grid gap-3 text-caption sm:grid-cols-2">
             <div>
               <dt className="uppercase tracking-widest text-warm-500">Fixed in</dt>
-              <dd className="mt-0.5 break-all font-fw-mono text-warm-900 [overflow-wrap:anywhere]">
+              <dd className="mt-0.5 break-all font-fw-mono text-warm-900 wrap-anywhere">
                 {proof.fixedInSha ?? '—'}
               </dd>
             </div>
             <div>
               <dt className="uppercase tracking-widest text-warm-500">Production</dt>
-              <dd className="mt-0.5 break-all font-fw-mono text-warm-900 [overflow-wrap:anywhere]">
+              <dd className="mt-0.5 break-all font-fw-mono text-warm-900 wrap-anywhere">
                 {proof.productionSha ?? '—'}
               </dd>
             </div>
@@ -509,7 +509,7 @@ export function DeploymentProofCard({
           </div>
 
           {proof.gap ? (
-            <p className="mt-2 break-words text-caption leading-5 text-warm-600 [overflow-wrap:anywhere]">{proof.gap}</p>
+            <p className="mt-2 wrap-break-word text-caption leading-5 text-warm-600 wrap-anywhere">{proof.gap}</p>
           ) : null}
         </>
       )}
@@ -538,7 +538,7 @@ export function DeploymentProofCard({
             </p>
           ) : null}
           {resolution.note ? (
-            <p className="mt-1.5 break-words text-caption text-warm-600 [overflow-wrap:anywhere]">{resolution.note}</p>
+            <p className="mt-1.5 wrap-break-word text-caption text-warm-600 wrap-anywhere">{resolution.note}</p>
           ) : null}
         </div>
       ) : null}

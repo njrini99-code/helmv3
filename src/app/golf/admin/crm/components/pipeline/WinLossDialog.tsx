@@ -153,7 +153,7 @@ export function WinLossDialog({ coach, newStatus, onClose, onSubmit }: WinLossDi
           <div className="px-5 pt-5 pb-3 flex items-start gap-3">
             <span
               className={cn(
-                'w-10 h-10 rounded-fw-md flex items-center justify-center flex-shrink-0',
+                'w-10 h-10 rounded-fw-md flex items-center justify-center shrink-0',
                 meta.iconBg,
                 meta.iconColor,
               )}

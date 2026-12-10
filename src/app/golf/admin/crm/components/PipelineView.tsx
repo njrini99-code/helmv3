@@ -308,14 +308,14 @@ export function PipelineView({
                 'flex items-center gap-2 px-3 py-2 rounded-full transition-colors w-full',
                 count > 0 ? `${stage.bgColor} ${stage.color}` : 'bg-surface-sunken text-text-tertiary'
               )}>
-                <span className="flex-shrink-0">{stage.icon}</span>
+                <span className="shrink-0">{stage.icon}</span>
                 <div className="min-w-0">
                   <div className="text-xs font-medium truncate">{stage.label}</div>
                   <div className="text-base font-bold tabular-nums leading-tight">{count}</div>
                 </div>
               </div>
               {index < pipelineStages.length - 1 && (
-                <IconArrowRight size={14} className="mx-1 text-text-tertiary flex-shrink-0" aria-hidden="true" />
+                <IconArrowRight size={14} className="mx-1 text-text-tertiary shrink-0" aria-hidden="true" />
               )}
             </div>
           );
@@ -347,12 +347,12 @@ export function PipelineView({
                 <div className={cn('h-1', stageColors?.dot || 'bg-border-strong')} aria-hidden="true" />
                 <div className="px-3 py-2.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="flex-shrink-0" aria-hidden="true">{stage.icon}</span>
+                    <span className="shrink-0" aria-hidden="true">{stage.icon}</span>
                     <h3 className="text-sm font-semibold text-text-primary truncate tracking-tight">{stage.label}</h3>
                   </div>
-                  <div className="flex items-center gap-1 flex-shrink-0">
+                  <div className="flex items-center gap-1 shrink-0">
                     <span className={cn(
-                      'px-2 py-0.5 rounded-full text-xs font-medium tabular-nums flex-shrink-0',
+                      'px-2 py-0.5 rounded-full text-xs font-medium tabular-nums shrink-0',
                       columnCoaches.length > 0
                         ? `${stageColors?.bg || 'bg-surface-sunken'} ${stageColors?.text || 'text-text-secondary'}`
                         : 'bg-surface-sunken text-text-tertiary'
@@ -589,7 +589,7 @@ function KanbanCard({
       className={cn(
         'rounded-card border border-border-subtle bg-surface [box-shadow:var(--fw-shadow-card)] p-3',
         'hover:-translate-y-0.5 hover:bg-surface-tint',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/40 focus-visible:border-accent-300',
+        'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/40 focus-visible:border-accent-300',
         'transition duration-200',
         'cursor-grab active:cursor-grabbing group',
         isDragging && 'opacity-40 scale-95',
@@ -601,7 +601,7 @@ function KanbanCard({
         <div className="flex items-start gap-2 min-w-0">
           {selectable && (
             // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- stopPropagation-only wrapper prevents card click when interacting with checkbox
-            <div className="pt-0.5 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+            <div className="pt-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
               <input
                 type="checkbox"
                 checked={isSelected}
@@ -620,7 +620,7 @@ function KanbanCard({
         <Button variant="ghost"
           type="button"
           onClick={(e) => { e.stopPropagation(); onToggleStar(coach.id, coach.is_starred); }}
-          className="flex-shrink-0 mt-0.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/40"
+          className="shrink-0 mt-0.5 rounded focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/40"
           tabIndex={-1}
           aria-label={coach.is_starred ? `Unstar ${coach.name}` : `Star ${coach.name}`}
           aria-pressed={coach.is_starred}
@@ -660,7 +660,7 @@ function KanbanCard({
           </span>
           {/* Priority dot */}
           {coach.priority > 0 && priorityCfg?.icon && (
-            <span className="flex-shrink-0" aria-label={priorityCfg.label}>{priorityCfg.icon}</span>
+            <span className="shrink-0" aria-label={priorityCfg.label}>{priorityCfg.icon}</span>
           )}
           {/* Stage-aging chip — hidden for the "Closed" column (won/lost/
               nurture cards no longer age in a stage). Tint escalates
@@ -668,7 +668,7 @@ function KanbanCard({
           {showAgingChip && (
             <span
               className={cn(
-                'text-microlabel tabular-nums rounded-full px-2 py-0.5 flex-shrink-0',
+                'text-microlabel tabular-nums rounded-full px-2 py-0.5 shrink-0',
                 tier === 'fresh' && 'bg-canvas text-text-tertiary',
                 tier === 'aging' && 'bg-fw-warning-bg text-fw-warning-ink',
                 tier === 'stale' && 'bg-fw-danger-bg text-fw-danger-ink',

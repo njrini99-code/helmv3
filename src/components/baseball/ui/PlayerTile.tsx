@@ -34,7 +34,7 @@ function SorenessPill({ level }: { level: number }) {
     <span
       aria-label={`Soreness level ${level}`}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums flex-shrink-0',
+        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums shrink-0',
         // Ink system (Living Annual doctrine — no raw amber): elevated soreness
         // reads pursuit clay soft, same lane as ProfileTimeline/shared.tsx warning.
         isElevated
@@ -45,7 +45,7 @@ function SorenessPill({ level }: { level: number }) {
       <span
         aria-hidden
         className={cn(
-          'w-1.5 h-1.5 rounded-full flex-shrink-0',
+          'w-1.5 h-1.5 rounded-full shrink-0',
           isElevated ? 'bg-pursuit' : 'bg-warm-400'
         )}
       />
@@ -58,7 +58,7 @@ function SorenessPill({ level }: { level: number }) {
 
 function GroupBadge({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center rounded-full bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 flex-shrink-0">
+    <span className="inline-flex items-center rounded-full bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700 shrink-0">
       {label}
     </span>
   );
@@ -72,7 +72,7 @@ interface QuickActionMenuProps {
 
 function QuickActionMenu({ onQuickAction }: QuickActionMenuProps) {
   return (
-    <div className="flex items-center gap-0.5 flex-shrink-0" role="group" aria-label="Quick actions">
+    <div className="flex items-center gap-0.5 shrink-0" role="group" aria-label="Quick actions">
       <Button
         type="button"
         variant="ghost"
@@ -256,7 +256,7 @@ function PlayerTileCompact({
       className={cn(
         'inline-flex h-8 items-center gap-1.5 rounded-full bg-warm-100 px-2',
         'text-sm font-medium text-warm-900',
-        'flex-shrink-0',
+        'shrink-0',
         className
       )}
     >

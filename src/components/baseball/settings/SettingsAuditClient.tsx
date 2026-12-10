@@ -49,7 +49,7 @@ const CHIP_BASE =
   'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-200';
 const CHIP_SELECTED = 'border-grade-plus bg-grade-plus/10 text-text-primary';
 const CHIP_IDLE =
-  'border-[color:var(--hairline)] bg-[var(--paper-canvas)] text-text-secondary hover:border-grade-plus/40';
+  'border-(--hairline) bg-(--paper-canvas) text-text-secondary hover:border-grade-plus/40';
 import type {
   BaseballSettingsAuditEntry,
   BaseballSettingsAuditEvent,
@@ -191,7 +191,7 @@ export function SettingsAuditClient({ teamName, entries }: Props) {
       {/* Event-type filter chips */}
       {entries.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by event type">
-          <IconFilter size={14} className="flex-shrink-0 text-text-tertiary" />
+          <IconFilter size={14} className="shrink-0 text-text-tertiary" />
           {FILTER_CATEGORIES.map((cat) => {
             const count =
               cat.value === 'all'
@@ -214,7 +214,7 @@ export function SettingsAuditClient({ teamName, entries }: Props) {
                     'rounded-full px-1.5 py-0.5 text-xs tabular-nums',
                     active
                       ? 'bg-grade-plus/20 text-text-primary'
-                      : 'bg-[var(--paper)] text-text-tertiary',
+                      : 'bg-(--paper) text-text-tertiary',
                   )}
                 >
                   {count}

@@ -102,30 +102,33 @@ describe('cn — the other custom scales', () => {
   });
 });
 
-describe('cn — the registered lists must not drift from tailwind.config.ts', () => {
-  /** Top-level keys of `theme.extend.<block>`, read from the real config. */
-  function configKeys(block: string): string[] {
-    const source = readFileSync(resolve(__dirname, '../../../tailwind.config.ts'), 'utf8');
-    const start = source.indexOf(`${block}: {`);
-    expect(start).toBeGreaterThan(-1);
-    const open = source.indexOf('{', start);
-    let depth = 0;
-    let end = -1;
-    for (let i = open; i < source.length; i += 1) {
-      if (source[i] === '{') depth += 1;
-      else if (source[i] === '}') {
-        depth -= 1;
-        if (depth === 0) { end = i; break; }
-      }
+/** Keys of one theme namespace (`--<ns>-<key>`) in the @theme block of src/app/globals.css (Tailwind 4). */
+function themeKeys(ns: string): string[] {
+  const css = readFileSync(resolve(__dirname, '../../app/globals.css'), 'utf8');
+  const start = css.search(/@theme( inline)? \{/);
+  expect(start).toBeGreaterThan(-1);
+  const open = css.indexOf('{', start);
+  let depth = 0;
+  let end = -1;
+  for (let i = open; i < css.length; i += 1) {
+    if (css[i] === '{') depth += 1;
+    else if (css[i] === '}') {
+      depth -= 1;
+      if (depth === 0) { end = i; break; }
     }
-    const keys: string[] = [];
-    for (const line of source.slice(open + 1, end).split('\n')) {
-      const match = /^\s*'?([A-Za-z0-9-]+)'?\s*:/.exec(line);
-      if (match) keys.push(match[1]!);
-    }
-    return keys;
   }
+  const keys: string[] = [];
+  const re = new RegExp(`^\\s*--${ns}(?:-([A-Za-z0-9-]+))?:`);
+  for (const line of css.slice(open + 1, end).split('\n')) {
+    const m = re.exec(line);
+    if (!m) continue;
+    const key = m[1] ?? 'DEFAULT';
+    if (!key.includes('--')) keys.push(key);
+  }
+  return keys;
+}
 
+describe('cn — the registered lists must not drift from the Tailwind theme (globals.css @theme)', () => {
   // Keys tailwind-merge already recognises (t-shirt sizes, `full`, DEFAULT).
   const KNOWN = new Set([
     'DEFAULT', 'none', 'full', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl',
@@ -134,17 +137,17 @@ describe('cn — the registered lists must not drift from tailwind.config.ts', (
   const isKnown = (key: string) => KNOWN.has(key) || /^\d+$/.test(key);
 
   it.each([
-    ['borderRadius', __CUSTOM_RADIUS_TOKENS],
-    ['boxShadow', __CUSTOM_SHADOW_TOKENS],
-    ['backgroundImage', __CUSTOM_SCALE_TOKENS['bg-image']],
-    ['zIndex', __CUSTOM_SCALE_TOKENS.z],
-    ['transitionDuration', __CUSTOM_SCALE_TOKENS.duration],
-    ['transitionTimingFunction', __CUSTOM_SCALE_TOKENS.ease],
-    ['animation', __CUSTOM_SCALE_TOKENS.animate],
-    ['backdropBlur', __CUSTOM_SCALE_TOKENS['backdrop-blur']],
-    ['letterSpacing', __CUSTOM_SCALE_TOKENS.tracking],
+    ['radius', __CUSTOM_RADIUS_TOKENS],
+    ['shadow', __CUSTOM_SHADOW_TOKENS],
+    ['background-image', __CUSTOM_SCALE_TOKENS['bg-image']],
+    ['z-index', __CUSTOM_SCALE_TOKENS.z],
+    ['transition-duration', __CUSTOM_SCALE_TOKENS.duration],
+    ['ease', __CUSTOM_SCALE_TOKENS.ease],
+    ['animate', __CUSTOM_SCALE_TOKENS.animate],
+    ['backdrop-blur', __CUSTOM_SCALE_TOKENS['backdrop-blur']],
+    ['tracking', __CUSTOM_SCALE_TOKENS.tracking],
   ] as const)('%s: every custom key is registered, and nothing stale', (block, registered) => {
-    const custom = configKeys(block).filter((key) => !isKnown(key));
+    const custom = themeKeys(block).filter((key) => !isKnown(key));
     expect([...registered].sort()).toEqual([...custom].sort());
   });
 });

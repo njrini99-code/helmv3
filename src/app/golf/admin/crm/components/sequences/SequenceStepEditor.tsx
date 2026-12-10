@@ -107,7 +107,7 @@ function StepPreviewPane({
       </div>
       <div className="px-3 py-2.5 border-b border-border-subtle">
         <p className="text-caption text-text-tertiary mb-0.5">Subject</p>
-        <p className="text-sm font-semibold text-text-primary break-words">
+        <p className="text-sm font-semibold text-text-primary wrap-break-word">
           {mergedSubject || <span className="text-text-tertiary italic">No subject</span>}
         </p>
       </div>
@@ -118,7 +118,7 @@ function StepPreviewPane({
               title="Step email preview"
               sandbox=""
               srcDoc={mergedBody}
-              className="w-full min-h-[14rem] rounded-fw-sm border border-border-subtle bg-surface"
+              className="w-full min-h-56 rounded-fw-sm border border-border-subtle bg-surface"
             />
           ) : (
             <p className="text-sm text-text-tertiary italic">No HTML body yet</p>

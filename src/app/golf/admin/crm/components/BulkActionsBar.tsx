@@ -33,7 +33,7 @@ export function BulkActionsBar({
 
   return (
     <div className={cn(
-      'fixed z-50 pb-[env(safe-area-inset-bottom)]',
+      'fixed z-50 pb-safe',
       // Mobile: full-width above the browser toolbar, actions wrap to fit.
       // Desktop (sm+): centered floating pill on a single row.
       'left-3 right-3 bottom-20 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:bottom-6',

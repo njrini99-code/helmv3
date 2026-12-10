@@ -137,7 +137,7 @@ export function WeightCheckInCard({
           >
             <Card variant="glass" className="overflow-hidden">
               {/* Top accent bar — matches soreness card style */}
-              <div className="h-1 w-full bg-gradient-to-r from-primary-400 to-primary-600" />
+              <div className="h-1 w-full bg-linear-to-r from-primary-400 to-primary-600" />
               <CardContent className="space-y-4 py-5">
                 {/* Header row */}
                 <div className="flex items-start gap-3">

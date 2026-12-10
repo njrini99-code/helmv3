@@ -107,7 +107,7 @@ export function MessagesFairway({
   if (loading) {
     return (
       <div className={fairwayScope(SHELL)}>
-        <div className="w-full flex-shrink-0 border-r border-border-subtle lg:w-80 xl:w-96">
+        <div className="w-full shrink-0 border-r border-border-subtle lg:w-80 xl:w-96">
           <InstrumentPanel
             as="nav"
             depth="base"
@@ -120,7 +120,7 @@ export function MessagesFairway({
             <div className="flex flex-col gap-1">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="flex animate-pulse items-start gap-3 rounded-fw-md px-3 py-2.5">
-                  <div className="h-10 w-10 flex-shrink-0 rounded-full bg-surface-sunken" />
+                  <div className="h-10 w-10 shrink-0 rounded-full bg-surface-sunken" />
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="h-3.5 w-2/3 rounded bg-surface-sunken" />
                     <div className="h-3 w-4/5 rounded bg-surface-tint" />
@@ -149,7 +149,7 @@ export function MessagesFairway({
     <div className={fairwayScope(SHELL)}>
       <div
         className={cn(
-          'w-full flex-shrink-0 border-r border-border-subtle',
+          'w-full shrink-0 border-r border-border-subtle',
           'transition-transform duration-300',
           mobileShowChat && 'hidden lg:block',
           'lg:w-80 xl:w-96',

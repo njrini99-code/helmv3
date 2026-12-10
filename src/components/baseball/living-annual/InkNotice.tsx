@@ -58,7 +58,7 @@ const INK: Record<NonNullable<InkNoticeProps['ink']>, { text: string; bar: strin
   // --pursuit-ink, which the SAGE & CREAM entry scopes collapse onto the
   // same value as --grade-plus. Arbitrary-value classes, not a new Tailwind
   // color, matching this file's existing `bg-[var(--paper)]` pattern below.
-  pursuit: { text: 'text-[color:var(--notice-error-ink)]', bar: 'bg-[var(--notice-error-ink)]' },
+  pursuit: { text: 'text-(--notice-error-ink)', bar: 'bg-(--notice-error-ink)' },
   team: { text: 'text-grade-plus', bar: 'bg-grade-plus' },
 };
 
@@ -70,7 +70,7 @@ export function InkNotice({ children, ink = 'pursuit', icon, role = 'alert', cla
     <div
       role={role}
       className={cn(
-        'relative flex items-start gap-2.5 overflow-hidden rounded-card border border-[color:var(--hairline)] bg-[var(--paper)]',
+        'relative flex items-start gap-2.5 overflow-hidden rounded-card border border-(--hairline) bg-(--paper)',
         'py-3 pl-5 pr-4 text-sm text-text-primary animate-fade-in',
         className,
       )}
@@ -78,7 +78,7 @@ export function InkNotice({ children, ink = 'pursuit', icon, role = 'alert', cla
       {/* Lane-ink left rule — the non-color meaning channel (mirrors InlineNotice's status bar). */}
       <span aria-hidden className={cn('absolute inset-y-0 left-0 w-1', tone.bar)} />
 
-      {Icon ? <Icon className={cn('mt-0.5 h-4 w-4 flex-shrink-0', tone.text)} aria-hidden /> : null}
+      {Icon ? <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', tone.text)} aria-hidden /> : null}
 
       <div className="min-w-0 flex-1">{children}</div>
     </div>

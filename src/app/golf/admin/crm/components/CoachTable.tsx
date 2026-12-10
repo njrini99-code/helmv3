@@ -746,7 +746,7 @@ const CoachTableCard = React.memo(
         className={cn(
           'flex flex-col items-stretch justify-start rounded-none min-h-0',
           'cursor-pointer group transition-colors duration-150 px-3 py-3.5 w-full text-left',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500',
+          'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500',
           isSelected && 'bg-accent-50/50',
           !isSelected && isFocused && 'bg-canvas',
           !isSelected && !isFocused && 'hover:bg-surface-tint',
@@ -794,7 +794,7 @@ const CoachTableCard = React.memo(
           </div>
 
           {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- stopPropagation-only wrapper prevents card click when interacting with action buttons */}
-          <div className="flex items-center gap-1 flex-shrink-0" onClick={e => e.stopPropagation()}>
+          <div className="flex items-center gap-1 shrink-0" onClick={e => e.stopPropagation()}>
             {/* Star */}
             <IconButton variant="default" aria-label="Favorite"
               onClick={handleStar}
@@ -1201,7 +1201,7 @@ function SchoolGroupView({
         </p>
         <div className="flex items-center gap-2 flex-wrap">
           <Button variant="ghost" type="button" onClick={toggleSelectAllFiltered}
-            className={cn('px-3 py-1.5 text-xs font-semibold rounded-fw-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/30',
+            className={cn('px-3 py-1.5 text-xs font-semibold rounded-fw-sm transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/30',
               allFilteredSelected ? 'text-accent-700 bg-accent-50 hover:bg-accent-100' : 'text-accent-700 hover:bg-accent-50'
             )}>
             {allFilteredSelected ? 'Clear selection' : `Select all ${coaches.length}`}
@@ -1239,18 +1239,18 @@ function SchoolGroupView({
                 onClick={() => toggleSchool(group.school)}
                 aria-expanded={isExpanded}
                 aria-controls={panelId}
-                className="flex-1 min-w-0 flex items-center gap-3 -m-2 p-2 rounded-fw-sm hover:bg-surface-sunken/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/30 transition-colors text-left"
+                className="flex-1 min-w-0 flex items-center gap-3 -m-2 p-2 rounded-fw-sm hover:bg-surface-sunken/60 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/30 transition-colors text-left"
               >
-                <span className="text-text-tertiary flex-shrink-0" aria-hidden="true">
+                <span className="text-text-tertiary shrink-0" aria-hidden="true">
                   {isExpanded ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
                 </span>
                 <span className="flex-1 min-w-0 flex items-center gap-2">
                   <h3 className="text-sm font-semibold text-text-primary truncate">{group.school}</h3>
-                  <span className="flex-shrink-0 px-2 py-0.5 rounded-full bg-surface-sunken text-microlabel font-bold text-text-secondary tabular-nums">
+                  <span className="shrink-0 px-2 py-0.5 rounded-full bg-surface-sunken text-microlabel font-bold text-text-secondary tabular-nums">
                     {group.count}
                   </span>
                 </span>
-                <span className="hidden sm:flex items-center gap-1.5 flex-shrink-0">
+                <span className="hidden sm:flex items-center gap-1.5 shrink-0">
                   <span className={cn(
                     'px-2 py-0.5 rounded-fw-sm text-microlabel font-bold tabular-nums',
                     'bg-surface-tint text-text-secondary ring-1 ring-border-subtle'
@@ -1281,7 +1281,7 @@ function SchoolGroupView({
                       onClick={(e) => { e.stopPropagation(); onGmailTouch?.(main); }}
                       aria-label={`Send Gmail to ${main.name} (${roleLabel}) at ${group.school}`}
                       title={`Send to ${main.name} — ${roleLabel}`}
-                      className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-fw-sm px-2.5 py-1.5 text-xs font-semibold bg-accent-650 text-text-on-accent hover:bg-accent-750 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/30"
+                      className="shrink-0 inline-flex items-center gap-1.5 rounded-fw-sm px-2.5 py-1.5 text-xs font-semibold bg-accent-650 text-text-on-accent hover:bg-accent-750 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/30"
                     >
                       <IconSend size={13} aria-hidden="true" /> Send
                     </Button>
@@ -1297,7 +1297,7 @@ function SchoolGroupView({
                     onClick={(e) => { e.stopPropagation(); onGmailTouch?.(main); }}
                     aria-label={`Open Gmail to ${main.name} (${roleLabel}) at ${group.school}`}
                     title={`Email ${main.name} — ${roleLabel}`}
-                    className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-fw-sm px-2.5 py-1.5 text-xs font-medium bg-accent-50 text-accent-700 hover:bg-accent-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/30"
+                    className="shrink-0 inline-flex items-center gap-1.5 rounded-fw-sm px-2.5 py-1.5 text-xs font-medium bg-accent-50 text-accent-700 hover:bg-accent-100 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/30"
                   >
                     <IconMail size={13} aria-hidden="true" /> Gmail
                   </a>
@@ -1767,9 +1767,9 @@ export function CoachTable({
             {/* Conference — xl+ */}
             <TH field="conference" label="Conference" onSort={handleSort} padding={DENSITY_CELL_PADDING[density]} className="hidden xl:table-cell"><SortArrow field="conference" /></TH>
             {/* Last Contact — md+ (matches the cell), right-aligned numeric */}
-            <TH field="last_contacted_at" label="Last Contact" onSort={handleSort} padding={DENSITY_CELL_PADDING[density]} className="hidden md:table-cell !text-right"><SortArrow field="last_contacted_at" /></TH>
+            <TH field="last_contacted_at" label="Last Contact" onSort={handleSort} padding={DENSITY_CELL_PADDING[density]} className="hidden md:table-cell text-right!"><SortArrow field="last_contacted_at" /></TH>
             {/* Next step — md+ (next_follow_up_at), right-aligned like Last Contact */}
-            <TH field="next_follow_up_at" label="Next step" onSort={handleSort} padding={DENSITY_CELL_PADDING[density]} className="hidden md:table-cell !text-right"><SortArrow field="next_follow_up_at" /></TH>
+            <TH field="next_follow_up_at" label="Next step" onSort={handleSort} padding={DENSITY_CELL_PADDING[density]} className="hidden md:table-cell text-right!"><SortArrow field="next_follow_up_at" /></TH>
             {/* Segments — xl+. Stream C owns. */}
             <th className={cn('hidden xl:table-cell text-left text-xs font-medium text-text-tertiary uppercase tracking-wide w-[180px]', DENSITY_CELL_PADDING[density])}>Segments</th>
             {/* Actions — always */}

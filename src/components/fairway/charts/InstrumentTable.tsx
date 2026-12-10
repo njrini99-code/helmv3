@@ -39,7 +39,7 @@ export function InstrumentTableToggle({ show, onToggle }: InstrumentTableToggleP
       aria-pressed={show}
       data-slot="instrument-view-toggle"
       className={cn(
-        'inline-flex h-7 min-w-[24px] items-center gap-1.5 rounded-fw-sm px-2.5',
+        'inline-flex h-7 min-w-6 items-center gap-1.5 rounded-fw-sm px-2.5',
         // 28px visual chip, 44px tap target via invisible hit-slop (audit M10).
         "relative before:absolute before:-inset-2 before:content-['']",
         // shrink-0 + nowrap belong HERE, not at each call site. Every caller
@@ -56,9 +56,9 @@ export function InstrumentTableToggle({ show, onToggle }: InstrumentTableToggleP
         // and makes the local wrapper redundant rather than load-bearing.
         'shrink-0 whitespace-nowrap',
         'font-fw-sans text-caption font-medium text-text-secondary',
-        'transition-colors [transition-duration:180ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)]',
+        'transition-colors duration-180 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
         'hover:bg-surface hover:text-text-primary',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
         'active:translate-y-[0.5px]',
         show && 'bg-surface text-text-primary',
       )}

@@ -5,21 +5,21 @@ describe('pressableClass — interaction-layer press/hover physics', () => {
   it('defaults to team ink, tint on, lift off', () => {
     const cls = pressableClass();
     expect(cls).toContain('active:scale-[0.98]');
-    expect(cls).toContain('hover:bg-grade-plus/[0.05]');
+    expect(cls).toContain('hover:bg-grade-plus/5');
     expect(cls).toContain('focus-visible:ring-grade-plus');
     expect(cls).not.toContain('hover:-translate-y-px');
   });
 
   it('switches ink to pursuit (clay) for the War Room lane', () => {
     const cls = pressableClass({ ink: 'pursuit' });
-    expect(cls).toContain('hover:bg-pursuit/[0.05]');
+    expect(cls).toContain('hover:bg-pursuit/5');
     expect(cls).toContain('focus-visible:ring-pursuit');
     expect(cls).not.toContain('grade-plus');
   });
 
   it('drops the hover tint when tint=false', () => {
     const cls = pressableClass({ tint: false });
-    expect(cls).not.toContain('hover:bg-grade-plus/[0.05]');
+    expect(cls).not.toContain('hover:bg-grade-plus/5');
     // Press-down + focus ring stay regardless.
     expect(cls).toContain('active:scale-[0.98]');
     expect(cls).toContain('focus-visible:ring-grade-plus');

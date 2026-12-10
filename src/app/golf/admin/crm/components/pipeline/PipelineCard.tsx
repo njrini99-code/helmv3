@@ -89,7 +89,7 @@ export function PipelineCard({ coach, engagement, isOverlay, onClick }: Pipeline
             {coach.is_starred && (
               <IconStar
                 size={12}
-                className="fill-fw-warning text-fw-warning flex-shrink-0 mt-0.5"
+                className="fill-fw-warning text-fw-warning shrink-0 mt-0.5"
               />
             )}
             {/* Priority dot — mirrors the CoachTable priority-cell idiom (a
@@ -98,7 +98,7 @@ export function PipelineCard({ coach, engagement, isOverlay, onClick }: Pipeline
             {coach.priority > 0 && (
               <span
                 className={cn(
-                  'w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5',
+                  'w-1.5 h-1.5 rounded-full shrink-0 mt-1.5',
                   coach.priority >= 2 ? 'bg-fw-danger' : 'bg-fw-warning',
                 )}
                 aria-label={coach.priority >= 2 ? 'Hot priority' : 'High priority'}
@@ -123,7 +123,7 @@ export function PipelineCard({ coach, engagement, isOverlay, onClick }: Pipeline
               {coach.division && (
                 <span
                   className={cn(
-                    'px-1.5 py-0.5 rounded text-caption font-bold flex-shrink-0',
+                    'px-1.5 py-0.5 rounded text-caption font-bold shrink-0',
                     coach.division === 'D2'
                       ? 'bg-surface-sunken text-text-secondary'
                       : 'bg-accent-100 text-accent-700',
@@ -141,7 +141,7 @@ export function PipelineCard({ coach, engagement, isOverlay, onClick }: Pipeline
               {lastContacted ? `Last contact ${lastContacted}` : 'No contact yet'}
             </span>
             {isOverdue && (
-              <span className="inline-flex items-center gap-0.5 text-caption text-fw-danger-ink font-medium flex-shrink-0">
+              <span className="inline-flex items-center gap-0.5 text-caption text-fw-danger-ink font-medium shrink-0">
                 <IconClock size={9} /> Overdue
               </span>
             )}

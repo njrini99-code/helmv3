@@ -129,7 +129,7 @@ export function RequestDemoModal({ open, onClose }: RequestDemoModalProps) {
       role="presentation"
       onClick={onOverlayClick}
       onKeyDown={onKeyDown}
-      className="fixed inset-0 z-[300] flex items-center justify-center bg-[oklch(0.15_0.01_60/0.42)] p-5"
+      className="fixed inset-0 z-300 flex items-center justify-center bg-[oklch(0.15_0.01_60/0.42)] p-5"
     >
       <div
         ref={dialogRef}
@@ -155,7 +155,7 @@ export function RequestDemoModal({ open, onClose }: RequestDemoModalProps) {
             <div className="font-fw-mono text-[0.6875rem] uppercase tracking-[0.16em] text-accent-700">Request Demo</div>
             <h3
               id="demo-modal-title"
-              className="mt-3 text-[clamp(1.4rem,3vw,1.8rem)] leading-[1.1] tracking-[-0.02em] text-text-primary"
+              className="mt-3 text-[clamp(1.4rem,3vw,1.8rem)] leading-[1.1] tracking-tight text-text-primary"
               style={{ fontWeight: 620 }}
             >
               See GolfHelm with your program.
@@ -177,7 +177,7 @@ export function RequestDemoModal({ open, onClose }: RequestDemoModalProps) {
               <Input label="Work email" name="email" type="email" required error={errors.email} />
               <Input label="Program / school" name="school" type="text" autoComplete="organization" required error={errors.school} />
               {/* Honeypot — hidden from real users and assistive tech */}
-              <div aria-hidden="true" className="absolute -left-[9999px] top-0 h-px w-px overflow-hidden">
+              <div aria-hidden="true" className="absolute left-[-9999px] top-0 h-px w-px overflow-hidden">
                 <label>
                   Company
                   <input name="company" type="text" tabIndex={-1} autoComplete="off" />
@@ -212,7 +212,7 @@ export function RequestDemoModal({ open, onClose }: RequestDemoModalProps) {
             <h3
               ref={successHeadingRef}
               tabIndex={-1}
-              className="mt-[18px] text-[1.5rem] text-text-primary outline-none"
+              className="mt-[18px] text-[1.5rem] text-text-primary outline-hidden"
               style={{ fontWeight: 620 }}
             >
               Request received.

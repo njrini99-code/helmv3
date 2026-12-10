@@ -268,8 +268,8 @@ export function CRMDashboard({
               const widthPct = (stage.count / maxCount) * 100;
               return (
                 <div key={stage.id} className="flex items-center gap-2 sm:gap-4 group">
-                  <div className="w-20 sm:w-28 flex items-center gap-2 flex-shrink-0 justify-end">
-                    <span className="flex-shrink-0">{stage.icon}</span>
+                  <div className="w-20 sm:w-28 flex items-center gap-2 shrink-0 justify-end">
+                    <span className="shrink-0">{stage.icon}</span>
                     <p className="text-xs sm:text-sm font-medium text-text-secondary group-hover:text-text-primary transition-colors truncate">{stage.label}</p>
                   </div>
                   <div className="flex-1 relative">
@@ -294,7 +294,7 @@ export function CRMDashboard({
                       )}
                     </div>
                   </div>
-                  <div className="w-12 text-right flex-shrink-0">
+                  <div className="w-12 text-right shrink-0">
                     <span className="text-sm font-bold text-text-primary tabular-nums">{stage.count}</span>
                   </div>
                 </div>
@@ -371,7 +371,7 @@ export function CRMDashboard({
           <Button
             variant="ghost"
             onClick={() => onNavigate('today')}
-            className="mt-4 w-full justify-center rounded-fw-md bg-canvas hover:bg-surface-tint text-sm font-medium text-text-primary min-h-[40px]"
+            className="mt-4 w-full justify-center rounded-fw-md bg-canvas hover:bg-surface-tint text-sm font-medium text-text-primary min-h-10"
           >
             Open Today queue
           </Button>
@@ -414,7 +414,7 @@ export function CRMDashboard({
           <div className="rounded-card border border-border-subtle bg-surface [box-shadow:var(--fw-shadow-card)] p-5">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-fw-md bg-accent-50 flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-fw-md bg-accent-50 flex items-center justify-center shrink-0">
                   <IconZap size={18} className="text-accent-700" />
                 </div>
                 <div>
@@ -505,7 +505,7 @@ function KPICard({
           <p className="hidden sm:block text-xs text-text-tertiary mt-1">{detail}</p>
         </div>
         <div className={cn(
-          'w-8 h-8 rounded-fw-sm flex items-center justify-center flex-shrink-0',
+          'w-8 h-8 rounded-fw-sm flex items-center justify-center shrink-0',
           'transition-transform duration-200 group-hover:scale-105',
           iconBg, iconColor
         )}>
@@ -546,24 +546,24 @@ function CoachRow({
     <Button variant="ghost"
       type="button"
       onClick={() => onClick?.(coach)}
-      className="w-full flex items-center gap-3 p-2 rounded-fw-md hover:bg-surface-sunken/60 transition-colors text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-border-focus/50"
+      className="w-full flex items-center gap-3 p-2 rounded-fw-md hover:bg-surface-sunken/60 transition-colors text-left focus:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus/50"
       aria-label={`Open ${coach.name} at ${coach.school}`}
     >
       <span className={cn(
-        'text-microlabel font-bold px-1.5 py-0.5 rounded flex-shrink-0',
+        'text-microlabel font-bold px-1.5 py-0.5 rounded shrink-0',
         'bg-surface-tint text-text-secondary ring-1 ring-border-subtle'
       )}>
         {coach.division}
       </span>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
-          {statusColor && <span className={cn('w-1.5 h-1.5 rounded-full flex-shrink-0', statusColor.dot)} />}
+          {statusColor && <span className={cn('w-1.5 h-1.5 rounded-full shrink-0', statusColor.dot)} />}
           <p className="text-sm font-medium text-text-primary truncate">{coach.name}</p>
         </div>
         <p className="text-microlabel text-text-tertiary truncate">{coach.school} · {coach.conference}</p>
       </div>
       {badge && (
-        <span className={cn('text-microlabel font-medium flex-shrink-0 tabular-nums', badgeColor || 'text-text-tertiary')}>
+        <span className={cn('text-microlabel font-medium shrink-0 tabular-nums', badgeColor || 'text-text-tertiary')}>
           {badge}
         </span>
       )}

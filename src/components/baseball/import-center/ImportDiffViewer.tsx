@@ -81,7 +81,7 @@ export function ImportDiffViewer({
       </p>
 
       {/* Per-grain before/after */}
-      <div className="overflow-hidden rounded-card border border-[color:var(--hairline)] bg-[var(--paper)]">
+      <div className="overflow-hidden rounded-card border border-(--hairline) bg-(--paper)">
         <table className="w-full text-body-sm">
           <thead className="text-left text-text-tertiary">
             <tr>
@@ -100,7 +100,7 @@ export function ImportDiffViewer({
               </tr>
             ) : (
               grainsWithActivity.map((g) => (
-                <tr key={g} className="border-t border-[color:var(--hairline)]">
+                <tr key={g} className="border-t border-(--hairline)">
                   <td className="px-4 py-2 text-text-primary">{GRAIN_LABEL[g]}</td>
                   <td className="px-4 py-2 text-right font-semibold tabular-nums text-grade-plus">
                     {plan.byGrain[g].creates}
@@ -116,7 +116,7 @@ export function ImportDiffViewer({
 
       {/* Idempotency note */}
       {plan.duplicateRowCount > 0 && (
-        <div className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3 text-body-sm text-text-secondary">
+        <div className="rounded-card border border-(--hairline) bg-(--paper) px-4 py-3 text-body-sm text-text-secondary">
           <strong className="font-semibold text-text-primary">{plan.duplicateRowCount}</strong> rows already exist
           (matched by the source&apos;s own event id) and will be updated in place — re-importing the
           same file is safe and will not create duplicates.
@@ -151,7 +151,7 @@ export function ImportDiffViewer({
 
       {/* Parse warnings */}
       {plan.warnings.length > 0 && (
-        <details className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3 text-body-sm">
+        <details className="rounded-card border border-(--hairline) bg-(--paper) px-4 py-3 text-body-sm">
           <summary className="cursor-pointer font-medium text-text-primary">
             {plan.warnings.length} parser note{plan.warnings.length === 1 ? '' : 's'}
           </summary>
@@ -193,7 +193,7 @@ function Callout({
   return (
     <div
       role={role}
-      className="flex items-start gap-3 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3"
+      className="flex items-start gap-3 rounded-card border border-(--hairline) bg-(--paper) px-4 py-3"
     >
       <InkBadge label={variant === 'solid' ? 'Needs attention' : 'Heads up'} tone={tone} variant={variant} />
       <p className="text-body-sm text-text-secondary">{children}</p>
@@ -212,7 +212,7 @@ function IssueList({
 }) {
   const variant = tone === 'sodium-solid' ? 'solid' : 'soft';
   return (
-    <details className="overflow-hidden rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3 text-body-sm">
+    <details className="overflow-hidden rounded-card border border-(--hairline) bg-(--paper) px-4 py-3 text-body-sm">
       <summary className="flex cursor-pointer items-center gap-2 font-medium text-text-primary">
         <InkBadge label={variant === 'solid' ? 'Blocking' : 'Warning'} tone="sodium" variant={variant} />
         {title}

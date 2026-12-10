@@ -14,7 +14,7 @@ export default function ProgramLoading() {
         <Skeleton className="h-[3px] w-16 rounded-full" />
       </div>
 
-      <div className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-6 space-y-6">
+      <div className="rounded-card border border-(--hairline) bg-(--paper) p-6 space-y-6">
         <div className="flex items-center gap-6">
           <Skeleton variant="rectangular" width={96} height={96} className="rounded-xl" />
           <div className="space-y-2">

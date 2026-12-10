@@ -67,7 +67,7 @@ function EventRow({ event }: { event: ThreadEvent }) {
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <p className="min-w-0 flex-1 basis-full break-words text-sm text-warm-900 [overflow-wrap:anywhere] sm:basis-auto">
+          <p className="min-w-0 flex-1 basis-full wrap-break-word text-sm text-warm-900 wrap-anywhere sm:basis-auto">
             {event.title}
           </p>
           {event.severity ? (
@@ -82,7 +82,7 @@ function EventRow({ event }: { event: ThreadEvent }) {
           ) : null}
         </div>
         {event.detail ? (
-          <p className="mt-0.5 break-words text-xs text-warm-500 [overflow-wrap:anywhere]">{event.detail}</p>
+          <p className="mt-0.5 wrap-break-word text-xs text-warm-500 wrap-anywhere">{event.detail}</p>
         ) : null}
       </div>
       <span className="shrink-0 whitespace-nowrap font-fw-mono text-xs tabular-nums text-warm-500">
@@ -121,7 +121,7 @@ async function Body({ kind, id }: { kind: ThreadEntityKind; id: string }) {
           <div className="min-w-0">
             <span aria-hidden className="mb-3 block h-[2px] w-7 rounded-full bg-accent-500" />
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="min-w-0 break-words text-xl font-semibold text-warm-900 [overflow-wrap:anywhere] sm:truncate">
+              <h1 className="min-w-0 wrap-break-word text-xl font-semibold text-warm-900 wrap-anywhere sm:truncate">
                 {header.name}
               </h1>
               <StatusPill tone={header.statusTone} dot size="sm">
@@ -132,7 +132,7 @@ async function Body({ kind, id }: { kind: ThreadEntityKind; id: string }) {
           </div>
           <Link
             href={kind === 'team' ? `/admin/teams/${id}` : `/admin/users/${id}`}
-            className="inline-flex shrink-0 items-center text-xs text-accent-700 underline-offset-2 hover:underline [@media(pointer:coarse)]:min-h-11"
+            className="inline-flex shrink-0 items-center text-xs text-accent-700 underline-offset-2 hover:underline pointer-coarse:min-h-11"
           >
             {kind === 'team' ? 'Roster & health →' : 'User detail →'}
           </Link>
@@ -182,7 +182,7 @@ async function Body({ kind, id }: { kind: ThreadEntityKind; id: string }) {
                     bar on a phone, so the day you were reading was hidden
                     exactly while you scrolled through it. z-10 so the event
                     rows scroll beneath it, not over it. */}
-                <p className="sticky top-[var(--golf-mobile-header-offset,0px)] z-10 bg-surface py-1 font-fw-mono text-xs uppercase tracking-widest text-warm-500">
+                <p className="sticky top-(--golf-mobile-header-offset,0px) z-10 bg-surface py-1 font-fw-mono text-xs uppercase tracking-widest text-warm-500">
                   <LocalTime iso={`${group.day}T12:00:00Z`} variant="date" />
                   <span className="ml-2 text-warm-500">· {group.events.length} event{group.events.length === 1 ? '' : 's'}</span>
                 </p>
@@ -223,7 +223,7 @@ export default async function EntityThreadPage({
     <div className="space-y-4">
       <Link
         href={entity === 'team' ? '/admin/teams' : '/admin/users'}
-        className="inline-flex items-center text-xs text-warm-600 underline [@media(pointer:coarse)]:min-h-11"
+        className="inline-flex items-center text-xs text-warm-600 underline pointer-coarse:min-h-11"
       >
         ← {entity === 'team' ? 'Teams pulse' : 'Users'}
       </Link>

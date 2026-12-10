@@ -146,7 +146,7 @@ function ContractItemRow({
             item.done
               ? 'border-primary-500 bg-primary-500 text-white'
               : 'border-warm-300 bg-cream-50 text-transparent hover:border-primary-400'
-          } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40`}
+          } focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40`}
         >
           <IconCheck size={14} />
         </button>
@@ -179,7 +179,7 @@ function ContractItemRow({
           disabled={pending}
           onClick={() => onToggle(item.skipped ? 'reset' : 'skipped')}
           aria-label={item.skipped ? 'Un-skip' : 'Skip'}
-          className="shrink-0 rounded-lg p-1.5 text-warm-400 transition-colors hover:bg-warm-100 hover:text-warm-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-300"
+          className="shrink-0 rounded-lg p-1.5 text-warm-400 transition-colors hover:bg-warm-100 hover:text-warm-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-warm-300"
         >
           <IconX size={14} />
         </button>
@@ -192,7 +192,7 @@ function ContractItemRow({
           type="button"
           onClick={onRemove}
           aria-label="Remove intention"
-          className="shrink-0 rounded-lg p-1.5 text-warm-400 transition-colors hover:bg-[var(--notice-error-ink)]/10 hover:text-[color:var(--notice-error-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--notice-error-ink)]/30"
+          className="shrink-0 rounded-lg p-1.5 text-warm-400 transition-colors hover:bg-(--notice-error-ink)/10 hover:text-(--notice-error-ink) focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--notice-error-ink)/30"
         >
           <IconTrash size={14} />
         </button>
@@ -388,7 +388,7 @@ function ShareControl({
                 active
                   ? 'border-primary-400 bg-primary-50 text-primary-700'
                   : 'border-warm-200 bg-cream-50 text-warm-600 hover:border-primary-300'
-              } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40`}
+              } focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40`}
             >
               <span className="flex items-center gap-1 text-xs font-semibold">
                 {opt.icon}

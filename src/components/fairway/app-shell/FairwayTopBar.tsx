@@ -72,10 +72,10 @@ const DefaultLink: ShellLinkComponent = ({ href, children, ...rest }) => (
  * width is always there, so the hairline appearing never shifts the layout.
  */
 const barSurface = cn(
-  'relative isolate [contain:layout_paint_style] bg-surface',
+  'relative isolate contain-[layout_paint_style] bg-surface',
   'border-b border-transparent data-[scrolled=true]:border-border-subtle',
-  'transition-[border-color] [transition-duration:var(--fw-dur-fast)] motion-reduce:transition-none',
-  '[@media(forced-colors:active)]:bg-[Canvas]',
+  'transition-[border-color] duration-(--fw-dur-fast) motion-reduce:transition-none',
+  'forced-colors:bg-[Canvas]',
 );
 
 /** True once the document has scrolled past the top. Passive listener, rAF-free. */
@@ -178,7 +178,7 @@ function BreadcrumbTrail({
                   href={crumb.href}
                   className={cn(
                     'whitespace-nowrap rounded-fw-sm px-0.5 text-text-secondary',
-                    'transition-colors [transition-duration:var(--fw-dur-fast)] hover:text-text-primary',
+                    'transition-colors duration-(--fw-dur-fast) hover:text-text-primary',
                   )}
                 >
                   {crumb.label}
@@ -246,7 +246,7 @@ export const FairwayTopBar = memo(forwardRef<HTMLElement, FairwayTopBarProps>(fu
       // the safe area). The bar's cream fills the notch; 0 on non-notched/desktop.
       className={cn(
         barSurface,
-        'sticky top-0 z-[var(--fw-z-sticky)] w-full pt-[env(safe-area-inset-top)]',
+        'sticky top-0 z-(--fw-z-sticky) w-full pt-safe',
         // M1: `flush` (a sub-nav strip renders directly below and owns the
         // hairline) drops the bar's own bottom border at `<md` only.
         flush && 'max-md:border-b-0',
@@ -274,7 +274,7 @@ export const FairwayTopBar = memo(forwardRef<HTMLElement, FairwayTopBarProps>(fu
       >
         {/* Leading slot — PHONE: the standing destination title. Present from
             first paint, never gated on scroll, never animated. `min-w-0
-            flex-1` + `truncate` against the `flex-shrink-0` action cluster
+            flex-1` + `truncate` against the `shrink-0` action cluster
             means it cannot collide or overflow at any width; it shares the
             row's `px-6` left edge with the page masthead below it.
             `aria-hidden` — the accessible name lives on the `<header>`
@@ -284,12 +284,12 @@ export const FairwayTopBar = memo(forwardRef<HTMLElement, FairwayTopBarProps>(fu
             href={backLink.href}
             aria-label={`Back to ${backLink.label}`}
             className={cn(
-              '-ml-2 flex min-h-11 min-w-11 max-w-[40%] flex-shrink-0 items-center gap-0.5 rounded-fw-sm pr-1 font-fw-sans text-body-sm font-medium text-accent-ink outline-none focus-visible:ring-2 focus-visible:ring-border-focus md:hidden',
+              '-ml-2 flex min-h-11 min-w-11 max-w-[40%] shrink-0 items-center gap-0.5 rounded-fw-sm pr-1 font-fw-sans text-body-sm font-medium text-accent-ink outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus md:hidden',
               // In the grid its column bounds it; 40% of a column is too tight.
               nativeBar && 'max-md:col-start-1 max-md:max-w-full max-md:justify-self-start',
             )}
           >
-            <ChevronLeft className="h-6 w-6 flex-shrink-0" strokeWidth={2.25} aria-hidden />
+            <ChevronLeft className="h-6 w-6 shrink-0" strokeWidth={2.25} aria-hidden />
             <span className="truncate">{backLink.label}</span>
           </Link>
         ) : null}
@@ -307,7 +307,7 @@ export const FairwayTopBar = memo(forwardRef<HTMLElement, FairwayTopBarProps>(fu
               nativeBar
                 ? 'min-w-0 text-center text-headline'
                 : 'text-body-sm font-medium',
-              'transition-opacity [transition-duration:var(--fw-dur-fast)] motion-reduce:transition-none',
+              'transition-opacity duration-(--fw-dur-fast) motion-reduce:transition-none',
               registeredTitle && !scrolled && 'opacity-0',
             )}
           >
@@ -318,7 +318,7 @@ export const FairwayTopBar = memo(forwardRef<HTMLElement, FairwayTopBarProps>(fu
         {/* Leading slot — DESKTOP: the breadcrumb trail (rule 7: phones never
             get a crumb trail). */}
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <div className="hidden min-w-0 flex-shrink md:block xl:col-start-1">
+          <div className="hidden min-w-0 shrink md:block xl:col-start-1">
             <BreadcrumbTrail breadcrumbs={breadcrumbs} Link={Link} />
           </div>
         )}
@@ -341,17 +341,17 @@ export const FairwayTopBar = memo(forwardRef<HTMLElement, FairwayTopBarProps>(fu
                   'group flex h-10 min-h-0 w-full max-w-[340px] items-center justify-start gap-2.5 rounded-fw-sm px-3',
                   'bg-surface-sunken/80 text-text-tertiary',
                   'border border-border-subtle',
-                  'transition-[color,background-color,box-shadow] [transition-duration:var(--fw-dur-fast)]',
+                  'transition-[color,background-color,box-shadow] duration-(--fw-dur-fast)',
                   'hover:bg-surface-sunken hover:text-text-secondary hover:shadow-soft active:translate-y-[0.5px]',
                 )}
               >
-                <IconSearch size={16} aria-hidden className="flex-shrink-0" />
+                <IconSearch size={16} aria-hidden className="shrink-0" />
                 <span className="min-w-0 flex-1 truncate text-left font-fw-sans text-body-sm">
                   {searchPlaceholder}
                 </span>
                 <kbd
                   aria-hidden
-                  className="hidden flex-shrink-0 items-center gap-0.5 rounded-fw-sm border border-border-subtle bg-surface px-1.5 py-0.5 font-fw-mono text-caption leading-none text-text-tertiary sm:inline-flex"
+                  className="hidden shrink-0 items-center gap-0.5 rounded-fw-sm border border-border-subtle bg-surface px-1.5 py-0.5 font-fw-mono text-caption leading-none text-text-tertiary sm:inline-flex"
                 >
                   ⌘K
                 </kbd>
@@ -361,7 +361,7 @@ export const FairwayTopBar = memo(forwardRef<HTMLElement, FairwayTopBarProps>(fu
 
         {/* Action cluster — every breakpoint. */}
         {actions && (
-          <div className={cn('flex flex-shrink-0 items-center gap-2 xl:col-start-3 xl:justify-self-end', nativeBar && 'max-md:col-start-3 max-md:justify-self-end')}>
+          <div className={cn('flex shrink-0 items-center gap-2 xl:col-start-3 xl:justify-self-end', nativeBar && 'max-md:col-start-3 max-md:justify-self-end')}>
             {actions}
           </div>
         )}
@@ -375,7 +375,7 @@ export const FairwayTopBar = memo(forwardRef<HTMLElement, FairwayTopBarProps>(fu
           data-testid="fw-accent-underline"
           className={cn(
             'pointer-events-none absolute inset-x-0 bottom-0 h-[2px]',
-            'transition-[background-color] [transition-duration:var(--fw-dur-base)] [transition-timing-function:var(--fw-ease-glide)] motion-reduce:transition-none',
+            'transition-[background-color] duration-(--fw-dur-base) ease-(--fw-ease-glide) motion-reduce:transition-none',
           )}
           style={{ backgroundColor: accentColor }}
         />

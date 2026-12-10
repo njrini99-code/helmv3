@@ -236,7 +236,7 @@ export function TeamPeekPanel({ teamId, onClose }: TeamPeekPanelProps) {
       ) : team ? (
         <div className="flex flex-col h-full">
           {/* ── Header ────────────────────────────────────────────────── */}
-          <div className="px-6 pt-6 pb-4 border-b border-warm-100 flex-shrink-0">
+          <div className="px-6 pt-6 pb-4 border-b border-warm-100 shrink-0">
             {/* Close button */}
             <div className="flex justify-end mb-3">
               <IconButton variant="default"
@@ -250,7 +250,7 @@ export function TeamPeekPanel({ teamId, onClose }: TeamPeekPanelProps) {
             <div className="flex items-start gap-4">
               {/* Logo */}
               <div
-                className="flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden border border-warm-200 bg-warm-50 flex items-center justify-center"
+                className="shrink-0 w-16 h-16 rounded-xl overflow-hidden border border-warm-200 bg-warm-50 flex items-center justify-center"
                 style={{
                   backgroundColor: team.primary_color ? `${team.primary_color}15` : undefined,
                   borderColor: team.primary_color ? `${team.primary_color}30` : undefined,
@@ -269,7 +269,7 @@ export function TeamPeekPanel({ teamId, onClose }: TeamPeekPanelProps) {
                   {team.name || 'Unknown Team'}
                 </h2>
                 <div className="flex items-center gap-1.5 mt-1 text-sm text-warm-500">
-                  <IconMapPin size={13} className="flex-shrink-0" />
+                  <IconMapPin size={13} className="shrink-0" />
                   <span className="truncate">{team.location_city}, {team.location_state}</span>
                 </div>
                 <div className="flex items-center gap-2 mt-2 flex-wrap">
@@ -282,14 +282,14 @@ export function TeamPeekPanel({ teamId, onClose }: TeamPeekPanelProps) {
             {/* Quick stats */}
             <div className="mt-4 grid grid-cols-2 gap-2">
               <div className="flex items-center gap-2 bg-warm-50 rounded-xl px-3 py-2">
-                <IconUsers size={15} className="text-warm-400 flex-shrink-0" />
+                <IconUsers size={15} className="text-warm-400 shrink-0" />
                 <div>
                   <p className="text-xs text-warm-500">Roster</p>
                   <p className="text-sm font-semibold text-warm-900">{team.playerCount}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2 bg-primary-50 rounded-xl px-3 py-2">
-                <IconSparkles size={15} className="text-primary-500 flex-shrink-0" />
+                <IconSparkles size={15} className="text-primary-500 shrink-0" />
                 <div>
                   <p className="text-xs text-warm-500">Recruiting</p>
                   <p className="text-sm font-semibold text-primary-600">{team.recruitingActiveCount}</p>
@@ -299,7 +299,7 @@ export function TeamPeekPanel({ teamId, onClose }: TeamPeekPanelProps) {
           </div>
 
           {/* ── Tabs ──────────────────────────────────────────────────── */}
-          <div className="flex gap-1 px-6 pt-4 pb-0 flex-shrink-0">
+          <div className="flex gap-1 px-6 pt-4 pb-0 shrink-0">
             {(['details', 'roster'] as const).map((t) => (
               <Button variant="primary"
                 key={t}
@@ -334,7 +334,7 @@ export function TeamPeekPanel({ teamId, onClose }: TeamPeekPanelProps) {
           </div>
 
           {/* ── Footer Actions ────────────────────────────────────────── */}
-          <div className="px-6 py-4 border-t border-warm-100 flex-shrink-0 space-y-2">
+          <div className="px-6 py-4 border-t border-warm-100 shrink-0 space-y-2">
             <Button
               variant="primary"
               className="w-full"
@@ -402,7 +402,7 @@ function DetailsTab({ team, staff }: { team: TeamWithDetails; staff: CoachStaff[
                   <p className="text-xs text-warm-500">{coach.title}</p>
                 </div>
                 {coach.isPrimary && (
-                  <span className="flex-shrink-0 text-xs font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full border border-primary-100">
+                  <span className="shrink-0 text-xs font-medium text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full border border-primary-100">
                     Head
                   </span>
                 )}
@@ -509,7 +509,7 @@ function RosterTab({
                     {player.exitVelo ? ` · ${player.exitVelo} exit` : ''}
                   </p>
                 </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   {player.playerType === 'juco' ? (
                     <span className="text-xs text-primary-600 bg-primary-50 px-1.5 py-0.5 rounded font-medium">JUCO</span>
                   ) : (
@@ -533,7 +533,7 @@ function TeamPeekSkeleton() {
     <div className="p-6 space-y-5 animate-pulse">
       {/* Header */}
       <div className="flex items-start gap-4">
-        <div className="w-16 h-16 rounded-xl bg-warm-200 flex-shrink-0" />
+        <div className="w-16 h-16 rounded-xl bg-warm-200 shrink-0" />
         <div className="flex-1 space-y-2">
           <div className="h-5 bg-warm-200 rounded w-3/4" />
           <div className="h-3 bg-warm-100 rounded w-1/2" />

@@ -118,7 +118,7 @@ export function AvailabilityDayView({
   return (
     <div className="surface-matte rounded-3xl overflow-hidden">
       {/* Premium header */}
-      <header className="relative px-6 py-5 border-b border-warm-200/60 bg-gradient-to-br from-white/70 via-warm-50/40 to-primary-50/20">
+      <header className="relative px-6 py-5 border-b border-warm-200/60 bg-linear-to-br from-white/70 via-warm-50/40 to-primary-50/20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
@@ -191,7 +191,7 @@ export function AvailabilityDayView({
               onMouseLeave={() => setHoveredHour(null)}
             >
               {/* Hour label rail */}
-              <div className="w-20 flex-shrink-0 flex items-start justify-end pt-3 pr-3 select-none">
+              <div className="w-20 shrink-0 flex items-start justify-end pt-3 pr-3 select-none">
                 <span className="text-xs font-medium text-warm-400 tabular-nums">
                   {formatHour(hour)}
                 </span>
@@ -263,7 +263,7 @@ function FreeSlot({ isHovered, hasComparisonContext, onClick }: FreeSlotProps) {
         'absolute inset-1.5 rounded-xl border border-dashed border-transparent',
         'transition-all duration-200 ease-out',
         'flex items-center justify-center gap-2',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40',
         isHovered
           ? 'bg-primary-50/60 border-primary-200 shadow-[inset_0_0_0_1px_rgba(34,197,94,0.15)]'
           : 'bg-transparent',
@@ -316,7 +316,7 @@ function BusyBlock({ period, ownerLabel, ownerColor, ownerInitials }: BusyBlockP
         'group/block relative overflow-hidden rounded-xl px-3.5 py-2.5',
         'border ring-1 ring-inset',
         'transition-transform duration-200',
-        'hover:-translate-y-[1px]',
+        'hover:-translate-y-px',
       )}
       style={{
         background: `linear-gradient(135deg, ${colorLight} 0%, rgba(255,255,255,0.4) 100%)`,
@@ -338,7 +338,7 @@ function BusyBlock({ period, ownerLabel, ownerColor, ownerInitials }: BusyBlockP
             {ownerInitials ? (
               <span
                 aria-hidden="true"
-                className="inline-flex items-center justify-center w-5 h-5 rounded-full text-white text-eyebrow font-medium flex-shrink-0"
+                className="inline-flex items-center justify-center w-5 h-5 rounded-full text-white text-eyebrow font-medium shrink-0"
                 style={{ background: colorBg }}
               >
                 {ownerInitials}
@@ -346,7 +346,7 @@ function BusyBlock({ period, ownerLabel, ownerColor, ownerInitials }: BusyBlockP
             ) : (
               <span
                 aria-hidden="true"
-                className="inline-flex items-center justify-center w-5 h-5 rounded-full text-white flex-shrink-0"
+                className="inline-flex items-center justify-center w-5 h-5 rounded-full text-white shrink-0"
                 style={{ background: colorBg }}
               >
                 {isClass ? <BookOpen className="w-2.5 h-2.5" /> : isBlocked ? <Lock className="w-2.5 h-2.5" /> : null}

@@ -31,11 +31,11 @@ export default function CampDetailLoading() {
       </div>
 
       <PaperCard className="overflow-hidden p-0">
-        <div className="flex items-center justify-between border-b border-[color:var(--hairline)] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-(--hairline) px-6 py-4">
           <Skeleton variant="text" width={96} height={18} />
           <Skeleton variant="rectangular" width={180} height={32} className="rounded-lg" />
         </div>
-        <div className="divide-y divide-[color:var(--hairline)]">
+        <div className="divide-y divide-(--hairline)">
           {[0, 1, 2, 3, 4].map((i) => (
             <div key={i} className="flex items-center gap-4 px-6 py-4">
               <Skeleton variant="circular" width={40} height={40} />

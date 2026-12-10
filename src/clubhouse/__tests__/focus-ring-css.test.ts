@@ -7,7 +7,7 @@ import { ROOT } from './_scan';
  * F-0044: a button's focus ring is a box-shadow (`.ch-root .ch-btn:focus-visible`, ui.css). A hover rule that sets its
  * own box-shadow would take the ring away while the pointer rests on a focused button, so each one skips a focused button.
  */
-describe('the focus ring survives hover', () => {
+describe('the focus ring-3 survives hover', () => {
   it('no .ch-btn hover rule sets a box-shadow on a focused button', () => {
     const bad: string[] = [];
     const dir = join(ROOT, 'styles');

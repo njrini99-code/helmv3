@@ -62,13 +62,13 @@ export function SegmentBadge({
       )}
     >
       <span className="flex items-center gap-2 min-w-0 flex-1">
-        <IconBookmark size={14} className="flex-shrink-0" />
+        <IconBookmark size={14} className="shrink-0" />
         <span className="truncate text-left">{segment.name}</span>
       </span>
       {typeof count === 'number' && (
         <span
           className={cn(
-            'px-2 py-0.5 rounded-full text-xs font-medium tabular-nums flex-shrink-0',
+            'px-2 py-0.5 rounded-full text-xs font-medium tabular-nums shrink-0',
             isActive
               ? 'bg-accent-500/25 text-nav-accent'
               : 'bg-nav-surface text-nav-text-dim',

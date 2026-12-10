@@ -545,7 +545,7 @@ export function PerformanceDashboardClient({
             <Skeleton className="h-5 w-32" />
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="flex items-center gap-3" style={{ animationDelay: `${i * 50}ms` }}>
-                <Skeleton variant="circular" className="w-9 h-9 flex-shrink-0" />
+                <Skeleton variant="circular" className="w-9 h-9 shrink-0" />
                 <div className="flex-1 space-y-1.5">
                   <Skeleton className="h-4 w-40" />
                   <Skeleton className="h-3 w-28" />
@@ -723,7 +723,7 @@ export function PerformanceDashboardClient({
                   {/* Target mode toggle — only show if groups are available */}
                   {groups && groups.length > 0 && (
                     <div
-                      className="inline-flex w-fit gap-1 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] p-1"
+                      className="inline-flex w-fit gap-1 rounded-fw-md border border-(--hairline) bg-(--paper) p-1"
                       role="group"
                       aria-label="Assign to"
                     >
@@ -763,7 +763,7 @@ export function PerformanceDashboardClient({
                         ]}
                       />
                     ) : (
-                      <fieldset className="rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] px-3 py-2 space-y-1.5">
+                      <fieldset className="rounded-fw-md border border-(--hairline) bg-(--paper) px-3 py-2 space-y-1.5">
                         <legend className="px-1 font-annual text-eyebrow font-medium uppercase tracking-[0.14em] text-text-tertiary">
                           Groups
                         </legend>
@@ -771,7 +771,7 @@ export function PerformanceDashboardClient({
                           <label key={g.id} className="flex items-center gap-2.5 cursor-pointer">
                             <Input
                               type="checkbox"
-                              className="h-4 w-4 rounded border-[color:var(--hairline)] text-grade-plus focus:ring-grade-plus/40"
+                              className="h-4 w-4 rounded border-(--hairline) text-grade-plus focus:ring-grade-plus/40"
                               checked={assignGroupIds.includes(g.id)}
                               onChange={(e) =>
                                 setAssignGroupIds((prev) =>

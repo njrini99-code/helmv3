@@ -229,7 +229,7 @@ export function SorenessCheckCard({
                 onClick={handleReportSoreness}
                 className="w-full rounded-2xl border border-warm-200 bg-transparent px-6 py-3.5
                   text-sm font-semibold text-warm-700 hover:bg-warm-50 transition-colors duration-150
-                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+                  focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400"
               >
                 Report Soreness
               </Button>
@@ -262,7 +262,7 @@ export function SorenessCheckCard({
                   onClick={() => setMode('prompt')}
                   className="flex-1 rounded-2xl border border-warm-200 bg-warm-50 px-4 py-3
                     text-sm font-semibold text-warm-600 hover:bg-warm-100 transition-colors duration-150
-                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+                    focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400"
                 >
                   Back
                 </Button>
@@ -271,10 +271,10 @@ export function SorenessCheckCard({
                   variant="primary"
                   onClick={handleSubmitMap}
                   disabled={mapCount === 0 || isPending}
-                  className="flex-[2] rounded-2xl bg-primary-600 px-4 py-3 text-sm font-semibold text-white
+                  className="flex-2 rounded-2xl bg-primary-600 px-4 py-3 text-sm font-semibold text-white
                     shadow-sm hover:bg-primary-700 transition-all duration-150 active:scale-[0.98]
                     disabled:opacity-50 disabled:cursor-not-allowed
-                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+                    focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-400"
                 >
                   {isPending ? (
                     <span className="flex items-center justify-center gap-2">

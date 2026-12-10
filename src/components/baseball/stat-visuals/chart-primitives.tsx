@@ -235,7 +235,7 @@ export function TabStrip<T extends string>({
             onClick={() => onChange(opt.value)}
             className={cn(
               'relative rounded-lg font-medium transition-colors duration-200',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-1 focus-visible:ring-offset-cream-50',
+              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-1 focus-visible:ring-offset-cream-50',
               'active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40',
               size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-sm',
               active ? 'text-white' : 'text-warm-600 hover:bg-warm-100 hover:text-warm-800',
@@ -299,7 +299,7 @@ export function ContextSplitFilter({
         aria-pressed={value === null}
         onClick={() => onChange(null)}
         className={cn(
-          'rounded-lg px-2.5 py-1 text-xs font-medium transition-[color,background-color,box-shadow] duration-200 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-1 focus-visible:ring-offset-cream-50',
+          'rounded-lg px-2.5 py-1 text-xs font-medium transition-[color,background-color,box-shadow] duration-200 active:translate-y-px focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-1 focus-visible:ring-offset-cream-50',
           value === null ? 'bg-primary-600 text-white shadow-sm' : 'text-warm-600 hover:bg-warm-100 hover:text-warm-800',
         )}
       >
@@ -313,7 +313,7 @@ export function ContextSplitFilter({
           aria-pressed={value === ctx}
           onClick={() => onChange(ctx)}
           className={cn(
-            'rounded-lg px-2.5 py-1 text-xs font-medium transition-[color,background-color,box-shadow] duration-200 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-1 focus-visible:ring-offset-cream-50',
+            'rounded-lg px-2.5 py-1 text-xs font-medium transition-[color,background-color,box-shadow] duration-200 active:translate-y-px focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-1 focus-visible:ring-offset-cream-50',
             value === ctx ? 'bg-primary-600 text-white shadow-sm' : 'text-warm-600 hover:bg-warm-100 hover:text-warm-800',
           )}
         >

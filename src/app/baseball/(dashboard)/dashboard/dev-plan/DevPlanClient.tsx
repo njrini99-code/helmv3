@@ -153,15 +153,15 @@ function GoalCard({
             haptic="none"
             aria-label={isCompleted ? 'Mark as incomplete' : 'Mark as complete'}
             aria-pressed={isCompleted}
-            className="-m-2.5 flex-shrink-0 rounded-full p-0 text-transparent hover:bg-grade-plus/[0.08] hover:text-transparent focus-visible:ring-grade-plus/40"
+            className="-m-2.5 shrink-0 rounded-full p-0 text-transparent hover:bg-grade-plus/8 hover:text-transparent focus-visible:ring-grade-plus/40"
           >
             <span
               aria-hidden
               className={cn(
                 'flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors',
                 isCompleted
-                  ? 'border-grade-plus bg-grade-plus text-[var(--paper)]'
-                  : 'border-[color:var(--hairline)] text-transparent',
+                  ? 'border-grade-plus bg-grade-plus text-(--paper)'
+                  : 'border-(--hairline) text-transparent',
               )}
             >
               <IconCheck size={14} />
@@ -190,7 +190,7 @@ function GoalCard({
                   label={dueInfo.label}
                   tone={urgent ? 'pursuit' : 'neutral'}
                   variant={dueInfo.isOverdue ? 'solid' : 'soft'}
-                  className="flex-shrink-0"
+                  className="shrink-0"
                 />
               ) : null}
             </div>
@@ -203,7 +203,7 @@ function GoalCard({
                   <span className="text-eyebrow uppercase tracking-[0.14em] text-text-tertiary">Progress</span>
                   <StatReadout value={goal.progress} suffix="%" className="text-body-sm" ariaLabel="Goal progress" />
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--hairline)]">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-(--hairline)">
                   <m.div
                     className="h-full rounded-full bg-grade-plus"
                     initial={prefersReducedMotion ? false : { width: 0 }}
@@ -275,7 +275,7 @@ function GoalCard({
 function DevPlanSkeleton() {
   return (
     <div className="flex flex-col gap-6">
-      <div className="relative h-40 overflow-hidden rounded-card border border-[color:var(--hairline)]">
+      <div className="relative h-40 overflow-hidden rounded-card border border-(--hairline)">
         <div className="absolute inset-0 skeleton-shimmer" />
       </div>
       <div className="h-11 w-full max-w-sm overflow-hidden rounded-full">
@@ -283,7 +283,7 @@ function DevPlanSkeleton() {
       </div>
       <div className="space-y-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="relative h-24 overflow-hidden rounded-card border border-[color:var(--hairline)]">
+          <div key={i} className="relative h-24 overflow-hidden rounded-card border border-(--hairline)">
             <div className="absolute inset-0 skeleton-shimmer" style={{ animationDelay: `${i * 60}ms` }} />
           </div>
         ))}
@@ -492,10 +492,10 @@ export default function DevPlanClient() {
 
               <PaperCard className="p-6">
                 <Eyebrow ink="team">How it works</Eyebrow>
-                <div className="mt-4 divide-y divide-[color:var(--hairline)]">
+                <div className="mt-4 divide-y divide-(--hairline)">
                   {HOW_IT_WORKS.map((step, i) => (
                     <div key={step.title} className="flex gap-4 py-4 first:pt-0 last:pb-0">
-                      <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-grade-plus font-annual text-body-sm text-grade-plus">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-grade-plus font-annual text-body-sm text-grade-plus">
                         {i + 1}
                       </span>
                       <div>
@@ -550,7 +550,7 @@ export default function DevPlanClient() {
                   <p className="mt-2 font-annual text-body leading-relaxed text-text-secondary">{plan.description}</p>
                   {plan.start_date || plan.end_date ? (
                     <div className="mt-3 flex flex-wrap items-center gap-2 text-eyebrow uppercase tracking-[0.14em] text-text-tertiary">
-                      <IconCalendar size={14} className="flex-shrink-0" />
+                      <IconCalendar size={14} className="shrink-0" />
                       {plan.start_date ? <span>Started {parseLocalDate(plan.start_date).toLocaleDateString()}</span> : null}
                       {plan.start_date && plan.end_date ? <span aria-hidden>·</span> : null}
                       {plan.end_date ? <span>Ends {parseLocalDate(plan.end_date).toLocaleDateString()}</span> : null}
@@ -566,7 +566,7 @@ export default function DevPlanClient() {
                   (matching the page's px-4 shell) instead of overflowing the
                   page. md+ is untouched (overflow-visible, no bleed). */}
               <Tabs defaultValue="active" value={activeTab} onChange={setActiveTab}>
-                <div className="-mx-4 mb-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:overflow-visible md:px-0">
+                <div className="-mx-4 mb-4 overflow-x-auto px-4 scrollbar-none [&::-webkit-scrollbar]:hidden md:mx-0 md:overflow-visible md:px-0">
                 <TabsList>
                   <TabsTrigger value="active" icon={<IconTarget size={16} />} badge={activeCount > 0 ? activeCount : undefined}>
                     Active

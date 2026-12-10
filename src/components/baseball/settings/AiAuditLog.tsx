@@ -58,7 +58,7 @@ const DISPOSITION_STYLE: Record<
   // Ink system, not raw amber — "pending" is a warning/caution status
   // (doctrine: warning -> pursuit soft), needs-approval, not an error.
   pending: { label: 'Pending', cls: 'bg-pursuit/10 text-pursuit border-pursuit/30' },
-  withheld: { label: 'Withheld', cls: 'border-[color:var(--hairline)] bg-[var(--paper)] text-text-secondary' },
+  withheld: { label: 'Withheld', cls: 'border-(--hairline) bg-(--paper) text-text-secondary' },
 };
 
 function sourceRefCount(refs: unknown): number {
@@ -104,7 +104,7 @@ function AuditRowItem({
   if (row.guardrail_academic) guardrails.push('academic');
 
   return (
-    <div className="flex flex-col gap-2 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2 rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span
@@ -238,7 +238,7 @@ export function AiAuditLog({ teamId, canManage }: { teamId: string; canManage: b
   const recent = rows ?? [];
 
   return (
-    <div className="rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-3">
+    <div className="rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-3">
       <div className="mb-2 flex items-center justify-between">
         <h3 className="font-annual text-sm font-semibold text-text-primary">AI audit log</h3>
         {rows !== null && (
@@ -252,7 +252,7 @@ export function AiAuditLog({ teamId, canManage }: { teamId: string; canManage: b
       {rows === null && !error && (
         <div className="space-y-2" aria-busy="true" aria-label="Loading AI audit log">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="flex items-center gap-3 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] p-3">
+            <div key={i} className="flex items-center gap-3 rounded-fw-md border border-(--hairline) bg-(--paper) p-3">
               <Skeleton className="h-5 w-16 rounded-md" />
               <Skeleton className="h-4 flex-1 rounded-md" />
               <Skeleton className="h-4 w-24 rounded-md" />
@@ -263,7 +263,7 @@ export function AiAuditLog({ teamId, canManage }: { teamId: string; canManage: b
 
       {/* Error state */}
       {error && (
-        <div className="rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] p-4 text-center">
+        <div className="rounded-fw-md border border-(--hairline) bg-(--paper) p-4 text-center">
           <p className="text-sm text-text-secondary">Could not load the AI audit log.</p>
           <Button variant="ghost" size="sm" onClick={load} className="mt-2">
             Try again
@@ -273,7 +273,7 @@ export function AiAuditLog({ teamId, canManage }: { teamId: string; canManage: b
 
       {/* Empty state */}
       {rows !== null && !error && recent.length === 0 && (
-        <div className="rounded-fw-md border border-dashed border-[color:var(--hairline)] bg-[var(--paper)] p-4 text-center">
+        <div className="rounded-fw-md border border-dashed border-(--hairline) bg-(--paper) p-4 text-center">
           <p className="text-sm text-text-secondary">No AI activity yet.</p>
           <p className="mt-0.5 text-xs text-text-tertiary">
             When CoachHelm generates signals, each one is logged here with its

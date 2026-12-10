@@ -367,7 +367,7 @@ function StaleUnresolvedSection({ result, windowHours }: { result: StaleUnresolv
                 a phone cut it to three words. min-h-11 is the tap target. */}
             <Link
               href={`/admin/errors/${item.fingerprint}`}
-              className="flex min-w-0 flex-1 basis-full items-center break-words text-warm-900 [overflow-wrap:anywhere] hover:underline sm:basis-auto [@media(pointer:coarse)]:min-h-11"
+              className="flex min-w-0 flex-1 basis-full items-center wrap-break-word text-warm-900 wrap-anywhere hover:underline sm:basis-auto pointer-coarse:min-h-11"
             >
               {item.title}
             </Link>
@@ -456,7 +456,7 @@ function SentryIssueList({ issues }: { issues: readonly SentryIssue[] }) {
             {issue.level}
           </StatusPill>
           <span className="w-20 shrink-0 font-fw-mono text-xs tabular-nums text-warm-500">{issue.shortId}</span>
-          <span className="min-w-0 flex-1 basis-full break-words text-sm text-warm-900 [overflow-wrap:anywhere] sm:basis-auto">{issue.title}</span>
+          <span className="min-w-0 flex-1 basis-full wrap-break-word text-sm text-warm-900 wrap-anywhere sm:basis-auto">{issue.title}</span>
           <span className="font-fw-mono text-xs tabular-nums text-warm-600">
             {issue.userCount} users · {issue.count} events
           </span>
@@ -465,7 +465,7 @@ function SentryIssueList({ issues }: { issues: readonly SentryIssue[] }) {
             target="_blank"
             rel="noreferrer"
             aria-label={`Open ${issue.shortId} in Sentry`}
-            className="ml-auto inline-flex items-center text-xs text-accent-700 underline sm:ml-0 [@media(pointer:coarse)]:px-2 [@media(pointer:coarse)]:min-h-11"
+            className="ml-auto inline-flex items-center text-xs text-accent-700 underline sm:ml-0 pointer-coarse:px-2 pointer-coarse:min-h-11"
           >
             open
           </a>
@@ -498,8 +498,8 @@ function BreakdownChip({
   title?: string;
 }) {
   const className = cn(
-    'inline-flex min-h-8 items-center gap-2 rounded border px-2 font-fw-mono text-caption transition-colors [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-2.5',
-    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
+    'inline-flex min-h-8 items-center gap-2 rounded border px-2 font-fw-mono text-caption transition-colors pointer-coarse:min-h-11 pointer-coarse:px-2.5',
+    'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
     href === null && 'cursor-default border-dashed',
     selected
       ? 'border-warm-900 bg-warm-900 text-warm-50'

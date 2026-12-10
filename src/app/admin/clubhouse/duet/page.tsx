@@ -137,7 +137,7 @@ function BuildForm({ raw, includeNames, hidden }: { raw: string; includeNames: b
           autoComplete="off"
           spellCheck={false}
           placeholder="P007 · CTL-P007-014 · 70603 · CH-7004 · F-0001 · rel:<sha> · user:<id>"
-          className="min-h-10 w-full rounded-fw-sm border border-border-control bg-surface px-3 font-fw-mono text-body-sm text-text-primary placeholder:text-text-tertiary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+          className="min-h-10 w-full rounded-fw-sm border border-border-control bg-surface px-3 font-fw-mono text-body-sm text-text-primary placeholder:text-text-tertiary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
         />
       </div>
       <label data-br={BR.duet.names} className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-body-sm text-text-secondary">
@@ -186,7 +186,7 @@ function VerifyControl({ verdict }: { verdict: PackVerdict | null }) {
         href={liveHref.release(verdict.release)}
         prefetch={false}
         data-br={BR.duet.verify}
-        className="inline-flex min-h-9 items-center rounded-fw-sm border border-border-control bg-surface px-3 text-caption font-medium text-text-primary hover:border-border-strong hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+        className="inline-flex min-h-9 items-center rounded-fw-sm border border-border-control bg-surface px-3 text-caption font-medium text-text-primary hover:border-border-strong hover:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
       >
         Verify after release
       </Link>
@@ -295,7 +295,7 @@ function Preview({
   return (
     <Section
       id="pack-preview"
-      title={<span className="break-words">{pack.target.label}</span>}
+      title={<span className="wrap-break-word">{pack.target.label}</span>}
       description={pack.ask.question}
       actions={
         <>
@@ -361,7 +361,7 @@ function Preview({
           <summary className="flex min-h-11 cursor-pointer list-none items-center px-3 text-body-sm font-medium text-text-primary hover:bg-surface-sunken [&::-webkit-details-marker]:hidden">
             The paste (Markdown with one JSON block)
           </summary>
-          <pre className="max-h-[32rem] overflow-auto whitespace-pre-wrap break-words border-t border-border-subtle bg-surface-sunken px-3 py-2 font-fw-mono text-caption text-text-primary">
+          <pre className="max-h-128 overflow-auto whitespace-pre-wrap wrap-break-word border-t border-border-subtle bg-surface-sunken px-3 py-2 font-fw-mono text-caption text-text-primary">
             {markdown}
           </pre>
         </details>
@@ -377,7 +377,7 @@ function Part({ n, title, children }: { n: string; title: string; children: Reac
         <span className="font-fw-mono">{n}</span>
         {title}
       </dt>
-      <dd className="mt-0.5 min-w-0 break-words text-text-primary">{children}</dd>
+      <dd className="mt-0.5 min-w-0 wrap-break-word text-text-primary">{children}</dd>
     </div>
   );
 }
@@ -389,7 +389,7 @@ function EvidenceStates({ sections }: { sections: PackLiveSection[] }) {
         <li key={s.source} className="flex min-w-0 items-baseline gap-1.5" title={s.note}>
           <span
             aria-hidden
-            className={`inline-block size-2 shrink-0 translate-y-[-1px] rounded-full ${
+            className={`inline-block size-2 shrink-0 -translate-y-px rounded-full ${
               s.state === 'ok' ? 'bg-fw-success' : s.state === 'failed' ? 'bg-fw-danger' : 'border border-dashed border-text-tertiary'
             }`}
           />

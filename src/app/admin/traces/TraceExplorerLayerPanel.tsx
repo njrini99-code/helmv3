@@ -68,7 +68,7 @@ export function TraceExplorerLayerPanel({
       ))}
 
       <div className="overflow-x-auto">
-        <div className="flex min-w-[36rem] gap-2">
+        <div className="flex min-w-xl gap-2">
           {EXPLORER_LAYERS.map((layer) => {
             const steps = view.byLayer[layer];
             const failed = steps.filter((s) => s.status === 'failure').length;

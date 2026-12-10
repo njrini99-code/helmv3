@@ -73,7 +73,7 @@ import './lift-onboarding-iron.css';
 // the shared Button's default `ghost` variant (`text-warm-600`) is tuned
 // for the light "paper" surface and would read almost invisible here.
 const GHOST_ON_GLASS_CLASS =
-  'text-[color:rgba(var(--fl-cream-high-rgb),0.75)] hover:bg-[color:rgba(var(--fl-cream-high-rgb),0.12)] hover:text-[color:var(--fl-cream-high)]';
+  'text-[rgba(var(--fl-cream-high-rgb),0.75)] hover:bg-[rgba(var(--fl-cream-high-rgb),0.12)] hover:text-(--fl-cream-high)';
 
 // ---------------------------------------------------------------------------
 // Step content — illustrations composed from kit atoms only.
@@ -81,7 +81,7 @@ const GHOST_ON_GLASS_CLASS =
 
 function IllustrationFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-[168px] flex-col items-center justify-center gap-4 rounded-fw-lg border border-[color:var(--hairline)] bg-[var(--paper)] px-6 py-7 shadow-[inset_0_1px_3px_rgba(0,0,0,0.2)]">
+    <div className="flex min-h-[168px] flex-col items-center justify-center gap-4 rounded-fw-lg border border-(--hairline) bg-(--paper) px-6 py-7 shadow-[inset_0_1px_3px_rgba(0,0,0,0.2)]">
       {children}
     </div>
   );
@@ -123,10 +123,10 @@ function CheckinIllustration() {
           <span
             key={region}
             className={cn(
-              'flex items-center justify-center rounded-fw-sm border px-3 py-2.5 text-center text-eyebrow font-medium uppercase tracking-[0.1em]',
+              'flex items-center justify-center rounded-fw-sm border px-3 py-2.5 text-center text-eyebrow font-medium uppercase tracking-widest',
               i === 0
                 ? 'border-grade-plus bg-grade-plus/10 text-grade-plus'
-                : 'border-[color:var(--hairline)] text-text-tertiary',
+                : 'border-(--hairline) text-text-tertiary',
             )}
           >
             {region}
@@ -310,7 +310,7 @@ export function LiftOnboardingFlow({ onDone, onSkip }: LiftOnboardingFlowProps) 
   return (
     <DialogPrimitive.Root open={visible} onOpenChange={handleOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-modal bg-[color:var(--clay)]/55 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-modal bg-(--clay)/55 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
         <DialogPrimitive.Content
           onOpenAutoFocus={(e) => {
             // Radix's default first-focusable-element focus lands on the Skip
@@ -318,7 +318,7 @@ export function LiftOnboardingFlow({ onDone, onSkip }: LiftOnboardingFlowProps) 
             // Focus the panel itself instead so the title is announced first.
             e.preventDefault();
           }}
-          className="fixed left-1/2 top-1/2 z-modal w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
+          className="fixed left-1/2 top-1/2 z-modal w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 outline-hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
         >
           {/* Outer bezel — clips the banner's top corners and the glass
               panel's bottom corners to one shared rounded frame. */}
@@ -327,7 +327,7 @@ export function LiftOnboardingFlow({ onDone, onSkip }: LiftOnboardingFlowProps) 
                 the field's own 16:9 viewBox) so the bar and both loaded
                 plate pairs always read fully, at any modal width, under
                 the field's default cover/slice fit. Decorative only. */}
-            <div aria-hidden className="relative aspect-[2/1] w-full">
+            <div aria-hidden className="relative aspect-bento-wide w-full">
               <IronRoomField idSuffix="lift-onboarding" stage={fieldStage} />
             </div>
 

@@ -274,7 +274,7 @@ export function DocumentCard({
                               onDelete(document);
                               setActiveDropdown(null);
                             }}
-                            className="justify-start gap-2.5 w-full px-3 py-2 min-h-0 text-sm font-normal text-[color:var(--notice-error-ink)] hover:bg-[var(--notice-error-ink)]/10 active:bg-[var(--notice-error-ink)]/20"
+                            className="justify-start gap-2.5 w-full px-3 py-2 min-h-0 text-sm font-normal text-(--notice-error-ink) hover:bg-(--notice-error-ink)/10 active:bg-(--notice-error-ink)/20"
                           >
                             <IconTrash size={14} /> Delete
                           </Button>

@@ -524,7 +524,7 @@ export function ShellFooter() {
 
   const rowBase = cn(
     'flex w-full items-center rounded-fw-md text-body-sm font-medium font-fw-sans tracking-[-0.005em]',
-    'transition-colors [transition-duration:var(--fw-dur-base)] [transition-timing-function:var(--fw-ease-glide)] motion-reduce:transition-none',
+    'transition-colors duration-(--fw-dur-base) ease-(--fw-ease-glide) motion-reduce:transition-none',
     collapsed ? 'justify-center px-2 py-2.5 min-h-11' : 'gap-3 px-3.5 py-2.5',
   );
 
@@ -546,7 +546,7 @@ export function ShellFooter() {
         <IconSettings
           size={18}
           aria-hidden
-          className={cn('flex-shrink-0', settingsActive ? 'text-nav-accent' : 'text-nav-text-dim')}
+          className={cn('shrink-0', settingsActive ? 'text-nav-accent' : 'text-nav-text-dim')}
         />
         {!collapsed && <span className="min-w-0 flex-1 truncate">Settings</span>}
       </Link>
@@ -558,7 +558,7 @@ export function ShellFooter() {
         title={collapsed ? 'Sign out' : undefined}
         className={cn(rowBase, 'min-h-0 p-0 justify-start rounded-none text-nav-text-dim hover:bg-destructive/10 hover:text-destructive')}
       >
-        <IconLogout size={18} aria-hidden className="flex-shrink-0 text-nav-text-dim" />
+        <IconLogout size={18} aria-hidden className="shrink-0 text-nav-text-dim" />
         {!collapsed && <span className="min-w-0 flex-1 truncate text-left">Sign out</span>}
       </Button>
     </div>
@@ -759,7 +759,7 @@ function BaseballFairwayContent({
   const skipLink = (
     <a
       href="#main-content"
-      className="sr-only focus:not-sr-only focus:absolute focus:z-modal focus:top-[max(1rem,env(safe-area-inset-top))] focus:left-4 bg-primary-600 text-white px-4 py-2 rounded-lg font-medium shadow-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+      className="sr-only focus:not-sr-only focus:absolute focus:z-modal focus:top-[max(1rem,env(safe-area-inset-top))] focus:left-4 bg-primary-600 text-white px-4 py-2 rounded-lg font-medium shadow-lg focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
     >
       Skip to main content
     </a>
@@ -837,7 +837,7 @@ function BaseballFairwayContent({
         contentPadding={false}
         constrainContent={false}
       >
-        <div id="main-content" tabIndex={-1} className="outline-none">
+        <div id="main-content" tabIndex={-1} className="outline-hidden">
           {children}
         </div>
       </AppShell>

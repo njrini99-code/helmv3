@@ -497,7 +497,7 @@ export function CompactRouteErrorBoundary({
 
       {/* Error Details (Development Only) */}
       {process.env.NODE_ENV === 'development' && (
-        <p className="text-body-sm text-fw-danger-ink mb-4 font-fw-mono max-w-md break-words">
+        <p className="text-body-sm text-fw-danger-ink mb-4 font-fw-mono max-w-md wrap-break-word">
           {error.message}
         </p>
       )}

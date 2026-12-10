@@ -47,14 +47,14 @@ function RegistrationTick({ side }: { side: 'left' | 'right' }) {
         className={cn(
           'absolute top-0 h-px w-3',
           side === 'left' ? 'left-0' : 'right-0',
-          'bg-[color:var(--hairline)]',
+          'bg-(--hairline)',
         )}
       />
       <span
         className={cn(
           'absolute top-0 h-3 w-px',
           side === 'left' ? 'left-0' : 'right-0',
-          'bg-[color:var(--hairline)]',
+          'bg-(--hairline)',
         )}
       />
     </span>

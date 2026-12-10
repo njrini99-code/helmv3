@@ -20,7 +20,7 @@ export default function Loading() {
           <CardContent className="p-6">
             <div className="flex flex-col sm:flex-row items-center gap-6">
               {/* Circular progress ring */}
-              <Skeleton className="w-28 h-28 rounded-full flex-shrink-0" />
+              <Skeleton className="w-28 h-28 rounded-full shrink-0" />
               {/* Stats grid */}
               <div className="flex-1 grid grid-cols-3 gap-4 w-full">
                 {[1, 2, 3].map((i) => (
@@ -47,7 +47,7 @@ export default function Loading() {
               style={{ opacity: 1 - i * 0.2 }}
             >
               <div className="flex items-start gap-3">
-                <Skeleton className="w-6 h-6 rounded-full flex-shrink-0 mt-0.5" />
+                <Skeleton className="w-6 h-6 rounded-full shrink-0 mt-0.5" />
                 <div className="flex-1 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <Skeleton className="h-4 w-2/3" />

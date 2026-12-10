@@ -57,7 +57,7 @@ export function LabShell({ children, coachRow, isViewOnly = false }: LabShellPro
         className="flex items-center gap-2.5 px-4 py-5 mb-2"
         onClick={() => setDrawerOpen(false)}
       >
-        <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 overflow-hidden">
+        <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
           <Image src="/helm-lifting-logo.png" alt="Helm Lifting Lab" width={32} height={32} className="object-contain" priority />
         </div>
         <div>
@@ -80,7 +80,7 @@ export function LabShell({ children, coachRow, isViewOnly = false }: LabShellPro
       {/* User strip */}
       <div className="px-2 pb-4 pt-2 border-t border-white/20">
         <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl glass-standard">
-          <div className="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
+          <div className="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center shrink-0">
             {coachRow?.avatar_url ? (
               <Image
                 src={coachRow.avatar_url}
@@ -136,7 +136,7 @@ export function LabShell({ children, coachRow, isViewOnly = false }: LabShellPro
       }
     >
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex flex-col w-56 xl:w-60 flex-shrink-0 glass-standard border-r border-white/20 shadow-[2px_0_12px_rgba(0,0,0,0.04)]">
+      <aside className="hidden lg:flex flex-col w-56 xl:w-60 shrink-0 glass-standard border-r border-white/20 shadow-[2px_0_12px_rgba(0,0,0,0.04)]">
         <SidebarContent />
       </aside>
 

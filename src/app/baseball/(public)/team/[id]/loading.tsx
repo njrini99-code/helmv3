@@ -12,9 +12,9 @@ import { PaperCard } from '@/components/baseball/living-annual';
  */
 export default function TeamProfileLoading() {
   return (
-    <div className="min-h-dvh bg-[var(--paper-canvas)]">
+    <div className="min-h-dvh bg-(--paper-canvas)">
       {/* Header */}
-      <div className="border-b border-[color:var(--hairline)] bg-[var(--paper)]">
+      <div className="border-b border-(--hairline) bg-(--paper)">
         <div className="max-w-[1536px] mx-auto px-6 py-4">
           <div className="flex items-center gap-4">
             <Skeleton className="w-8 h-8 rounded-lg" />
@@ -50,13 +50,13 @@ export default function TeamProfileLoading() {
 
             {/* Roster */}
             <PaperCard className="overflow-hidden">
-              <div className="p-6 border-b border-[color:var(--hairline)] bg-[var(--paper-canvas)]">
+              <div className="p-6 border-b border-(--hairline) bg-(--paper-canvas)">
                 <div className="flex items-center justify-between">
                   <Skeleton className="h-6 w-24" />
                   <Skeleton className="h-4 w-16" />
                 </div>
               </div>
-              <div className="divide-y divide-[color:var(--hairline)]">
+              <div className="divide-y divide-(--hairline)">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <div key={i} className="p-4 flex items-center gap-4">
                     <Skeleton className="w-12 h-12 rounded-full shrink-0" />
@@ -71,7 +71,7 @@ export default function TeamProfileLoading() {
 
             {/* Staff */}
             <PaperCard className="overflow-hidden">
-              <div className="p-6 border-b border-[color:var(--hairline)] bg-[var(--paper-canvas)]">
+              <div className="p-6 border-b border-(--hairline) bg-(--paper-canvas)">
                 <Skeleton className="h-6 w-40" />
               </div>
               <div className="p-6">
@@ -79,7 +79,7 @@ export default function TeamProfileLoading() {
                   {[1, 2].map((i) => (
                     <div
                       key={i}
-                      className="rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-4"
+                      className="rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-4"
                     >
                       <div className="flex items-start gap-4">
                         <Skeleton className="w-16 h-16 rounded-full" />

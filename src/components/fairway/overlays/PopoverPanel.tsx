@@ -125,8 +125,8 @@ function PopoverPanelRoot({
                 data-slot={dataSlot}
                 style={{ zIndex: FW_Z.command }}
                 className={cn(
-                  'origin-[var(--radix-popover-content-transform-origin)]',
-                  'rounded-card p-2 text-text-primary outline-none',
+                  'origin-(--radix-popover-content-transform-origin)',
+                  'rounded-card p-2 text-text-primary outline-hidden',
                   surface === 'glass'
                     ? GLASS_REGULAR_CLASS
                     : 'bg-elevated border border-border-subtle shadow-raise',
@@ -144,7 +144,7 @@ function PopoverPanelRoot({
                   <Popover.Arrow
                     className={cn(
                       surface === 'glass'
-                        ? 'fill-[var(--fw-glass-bg-strong)]'
+                        ? 'fill-(--fw-glass-bg-strong)'
                         : 'fill-elevated',
                     )}
                     width={12}
@@ -201,7 +201,7 @@ const PopoverPanelItem = React.forwardRef<
       'min-h-11 text-left font-fw-sans text-body text-text-primary',
       'transition-colors duration-fast',
       'hover:bg-surface-sunken active:translate-y-[0.5px]',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-1 focus-visible:ring-offset-elevated',
+      'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-1 focus-visible:ring-offset-elevated',
       'disabled:pointer-events-none disabled:opacity-50',
       className,
     )}

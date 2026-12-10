@@ -97,7 +97,7 @@ const BAND_RAMP: Record<BaseballReadinessBand, GradeBand> = {
 function BandChip({ band }: { band: BaseballReadinessBand | null }) {
   if (!band) {
     return (
-      <span className="inline-flex items-center rounded-fw-sm border border-[color:var(--hairline)] px-1.5 py-0.5 font-annual text-microbadge uppercase leading-none tracking-[0.12em] text-text-tertiary">
+      <span className="inline-flex items-center rounded-fw-sm border border-(--hairline) px-1.5 py-0.5 font-annual text-microbadge uppercase leading-none tracking-[0.12em] text-text-tertiary">
         No check-in
       </span>
     );
@@ -127,7 +127,7 @@ function StatCell({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex min-w-0 flex-col items-start gap-1 sm:items-end">
       <span className="text-eyebrow font-medium uppercase tracking-[0.14em] text-text-tertiary">{label}</span>
-      <span className="max-w-[11rem] truncate font-annual text-body-sm text-text-primary">{value}</span>
+      <span className="max-w-44 truncate font-annual text-body-sm text-text-primary">{value}</span>
     </div>
   );
 }
@@ -174,7 +174,7 @@ function WeightRoomRow({
           <StatCell label="Group" value={row.group_names[0] ?? '—'} />
           <StatCell label="Status" value={SESSION_STATUS_LABEL[row.session.status] ?? row.session.status} />
           <StatCell label="Main lift" value={mainLift} />
-          <div className="flex min-w-[3.5rem] flex-col items-start gap-1 sm:items-end">
+          <div className="flex min-w-14 flex-col items-start gap-1 sm:items-end">
             <span className="text-eyebrow font-medium uppercase tracking-[0.14em] text-text-tertiary">BW Δ7d</span>
             {delta == null ? (
               <span className="font-annual tabular-nums text-text-tertiary">—</span>
@@ -317,7 +317,7 @@ export function PerformanceCommandCenter({
           className={cn(
             'w-full rounded-fw-md border p-3 text-left',
             pressableClass({ ink: 'team' }),
-            isSelected ? 'border-grade-plus bg-grade-plus/[0.06]' : 'border-[color:var(--hairline)]',
+            isSelected ? 'border-grade-plus bg-grade-plus/6' : 'border-(--hairline)',
           )}
         >
           <div className="flex w-full items-center justify-between gap-2">
@@ -374,7 +374,7 @@ export function PerformanceCommandCenter({
             <div className="space-y-4">
               {Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className="flex items-center gap-4">
-                  <Skeleton variant="circular" className="h-8 w-8 flex-shrink-0" />
+                  <Skeleton variant="circular" className="h-8 w-8 shrink-0" />
                   <div className="flex-1 space-y-1">
                     <Skeleton className="h-4 w-36" />
                     <Skeleton className="h-3 w-24" />
@@ -538,7 +538,7 @@ export function PerformanceCommandCenter({
                   <ul className="space-y-3">{freshQueue.map(renderQueueRow)}</ul>
                 ) : (
                   staleQueue.length > 0 && (
-                    <p className="rounded-fw-md border border-[color:var(--hairline)] px-3 py-2.5 font-annual text-body-sm leading-relaxed text-text-secondary">
+                    <p className="rounded-fw-md border border-(--hairline) px-3 py-2.5 font-annual text-body-sm leading-relaxed text-text-secondary">
                       No fresh flags today. The check-ins below are just out of date — nudge these
                       athletes to re-report.
                     </p>
@@ -546,7 +546,7 @@ export function PerformanceCommandCenter({
                 )}
 
                 {staleQueue.length > 0 && (
-                  <div className="rounded-fw-md border border-[color:var(--hairline)]">
+                  <div className="rounded-fw-md border border-(--hairline)">
                     <div
                       role="button"
                       tabIndex={0}

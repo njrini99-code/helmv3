@@ -191,7 +191,7 @@ export function ReplyThread({ reply, onRead, onOpenCoach }: ReplyThreadProps) {
           <header className="flex items-start justify-between gap-3 mb-2">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <IconMail size={14} className="text-text-tertiary flex-shrink-0" />
+                <IconMail size={14} className="text-text-tertiary shrink-0" />
                 <span className="text-sm font-semibold text-text-primary truncate">
                   {r.from_address}
                 </span>
@@ -210,12 +210,12 @@ export function ReplyThread({ reply, onRead, onOpenCoach }: ReplyThreadProps) {
                 <p className="text-xs text-text-secondary mt-0.5 truncate">{r.subject}</p>
               )}
             </div>
-            <time className="text-caption text-text-tertiary flex-shrink-0">
+            <time className="text-caption text-text-tertiary shrink-0">
               {relTime(r.received_at)}
             </time>
           </header>
 
-          <div className="text-sm text-text-primary whitespace-pre-wrap break-words">
+          <div className="text-sm text-text-primary whitespace-pre-wrap wrap-break-word">
             {r.body_text ? (
               r.body_text
             ) : r.body_html ? (

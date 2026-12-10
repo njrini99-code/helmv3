@@ -114,7 +114,7 @@ const ACCENT: Record<NonNullable<SnapshotCardShellProps['accent']>, string> = {
   primary: 'bg-primary-100 text-primary-700',
   amber: 'bg-pursuit/10 text-pursuit',
   warm: 'bg-warm-100 text-warm-600',
-  red: 'text-[color:var(--notice-error-ink)]',
+  red: 'text-(--notice-error-ink)',
 };
 
 export function SnapshotCardShell({
@@ -134,7 +134,7 @@ export function SnapshotCardShell({
     <PaperCard as="section" className={`flex flex-col p-5 ${className}`}>
       <header className="flex items-center gap-2.5 mb-4">
         <span
-          className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${ACCENT[accent]}`}
+          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${ACCENT[accent]}`}
           style={accent === 'red' ? errorInkStyle(14) : undefined}
         >
           {icon}
@@ -152,7 +152,7 @@ export function SnapshotCardShell({
       )}
 
       {!empty && (trust || fresh) && (
-        <footer className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-[color:var(--hairline)]">
+        <footer className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-(--hairline)">
           {trust ? <SourceTrustBadge trust={trust} size="sm" /> : <span />}
           {fresh && <span className="text-eyebrow text-warm-400 tabular-nums">as of {fresh}</span>}
         </footer>
@@ -196,7 +196,7 @@ export function StatTile({
 const TONE: Record<'success' | 'warning' | 'error' | 'info' | 'neutral', string> = {
   success: 'bg-primary-100 text-primary-700',
   warning: 'bg-pursuit/10 text-pursuit',
-  error: 'text-[color:var(--notice-error-ink)]',
+  error: 'text-(--notice-error-ink)',
   info: 'bg-primary-50 text-primary-700',
   neutral: 'bg-warm-100 text-warm-600',
 };

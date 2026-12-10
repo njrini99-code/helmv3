@@ -31,7 +31,7 @@ const STAGES: FunnelStage[] = [
 ];
 
 const FILL_OPACITY_CLASS: Record<FunnelStage['fillOpacity'], string> = {
-  100: 'bg-accent-650/100',
+  100: 'bg-accent-650',
   85: 'bg-accent-650/85',
   70: 'bg-accent-650/70',
   55: 'bg-accent-650/55',
@@ -73,7 +73,7 @@ export function FunnelCard({ funnel, loading }: FunnelCardProps) {
               const conversion = stepConversion(value, previous);
               return (
                 <div key={stage.label} className="flex items-center gap-3">
-                  <span className="w-24 text-caption text-text-secondary flex-shrink-0">
+                  <span className="w-24 text-caption text-text-secondary shrink-0">
                     {stage.label}
                   </span>
                   <div className="flex-1 h-7 rounded-fw-sm bg-canvas overflow-hidden">
@@ -85,10 +85,10 @@ export function FunnelCard({ funnel, loading }: FunnelCardProps) {
                       style={{ width: `${widthPct(value, sent)}%` }}
                     />
                   </div>
-                  <span className="w-16 text-caption tabular-nums text-text-primary text-right flex-shrink-0">
+                  <span className="w-16 text-caption tabular-nums text-text-primary text-right shrink-0">
                     {value.toLocaleString()}
                   </span>
-                  <span className="w-14 text-microlabel tabular-nums text-text-tertiary text-right flex-shrink-0">
+                  <span className="w-14 text-microlabel tabular-nums text-text-tertiary text-right shrink-0">
                     {conversion === null ? '—' : `${conversion}%`}
                   </span>
                 </div>

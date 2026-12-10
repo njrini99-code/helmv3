@@ -347,7 +347,7 @@ export function EventImportWizard({ teamId, teamName, players, eventSources }: P
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-3"
+          className="flex items-start gap-3 rounded-card border border-(--hairline) bg-(--paper) px-4 py-3"
         >
           <InkBadge label="Error" tone="sodium" variant="solid" />
           <p className="text-body-sm text-text-secondary">{error}</p>
@@ -371,7 +371,7 @@ export function EventImportWizard({ teamId, teamName, players, eventSources }: P
               onChange={(e) => setSourceKey(e.target.value as BaseballSourceKey)}
               options={eventSources.map((s) => ({ value: s.key, label: s.label }))}
             />
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-card border-2 border-dashed border-[color:var(--hairline)] bg-[var(--paper)] px-6 py-10 text-center transition-colors hover:border-grade-plus/50 hover:bg-grade-plus/[0.04]">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-card border-2 border-dashed border-(--hairline) bg-(--paper) px-6 py-10 text-center transition-colors hover:border-grade-plus/50 hover:bg-grade-plus/4">
               { }
               <input
                 type="file"
@@ -443,9 +443,9 @@ export function EventImportWizard({ teamId, teamName, players, eventSources }: P
               {preview.eventRowCount} events from {preview.resolutions.length} players. Confirm
               each one — events for unmatched players are skipped.
             </p>
-            <div className="max-h-[26rem] overflow-auto rounded-card border border-[color:var(--hairline)]">
+            <div className="max-h-104 overflow-auto rounded-card border border-(--hairline)">
               <table className="w-full min-w-[560px] text-body-sm">
-                <thead className="sticky top-0 z-10 bg-[var(--paper)] text-left text-text-tertiary">
+                <thead className="sticky top-0 z-10 bg-(--paper) text-left text-text-tertiary">
                   <tr>
                     <th className="px-3 py-2 text-eyebrow font-semibold uppercase tracking-[0.14em]">From file</th>
                     <th className="px-3 py-2 text-right text-eyebrow font-semibold uppercase tracking-[0.14em]">Events</th>
@@ -455,7 +455,7 @@ export function EventImportWizard({ teamId, teamName, players, eventSources }: P
                 </thead>
                 <tbody>
                   {preview.resolutions.map((r) => (
-                    <tr key={r.handle} className="border-t border-[color:var(--hairline)]">
+                    <tr key={r.handle} className="border-t border-(--hairline)">
                       <td className="px-3 py-2 text-text-primary">{r.externalName || '—'}</td>
                       <td className="px-3 py-2 text-right tabular-nums text-text-secondary">
                         {r.rowCount}
@@ -552,7 +552,7 @@ export function EventImportWizard({ teamId, teamName, players, eventSources }: P
               // GAP 2 — exact-duplicate file: nothing written; offer force.
               <>
                 <div className="flex items-start gap-3">
-                  <span className="mt-0.5 inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-fw-md border border-sodium/30 bg-sodium/[0.1] text-sodium">
+                  <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-fw-md border border-sodium/30 bg-sodium/10 text-sodium">
                     <IconWarning size={18} />
                   </span>
                   <div>

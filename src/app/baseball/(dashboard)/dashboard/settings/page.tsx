@@ -339,7 +339,7 @@ export default function SettingsPage() {
                   key={item.href}
                   // Inset stock (paper-canvas) rather than another PaperCard:
                   // a card inside a card at the same value reads as a seam.
-                  className="group rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] p-4 transition-colors duration-200 hover:border-grade-plus/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--paper)]"
+                  className="group rounded-fw-md border border-(--hairline) bg-(--paper-canvas) p-4 transition-colors duration-200 hover:border-grade-plus/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus/45 focus-visible:ring-offset-2 focus-visible:ring-offset-(--paper)"
                   href={item.href}
                 >
                   <div className="mb-3 flex items-center justify-between gap-3">
@@ -458,7 +458,7 @@ export default function SettingsPage() {
             Terms of Service
           </Link>
         </div>
-        <div className="border-t border-[color:var(--hairline)] pt-4">
+        <div className="border-t border-(--hairline) pt-4">
           {!showDeleteConfirm ? (
             <>
               <p className="mb-3 text-sm leading-relaxed text-text-secondary">

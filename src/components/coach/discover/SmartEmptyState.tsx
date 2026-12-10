@@ -290,7 +290,7 @@ export function SmartEmptyState({
                 )}
                 style={{ animationDelay: `${index * 50}ms` }}
               >
-                <div className="w-10 h-10 rounded-lg bg-warm-100 flex items-center justify-center flex-shrink-0 group-hover:bg-primary-100 transition-colors">
+                <div className="w-10 h-10 rounded-lg bg-warm-100 flex items-center justify-center shrink-0 group-hover:bg-primary-100 transition-colors">
                   <suggestion.icon size={18} className="text-warm-500 group-hover:text-primary-600" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -301,7 +301,7 @@ export function SmartEmptyState({
                     {suggestion.description}
                   </p>
                 </div>
-                <IconArrowRight size={16} className="text-warm-300 group-hover:text-primary-500 transition-colors flex-shrink-0" />
+                <IconArrowRight size={16} className="text-warm-300 group-hover:text-primary-500 transition-colors shrink-0" />
               </Button>
             ))}
           </div>

@@ -16,7 +16,7 @@ export default function OrganizationLoading() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="flex items-start gap-4 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-5">
+          <div key={i} className="flex items-start gap-4 rounded-card border border-(--hairline) bg-(--paper) p-5">
             <Skeleton variant="rectangular" width={40} height={40} className="rounded-md" />
             <div className="min-w-0 flex-1 space-y-2">
               <Skeleton variant="text" width="50%" height={16} />

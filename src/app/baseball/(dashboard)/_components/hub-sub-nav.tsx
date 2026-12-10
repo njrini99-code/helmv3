@@ -242,14 +242,14 @@ export function HubSubNav({ tabs, ariaLabel, className }: HubSubNavProps) {
           // is the same var the golf FairwayHubSubNav/ViewAsBanner siblings
           // key off of; `md:top-16` (passed by BaseballFairwayShell via
           // `className`) overrides it for the fixed-height desktop top bar.
-          'sticky top-[var(--golf-mobile-header-offset)] z-20 w-full',
-          'border-b border-[color:var(--hairline)] bg-[color:var(--paper)]',
+          'sticky top-(--golf-mobile-header-offset) z-20 w-full',
+          'border-b border-(--hairline) bg-(--paper)',
           className,
         )}
       >
         <ul
           className={cn(
-            'mx-auto flex items-center gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+            'mx-auto flex items-center gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8 scrollbar-none [&::-webkit-scrollbar]:hidden',
             HUB_CONTENT_MAX_WIDTH,
           )}
         >
@@ -302,7 +302,7 @@ export function HubSubNav({ tabs, ariaLabel, className }: HubSubNavProps) {
                     'group relative inline-flex min-w-0 select-none items-center gap-2 whitespace-nowrap m-0',
                     'rounded-t-lg px-3.5 pb-3 pt-3 text-sm font-medium min-h-[44px]',
                     'transition-colors duration-150 ease-out',
-                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-grade-plus/50 focus-visible:ring-offset-1 focus-visible:ring-offset-[color:var(--paper)]',
+                    'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-grade-plus/50 focus-visible:ring-offset-1 focus-visible:ring-offset-(--paper)',
                     isActive
                       ? 'text-grade-plus'
                       : 'text-text-tertiary hover:text-text-primary',
@@ -313,7 +313,7 @@ export function HubSubNav({ tabs, ariaLabel, className }: HubSubNavProps) {
                       size={16}
                       aria-hidden="true"
                       className={cn(
-                        'flex-shrink-0 transition-colors duration-150',
+                        'shrink-0 transition-colors duration-150',
                         isActive
                           ? 'text-grade-plus'
                           : 'text-text-tertiary group-hover:text-text-secondary',

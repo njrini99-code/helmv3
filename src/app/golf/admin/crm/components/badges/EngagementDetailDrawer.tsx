@@ -193,7 +193,7 @@ export function EngagementDetailDrawer({
         {/* Header */}
         <header className="flex items-center justify-between gap-3 px-5 py-4 border-b border-border-subtle">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-8 h-8 rounded-fw-sm bg-surface-sunken flex items-center justify-center flex-shrink-0">
+            <span className="w-8 h-8 rounded-fw-sm bg-surface-sunken flex items-center justify-center shrink-0">
               <IconActivity size={16} className="text-text-secondary" />
             </span>
             <div className="min-w-0">
@@ -393,7 +393,7 @@ function EventRow({ event }: EventRowProps) {
         </div>
       </div>
       <span
-        className="text-caption text-text-tertiary tabular-nums flex-shrink-0"
+        className="text-caption text-text-tertiary tabular-nums shrink-0"
         title={absolute}
       >
         {rel}

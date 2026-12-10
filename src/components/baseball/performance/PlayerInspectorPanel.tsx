@@ -241,7 +241,7 @@ export function PlayerInspectorPanel({
             'rounded-xl bg-warm-100/80',
             'text-warm-500 hover:text-warm-700 hover:bg-warm-200/80',
             'transition-colors duration-200',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2',
+            'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2',
           )}
         >
           <IconX size={18} />
@@ -459,7 +459,7 @@ export function PlayerInspectorPanel({
               'flex w-full items-center justify-center gap-1.5',
               'rounded-lg px-3 py-2 text-xs font-medium text-warm-500',
               'transition-colors hover:text-warm-700 hover:bg-warm-100/60',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50',
+              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50',
             )}
             onClick={onClose}
           >

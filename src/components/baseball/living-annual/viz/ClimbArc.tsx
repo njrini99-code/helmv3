@@ -234,7 +234,7 @@ export function ClimbArc({
       </div>
 
       {/* The arc */}
-      <div className="relative mt-3 aspect-[340/180] w-full">
+      <div className="relative mt-3 aspect-340/180 w-full">
         <svg viewBox={`0 0 ${VBW} ${VBH}`} className="absolute inset-0 h-full w-full" aria-hidden>
           {/* Goal target tick — a dashed team hairline across the plot. */}
           {goalY !== null ? (

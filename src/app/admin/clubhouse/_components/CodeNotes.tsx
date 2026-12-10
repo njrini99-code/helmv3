@@ -58,7 +58,7 @@ export function ExpectedNote({ id, note, by, state, why }: { id: number; note: B
         </div>
       ) : note ? (
         <div className="space-y-2">
-          <p className="break-words text-body-sm text-text-primary">{note.body}</p>
+          <p className="wrap-break-word text-body-sm text-text-primary">{note.body}</p>
           <p className="text-caption text-text-secondary">
             Marked expected{by ? ` by ${by}` : ''} · <LocalTime iso={note.created_at} variant="datetime" fallback="—" />
           </p>
@@ -73,7 +73,7 @@ export function ExpectedNote({ id, note, by, state, why }: { id: number; note: B
         <details className="min-w-0">
           <summary
             data-br={BR.codes.markExpected}
-            className="inline-flex min-h-9 cursor-pointer list-none items-center rounded-fw-sm border border-border-control bg-surface px-3 text-caption font-medium text-text-primary hover:border-border-strong hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500 [&::-webkit-details-marker]:hidden"
+            className="inline-flex min-h-9 cursor-pointer list-none items-center rounded-fw-sm border border-border-control bg-surface px-3 text-caption font-medium text-text-primary hover:border-border-strong hover:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500 [&::-webkit-details-marker]:hidden"
           >
             Mark expected…
           </summary>

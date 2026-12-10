@@ -16,7 +16,7 @@ export default function Loading() {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-6 space-y-4">
+          <div key={i} className="rounded-card border border-(--hairline) bg-(--paper) p-6 space-y-4">
             <Skeleton variant="text" width="60%" height={18} />
             <Skeleton variant="text" width="40%" height={12} />
             <Skeleton variant="rectangular" height={36} className="rounded-lg" />

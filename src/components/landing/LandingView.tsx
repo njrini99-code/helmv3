@@ -46,14 +46,14 @@ function ThesisSection() {
         </div>
         <p
           data-thesis="statement"
-          className="mt-[26px] text-[clamp(1.7rem,3.6vw,3rem)] leading-[1.12] tracking-[-0.02em] text-text-primary [text-wrap:balance]"
+          className="mt-[26px] text-[clamp(1.7rem,3.6vw,3rem)] leading-[1.12] tracking-tight text-text-primary text-balance"
           style={{ fontWeight: 560 }}
         >
           A clear view of every round, every player, and what to do next.
         </p>
         <p
           data-thesis="body"
-          className="mt-[26px] max-w-[38em] text-[clamp(1.02rem,1.4vw,1.2rem)] leading-relaxed text-text-secondary [text-wrap:pretty]"
+          className="mt-[26px] max-w-[38em] text-[clamp(1.02rem,1.4vw,1.2rem)] leading-relaxed text-text-secondary text-pretty"
         >
           GolfHelm turns a program&apos;s rounds, shots, and statistics into one coherent operating view — so the next
           decision is always the clear one.

@@ -213,7 +213,7 @@ function Row({
 }) {
   return (
     <div className="flex items-start gap-2 text-sm">
-      <span className="flex items-center gap-1.5 text-xs text-text-tertiary w-24 flex-shrink-0 pt-0.5">
+      <span className="flex items-center gap-1.5 text-xs text-text-tertiary w-24 shrink-0 pt-0.5">
         {icon}
         <span>{label}</span>
       </span>

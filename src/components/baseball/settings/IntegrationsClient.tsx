@@ -95,7 +95,7 @@ const OPTION_BASE =
   'rounded-fw-sm border px-3 py-2 text-left text-sm font-medium transition-colors duration-200';
 const OPTION_SELECTED = 'border-grade-plus bg-grade-plus/10 text-text-primary';
 const OPTION_IDLE =
-  'border-[color:var(--hairline)] bg-[var(--paper-canvas)] text-text-secondary hover:border-grade-plus/40';
+  'border-(--hairline) bg-(--paper-canvas) text-text-secondary hover:border-grade-plus/40';
 
 interface DraftIntegration {
   provider_key: string;
@@ -197,7 +197,7 @@ function IntegrationFormBody({
           <p className="mt-2 text-xs leading-relaxed text-text-tertiary">{levelHint}</p>
         )}
         {draft.integration_level === 4 && (
-          <p className="mt-1 text-xs leading-relaxed text-[color:var(--notice-error-ink)]">
+          <p className="mt-1 text-xs leading-relaxed text-(--notice-error-ink)">
             Level 4 is saved as pending-pilot and stays inert until pilot
             evidence and explicit vendor permission are in place.
           </p>

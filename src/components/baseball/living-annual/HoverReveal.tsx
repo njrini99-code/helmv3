@@ -12,7 +12,7 @@
  * `group-hover:opacity-100` inline everywhere: a `:hover`-only reveal never
  * fires on a touch device, so the slot would sit at `opacity-0` forever —
  * invisible but still occupying (or worse, still tappable in) its layout
- * box. `[@media(pointer:coarse)]:opacity-100` forces it always-visible on
+ * box. `pointer-coarse:opacity-100` forces it always-visible on
  * coarse pointers (touch), and `group-focus-within` covers keyboard users
  * tabbing through the reveal slot's own controls. Never invisible-but-tappable.
  *
@@ -57,9 +57,9 @@ export function HoverReveal({
         aria-hidden={false}
         className={cn(
           position === 'overlay' && 'absolute inset-0',
-          'opacity-0 transition-opacity [transition-duration:120ms] [transition-timing-function:cubic-bezier(0.4,0,0.2,1)]', // EASE_PRESS
+          'opacity-0 transition-opacity duration-120 ease-in-out', // EASE_PRESS
           'group-hover/reveal:opacity-100 group-focus-within/reveal:opacity-100',
-          '[@media(pointer:coarse)]:opacity-100',
+          'pointer-coarse:opacity-100',
           revealClassName,
         )}
       >

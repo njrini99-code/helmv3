@@ -137,10 +137,10 @@ function TeamRosterPanel({ team, activeTeamId, rank }: { team: TeamRosterInsight
                   <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium text-warm-900">{player.name}</p>
-                      <p className="mt-0.5 break-words text-xs text-warm-500 [overflow-wrap:anywhere]">
+                      <p className="mt-0.5 wrap-break-word text-xs text-warm-500 wrap-anywhere">
                         {player.email ?? 'no email'}
                       </p>
-                      <p className="mt-1.5 break-words font-fw-mono text-xs tabular-nums text-warm-500">{meta}</p>
+                      <p className="mt-1.5 wrap-break-word font-fw-mono text-xs tabular-nums text-warm-500">{meta}</p>
                       <p className="mt-0.5 text-xs text-warm-500">
                         last signal <LastActivityDate iso={player.lastActivity ?? player.lastSeen} />
                       </p>
@@ -176,7 +176,7 @@ function TeamRosterPanel({ team, activeTeamId, rank }: { team: TeamRosterInsight
                         padding="sm"
                         className={cn(
                           'flex items-start gap-2 transition-colors hover:bg-surface',
-                          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
+                          'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500',
                         )}
                       >
                         {rowContent}
@@ -318,7 +318,7 @@ function RosterIntelligence({
             inside itself below `sm` (never the page); wraps from `sm` up. */}
         <nav
           aria-label="Roster views"
-          className="-mx-1 mt-3 flex min-w-0 gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
+          className="-mx-1 mt-3 flex min-w-0 gap-2 overflow-x-auto px-1 py-1 scrollbar-none sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
         >
           {([
             ['/admin/users', 'All rosters'],
@@ -540,9 +540,9 @@ export default async function UsersPage({
                   <li key={u.id}>
                     <Link
                       href={`/admin/users/${u.id}`}
-                      className="-mx-2 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-fw-md px-2 py-2 text-sm transition-colors hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+                      className="-mx-2 flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-fw-md px-2 py-2 text-sm transition-colors hover:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
                     >
-                      <span className="min-w-0 flex-1 basis-full break-words font-medium text-warm-900 [overflow-wrap:anywhere] sm:basis-auto sm:truncate">
+                      <span className="min-w-0 flex-1 basis-full wrap-break-word font-medium text-warm-900 wrap-anywhere sm:basis-auto sm:truncate">
                         {u.email}
                       </span>
                       <span className="text-xs uppercase text-warm-500">{u.role}</span>
@@ -580,14 +580,14 @@ export default async function UsersPage({
                     </StatusPill>
                     <Link
                       href={`/admin/users/${u.id}`}
-                      className="flex min-w-0 flex-1 basis-full items-center break-words text-warm-900 [overflow-wrap:anywhere] hover:underline sm:basis-auto [@media(pointer:coarse)]:min-h-11"
+                      className="flex min-w-0 flex-1 basis-full items-center wrap-break-word text-warm-900 wrap-anywhere hover:underline sm:basis-auto pointer-coarse:min-h-11"
                     >
                       {u.email}
                     </Link>
                     {/* CRM boundary: link OUT only — zero email capability here. */}
                     <a
                       href="/golf/admin/crm"
-                      className="inline-flex items-center text-xs text-accent-700 underline [@media(pointer:coarse)]:min-h-11"
+                      className="inline-flex items-center text-xs text-accent-700 underline pointer-coarse:min-h-11"
                     >
                       Open in CRM →
                     </a>

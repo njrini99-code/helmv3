@@ -30,7 +30,7 @@ function Lane({ label, lane, href }: { label: string; lane: ReleaseWakeSnapshot[
   );
   if (!href || lane.unknown) return content;
   return (
-    <Link href={href} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500">
+    <Link href={href} className="focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500">
       {content}
     </Link>
   );

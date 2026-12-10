@@ -93,7 +93,7 @@ function AlertBanner({
       className={`flex items-start gap-2.5 px-4 py-3 border rounded-xl text-sm ${styles[type]}`}
       role={type === 'error' ? 'alert' : 'status'}
     >
-      <Icon className="w-4 h-4 mt-0.5 flex-shrink-0" />
+      <Icon className="w-4 h-4 mt-0.5 shrink-0" />
       <span>{children}</span>
     </motion.div>
   );
@@ -171,19 +171,19 @@ function TeamPicker({ orgId, value, onChange, disabled }: TeamPickerProps) {
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-haspopup="listbox"
-          className={`w-full flex items-center gap-2 py-2.5 pl-3 ${value ? 'pr-10' : 'pr-3'} rounded-xl border border-border-subtle bg-surface text-sm text-warm-900 focus:outline-none focus:ring-2 focus:ring-primary-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all`}
+          className={`w-full flex items-center gap-2 py-2.5 pl-3 ${value ? 'pr-10' : 'pr-3'} rounded-xl border border-border-subtle bg-surface text-sm text-warm-900 focus:outline-hidden focus:ring-2 focus:ring-primary-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all`}
         >
           {loading ? (
-            <Loader2 className="w-4 h-4 animate-spin text-warm-400 flex-shrink-0" />
+            <Loader2 className="w-4 h-4 animate-spin text-warm-400 shrink-0" />
           ) : (
-            <Search className="w-4 h-4 text-warm-400 flex-shrink-0" />
+            <Search className="w-4 h-4 text-warm-400 shrink-0" />
           )}
           <span className={`flex-1 text-left truncate ${value ? 'text-warm-900' : 'text-warm-400'}`}>
             {value ? `${sportEmoji(value.sport)} ${value.name}` : 'Search teams…'}
           </span>
           {!value && (
             <ChevronDown
-              className={`w-4 h-4 text-warm-400 flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+              className={`w-4 h-4 text-warm-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
             />
           )}
         </Button>
@@ -198,7 +198,7 @@ function TeamPicker({ orgId, value, onChange, disabled }: TeamPickerProps) {
               setQuery('');
             }}
             aria-label="Clear selection"
-            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-warm-400 hover:text-warm-700 disabled:opacity-50 !h-auto !w-auto !min-h-0 !p-0"
+            className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-warm-400 hover:text-warm-700 disabled:opacity-50 h-auto! w-auto! min-h-0! p-0!"
           >
             <X className="w-4 h-4" />
           </Button>
@@ -221,7 +221,7 @@ function TeamPicker({ orgId, value, onChange, disabled }: TeamPickerProps) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter teams…"
-                className="min-h-0 h-8 bg-transparent border-0 shadow-none text-sm text-warm-900 placeholder:text-warm-400 focus:outline-none focus:ring-0 focus-visible:ring-0 px-0 py-0"
+                className="min-h-0 h-8 bg-transparent border-0 shadow-none text-sm text-warm-900 placeholder:text-warm-400 focus:outline-hidden focus:ring-0 focus-visible:ring-0 px-0 py-0"
               />
             </div>
 
@@ -253,11 +253,11 @@ function TeamPicker({ orgId, value, onChange, disabled }: TeamPickerProps) {
                     }}
                     className="flex items-center gap-2.5 px-3 py-2 text-sm cursor-pointer hover:bg-primary-50 transition-colors"
                   >
-                    <span className="text-base flex-shrink-0" aria-hidden="true">
+                    <span className="text-base shrink-0" aria-hidden="true">
                       {sportEmoji(t.sport)}
                     </span>
                     <span className="flex-1 font-medium text-warm-900 truncate">{t.name}</span>
-                    <span className="text-xs text-warm-400 capitalize flex-shrink-0">{t.sport}</span>
+                    <span className="text-xs text-warm-400 capitalize shrink-0">{t.sport}</span>
                   </li>
                 ))
               )}
@@ -330,7 +330,7 @@ function InviteCard({ invite, onRevoked, onResent }: InviteCardProps) {
           </p>
         </div>
         <span
-          className={`text-xs font-medium px-2.5 py-1 rounded-full flex-shrink-0 ${
+          className={`text-xs font-medium px-2.5 py-1 rounded-full shrink-0 ${
             invite.status === 'pending'
               ? isExpired
                 ? 'bg-red-50 text-red-600'
@@ -582,7 +582,7 @@ export function ViewerSettingsPanel({
 
           {viewerRow.can_edit && (
             <div className="flex items-start gap-3 px-4 py-3.5 bg-primary-50 border border-primary-200 rounded-xl">
-              <CheckCircle2 className="w-4 h-4 text-primary-600 flex-shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-primary-600 shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-primary-800">
                   Active program mode
@@ -870,7 +870,7 @@ export function LiftingSettingsClient({
                   key={a.id}
                   className="flex items-center gap-3 px-4 py-3 bg-surface rounded-xl border border-border-subtle"
                 >
-                  <span className="text-lg flex-shrink-0" aria-hidden="true">
+                  <span className="text-lg shrink-0" aria-hidden="true">
                     {sportEmoji(a.sport)}
                   </span>
                   <div className="flex-1 min-w-0">

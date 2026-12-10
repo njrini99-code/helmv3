@@ -25,7 +25,7 @@ export function TeamsSortChips({ chips }: { chips: readonly TeamsSortChip[] }) {
     // scroller's clip box. Pills reach 44px on touch, matching Fairway
     // Button's own coarse-pointer bump.
     <nav
-      className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
+      className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 py-1 scrollbar-none sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden"
       aria-label="Sort teams"
     >
       {chips.map((chip) => (
@@ -35,7 +35,7 @@ export function TeamsSortChips({ chips }: { chips: readonly TeamsSortChip[] }) {
           size="sm"
           showCheck={false}
           selected={chip.selected}
-          className="shrink-0 [@media(pointer:coarse)]:min-h-11"
+          className="shrink-0 pointer-coarse:min-h-11"
         >
           {chip.label}
         </FilterPillLink>

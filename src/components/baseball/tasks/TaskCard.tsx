@@ -165,7 +165,7 @@ export function TaskCard({ task, isCoach, currentPlayerId, onRefresh }: TaskCard
                 aria-pressed={isCompletedByPlayer}
                 aria-label={isCompletedByPlayer ? 'Mark task as incomplete' : 'Mark task as complete'}
                 className={cn(
-                  'mt-0.5 w-5 h-5 min-h-0 min-w-0 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all hover:bg-transparent',
+                  'mt-0.5 w-5 h-5 min-h-0 min-w-0 rounded-md border-2 flex items-center justify-center shrink-0 transition-all hover:bg-transparent',
                   isCompletedByPlayer
                     ? 'bg-primary-600 border-primary-600 text-white'
                     : 'border-warm-300 hover:border-primary-500'
@@ -185,7 +185,7 @@ export function TaskCard({ task, isCoach, currentPlayerId, onRefresh }: TaskCard
                 {/* Priority dot */}
                 {task.priority && (
                   <span
-                    className={cn('w-2 h-2 rounded-full flex-shrink-0', priorityColors[task.priority] || priorityColors.normal)}
+                    className={cn('w-2 h-2 rounded-full shrink-0', priorityColors[task.priority] || priorityColors.normal)}
                     title={`${task.priority} priority`}
                   />
                 )}
@@ -211,7 +211,7 @@ export function TaskCard({ task, isCoach, currentPlayerId, onRefresh }: TaskCard
               <IconButton variant="default" aria-label="Delete"
                 onClick={handleDelete}
                 disabled={deleting}
-                className="p-1.5 rounded-lg text-warm-400 hover:text-[color:var(--notice-error-ink)] hover:bg-[var(--notice-error-ink)]/10 active:bg-[var(--notice-error-ink)]/20 transition-colors"
+                className="p-1.5 rounded-lg text-warm-400 hover:text-(--notice-error-ink) hover:bg-(--notice-error-ink)/10 active:bg-(--notice-error-ink)/20 transition-colors"
                 title="Delete task"
               >
                 <IconTrash size={14} />
@@ -248,7 +248,7 @@ export function TaskCard({ task, isCoach, currentPlayerId, onRefresh }: TaskCard
             {task.due_date && (
               <span className={cn(
                 'flex items-center gap-1',
-                isOverdue ? 'text-[color:var(--notice-error-ink)]' : 'text-warm-500'
+                isOverdue ? 'text-(--notice-error-ink)' : 'text-warm-500'
               )}>
                 <IconClock size={14} />
                 {formatDate(task.due_date)}

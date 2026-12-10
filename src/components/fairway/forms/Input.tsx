@@ -62,14 +62,14 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         className={cn(
           "flex w-full items-center gap-2 rounded-fw-sm",
           "bg-surface-sunken border border-border-control",
-          "transition-[border-color,box-shadow] [transition-duration:var(--fw-dur-fast)] [transition-timing-function:var(--fw-ease-soft)]",
+          "transition-[border-color,box-shadow] duration-(--fw-dur-fast) ease-(--fw-ease-soft)",
           "hover:border-text-tertiary",
           // Solid accent-600 ring — matches fieldControlBase's AA-fixed recipe
           // (the old accent-500/70 composited to ~2:1 over cream and failed the
           // WCAG 2.2 3:1 focus-indicator floor; keep the two rings in sync).
           "focus-within:border-border-focus focus-within:ring-2 focus-within:ring-accent-600 focus-within:ring-offset-1 focus-within:ring-offset-canvas",
-          "has-[[data-invalid]]:border-fw-danger/60 has-[[data-invalid]]:focus-within:ring-fw-danger/40",
-          "has-[:disabled]:opacity-50 has-[:disabled]:hover:border-border-control",
+          "has-data-invalid:border-fw-danger/60 has-data-invalid:focus-within:ring-fw-danger/40",
+          "has-disabled:opacity-50 has-disabled:hover:border-border-control",
           sizeClasses[size],
           "py-0",
           className,
@@ -96,7 +96,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             // Fairway design system) paints a second ring directly on the
             // bare <input>, nested inside the wrapper's ring (the reported
             // "double focus ring" — green wrapper ring + stray global ring).
-            "outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0",
+            "outline-hidden focus:outline-hidden focus-visible:outline-hidden focus-visible:ring-0 focus-visible:ring-offset-0",
             // match the wrapper's vertical rhythm
             size === "sm" ? "py-1.5 text-body-sm" : size === "lg" ? "py-2.5 text-body-lg" : "py-2 text-body",
           )}
@@ -141,7 +141,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
         className={cn(
           fieldControlBase,
           sizeClasses[size],
-          "min-h-[5rem] resize-y leading-relaxed [field-sizing:content]",
+          "min-h-20 resize-y leading-relaxed field-sizing-content",
           className,
         )}
         {...(props as Omit<

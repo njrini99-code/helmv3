@@ -128,7 +128,7 @@ export function PlayerRowPlate({
         {jerseyNumber != null ? (
           <span className="font-annual text-body-sm tabular-nums text-text-tertiary">{jerseyNumber}</span>
         ) : null}
-        <span data-testid="player-row-name" className="min-w-[64px] truncate font-annual leading-none text-text-primary">
+        <span data-testid="player-row-name" className="min-w-16 truncate font-annual leading-none text-text-primary">
           <span className="font-normal text-text-secondary">{firstName} </span>
           <span className="font-semibold uppercase" style={{ fontVariant: 'small-caps' }}>
             {lastName}

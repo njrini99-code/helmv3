@@ -141,13 +141,13 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
           'group relative isolate flex items-center rounded-fw-sm',
           'bg-inset text-text-primary',
           'border border-border-subtle',
-          'transition-[border-color,box-shadow,background-color,transform] [transition-duration:180ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)]',
+          'transition-[border-color,box-shadow,background-color,transform] duration-180 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
           // hover (no layout shift)
           'hover:border-border-strong',
           // focus-within = the visible green ring that survives cream (WCAG)
           'focus-within:border-border-focus focus-within:ring-2 focus-within:ring-border-focus focus-within:ring-offset-2 focus-within:ring-offset-canvas',
           // active press
-          'has-[:active]:translate-y-[0.5px]',
+          'has-active:translate-y-[0.5px]',
           // disabled
           disabled && 'pointer-events-none opacity-50',
           s.track,
@@ -159,7 +159,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
           aria-hidden="true"
           className={cn(
             'flex shrink-0 items-center justify-center text-text-tertiary',
-            'transition-colors [transition-duration:180ms] group-focus-within:text-accent-ink',
+            'transition-colors duration-180 group-focus-within:text-accent-ink',
             s.icon,
           )}
         >
@@ -186,7 +186,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
           className={cn(
             'peer min-w-0 flex-1 bg-transparent font-fw-sans text-text-primary',
             'placeholder:text-text-tertiary',
-            'outline-none focus:outline-none focus-visible:outline-none',
+            'outline-hidden focus:outline-hidden focus-visible:outline-hidden',
             // strip the native search clear/cancel decorations (we provide our own)
             '[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none',
             s.text,
@@ -210,8 +210,8 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
             }}
             className={cn(
               'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-text-tertiary',
-              'transition-colors [transition-duration:180ms] hover:bg-surface hover:text-text-secondary',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
+              'transition-colors duration-180 hover:bg-surface hover:text-text-secondary',
+              'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
               'active:translate-y-[0.5px]',
             )}
           >
@@ -241,7 +241,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
               'motion-reduce:hidden',
             )}
           >
-            <span className="absolute inset-y-0 -left-1/2 w-1/2 animate-[shimmer_1.6s_infinite] bg-gradient-to-r from-transparent via-accent-100/40 to-transparent" />
+            <span className="absolute inset-y-0 -left-1/2 w-1/2 animate-[shimmer_1.6s_infinite] bg-linear-to-r from-transparent via-accent-100/40 to-transparent" />
           </span>
         ) : null}
       </div>

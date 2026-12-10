@@ -373,7 +373,7 @@ export function ScoutPacketManager({
                             type="button"
                             onClick={() => onCopy(link.url)}
                             title="Copy link"
-                            className="relative flex h-8 w-8 items-center justify-center rounded-lg p-0 text-warm-500 transition-colors hover:text-warm-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 before:absolute before:-inset-1.5 before:content-['']"
+                            className="relative flex h-8 w-8 items-center justify-center rounded-lg p-0 text-warm-500 transition-colors hover:text-warm-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 before:absolute before:-inset-1.5 before:content-['']"
                           >
                             <IconCopy size={15} />
                           </button>
@@ -382,7 +382,7 @@ export function ScoutPacketManager({
                             target="_blank"
                             rel="noopener noreferrer"
                             title="Open packet"
-                            className="relative flex h-8 w-8 items-center justify-center rounded-lg text-warm-500 transition-colors hover:bg-warm-100 hover:text-warm-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 before:absolute before:-inset-1.5 before:content-['']"
+                            className="relative flex h-8 w-8 items-center justify-center rounded-lg text-warm-500 transition-colors hover:bg-warm-100 hover:text-warm-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 before:absolute before:-inset-1.5 before:content-['']"
                           >
                             <IconExternalLink size={15} />
                           </a>
@@ -395,7 +395,7 @@ export function ScoutPacketManager({
                           onClick={() => onRevoke(link.id)}
                           disabled={pending}
                           title="Revoke link"
-                          className="relative flex h-8 w-8 items-center justify-center rounded-lg p-0 text-warm-500 transition-colors hover:bg-[var(--notice-error-ink)]/10 hover:text-[color:var(--notice-error-ink)] disabled:cursor-not-allowed disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 before:absolute before:-inset-1.5 before:content-['']"
+                          className="relative flex h-8 w-8 items-center justify-center rounded-lg p-0 text-warm-500 transition-colors hover:bg-(--notice-error-ink)/10 hover:text-(--notice-error-ink) disabled:cursor-not-allowed disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-2 before:absolute before:-inset-1.5 before:content-['']"
                         >
                           <IconTrash size={15} />
                         </button>

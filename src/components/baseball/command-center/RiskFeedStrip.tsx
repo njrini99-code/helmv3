@@ -126,7 +126,7 @@ function RiskRow({
   const Inner = (
     <>
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex-shrink-0">{meta.icon}</span>
+        <span className="mt-0.5 shrink-0">{meta.icon}</span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <p className="text-sm font-semibold text-warm-900 truncate">{item.title}</p>
@@ -169,7 +169,7 @@ function RiskRow({
       <button
         type="button"
         onClick={() => item.playerId && onOpenPlayer?.(item.playerId)}
-        className={`${base} ${SEVERITY_META[item.severity].ring} hover:shadow-sm hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-300`}
+        className={`${base} ${SEVERITY_META[item.severity].ring} hover:shadow-sm hover:-translate-y-0.5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-300`}
       >
         {Inner}
       </button>

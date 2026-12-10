@@ -155,12 +155,12 @@ export function PositionPriorityRanker({
                 )}
               >
                 {/* Drag handle */}
-                <GripVertical className="w-4 h-4 text-warm-400 flex-shrink-0" />
+                <GripVertical className="w-4 h-4 text-warm-400 shrink-0" />
 
                 {/* Rank number */}
                 <div
                   className={cn(
-                    'w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0',
+                    'w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold shrink-0',
                     index === 0
                       ? 'bg-primary-100 text-primary-700'
                       : index === 1
@@ -184,7 +184,7 @@ export function PositionPriorityRanker({
                 </div>
 
                 {/* Bonus indicator */}
-                <div className="text-right flex-shrink-0">
+                <div className="text-right shrink-0">
                   <span
                     className={cn(
                       'text-xs font-medium px-2 py-0.5 rounded-full',
@@ -200,7 +200,7 @@ export function PositionPriorityRanker({
                 </div>
 
                 {/* Keyboard-equivalent reorder (the row itself is drag-only) */}
-                <div className="flex flex-col flex-shrink-0">
+                <div className="flex flex-col shrink-0">
                   <Button variant="ghost"
                     aria-label={`Move ${info?.label ?? position} up`}
                     onClick={() => handleMove(index, -1)}
@@ -222,7 +222,7 @@ export function PositionPriorityRanker({
                 {/* Remove button */}
                 <IconButton variant="default" aria-label={`Remove ${info?.label ?? position}`}
                   onClick={() => handleRemove(index)}
-                  className="p-1 text-warm-400 hover:text-pursuit hover:bg-pursuit/10 active:bg-pursuit/15 rounded transition-colors flex-shrink-0"
+                  className="p-1 text-warm-400 hover:text-pursuit hover:bg-pursuit/10 active:bg-pursuit/15 rounded transition-colors shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </IconButton>

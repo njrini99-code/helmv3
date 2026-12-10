@@ -105,21 +105,21 @@ export function ToastStack({ mobileBreakpointPx = 768, ...props }: ToastStackPro
           // glyph (wired via `icons` above), not a colored side-rail.
           toast: [
             'group relative isolate overflow-hidden font-fw-sans',
-            'rounded-card border border-[var(--fw-glass-border)]',
-            'bg-[var(--fw-glass-bg-strong)] backdrop-blur-[var(--fw-blur-glass)] backdrop-saturate-[160%]',
+            'rounded-card border border-(--fw-glass-border)',
+            'bg-(--fw-glass-bg-strong) backdrop-blur-(--fw-blur-glass) backdrop-saturate-160',
             'text-text-primary shadow-raise',
-            '![transition-timing-function:var(--fw-ease-glide)] ![transition-duration:520ms]',
+            'ease-(--fw-ease-glide)! duration-520!',
             // reduced transparency → opaque panel (Apple accessibility lesson, §4.3)
-            'motion-reduce:!duration-200',
+            'motion-reduce:duration-200!',
           ].join(' '),
           title: 'text-[13px] font-semibold leading-5 text-text-primary',
           description: 'mt-0.5 text-[13px] leading-5 text-text-secondary',
           actionButton:
-            'rounded-fw-sm bg-accent-fill px-3 py-1.5 text-[13px] font-medium text-text-on-accent-fill transition-colors [transition-duration:180ms] hover:bg-accent-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2',
+            'rounded-fw-sm bg-accent-fill px-3 py-1.5 text-[13px] font-medium text-text-on-accent-fill transition-colors duration-180 hover:bg-accent-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2',
           cancelButton:
-            'rounded-fw-sm px-3 py-1.5 text-[13px] font-medium text-text-secondary transition-colors [transition-duration:180ms] hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus',
+            'rounded-fw-sm px-3 py-1.5 text-[13px] font-medium text-text-secondary transition-colors duration-180 hover:bg-surface-sunken focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus',
           closeButton:
-            'border border-border-subtle bg-surface text-text-tertiary transition-colors [transition-duration:180ms] hover:bg-surface-sunken hover:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus',
+            'border border-border-subtle bg-surface text-text-tertiary transition-colors duration-180 hover:bg-surface-sunken hover:text-text-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus',
           icon: 'shrink-0',
         },
       }}

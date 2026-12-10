@@ -130,7 +130,7 @@ export function SignalsPanel({ onCoachClick, onFollowUpSet }: SignalsPanelProps)
           <ul className="space-y-1">
             {signals.hot.slice(0, 8).map((coach) => (
               <SignalRow key={coach.id} coach={coach} onCoachClick={onCoachClick}>
-                <span className="flex flex-shrink-0 items-center gap-1.5">
+                <span className="flex shrink-0 items-center gap-1.5">
                   {typeof coach.score === 'number' && (
                     <span className="rounded-full bg-fw-danger-bg px-2 text-microlabel font-semibold tabular-nums text-fw-danger-ink">
                       {coach.score}
@@ -156,7 +156,7 @@ export function SignalsPanel({ onCoachClick, onFollowUpSet }: SignalsPanelProps)
           <ul className="space-y-1">
             {signals.overdue.slice(0, 8).map((coach) => (
               <SignalRow key={coach.id} coach={coach} onCoachClick={onCoachClick}>
-                <span className="flex flex-shrink-0 items-center gap-1.5">
+                <span className="flex shrink-0 items-center gap-1.5">
                   <span className="text-microlabel font-medium tabular-nums text-fw-warning-ink">
                     {overdueLabel(coach.next_follow_up_at)}
                   </span>
@@ -171,7 +171,7 @@ export function SignalsPanel({ onCoachClick, onFollowUpSet }: SignalsPanelProps)
                     }}
                     aria-label={`Push ${coach.name}'s follow-up out one week`}
                     title="Push out one week"
-                    className="min-h-[32px] rounded-fw-sm bg-canvas px-2 py-0 text-microlabel font-medium text-text-secondary hover:bg-surface-tint disabled:opacity-50"
+                    className="min-h-8 rounded-fw-sm bg-canvas px-2 py-0 text-microlabel font-medium text-text-secondary hover:bg-surface-tint disabled:opacity-50"
                   >
                     +1w
                   </Button>
@@ -193,7 +193,7 @@ export function SignalsPanel({ onCoachClick, onFollowUpSet }: SignalsPanelProps)
           <ul className="space-y-1">
             {signals.noNextStep.slice(0, 8).map((coach) => (
               <SignalRow key={coach.id} coach={coach} onCoachClick={onCoachClick}>
-                <span className="flex flex-shrink-0 items-center gap-1">
+                <span className="flex shrink-0 items-center gap-1">
                   {([
                     ['+3d', 3],
                     ['+1w', 7],
@@ -210,7 +210,7 @@ export function SignalsPanel({ onCoachClick, onFollowUpSet }: SignalsPanelProps)
                         void quickSet(coach, days, 'noNextStep');
                       }}
                       aria-label={`Set ${coach.name}'s next follow-up ${label.slice(1)} from now`}
-                      className="min-h-[32px] rounded-fw-sm bg-canvas px-2 py-0 text-microlabel font-medium text-text-secondary hover:bg-surface-tint disabled:opacity-50"
+                      className="min-h-8 rounded-fw-sm bg-canvas px-2 py-0 text-microlabel font-medium text-text-secondary hover:bg-surface-tint disabled:opacity-50"
                     >
                       {label}
                     </Button>
@@ -242,7 +242,7 @@ function SignalCard({ title, iconBg, icon, emptyLabel, headline, children }: Sig
   return (
     <div className="rounded-card border border-border-subtle bg-surface [box-shadow:var(--fw-shadow-card)] p-5">
       <div className="mb-1 flex items-center gap-2.5">
-        <span className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-fw-sm ${iconBg}`}>
+        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-fw-sm ${iconBg}`}>
           {icon}
         </span>
         <h3 className="text-sm font-bold text-text-primary">{title}</h3>

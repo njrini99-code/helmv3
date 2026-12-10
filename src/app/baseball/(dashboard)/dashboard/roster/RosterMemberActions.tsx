@@ -530,7 +530,7 @@ export function AssignPlayerModal({
                   description={
                     <>
                       Nothing matches{' '}
-                      <span className="break-words font-medium text-text-primary">
+                      <span className="wrap-break-word font-medium text-text-primary">
                         &ldquo;{searched.term}&rdquo;
                       </span>
                       . Searching by name only reaches players you already have access to — your own
@@ -563,7 +563,7 @@ export function AssignPlayerModal({
                         setJerseyValue('');
                         setPositionValue(p.primary_position ?? '');
                       }}
-                      className="flex w-full flex-col items-start gap-0.5 rounded-fw-md border border-border-subtle bg-surface px-3 py-2 text-left transition-colors hover:border-border-strong hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                      className="flex w-full flex-col items-start gap-0.5 rounded-fw-md border border-border-subtle bg-surface px-3 py-2 text-left transition-colors hover:border-border-strong hover:bg-surface-sunken focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus"
                     >
                       <span className="flex w-full items-center gap-2">
                         <span className="font-fw-sans text-body-sm font-medium text-text-primary">

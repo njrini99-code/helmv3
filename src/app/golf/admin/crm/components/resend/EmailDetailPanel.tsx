@@ -374,7 +374,7 @@ function EventTimeline({ events }: { events: EmailEventRow[] }) {
             <li key={ev.id} className="relative pl-6">
               <span
                 className={cn(
-                  'absolute -left-[7px] top-1 w-3 h-3 rounded-full ring-4 ring-surface',
+                  'absolute left-[-7px] top-1 w-3 h-3 rounded-full ring-4 ring-surface',
                   cfg.dotColor
                 )}
               />

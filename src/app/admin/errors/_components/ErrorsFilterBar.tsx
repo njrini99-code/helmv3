@@ -84,7 +84,7 @@ export function ErrorsFilterBar({
                 href={filter.clearHref}
                 onClick={(event) => event.stopPropagation()}
                 aria-label={`Clear ${filter.label}: ${filter.value}`}
-                className="inline-flex min-h-8 max-w-full items-center gap-1 rounded-full bg-warm-900 px-2.5 text-caption text-warm-50 hover:bg-warm-800 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3"
+                className="inline-flex min-h-8 max-w-full items-center gap-1 rounded-full bg-warm-900 px-2.5 text-caption text-warm-50 hover:bg-warm-800 pointer-coarse:min-h-11 pointer-coarse:px-3"
               >
                 <span className="text-warm-300">{filter.label}</span>
                 <span className="font-medium">{filter.value}</span>
@@ -94,7 +94,7 @@ export function ErrorsFilterBar({
             <Link
               href={clearAllHref}
               onClick={(event) => event.stopPropagation()}
-              className="inline-flex items-center px-1 text-caption text-accent-700 underline [@media(pointer:coarse)]:min-h-11"
+              className="inline-flex items-center px-1 text-caption text-accent-700 underline pointer-coarse:min-h-11"
             >
               Clear all
             </Link>
@@ -121,7 +121,7 @@ export function ErrorsFilterBar({
                   // FilterPill `sm` is 30px — under the 44px phone tap floor.
                   // cn() is tailwind-merge, so this overrides its min-height
                   // below `sm` and restores the compact pill above it.
-                  className={cn('[@media(pointer:coarse)]:min-h-11', option.selected && 'font-semibold')}
+                  className={cn('pointer-coarse:min-h-11', option.selected && 'font-semibold')}
                 >
                   {option.label}
                 </FilterPill>

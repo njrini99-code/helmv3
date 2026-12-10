@@ -40,7 +40,7 @@ function FileLink({ location }: { location: string }) {
       href={githubBlobUrl(location, liveRef())}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex min-h-8 max-w-full items-center gap-1 break-all font-fw-mono text-caption text-accent-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+      className="inline-flex min-h-8 max-w-full items-center gap-1 break-all font-fw-mono text-caption text-accent-ink hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
     >
       {location}
       <ExternalLink size={12} aria-hidden className="shrink-0" />
@@ -231,13 +231,13 @@ function Dossier({
           {row?.how ? (
             <>
               <dt className="text-caption text-text-tertiary">How</dt>
-              <dd className="break-words text-text-primary">{row.how}</dd>
+              <dd className="wrap-break-word text-text-primary">{row.how}</dd>
             </>
           ) : null}
           {row?.test ? (
             <>
               <dt className="text-caption text-text-tertiary">Test</dt>
-              <dd className="break-words font-fw-mono text-caption text-text-primary">{row.test}</dd>
+              <dd className="wrap-break-word font-fw-mono text-caption text-text-primary">{row.test}</dd>
             </>
           ) : null}
         </dl>

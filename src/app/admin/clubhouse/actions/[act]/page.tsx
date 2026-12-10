@@ -32,7 +32,7 @@ function CodeLink({ location, code }: { location: string; code: string }) {
       target="_blank"
       rel="noreferrer"
       data-br={code}
-      className="inline-flex min-h-8 max-w-full items-center gap-1 break-all font-fw-mono text-caption text-accent-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+      className="inline-flex min-h-8 max-w-full items-center gap-1 break-all font-fw-mono text-caption text-accent-ink hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
     >
       {location}
       <ExternalLink size={12} aria-hidden className="shrink-0" />
@@ -105,7 +105,7 @@ export default async function ClubhouseActionDossier({
             href={withScope(liveHref.sessions(), scope, { act: id })}
             data-br={BR.actions.sessions}
             prefetch={false}
-            className="inline-flex min-h-9 items-center rounded-fw-sm border border-border-control px-3 text-caption font-medium text-text-secondary hover:border-border-strong hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+            className="inline-flex min-h-9 items-center rounded-fw-sm border border-border-control px-3 text-caption font-medium text-text-secondary hover:border-border-strong hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
           >
             Sessions
           </Link>
@@ -167,7 +167,7 @@ export default async function ClubhouseActionDossier({
             ))}
             <div>
               <dt className="text-caption text-text-tertiary">Tables</dt>
-              <dd className="break-words font-fw-mono text-caption text-text-primary">{action.tables.join(', ') || 'none'}</dd>
+              <dd className="wrap-break-word font-fw-mono text-caption text-text-primary">{action.tables.join(', ') || 'none'}</dd>
             </div>
             <div>
               <dt className="text-caption text-text-tertiary">Tests</dt>
@@ -193,9 +193,9 @@ export default async function ClubhouseActionDossier({
                     href={liveHref.incidentsForCode(o.ch!)}
                     prefetch={false}
                     data-br={BR.actions.failureReason}
-                    className="flex min-h-11 min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-1 py-2 hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+                    className="flex min-h-11 min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-1 py-2 hover:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
                   >
-                    <span className="min-w-0 break-words text-body-sm text-text-primary">
+                    <span className="min-w-0 wrap-break-word text-body-sm text-text-primary">
                       <span className="font-fw-mono text-caption text-text-secondary">{o.outcome}</span> · {o.meaning ?? 'no meaning in the contract'}
                     </span>
                     <span className="font-fw-mono text-caption text-accent-ink">{o.ch} · Open in Incidents</span>

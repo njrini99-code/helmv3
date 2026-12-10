@@ -103,11 +103,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     // iOS-native input: 48pt tap target, 12px rounding, subtle warm border,
     // 16px base font (lg:text-sm desktop), primary-500 ring on focus.
     const baseStyles = cn(
-      'w-full min-h-[48px] px-4 py-3 rounded-xl text-warm-900 text-base lg:text-sm',
+      'w-full min-h-12 px-4 py-3 rounded-xl text-warm-900 text-base lg:text-sm',
       'placeholder:text-warm-400',
       'transition-all duration-200',
-      'focus:outline-none',
-      'focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2',
+      'focus:outline-hidden',
+      'focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2',
       'disabled:opacity-50 disabled:cursor-not-allowed',
     );
 
@@ -186,7 +186,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                 'min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg',
                 'text-warm-400 hover:text-warm-600 active:text-warm-600',
                 'transition-all duration-150',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2',
+                'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2',
                 // Invisible AND inert, not merely invisible. This is a 44x44
                 // hit target pinned over the input's right edge, and at
                 // `opacity-0` it was still fully tappable: on a phone, tapping
@@ -223,7 +223,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                 'min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg',
                 'text-warm-400 hover:text-warm-600',
                 'transition-colors duration-200',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2',
+                'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2',
               )}
             >
               {showPassword ? (
@@ -268,7 +268,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
         {error && (
           <p id={errorId} className="mt-1.5 text-xs text-red-600 flex items-center gap-1 animate-fade-in">
-            <svg className="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
             </svg>
             {error}
@@ -276,7 +276,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
         {success && !error && (
           <p className="mt-1.5 text-xs text-primary-600 flex items-center gap-1 animate-fade-in">
-            <svg className="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
             </svg>
             {success}
@@ -341,8 +341,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             'w-full px-4 py-3 rounded-xl border bg-cream-50/92 text-warm-900 text-base lg:text-sm',
             'placeholder:text-warm-400',
             'transition-all duration-200 resize-none',
-            'focus:outline-none focus:ring-2 focus:border-primary-500 focus:ring-primary-500/30',
-            'focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2',
+            'focus:outline-hidden focus:ring-2 focus:border-primary-500 focus:ring-primary-500/30',
+            'focus-visible:ring-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-2',
             'hover:border-warm-300',
             'disabled:opacity-50 disabled:cursor-not-allowed',
             error
@@ -358,7 +358,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             )}
             {error && (
               <p id={errorId} className="text-xs text-red-600 flex items-center gap-1 animate-fade-in">
-                <svg className="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                 </svg>
                 {error}

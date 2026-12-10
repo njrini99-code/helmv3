@@ -135,7 +135,7 @@ function FeatureDetailRowCard({
               {row.topSignatures.map((sig) => (
                 // Wraps: `truncate` on the whole line cut the count and
                 // last-seen off every signature at phone width.
-                <li key={sig.fingerprint} className="break-words text-xs text-warm-600 [overflow-wrap:anywhere]">
+                <li key={sig.fingerprint} className="wrap-break-word text-xs text-warm-600 wrap-anywhere">
                   <StatusPill tone={sig.severity === 'warning' ? 'warning' : 'danger'} size="sm" dot>
                     {sig.severity}
                   </StatusPill>{' '}
@@ -151,7 +151,7 @@ function FeatureDetailRowCard({
             <ul className="mt-2 space-y-1 border-t border-border-subtle pt-2">
               {row.knownGaps.map((gap) => (
                 <li key={gap} className="flex items-start gap-1.5 text-xs text-warm-500">
-                  <AlertTriangle size={12} className="mt-0.5 flex-shrink-0" aria-hidden />
+                  <AlertTriangle size={12} className="mt-0.5 shrink-0" aria-hidden />
                   <span>
                     <span className="font-medium text-warm-600">known gap — not an outage:</span> {gap}
                   </span>

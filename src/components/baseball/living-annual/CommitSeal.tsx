@@ -62,7 +62,7 @@ export function CommitSeal({ label, variant = 'commit', size = 'md', rotate = -1
         variants={stampPress(reduced)}
         style={{ rotate }}
         className={cn(
-          'relative inline-grid select-none place-items-center rounded-full text-[color:var(--paper)]',
+          'relative inline-grid select-none place-items-center rounded-full text-(--paper)',
           dims.box,
           EMBOSS,
         )}

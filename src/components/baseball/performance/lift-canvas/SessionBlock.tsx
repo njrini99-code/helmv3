@@ -120,7 +120,7 @@ function SortableRow({
       <Button
         variant="ghost"
         size="icon-sm"
-        className="flex-shrink-0 cursor-grab touch-none rounded p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-warm-300 hover:text-warm-500 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40"
+        className="shrink-0 cursor-grab touch-none rounded p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-warm-300 hover:text-warm-500 active:cursor-grabbing focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40"
         aria-label="Drag to reorder exercise"
         {...listeners}
         {...attributes}
@@ -132,7 +132,7 @@ function SortableRow({
       <Button
         variant="ghost"
         onClick={onSelect}
-        className="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 rounded"
+        className="min-w-0 flex-1 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40 rounded"
         aria-pressed={isSelected}
         aria-label={`Select ${exercise?.name ?? 'exercise'} to view details`}
       >
@@ -154,7 +154,7 @@ function SortableRow({
           variant="ghost"
           size="icon-sm"
           onClick={onDuplicate}
-          className="rounded p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-warm-300 transition-colors hover:text-warm-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40"
+          className="rounded p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-warm-300 transition-colors hover:text-warm-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40"
           aria-label={`Duplicate ${exercise?.name ?? 'exercise'}`}
         >
           <IconCopy size={13} />
@@ -163,7 +163,7 @@ function SortableRow({
           variant="ghost"
           size="icon-sm"
           onClick={onRemove}
-          className="rounded p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-warm-300 transition-colors hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40"
+          className="rounded p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-warm-300 transition-colors hover:text-red-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-red-500/40"
           aria-label={`Remove ${exercise?.name ?? 'exercise'} from block`}
         >
           <IconX size={13} />
@@ -245,7 +245,7 @@ export function SessionBlock({
       ].join(' ')}
     >
       {/* ── Block header ──────────────────────────────────────────────── */}
-      <div className="flex items-center gap-2 border-b border-[color:var(--hairline)] px-3 py-2.5">
+      <div className="flex items-center gap-2 border-b border-(--hairline) px-3 py-2.5">
         <InkBadge
           label={meta.label}
           tone={block.type === 'main' ? 'team' : 'neutral'}
@@ -265,7 +265,7 @@ export function SessionBlock({
             type="button"
             onClick={onMoveUp}
             disabled={!canMoveUp}
-            className="rounded p-1 text-warm-300 hover:text-warm-600 disabled:pointer-events-none disabled:opacity-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40"
+            className="rounded p-1 text-warm-300 hover:text-warm-600 disabled:pointer-events-none disabled:opacity-20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40"
             aria-label={`Move ${block.title} block up`}
           >
             <IconChevronUp size={14} />
@@ -275,7 +275,7 @@ export function SessionBlock({
             type="button"
             onClick={onMoveDown}
             disabled={!canMoveDown}
-            className="rounded p-1 text-warm-300 hover:text-warm-600 disabled:pointer-events-none disabled:opacity-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40"
+            className="rounded p-1 text-warm-300 hover:text-warm-600 disabled:pointer-events-none disabled:opacity-20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40"
             aria-label={`Move ${block.title} block down`}
           >
             <IconChevronDown size={14} />

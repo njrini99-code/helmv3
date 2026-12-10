@@ -50,7 +50,7 @@ function TeamRow({ team }: { team: PulseTeamRow }) {
           {/* Two lines, then clamp: on a phone the sparkline takes a third of
               the row, and a one-line truncate cut most team names to a
               handful of letters. */}
-          <p className="line-clamp-2 min-w-0 break-words text-sm font-medium text-warm-900 [overflow-wrap:anywhere]">
+          <p className="line-clamp-2 min-w-0 wrap-break-word text-sm font-medium text-warm-900 wrap-anywhere">
             {team.name}
           </p>
           <StatusPill tone={HALO_TONE[team.halo]} dot size="sm" className="shrink-0">

@@ -483,7 +483,7 @@ export function NutritionPlanUploader({ orgId, onSuccess, onCancel }: Props) {
               onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') setPublish((p) => !p); }}
               className={[
                 'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border-2 border-transparent',
-                'transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40',
+                'transition-colors duration-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40',
                 publish ? 'bg-primary-500' : 'bg-warm-200',
               ].join(' ')}
             >

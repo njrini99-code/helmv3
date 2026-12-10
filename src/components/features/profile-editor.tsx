@@ -357,7 +357,7 @@ export function ProfileEditor({ player, onUpdate, className }: ProfileEditorProp
                 </Button>
               </PaperCard>
 
-              <div className="border-t border-[color:var(--hairline)] pt-4">
+              <div className="border-t border-(--hairline) pt-4">
                 <Checkbox
                   label="I have highlight videos uploaded"
                   checked={formData.has_video || false}
@@ -410,8 +410,8 @@ export function ProfileEditor({ player, onUpdate, className }: ProfileEditorProp
             </TabsContent>
 
             {/* Save Button */}
-            <div className="mt-6 flex items-center justify-between gap-4 border-t border-[color:var(--hairline)] pt-6">
-              <div className="min-h-[20px]">
+            <div className="mt-6 flex items-center justify-between gap-4 border-t border-(--hairline) pt-6">
+              <div className="min-h-5">
                 {saveMessage ? (
                   <Reveal key={saveMessage}>
                     <p

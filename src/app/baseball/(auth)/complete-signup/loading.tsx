@@ -6,7 +6,7 @@
 // onboarding-auth group).
 export default function Loading() {
   return (
-    <div className="min-h-[100dvh] flex items-center justify-center baseball-auth-field p-4">
+    <div className="min-h-dvh flex items-center justify-center baseball-auth-field p-4">
       <div className="w-full max-w-md p-8 animate-pulse">
         <div className="mx-auto mb-4 h-14 w-14 rounded-full bg-warm-200" />
         <div className="h-6 w-40 bg-warm-200 rounded mb-8 mx-auto" />

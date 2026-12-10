@@ -93,7 +93,7 @@ export function FeatureHealthCard({ feature }: { feature: FeatureHealth }) {
         <ul className="mt-4 space-y-1 border-t border-border-subtle pt-3">
           {feature.knownGaps.map((gap) => (
             <li key={gap} className="flex items-start gap-1.5 text-xs text-warm-500">
-              <AlertTriangle size={12} className="mt-0.5 flex-shrink-0" aria-hidden />
+              <AlertTriangle size={12} className="mt-0.5 shrink-0" aria-hidden />
               <span><span className="font-medium text-warm-600">known gap — not an outage:</span> {gap}</span>
             </li>
           ))}

@@ -71,7 +71,7 @@ function StackShell({
     <PaperCard className="p-5">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-fw-sm bg-[color:var(--hairline)]/40 text-text-tertiary">
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-fw-sm bg-(--hairline)/40 text-text-tertiary">
             <IconShieldAlert size={14} aria-hidden />
           </span>
           <Eyebrow as="h2" ink="pursuit">
@@ -90,7 +90,7 @@ function StackShell({
         >
           <Link
             href="/baseball/dashboard/signals"
-            className="rounded-fw-sm font-annual text-body-sm font-medium text-pursuit outline-none focus-visible:ring-2 focus-visible:ring-pursuit focus-visible:ring-offset-1"
+            className="rounded-fw-sm font-annual text-body-sm font-medium text-pursuit outline-hidden focus-visible:ring-2 focus-visible:ring-pursuit focus-visible:ring-offset-1"
           >
             Triage all
           </Link>
@@ -103,7 +103,7 @@ function StackShell({
 
 function StackRowSkeleton() {
   return (
-    <li className="flex items-start gap-3 rounded-fw-sm border border-[color:var(--hairline)] bg-[var(--paper)] p-3">
+    <li className="flex items-start gap-3 rounded-fw-sm border border-(--hairline) bg-(--paper) p-3">
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex items-center gap-1.5">
           <Skeleton className="h-4 w-14" />
@@ -112,7 +112,7 @@ function StackRowSkeleton() {
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="h-3 w-1/3" />
       </div>
-      <Skeleton circle className="h-5 w-5 flex-shrink-0" />
+      <Skeleton circle className="h-5 w-5 shrink-0" />
     </li>
   );
 }
@@ -181,7 +181,7 @@ export function CommandSignalStack({
             <Reveal key={s.id} staggerIndex={i}>
               <div
                 role="listitem"
-                className="relative flex items-start gap-3 overflow-hidden rounded-fw-sm border border-[color:var(--hairline)] bg-[var(--paper)] p-3"
+                className="relative flex items-start gap-3 overflow-hidden rounded-fw-sm border border-(--hairline) bg-(--paper) p-3"
               >
                 <span aria-hidden className={cn('absolute left-0 top-0 bottom-0 w-[3px]', sev.ruleClass)} />
                 <div className="min-w-0 flex-1 pl-1">
@@ -201,7 +201,7 @@ export function CommandSignalStack({
                     {s.playerId ? (playerNames[s.playerId] ?? 'Player') : 'Team-wide'}
                   </p>
                 </div>
-                <div className="flex-shrink-0">
+                <div className="shrink-0">
                   <SourceTrustBadge
                     trust={s.trust}
                     provenance={s.provenance}

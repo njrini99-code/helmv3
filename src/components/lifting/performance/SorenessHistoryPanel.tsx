@@ -264,14 +264,14 @@ function CheckinRow({ checkin }: { checkin: SorenessCheckinSummary }) {
         variant="ghost"
         onClick={() => hasDetail && setExpanded((p) => !p)}
         disabled={!hasDetail}
-        className={`flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors lg:px-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/40 whitespace-normal ${
+        className={`flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors lg:px-6 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/40 whitespace-normal ${
           hasDetail ? 'hover:bg-warm-50/60 cursor-pointer' : 'cursor-default'
         }`}
         aria-expanded={hasDetail ? expanded : undefined}
       >
         {/* Status dot */}
         <div
-          className={`mt-1.5 h-2.5 w-2.5 flex-shrink-0 rounded-full ring-2 ring-offset-1 ring-white ${overallDot(checkin.soreness_overall)}`}
+          className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-offset-1 ring-white ${overallDot(checkin.soreness_overall)}`}
           aria-hidden="true"
         />
 

@@ -123,7 +123,7 @@ export function ConfirmAlert({
               type="button"
               onClick={handleConfirm}
               disabled={isLoading}
-              className="min-h-11 w-full px-5 py-3.5 font-fw-sans text-body-lg font-semibold text-fw-danger-ink outline-none transition-colors active:bg-surface-sunken focus-visible:bg-surface-sunken disabled:opacity-50"
+              className="min-h-11 w-full px-5 py-3.5 font-fw-sans text-body-lg font-semibold text-fw-danger-ink outline-hidden transition-colors active:bg-surface-sunken focus-visible:bg-surface-sunken disabled:opacity-50"
             >
               {busyLabel}
             </button>

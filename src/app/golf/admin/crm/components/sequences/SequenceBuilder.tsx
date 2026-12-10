@@ -365,7 +365,7 @@ export function SequenceBuilder({ sequenceId, onChange }: SequenceBuilderProps) 
                       'hover:bg-surface-tint hover:shadow-flat transition',
                     )}
                   >
-                    <span className="flex-shrink-0 w-8 h-8 rounded-full bg-accent-50 text-accent-700 font-bold text-sm flex items-center justify-center">
+                    <span className="shrink-0 w-8 h-8 rounded-full bg-accent-50 text-accent-700 font-bold text-sm flex items-center justify-center">
                       {step.step_order}
                     </span>
                     <div className="flex-1 min-w-0">
@@ -531,7 +531,7 @@ function EnrollmentStatusBadge({ status }: { status: SequenceEnrollmentStatus })
   return (
     <span
       className={cn(
-        'px-1.5 py-0.5 rounded text-caption font-bold border flex-shrink-0',
+        'px-1.5 py-0.5 rounded text-caption font-bold border shrink-0',
         ENROLLMENT_STATUS_STYLES[status],
       )}
     >
@@ -581,12 +581,12 @@ function EnrollmentRow({
           {coach?.email ?? enrollment.coach_id}
         </p>
       </div>
-      <span className="text-xs text-text-tertiary tabular-nums flex-shrink-0">
+      <span className="text-xs text-text-tertiary tabular-nums shrink-0">
         Step {enrollment.current_step}
       </span>
       <EnrollmentStatusBadge status={enrollment.status} />
       {(canPause || canResume || canStop) && (
-        <div className="flex items-center gap-1 flex-shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           {canPause && (
             <Button variant="ghost"
               type="button"

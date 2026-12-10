@@ -29,7 +29,7 @@ export function Footer() {
         linear-gradient(180deg, #F7F3EC 0%, #F1ECE1 100%)
       `
     }}>
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-warm-300 to-transparent" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-warm-300 to-transparent" />
 
       <div className="relative max-w-7xl mx-auto px-6 py-10 md:py-14">
         {/* Top row: brand + columns */}

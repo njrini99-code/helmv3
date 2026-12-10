@@ -95,12 +95,12 @@ export interface RadioProps
 }
 
 const radioBase = cn(
-  "flex h-[1.125rem] w-[1.125rem] shrink-0 items-center justify-center rounded-full",
+  "flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full",
   "border border-border-control bg-surface",
-  "transition-[border-color,box-shadow] [transition-duration:var(--fw-dur-fast)] [transition-timing-function:var(--fw-ease-soft)]",
-  "data-[checked]:border-accent-500",
-  "outline-none focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
-  "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
+  "transition-[border-color,box-shadow] duration-(--fw-dur-fast) ease-(--fw-ease-soft)",
+  "data-checked:border-accent-500",
+  "outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
+  "data-disabled:cursor-not-allowed data-disabled:opacity-50",
 );
 
 /**
@@ -138,7 +138,7 @@ export const Radio = React.forwardRef<HTMLButtonElement, RadioProps>(
         data-slot="radio-label"
         className={cn(
           "flex cursor-pointer items-start gap-2.5 py-1 group",
-          "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
+          "has-disabled:cursor-not-allowed has-disabled:opacity-60",
           className,
         )}
       >

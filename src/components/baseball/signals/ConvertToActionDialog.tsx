@@ -234,7 +234,7 @@ export function ConvertToActionDialog({
           </div>
 
           {visibility !== 'staff_only' && (
-            <div className="flex items-center gap-2 rounded-fw-sm bg-[color:var(--grade-plus)]/[0.06] px-2.5 py-2">
+            <div className="flex items-center gap-2 rounded-fw-sm bg-(--grade-plus)/6 px-2.5 py-2">
               <InkBadge label="Player-visible" tone="team" />
               <p className="font-annual text-body-sm leading-relaxed text-text-secondary">
                 This action will appear on the player&apos;s timeline.

@@ -25,7 +25,7 @@ export function KpiSourceNote({
   return (
     <details className="rounded-lg">
       <summary
-        className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-1.5 text-caption text-warm-500 transition-colors hover:bg-surface-sunken hover:text-warm-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+        className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-1.5 text-caption text-warm-500 transition-colors hover:bg-surface-sunken hover:text-warm-700 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
       >
         <Info size={12} aria-hidden className="shrink-0" />
         <span>Source</span>

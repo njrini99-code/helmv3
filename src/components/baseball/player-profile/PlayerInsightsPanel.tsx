@@ -90,7 +90,7 @@ export function PlayerInsightsPanel({ insights, expanded = false }: PlayerInsigh
   if (insights.length === 0) {
     return (
       <div className="text-center py-6">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-primary-50 to-primary-100 text-primary-600/80">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-primary-50 to-primary-100 text-primary-600/80">
           <IconSparkles size={22} />
         </div>
         <p className="text-sm font-medium text-warm-700">No active insights</p>
@@ -125,7 +125,7 @@ export function PlayerInsightsPanel({ insights, expanded = false }: PlayerInsigh
           return (
             <li
               key={insight.id}
-              className="rounded-xl border border-[color:var(--hairline)] bg-[var(--paper)] transition-colors"
+              className="rounded-xl border border-(--hairline) bg-(--paper) transition-colors"
             >
               <Button variant="ghost"
                 onClick={() => toggleExpand(insight.id)}

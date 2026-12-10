@@ -188,14 +188,14 @@ export function Modal({
                 // Keyboard-safe: `dvh` tracks the *visual* viewport (iOS
                 // Safari URL bar / on-screen keyboard), unlike static `vh`.
                 'max-h-[calc(100dvh-2rem)]',
-                'rounded-t-[24px] rounded-b-none md:rounded-[24px]',
+                'rounded-t-3xl rounded-b-none md:rounded-3xl',
                 isAnimating
                   ? 'opacity-100 translate-y-0 scale-100'
                   : 'opacity-0 translate-y-full scale-100 md:translate-y-4 md:scale-[0.97]',
               ]
             : [
                 'max-h-[calc(100vh-2rem)]',
-                'rounded-[24px]',
+                'rounded-3xl',
                 isAnimating
                   ? 'opacity-100 translate-y-0 scale-100'
                   : 'opacity-0 translate-y-4 scale-[0.97]',
@@ -213,7 +213,7 @@ export function Modal({
 
         {/* Header */}
         {(title || description) && (
-          <div className="px-6 pt-6 pb-4 flex-shrink-0">
+          <div className="px-6 pt-6 pb-4 shrink-0">
             {title && (
               <h2 id="modal-title" className="text-lg font-bold text-warm-900 pr-10">{title}</h2>
             )}
@@ -228,12 +228,12 @@ export function Modal({
           onClick={onClose}
           aria-label="Close modal"
           className={cn(
-            'absolute top-3 right-3 z-10 w-11 h-11 rounded-[10px]',
+            'absolute top-3 right-3 z-10 w-11 h-11 rounded-md',
             'flex items-center justify-center',
             'text-warm-400 hover:text-warm-600 hover:bg-warm-100',
             'transition-all duration-150',
             'active:scale-90',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40',
+            'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40',
           )}
         >
           <X className="w-5 h-5" aria-hidden="true" />
@@ -308,7 +308,7 @@ export function ConfirmModal({
             disabled={isLoading}
             className={cn(
               'px-5 py-2.5 min-h-[44px] text-warm-600 font-medium text-sm',
-              'border border-warm-200 rounded-[10px]',
+              'border border-warm-200 rounded-md',
               'hover:bg-warm-50 active:scale-[0.97]',
               'transition-all duration-200',
               'disabled:opacity-50 disabled:cursor-not-allowed',
@@ -320,7 +320,7 @@ export function ConfirmModal({
             onClick={onConfirm}
             disabled={isLoading}
             className={cn(
-              'px-5 py-2.5 min-h-[44px] font-medium text-sm rounded-[10px]',
+              'px-5 py-2.5 min-h-[44px] font-medium text-sm rounded-md',
               'transition-all duration-200 active:scale-[0.97]',
               'disabled:opacity-50 disabled:cursor-not-allowed',
               variant === 'danger'

@@ -82,7 +82,7 @@ function LeaderTick({ spelled }: { spelled: boolean }) {
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1 font-fw-display font-semibold uppercase tracking-[0.1em] text-fw-success-ink',
+        'inline-flex shrink-0 items-center gap-1 font-fw-display font-semibold uppercase tracking-widest text-fw-success-ink',
         spelled ? 'text-caption' : '',
       )}
     >

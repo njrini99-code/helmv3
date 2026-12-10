@@ -347,7 +347,7 @@ export function ClassesSnapshotCard({ card }: { card: ClassesCard }) {
         <ul className="mt-3 space-y-1">
           {card.classNames.map((name) => (
             <li key={name} className="flex items-center gap-2 text-xs text-warm-700">
-              <span className="w-1.5 h-1.5 rounded-full bg-pursuit flex-shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-pursuit shrink-0" />
               <span className="truncate">{name}</span>
             </li>
           ))}
@@ -395,11 +395,11 @@ export function VideoSnapshotCard({ card, videosHref }: { card: VideoCard; video
       accessory={card.present ? <ToneChip tone="neutral">{card.total}</ToneChip> : undefined}
     >
       <div className="flex gap-3">
-        <div className="relative w-24 aspect-video rounded-lg overflow-hidden bg-warm-100 flex-shrink-0">
+        <div className="relative w-24 aspect-video rounded-lg overflow-hidden bg-warm-100 shrink-0">
           {card.latestThumb ? (
             <Image src={card.latestThumb} alt={card.latestTitle ?? 'Latest clip'} fill className="object-cover" />
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-warm-200 to-warm-300">
+            <div className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-warm-200 to-warm-300">
               <IconPlay size={16} className="text-warm-400" />
             </div>
           )}
@@ -460,7 +460,7 @@ export function TaskDevSnapshotCard({ card, devHref }: { card: TaskDevCard; devH
         <ul className="mt-3 space-y-1">
           {card.taskTitles.map((t) => (
             <li key={t} className="flex items-center gap-2 text-xs text-warm-700">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary-400 flex-shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-primary-400 shrink-0" />
               <span className="truncate">{t}</span>
             </li>
           ))}

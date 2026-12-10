@@ -51,7 +51,7 @@ const DrawerOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <VaulDrawer.Overlay
     ref={ref}
-    className={cn('fixed inset-0 z-50 bg-warm-900/35 backdrop-blur-[2px]', className)}
+    className={cn('fixed inset-0 z-50 bg-warm-900/35 backdrop-blur-xs', className)}
     {...props}
   />
 ));
@@ -114,9 +114,9 @@ const DrawerContent = React.forwardRef<
           // shrinks by the same amount so a lifted drawer still clears the
           // status bar, and `dvh` replaces `vh` because `vh` measures the
           // largest viewport and ignores mobile Safari's dynamic toolbars.
-          'fixed inset-x-0 bottom-[var(--keyboard-height,0px)] z-50 mt-24 flex h-auto flex-col rounded-t-3xl',
+          'fixed inset-x-0 bottom-(--keyboard-height,0px) z-50 mt-24 flex h-auto flex-col rounded-t-3xl',
           'max-h-[calc(92dvh-var(--keyboard-height,0px))]',
-          'transition-[bottom] [transition-duration:250ms] motion-reduce:transition-none',
+          'transition-[bottom] duration-250 motion-reduce:transition-none',
           // Page rubber-band is ON; a scroll inside the drawer never chains
           // to the page behind the scrim.
           'overscroll-contain',

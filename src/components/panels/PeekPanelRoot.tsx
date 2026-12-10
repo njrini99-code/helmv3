@@ -20,8 +20,8 @@ interface PeekPanelProps {
 const widthClasses = {
   sm: 'w-80',      // 320px
   md: 'w-96',      // 384px
-  lg: 'w-[32rem]', // 512px
-  xl: 'w-[40rem]', // 640px
+  lg: 'w-lg', // 512px
+  xl: 'w-160', // 640px
 };
 
 export function PeekPanelRoot({
@@ -88,7 +88,7 @@ export function PeekPanelRoot({
               'fixed glass-prominent shadow-2xl z-50 flex flex-col',
               isDesktop
                 ? cn('top-0 right-0 h-full', widthClasses[width])
-                : 'inset-x-0 bottom-0 w-full max-h-[85dvh] rounded-t-[24px]',
+                : 'inset-x-0 bottom-0 w-full max-h-[85dvh] rounded-t-3xl',
               className
             )}
           >
@@ -102,7 +102,7 @@ export function PeekPanelRoot({
 
             {/* Header */}
             {title && (
-              <div className="flex items-center justify-between px-6 py-4 border-b border-warm-200 flex-shrink-0">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-warm-200 shrink-0">
                 <h2 className="text-lg font-semibold text-warm-900">{title}</h2>
                 <IconButton variant="default"
                   onClick={onClose}

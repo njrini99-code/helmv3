@@ -47,7 +47,7 @@ export function ReleaseCard({ card }: { card: ReleaseCardData }) {
               </StatusPill>
             ) : null}
           </div>
-          <p className="mt-0.5 line-clamp-2 break-words text-xs text-warm-600 [overflow-wrap:anywhere]">
+          <p className="mt-0.5 line-clamp-2 wrap-break-word text-xs text-warm-600 wrap-anywhere">
             {card.commitMessage ?? card.commitRef ?? 'no commit message'}
           </p>
           {card.commitAuthor ? <p className="text-xs text-warm-500">by {card.commitAuthor}</p> : null}
@@ -120,7 +120,7 @@ export function ReleaseCard({ card }: { card: ReleaseCardData }) {
               <li key={f.fingerprint} className="py-1.5 text-xs">
                 <a
                   href={`/admin/errors/${encodeURIComponent(f.fingerprint)}`}
-                  className="line-clamp-2 break-words text-accent-700 underline [overflow-wrap:anywhere]"
+                  className="line-clamp-2 wrap-break-word text-accent-700 underline wrap-anywhere"
                 >
                   {f.title}
                 </a>

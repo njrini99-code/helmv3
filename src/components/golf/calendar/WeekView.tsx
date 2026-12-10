@@ -61,7 +61,7 @@ function DroppableTimeSlot({
       ref={setNodeRef}
       className={cn(
         'h-16 relative transition-all duration-200',
-        'border-b border-warm-200/[0.12]',
+        'border-b border-warm-200/12',
         // Subtle alternating row tint instead of hard borders
         isEvenHour ? 'bg-cream-50/40' : 'bg-warm-50/20',
         isCurrentDay && 'bg-primary-50/25',
@@ -343,7 +343,7 @@ export function WeekView({
           className={cn(
             // Near-opaque so scrolled time-axis labels (e.g. "11 AM") can't
             // bleed through the frozen day-of-week row behind it.
-            'grid sticky top-0 z-20 bg-cream/95 backdrop-blur-xl border-b border-warm-200/[0.15] gap-0.5 shadow-[0_1px_0_rgba(255,255,255,0.6)]',
+            'grid sticky top-0 z-20 bg-cream/95 backdrop-blur-xl border-b border-warm-200/15 gap-0.5 shadow-[0_1px_0_rgba(255,255,255,0.6)]',
             secondaryTimezone ? 'grid-cols-[72px_repeat(7,1fr)]' : 'grid-cols-[56px_repeat(7,1fr)]'
           )}
         >
@@ -371,14 +371,14 @@ export function WeekView({
                   className={cn(
                     'w-8 h-8 flex items-center justify-center rounded-full text-body-sm font-medium mt-0.5 transition-all',
                     isCurrentDay
-                      ? 'bg-gradient-to-br from-primary-500 to-primary-600 text-white shadow-[0_2px_10px_rgba(22,163,74,0.4)]'
+                      ? 'bg-linear-to-br from-primary-500 to-primary-600 text-white shadow-[0_2px_10px_rgba(22,163,74,0.4)]'
                       : 'text-warm-800'
                   )}
                 >
                   {dayNum}
                 </div>
                 {isCurrentDay && (
-                  <span className="mt-0.5 text-eyebrow font-medium uppercase tracking-[0.1em] text-primary-600">
+                  <span className="mt-0.5 text-eyebrow font-medium uppercase tracking-widest text-primary-600">
                     Today
                   </span>
                 )}
@@ -391,7 +391,7 @@ export function WeekView({
         {hasAllDayEvents && (
           <div
             className={cn(
-              'grid sticky top-16 z-raised bg-cream/95 backdrop-blur-xl border-b border-warm-200/[0.15] gap-0.5',
+              'grid sticky top-16 z-raised bg-cream/95 backdrop-blur-xl border-b border-warm-200/15 gap-0.5',
               secondaryTimezone ? 'grid-cols-[72px_repeat(7,1fr)]' : 'grid-cols-[56px_repeat(7,1fr)]'
             )}
           >
@@ -402,7 +402,7 @@ export function WeekView({
               </span>
             </div>
             {allDayEventsByDay.map((dayEvents, dayIndex) => (
-              <div key={dayIndex} className="px-0.5 py-1 space-y-0.5 min-h-[32px]">
+              <div key={dayIndex} className="px-0.5 py-1 space-y-0.5 min-h-8">
                 {dayEvents.map((event) => (
                   <div key={event.id} className="pointer-events-auto">
                     <PremiumEventBlock
@@ -441,7 +441,7 @@ export function WeekView({
                 <div key={hour} className="contents">
                   {/* Time label column — clean typography */}
                   <div
-                    className="h-16 flex flex-col items-end justify-start pr-3 pt-1 select-none border-b border-warm-200/[0.08]"
+                    className="h-16 flex flex-col items-end justify-start pr-3 pt-1 select-none border-b border-warm-200/8"
                   >
                     <span className="text-xs font-medium tabular-nums text-warm-500/70">
                       {hour === 0
@@ -477,7 +477,7 @@ export function WeekView({
                         className={cn(
                           'h-16 relative',
                           'transition-colors duration-150',
-                          'border-b border-warm-200/[0.12]',
+                          'border-b border-warm-200/12',
                           isEvenHour ? 'bg-cream-50/40' : 'bg-warm-50/20',
                           isCurrentDay && 'bg-primary-50/25',
                           'hover:bg-cream-100/60 active:bg-cream-100/75',
@@ -608,11 +608,11 @@ export function WeekView({
               <div className="flex items-center -ml-1.5">
                 {/* Green dot with white border */}
                 <div
-                  className="w-3 h-3 rounded-full flex-shrink-0 bg-primary-600 border-2 border-white shadow-[0_0_8px_rgba(22,163,74,0.5),0_2px_4px_rgba(0,0,0,0.1)]"
+                  className="w-3 h-3 rounded-full shrink-0 bg-primary-600 border-2 border-white shadow-[0_0_8px_rgba(22,163,74,0.5),0_2px_4px_rgba(0,0,0,0.1)]"
                 />
                 {/* Green line */}
                 <div
-                  className="h-[2px] flex-1 bg-gradient-to-r from-primary-600 to-primary-600/40"
+                  className="h-[2px] flex-1 bg-linear-to-r from-primary-600 to-primary-600/40"
                 />
               </div>
             </div>
@@ -685,7 +685,7 @@ export function WeekView({
                     <span className={cn(
                       'inline-flex items-center justify-center w-7 h-7 rounded-full text-body-sm font-medium',
                       isCurrentDay
-                        ? 'bg-gradient-to-br from-primary-500 to-primary-600 text-white shadow-[0_2px_10px_rgba(22,163,74,0.4)]'
+                        ? 'bg-linear-to-br from-primary-500 to-primary-600 text-white shadow-[0_2px_10px_rgba(22,163,74,0.4)]'
                         : 'text-warm-800'
                     )}>
                       {dayNum}
@@ -697,7 +697,7 @@ export function WeekView({
                       {dayName}
                     </span>
                     {isCurrentDay && (
-                      <span className="text-eyebrow font-medium uppercase tracking-[0.1em] text-primary-600">
+                      <span className="text-eyebrow font-medium uppercase tracking-widest text-primary-600">
                         Today
                       </span>
                     )}

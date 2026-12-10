@@ -1,71 +1,3206 @@
-@import '../styles/tokens.css';
+@import '../styles/tokens.css' layer(base);
 /* BaseballHelm "Living Annual" baseball-native tokens (ADDITIVE — §4.2).
    Namespaced --clay, --chalk, --pursuit-*, --grade-*, --sodium, --paper, --hairline
    custom properties; consumed only by opted-in Living-Annual components. */
-@import '../styles/baseball-living-annual.css';
+@import '../styles/baseball-living-annual.css' layer(base);
 /* BaseballHelm "Living Annual" front-door auth surface (ADDITIVE — namespaced
    `.baseball-auth-*`). Used only by src/app/baseball/(auth)/* + the shared
    BaseballAuthShell component; never touches golf's `.bg-auth-golf` chrome. */
-@import '../styles/baseball-auth.css';
+@import '../styles/baseball-auth.css' layer(base);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+/* Animation utilities (animate-in, fade-in, zoom-in-95, slide-in-from-*): the v4 successor of tailwindcss-animate. */
+@import 'tw-animate-css';
 
-/* ===== CSS CUSTOM PROPERTIES ===== */
-:root {
-  /* Landing Page - Golden Hour Warm Palette */
-  --warm-cream: 255 251 245;
-  --warm-stone: 247 243 237;
+/* Hover only where hovering is real (a precise pointer), so a tap on a phone never leaves a stuck hover state.
+   Outside golf (BaseballHelm, Lift Lab, marketing) hover applies everywhere, as it did in v3. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+  :where(html:not([data-helm-sport='golf'])) &:hover {
+    @slot;
+  }
+}
 
-  /* Warm grays */
-  --warm-900: 28 25 23;
-  --warm-800: 41 37 36;
-  --warm-700: 68 64 60;
-  --warm-600: 87 83 78;
-  --warm-500: 120 113 108;
-  --warm-400: 168 162 158;
+@custom-variant dark (&:is(.dark *));
 
-  /* Golden hour */
-  --golden-50: 255 251 235;
-  --golden-100: 254 243 199;
-  --golden-200: 253 230 138;
-  --golden-400: 251 191 36;
-  --golden-500: 245 158 11;
-  --golden-600: 217 119 6;
-  --golden-700: 180 83 9;
+/* `inline`: utilities carry the var() reference itself, so a token re-scoped in a subtree (dark theme,
+   sport themes, the baseball auth palette) resolves on the element, as it did in v3. */
+@theme inline {
+  /* v3 parity: a bare `ring` without a color class was blue-500 at 50% in v3 (v4 defaults to currentColor). */
+  --default-ring-color: rgb(59 130 246 / 0.5);
 
-  /* Sport greens */
-  --field: 22 101 52;
-  --fairway: 21 128 61;
+  /* v3 parity: these sizes were bare font sizes in tailwind.config.ts (no line-height), so text inherited its
+     leading (leading-relaxed, body 1.5). v4's defaults would pin each to its own line-height; `initial` drops that. */
+  --text-xs--line-height: initial;
+  --text-sm--line-height: initial;
+  --text-base--line-height: initial;
+  --text-lg--line-height: initial;
+  --text-xl--line-height: initial;
+  --text-2xs--line-height: initial;
+  --text-2xl--line-height: initial;
+  --text-3xl--line-height: initial;
+  --text-4xl--line-height: initial;
+  --text-5xl--line-height: initial;
+  --text-6xl--line-height: initial;
+  --text-7xl--line-height: initial;
 
-  --aurora-green: rgba(22, 163, 74, 0.15);
-  --aurora-blue: rgba(59, 130, 246, 0.15);
-  --aurora-purple: rgba(147, 51, 234, 0.10);
-  --aurora-pink: rgba(236, 72, 153, 0.08);
+  --color-canvas: color-mix(
+    in oklab,
+    var(--fw-color-canvas) calc(1 * 100%),
+    transparent
+  );
+  --color-surface: color-mix(
+    in oklab,
+    var(--fw-color-surface) calc(1 * 100%),
+    transparent
+  );
+  --color-surface-tint: color-mix(
+    in oklab,
+    var(--fw-color-surface-tint) calc(1 * 100%),
+    transparent
+  );
+  --color-surface-sunken: color-mix(
+    in oklab,
+    var(--fw-color-surface-sunken) calc(1 * 100%),
+    transparent
+  );
+  --color-surface-tile: color-mix(
+    in oklab,
+    var(--fw-color-surface-tile) calc(1 * 100%),
+    transparent
+  );
+  --color-skeleton: color-mix(
+    in oklab,
+    var(--fw-color-skeleton) calc(1 * 100%),
+    transparent
+  );
+  --color-inset: color-mix(
+    in oklab,
+    var(--fw-color-surface-sunken) calc(1 * 100%),
+    transparent
+  );
+  --color-elevated: color-mix(
+    in oklab,
+    var(--fw-color-elevated) calc(1 * 100%),
+    transparent
+  );
 
-  /* Tinted shadows (not pure black) */
-  --shadow-color: 220 3% 15%;
-  --shadow-elevation-low:
-    0.3px 0.5px 0.7px hsl(var(--shadow-color) / 0.34),
-    0.4px 0.8px 1px -1.2px hsl(var(--shadow-color) / 0.34),
-    1px 2px 2.5px -2.5px hsl(var(--shadow-color) / 0.34);
-  --shadow-elevation-medium:
-    0.3px 0.5px 0.7px hsl(var(--shadow-color) / 0.36),
-    0.8px 1.6px 2px -0.8px hsl(var(--shadow-color) / 0.36),
-    2.1px 4.1px 5.2px -1.7px hsl(var(--shadow-color) / 0.36),
-    5px 10px 12.6px -2.5px hsl(var(--shadow-color) / 0.36);
-  --shadow-elevation-high:
-    0.3px 0.5px 0.7px hsl(var(--shadow-color) / 0.34),
-    1.5px 2.9px 3.7px -0.4px hsl(var(--shadow-color) / 0.34),
-    2.7px 5.4px 6.8px -0.7px hsl(var(--shadow-color) / 0.34),
-    4.5px 8.9px 11.2px -1.1px hsl(var(--shadow-color) / 0.34),
-    7.1px 14.3px 18px -1.4px hsl(var(--shadow-color) / 0.34),
-    11.2px 22.3px 28.1px -1.8px hsl(var(--shadow-color) / 0.34),
-    17px 33.9px 42.7px -2.1px hsl(var(--shadow-color) / 0.34),
-    25px 50px 62.9px -2.5px hsl(var(--shadow-color) / 0.34);
+  --color-accent-50: color-mix(
+    in oklab,
+    var(--fw-color-accent-50) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-100: color-mix(
+    in oklab,
+    var(--fw-color-accent-100) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-200: color-mix(
+    in oklab,
+    var(--fw-color-accent-200) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-300: color-mix(
+    in oklab,
+    var(--fw-color-accent-300) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-400: color-mix(
+    in oklab,
+    var(--fw-color-accent-400) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-500: color-mix(
+    in oklab,
+    var(--fw-color-accent-500) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-600: color-mix(
+    in oklab,
+    var(--fw-color-accent-600) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-650: color-mix(
+    in oklab,
+    var(--fw-color-accent-650) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-700: color-mix(
+    in oklab,
+    var(--fw-color-accent-700) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-750: color-mix(
+    in oklab,
+    var(--fw-color-accent-750) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-800: color-mix(
+    in oklab,
+    var(--fw-color-accent-800) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-900: color-mix(
+    in oklab,
+    var(--fw-color-accent-900) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-ink: color-mix(
+    in oklab,
+    var(--fw-color-accent-ink) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-fill: color-mix(
+    in oklab,
+    var(--fw-color-accent-fill) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-fill-hover: color-mix(
+    in oklab,
+    var(--fw-color-accent-fill-hover) calc(1 * 100%),
+    transparent
+  );
+  --color-accent-wash: color-mix(
+    in oklab,
+    var(--fw-color-accent-wash) calc(1 * 100%),
+    transparent
+  );
+  --color-accent: color-mix(
+    in oklab,
+    var(--fw-color-accent-500) calc(1 * 100%),
+    transparent
+  );
 
-  /* ===========================================================
+  --color-text-primary: color-mix(
+    in oklab,
+    var(--fw-color-text-primary) calc(1 * 100%),
+    transparent
+  );
+  --color-text-secondary: color-mix(
+    in oklab,
+    var(--fw-color-text-secondary) calc(1 * 100%),
+    transparent
+  );
+  --color-text-tertiary: color-mix(
+    in oklab,
+    var(--fw-color-text-tertiary) calc(1 * 100%),
+    transparent
+  );
+  --color-text-on-accent: color-mix(
+    in oklab,
+    var(--fw-color-text-on-accent) calc(1 * 100%),
+    transparent
+  );
+  --color-text-on-accent-fill: color-mix(
+    in oklab,
+    var(--fw-color-text-on-accent-fill) calc(1 * 100%),
+    transparent
+  );
+  --color-ramp-1: color-mix(
+    in oklab,
+    var(--fw-ramp-1) calc(1 * 100%),
+    transparent
+  );
+  --color-ramp-2: color-mix(
+    in oklab,
+    var(--fw-ramp-2) calc(1 * 100%),
+    transparent
+  );
+  --color-ramp-3: color-mix(
+    in oklab,
+    var(--fw-ramp-3) calc(1 * 100%),
+    transparent
+  );
+  --color-ramp-4: color-mix(
+    in oklab,
+    var(--fw-ramp-4) calc(1 * 100%),
+    transparent
+  );
+  --color-ramp-lo-ink: color-mix(
+    in oklab,
+    var(--fw-ramp-lo-ink) calc(1 * 100%),
+    transparent
+  );
+  --color-ramp-hi-ink: color-mix(
+    in oklab,
+    var(--fw-ramp-hi-ink) calc(1 * 100%),
+    transparent
+  );
+  --color-ink-on-deep: color-mix(
+    in oklab,
+    var(--fw-color-ink-on-deep) calc(1 * 100%),
+    transparent
+  );
+  --color-ink-on-deep-soft: color-mix(
+    in oklab,
+    var(--fw-color-ink-on-deep-soft) calc(1 * 100%),
+    transparent
+  );
+  --color-text-on-dark: color-mix(
+    in oklab,
+    var(--fw-color-text-on-dark) calc(1 * 100%),
+    transparent
+  );
+  --color-border-subtle: color-mix(
+    in oklab,
+    var(--fw-color-border-subtle) calc(1 * 100%),
+    transparent
+  );
+  --color-border-strong: color-mix(
+    in oklab,
+    var(--fw-color-border-strong) calc(1 * 100%),
+    transparent
+  );
+  --color-border-focus: color-mix(
+    in oklab,
+    var(--fw-color-border-focus) calc(1 * 100%),
+    transparent
+  );
+  --color-border-control: color-mix(
+    in oklab,
+    var(--fw-color-border-control) calc(1 * 100%),
+    transparent
+  );
+  --color-fw-success: color-mix(
+    in oklab,
+    var(--fw-color-success) calc(1 * 100%),
+    transparent
+  );
+  --color-fw-success-bg: color-mix(
+    in oklab,
+    var(--fw-color-success-bg) calc(1 * 100%),
+    transparent
+  );
+  --color-fw-success-ink: color-mix(
+    in oklab,
+    var(--fw-color-success-ink) calc(1 * 100%),
+    transparent
+  );
+  --color-fw-danger-ink: color-mix(
+    in oklab,
+    var(--fw-color-danger-ink) calc(1 * 100%),
+    transparent
+  );
+  --color-fw-warning: color-mix(
+    in oklab,
+    var(--fw-color-warning) calc(1 * 100%),
+    transparent
+  );
+  --color-fw-warning-bg: color-mix(
+    in oklab,
+    var(--fw-color-warning-bg) calc(1 * 100%),
+    transparent
+  );
+  --color-fw-warning-ink: color-mix(
+    in oklab,
+    var(--fw-color-warning-ink) calc(1 * 100%),
+    transparent
+  );
+  --color-fw-warning-ring: color-mix(
+    in oklab,
+    var(--fw-color-warning-ring) calc(1 * 100%),
+    transparent
+  );
+  --color-fw-warning-text: color-mix(
+    in oklab,
+    var(--fw-color-warning-text) calc(1 * 100%),
+    transparent
+  );
+  --color-fw-danger: color-mix(
+    in oklab,
+    var(--fw-color-danger) calc(1 * 100%),
+    transparent
+  );
+  --color-fw-danger-bg: color-mix(
+    in oklab,
+    var(--fw-color-danger-bg) calc(1 * 100%),
+    transparent
+  );
+  --color-team-baseball: color-mix(
+    in oklab,
+    var(--fw-color-team-baseball) calc(1 * 100%),
+    transparent
+  );
+  --color-nav-bg: color-mix(
+    in oklab,
+    var(--fw-color-nav-bg) calc(1 * 100%),
+    transparent
+  );
+  --color-nav-surface: color-mix(
+    in oklab,
+    var(--fw-color-nav-surface) calc(1 * 100%),
+    transparent
+  );
+  --color-nav-text: color-mix(
+    in oklab,
+    var(--fw-color-nav-text) calc(1 * 100%),
+    transparent
+  );
+  --color-nav-text-dim: color-mix(
+    in oklab,
+    var(--fw-color-nav-text-dim) calc(1 * 100%),
+    transparent
+  );
+  --color-nav-accent: color-mix(
+    in oklab,
+    var(--fw-color-nav-accent) calc(1 * 100%),
+    transparent
+  );
+  --color-nav-icon: color-mix(
+    in oklab,
+    var(--fw-color-nav-icon) calc(1 * 100%),
+    transparent
+  );
+  --color-clay: color-mix(in oklab, var(--clay) calc(1 * 100%), transparent);
+  --color-chalk: color-mix(in oklab, var(--chalk) calc(1 * 100%), transparent);
+  --color-pursuit: color-mix(
+    in oklab,
+    var(--pursuit-ink) calc(1 * 100%),
+    transparent
+  );
+  --color-pursuit-deep: color-mix(
+    in oklab,
+    var(--pursuit-deep) calc(1 * 100%),
+    transparent
+  );
+  --color-sodium: color-mix(
+    in oklab,
+    var(--sodium) calc(1 * 100%),
+    transparent
+  );
+
+  --color-grade-low: color-mix(
+    in oklab,
+    var(--grade-low) calc(1 * 100%),
+    transparent
+  );
+  --color-grade-avg: color-mix(
+    in oklab,
+    var(--grade-avg) calc(1 * 100%),
+    transparent
+  );
+  --color-grade-plus: color-mix(
+    in oklab,
+    var(--grade-plus) calc(1 * 100%),
+    transparent
+  );
+
+  --color-primary-50: rgb(var(--c-primary-50));
+  --color-primary-100: rgb(var(--c-primary-100));
+  --color-primary-200: rgb(var(--c-primary-200));
+  --color-primary-300: rgb(var(--c-primary-300));
+  --color-primary-400: rgb(var(--c-primary-400));
+  --color-primary-500: rgb(var(--c-primary-500));
+  --color-primary-600: rgb(var(--c-primary-600));
+  --color-primary-700: rgb(var(--c-primary-700));
+  --color-primary-800: rgb(var(--c-primary-800));
+  --color-primary-900: rgb(var(--c-primary-900));
+
+  --color-warm-50: rgb(var(--c-warm-50));
+  --color-warm-100: rgb(var(--c-warm-100));
+  --color-warm-200: rgb(var(--c-warm-200));
+  --color-warm-300: rgb(var(--c-warm-300));
+  --color-warm-400: rgb(var(--c-warm-400));
+  --color-warm-500: rgb(var(--c-warm-500));
+  --color-warm-600: rgb(var(--c-warm-600));
+  --color-warm-700: rgb(var(--c-warm-700));
+  --color-warm-800: rgb(var(--c-warm-800));
+  --color-warm-900: rgb(var(--c-warm-900));
+
+  --color-cream-50: rgb(var(--c-cream-50));
+  --color-cream-100: rgb(var(--c-cream-100));
+  --color-cream-200: rgb(var(--c-cream-200));
+  --color-cream-300: rgb(var(--c-cream-300));
+  --color-cream-400: rgb(var(--c-cream-400));
+  --color-cream: rgb(var(--c-cream-100));
+
+  --color-success: #16a34a;
+  --color-warning: #f59e0b;
+  --color-danger: #ff3b30;
+  --color-destructive: #ff3b30;
+  --color-info: #0ea5e9;
+  --color-pgaTour: #a7a29a;
+  --color-sf-yellow: #ffcc00;
+  --color-sf-mint: #00c7be;
+  --color-sf-teal: #30b0c7;
+  --color-sf-cyan: #32ade6;
+  --color-sf-indigo: #5856d6;
+  --color-sf-purple: #af52de;
+  --color-sf-pink: #ff2d55;
+
+  --color-glass-subtle: rgba(247, 245, 242, 0.62);
+  --color-glass: rgba(247, 245, 242, 0.78);
+  --color-glass-prominent: rgba(251, 250, 247, 0.92);
+  --color-glass-white: rgba(247, 245, 242, 0.78);
+  --color-glass-white-strong: rgba(251, 250, 247, 0.92);
+  --color-glass-medium: rgba(247, 245, 242, 0.55);
+  --color-glass-border: rgba(207, 200, 184, 0.4);
+  --color-glass-border-strong: rgba(207, 200, 184, 0.45);
+  --color-glass-border-prominent: rgba(207, 200, 184, 0.55);
+  --color-glass-dark: rgba(28, 25, 23, 0.97);
+  --color-glass-input: rgba(251, 250, 247, 0.85);
+
+  --color-warm-cream: rgb(var(--warm-cream));
+  --color-warm-stone: rgb(var(--warm-stone));
+
+  --color-golden-50: rgb(var(--golden-50));
+  --color-golden-100: rgb(var(--golden-100));
+  --color-golden-200: rgb(var(--golden-200));
+  --color-golden-400: rgb(var(--golden-400));
+  --color-golden-500: rgb(var(--golden-500));
+  --color-golden-600: rgb(var(--golden-600));
+  --color-golden-700: rgb(var(--golden-700));
+
+  --color-border-light: #eceae6;
+  --color-border: #e0ded9;
+  --color-border-dark: #d4d1cc;
+
+  --font-sans:
+    var(--font-geist-sans, -apple-system), -apple-system, BlinkMacSystemFont,
+    'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, ui-sans-serif,
+    system-ui, sans-serif;
+  --font-serif: var(--font-fraunces, Georgia), Georgia, serif;
+  --font-mono:
+    var(--font-geist-mono, ui-monospace), ui-monospace, SFMono-Regular,
+    monospace;
+  --font-display:
+    var(--font-geist-sans, -apple-system), -apple-system, BlinkMacSystemFont,
+    'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Roboto, ui-sans-serif,
+    system-ui, sans-serif;
+  --font-annual:
+    var(--font-space-grotesk, system-ui), 'Space Grotesk', -apple-system,
+    BlinkMacSystemFont, system-ui, sans-serif;
+  --font-fw-display:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue',
+    'Segoe UI', Roboto, ui-sans-serif, system-ui, sans-serif;
+  --font-fw-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue',
+    'Segoe UI', Roboto, ui-sans-serif, system-ui, sans-serif;
+  --font-fw-mono:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue',
+    'Segoe UI', Roboto, ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: 40px;
+  --text-display--line-height: 48px;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 600;
+  --text-h1: 32px;
+  --text-h1--line-height: 40px;
+  --text-h1--letter-spacing: -0.022em;
+  --text-h1--font-weight: 600;
+  --text-h2: 24px;
+  --text-h2--line-height: 32px;
+  --text-h2--letter-spacing: -0.018em;
+  --text-h2--font-weight: 600;
+  --text-h3: 18px;
+  --text-h3--line-height: 26px;
+  --text-h3--letter-spacing: -0.015em;
+  --text-h3--font-weight: 600;
+  --text-body-lg: 17px;
+  --text-body-lg--line-height: 26px;
+  --text-body-lg--font-weight: 400;
+  --text-body: 15px;
+  --text-body--line-height: 24px;
+  --text-body--font-weight: 400;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--font-weight: 400;
+  --text-caption: 12px;
+  --text-caption--line-height: 18px;
+  --text-caption--letter-spacing: 0.006em;
+  --text-caption--font-weight: 500;
+  --text-eyebrow: 11px;
+  --text-eyebrow--line-height: 16px;
+  --text-eyebrow--letter-spacing: 0.06em;
+  --text-eyebrow--font-weight: 600;
+  --text-stat-xl: 72px;
+  --text-stat-xl--line-height: 76px;
+  --text-stat-xl--letter-spacing: -0.02em;
+  --text-stat-xl--font-weight: 600;
+  --text-stat-lg: 56px;
+  --text-stat-lg--line-height: 60px;
+  --text-stat-lg--letter-spacing: -0.018em;
+  --text-stat-lg--font-weight: 600;
+  --text-microlabel: 11px;
+  --text-microlabel--line-height: 14px;
+  --text-microlabel--letter-spacing: 0.004em;
+  --text-microlabel--font-weight: 500;
+  --text-microbadge: 9px;
+  --text-microbadge--line-height: 12px;
+  --text-microbadge--letter-spacing: 0.01em;
+  --text-microbadge--font-weight: 700;
+  --text-ink-hero: clamp(4rem, 9vw, 10rem);
+  --text-ink-hero--line-height: 0.9;
+  --text-ink-hero--letter-spacing: -0.02em;
+  --text-ink: clamp(2.5rem, 5vw, 4.5rem);
+  --text-ink--line-height: 0.95;
+  --text-large-title: 34px;
+  --text-large-title--line-height: 1.1;
+  --text-large-title--letter-spacing: -0.022em;
+  --text-large-title--font-weight: 700;
+  --text-title-1: 28px;
+  --text-title-1--line-height: 1.15;
+  --text-title-1--letter-spacing: -0.02em;
+  --text-title-1--font-weight: 700;
+  --text-title-2: 22px;
+  --text-title-2--line-height: 1.2;
+  --text-title-2--letter-spacing: -0.018em;
+  --text-title-2--font-weight: 700;
+  --text-title-3: 20px;
+  --text-title-3--line-height: 1.2;
+  --text-title-3--letter-spacing: -0.015em;
+  --text-title-3--font-weight: 600;
+  --text-headline: 17px;
+  --text-headline--line-height: 1.25;
+  --text-headline--letter-spacing: -0.01em;
+  --text-headline--font-weight: 600;
+  --text-callout: 16px;
+  --text-callout--line-height: 1.3;
+  --text-callout--letter-spacing: -0.01em;
+  --text-callout--font-weight: 400;
+  --text-subhead: 15px;
+  --text-subhead--line-height: 1.35;
+  --text-subhead--letter-spacing: -0.006em;
+  --text-subhead--font-weight: 400;
+  --text-footnote: 13px;
+  --text-footnote--line-height: 1.4;
+  --text-footnote--letter-spacing: 0.004em;
+  --text-footnote--font-weight: 400;
+  --text-caption-1: 12px;
+  --text-caption-1--line-height: 1.4;
+  --text-caption-1--letter-spacing: 0.006em;
+  --text-caption-1--font-weight: 400;
+  --text-caption-2: 11px;
+  --text-caption-2--line-height: 1.4;
+  --text-caption-2--letter-spacing: 0.01em;
+  --text-caption-2--font-weight: 400;
+  --text-micro: 10px;
+  --text-micro--line-height: 14px;
+  --text-label: 11px;
+  --text-label--line-height: 16px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xs: 11px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+  --text-5xl: 48px;
+  --text-6xl: 60px;
+  --text-7xl: 72px;
+  --text-display-sm: 48px;
+  --text-display-sm--line-height: 1.1;
+  --text-display-sm--letter-spacing: -0.025em;
+  --text-display-lg: 72px;
+  --text-display-lg--line-height: 1;
+  --text-display-lg--letter-spacing: -0.03em;
+  --text-display-xl: 6rem;
+  --text-display-xl--line-height: 1.1;
+  --text-display-xl--letter-spacing: -0.02em;
+  --text-display-md: 3.5rem;
+  --text-display-md--line-height: 1.2;
+  --text-display-md--letter-spacing: -0.01em;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --tracking-tightest: -0.03em;
+  --tracking-tighter: -0.025em;
+  --tracking-tight: -0.02em;
+
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-10: 40px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+  --radius-full: 9999px;
+  --radius-card: var(--fw-radius-card);
+  --radius-fw-sm: var(--fw-radius-sm);
+  --radius-fw-md: var(--fw-radius-md);
+  --radius-fw-lg: var(--fw-radius-lg);
+
+  --z-index-base: 0;
+  --z-index-raised: 10;
+  --z-index-overlay: 20;
+  --z-index-modal: 30;
+  --z-index-toast: 40;
+  --z-index-toolbar: 50;
+  --z-index-tooltip: 60;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.08);
+  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+  --shadow-glass:
+    0 4px 16px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --shadow-glass-hover:
+    0 8px 24px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --shadow-glass-sm:
+    0 1px 2px rgba(0, 0, 0, 0.02), 0 2px 4px rgba(0, 0, 0, 0.02),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --shadow-glass-lg:
+    0 8px 32px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.1);
+  --shadow-focus: 0 0 0 3px rgba(22, 163, 74, 0.1);
+  --shadow-focus-ring: 0 0 0 3px rgba(22, 163, 74, 0.1);
+  --shadow-glow-green: 0 0 20px rgba(22, 163, 74, 0.3);
+  --shadow-glow-green-lg: 0 0 40px rgba(22, 163, 74, 0.4);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --shadow-elevation-1:
+    0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+  --shadow-elevation-2:
+    0 4px 8px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.03);
+  --shadow-elevation-3:
+    0 8px 16px rgba(0, 0, 0, 0.08), 0 4px 8px rgba(0, 0, 0, 0.04);
+  --shadow-elevation-4:
+    0 16px 32px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.06);
+  --shadow-glass-md:
+    0 1px 2px rgba(0, 0, 0, 0.02), 0 4px 8px rgba(0, 0, 0, 0.02),
+    0 8px 16px rgba(0, 0, 0, 0.02), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --shadow-glass-xl:
+    0 4px 8px rgba(0, 0, 0, 0.02), 0 12px 24px rgba(0, 0, 0, 0.04),
+    0 24px 48px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --shadow-glow-amber: 0 0 30px rgba(217, 119, 6, 0.15);
+  --shadow-glow-emerald: 0 0 30px rgba(16, 185, 129, 0.15);
+  --shadow-glow-green-intense: 0 0 60px rgba(22, 163, 74, 0.5);
+  --shadow-flat: var(--fw-shadow-flat);
+  --shadow-soft: var(--fw-shadow-soft);
+  --shadow-raise: var(--fw-shadow-raise);
+  --shadow-pop: var(--fw-shadow-pop);
+  --shadow-fw-modal: var(--fw-shadow-modal);
+  --shadow-fw-glow-accent: var(--fw-glow-accent);
+
+  --background-image-gradient-radial: radial-gradient(var(--tw-gradient-stops));
+  --background-image-gradient-conic: conic-gradient(
+    from 180deg at 50% 50%,
+    var(--tw-gradient-stops)
+  );
+  --background-image-mesh: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2316a34a' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --background-image-glass-gradient: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.7),
+    rgba(255, 255, 255, 0.3)
+  );
+  --background-image-shimmer: linear-gradient(
+    90deg,
+    transparent,
+    var(--fw-shimmer-specular),
+    transparent
+  );
+  --background-image-aurora: linear-gradient(to bottom, #0f172a, #020617);
+  --background-image-aurora-gradient: radial-gradient(
+    ellipse 80% 50% at 50% -20%,
+    rgba(22, 163, 74, 0.15),
+    transparent
+  );
+  --background-image-gradient-green: linear-gradient(
+    135deg,
+    #16a34a 0%,
+    #22c55e 50%,
+    #4ade80 100%
+  );
+  --background-image-gradient-dark: linear-gradient(
+    to bottom,
+    #0f172a,
+    #020617
+  );
+  --background-image-hero-glow: radial-gradient(
+    ellipse at center,
+    rgba(22, 163, 74, 0.15),
+    transparent 70%
+  );
+  --background-image-cream-gradient: linear-gradient(
+    180deg,
+    #fbfaf7 0%,
+    #f7f5f2 35%,
+    #f0ebe3 70%,
+    #e5dfd3 100%
+  );
+  --background-image-linen-gradient: linear-gradient(
+    180deg,
+    #fbfaf7 0%,
+    #f7f5f2 100%
+  );
+  --background-image-canvas-gradient: var(--fw-gradient-canvas);
+
+  --animate-fade-in: fade-in 0.3s ease-out;
+  --animate-fade-in-slow: fade-in 0.6s ease-out;
+  --animate-fade-up: fade-up 0.4s ease-out;
+  --animate-fade-up-slow: fade-up 0.6s ease-out;
+  --animate-scale-in: scale-in 0.2s ease-out;
+  --animate-slide-up: slide-up 0.3s ease-out;
+  --animate-slide-down: slide-down 0.3s ease-out;
+  --animate-slide-in-right: slide-in-right 0.3s ease-out;
+  --animate-slide-in-left: slide-in-left 0.3s ease-out;
+  --animate-bounce-in: bounce-in 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --animate-scan: scan 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  --animate-shake: shake 0.4s ease-in-out;
+  --animate-card-hover: card-hover 0.2s ease-out;
+  --animate-check-bounce: check-bounce 0.4s
+    cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --animate-number-tick: number-tick 0.5s ease-out;
+  --animate-count-up: count-up 2s ease-out forwards;
+  --animate-pulse-subtle: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-shimmer: shimmer 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  --animate-spin-slow: spin 3s linear infinite;
+  --animate-glow: glow 2s ease-in-out infinite alternate;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-complex: float-complex 20s ease-in-out infinite;
+  --animate-float-delayed: float-delayed 20s ease-in-out infinite;
+  --animate-aurora: aurora 15s ease-in-out infinite alternate;
+  --animate-scroll-bounce: scroll-bounce 2s ease-in-out infinite;
+  --animate-gradient-shift: gradient-shift 8s ease infinite;
+  --animate-ripple: ripple 0.6s linear;
+  --animate-checkmark: checkmark 0.3s ease-out forwards;
+  --animate-progress-fill: progress-fill 0.8s ease-out forwards;
+  --animate-progress-indeterminate: progress-indeterminate 1.5s ease-in-out
+    infinite;
+  --animate-badge-pulse: badge-pulse 2s ease-in-out infinite;
+
+  --backdrop-blur-xs: 2px;
+  --backdrop-blur-glass-subtle: 12px;
+  --backdrop-blur-glass: 16px;
+  --backdrop-blur-glass-prominent: 20px;
+
+  --transition-duration-400: 400ms;
+  --transition-duration-450: 450ms;
+  --transition-duration-500: 500ms;
+  --transition-duration-600: 600ms;
+  --transition-duration-700: 700ms;
+  --transition-duration-fast: 150ms;
+  --default-transition-duration: 200ms;
+  --transition-duration-slow: 300ms;
+  --transition-duration-base: 220ms;
+  --transition-duration-cinematic: 500ms;
+
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --ease-ios: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-ios-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-ios-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-ios-sharp: cubic-bezier(0.4, 0, 0.6, 1);
+  --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+  --ease-elastic: cubic-bezier(0.5, 1.5, 0.5, 1);
+
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20%,
+    60% {
+      transform: translateX(-4px);
+    }
+    40%,
+    80% {
+      transform: translateX(4px);
+    }
+  }
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+  @keyframes scan {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(400%);
+    }
+  }
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes fade-up {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes scale-in {
+    0% {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes slide-up {
+    0% {
+      transform: translateY(100%);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+  @keyframes slide-down {
+    0% {
+      transform: translateY(-100%);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+  @keyframes slide-in-right {
+    0% {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  @keyframes slide-in-left {
+    0% {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes pulse-subtle {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.8;
+    }
+  }
+  @keyframes bounce-in {
+    0% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+    70% {
+      transform: scale(0.9);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes aurora {
+    0% {
+      opacity: 0.6;
+      transform: translateY(0) scale(1);
+    }
+    50% {
+      opacity: 0.8;
+      transform: translateY(-5%) scale(1.05);
+    }
+    100% {
+      opacity: 0.6;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes glow {
+    0% {
+      box-shadow: 0 0 20px rgba(22, 163, 74, 0.3);
+    }
+    100% {
+      box-shadow: 0 0 40px rgba(22, 163, 74, 0.5);
+    }
+  }
+  @keyframes count-up {
+    0% {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes scroll-bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    50% {
+      transform: translateY(12px);
+      opacity: 0.3;
+    }
+  }
+  @keyframes gradient-shift {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+  @keyframes card-hover {
+    0% {
+      transform: translateY(0);
+    }
+    100% {
+      transform: translateY(-2px);
+    }
+  }
+  @keyframes number-tick {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes check-bounce {
+    0% {
+      transform: scale(0);
+    }
+    50% {
+      transform: scale(1.2);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes float-complex {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    25% {
+      transform: translate(10px, -10px) rotate(1deg);
+    }
+    50% {
+      transform: translate(-5px, -15px) rotate(-1deg);
+    }
+    75% {
+      transform: translate(-10px, -5px) rotate(0.5deg);
+    }
+  }
+  @keyframes float-delayed {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    33% {
+      transform: translate(-10px, 10px);
+    }
+    66% {
+      transform: translate(10px, -5px);
+    }
+  }
+  @keyframes ripple {
+    0% {
+      transform: scale(0);
+      opacity: 0.4;
+    }
+    100% {
+      transform: scale(4);
+      opacity: 0;
+    }
+  }
+  @keyframes checkmark {
+    0% {
+      stroke-dashoffset: 24;
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+  @keyframes progress-fill {
+    0% {
+      width: 0%;
+    }
+    100% {
+      width: var(--progress-width);
+    }
+  }
+  @keyframes progress-indeterminate {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(400%);
+    }
+  }
+  @keyframes badge-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.05);
+      opacity: 0.85;
+    }
+  }
+  @keyframes glowPulse {
+    0% {
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.2);
+    }
+    100% {
+      box-shadow: 0 0 40px rgba(251, 191, 36, 0.4);
+    }
+  }
+  @keyframes fadeUp {
+    0% {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes slideUp {
+    0% {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  /* v3 preflight kept, so nothing shifts: placeholders stay gray-400, clickable things keep the pointer cursor,
+     and a native <dialog> stays centered. */
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  dialog {
+    margin: auto;
+  }
+}
+
+@utility golf-mobile-page-header {
+  @apply sticky top-0 z-20 border-b border-warm-200/30;
+  background: rgba(255, 254, 250, 0.72);
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  padding-top: max(0.25rem, env(safe-area-inset-top, 0px));
+
+  @media (min-width: 1024px) {
+    padding-top: 0;
+  }
+}
+
+@utility aurora-bg {
+  /* ===== MOBILE SAFE-AREA SAFETY NET =====
+     Any page inside the dashboard that did NOT wrap itself in
+     .golf-mobile-page-header gets automatic top padding at the main
+     content level. This prevents content from hiding under the Dynamic
+     Island / notch on notched iPhones. Desktop disables this. */
+
+  /* ===== AURORA GRADIENT BACKGROUNDS ===== */
+  @apply relative overflow-hidden;
+  background: linear-gradient(to bottom, #0f172a, #020617);
+
+  &::before {
+    content: '';
+    @apply absolute inset-0 pointer-events-none;
+    background:
+      radial-gradient(
+        ellipse 80% 50% at 50% -20%,
+        var(--aurora-green),
+        transparent
+      ),
+      radial-gradient(
+        ellipse 60% 40% at 80% 0%,
+        var(--aurora-blue),
+        transparent
+      ),
+      radial-gradient(
+        ellipse 50% 30% at 20% 10%,
+        var(--aurora-purple),
+        transparent
+      );
+    animation: aurora 15s ease-in-out infinite alternate;
+  }
+}
+
+@utility aurora-blob {
+  /* Aurora blobs - animated floating gradient orbs */
+  @apply absolute rounded-full pointer-events-none;
+  filter: blur(100px);
+  animation: blob-float 20s ease-in-out infinite;
+}
+
+@utility aurora-blob-1 {
+  @apply w-[600px] h-[600px] top-[-200px] left-[-200px];
+  background: radial-gradient(
+    circle,
+    rgba(22, 163, 74, 0.4) 0%,
+    transparent 70%
+  );
+  animation-delay: 0s;
+}
+
+@utility aurora-blob-2 {
+  @apply w-[500px] h-[500px] top-[20%] right-[-100px];
+  background: radial-gradient(
+    circle,
+    rgba(22, 163, 74, 0.3) 0%,
+    transparent 70%
+  );
+  animation-delay: -5s;
+}
+
+@utility aurora-blob-3 {
+  @apply w-[400px] h-[400px] bottom-[10%] left-[20%];
+  background: radial-gradient(
+    circle,
+    rgba(74, 222, 128, 0.25) 0%,
+    transparent 70%
+  );
+  animation-delay: -10s;
+}
+
+@utility dark-mesh-bg {
+  /* Dark section background with gradient mesh */
+  @apply bg-warm-900;
+  background-image:
+    radial-gradient(at 27% 37%, hsla(153, 63%, 30%, 0.15) 0px, transparent 50%),
+    radial-gradient(at 97% 21%, hsla(210, 100%, 30%, 0.1) 0px, transparent 50%),
+    radial-gradient(
+      at 52% 99%,
+      hsla(268, 100%, 50%, 0.08) 0px,
+      transparent 50%
+    ),
+    radial-gradient(at 10% 29%, hsla(153, 63%, 30%, 0.08) 0px, transparent 50%),
+    radial-gradient(at 97% 96%, hsla(210, 100%, 30%, 0.08) 0px, transparent 50%);
+}
+
+@utility gradient-text {
+  /* Gradient text */
+  @apply bg-clip-text text-transparent;
+  background-image: linear-gradient(
+    135deg,
+    #16a34a 0%,
+    #22c55e 50%,
+    #4ade80 100%
+  );
+}
+
+@utility gradient-text-hero {
+  @apply bg-clip-text text-transparent;
+  background-image: linear-gradient(135deg, #ffffff 0%, #a8a29e 100%);
+}
+
+@utility bento-grid {
+  /* ===== BENTO GRID SYSTEM ===== */
+  @apply grid gap-4;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(180px, auto);
+}
+
+@utility bento-item {
+  @apply relative overflow-hidden rounded-2xl bg-white border border-warm-100 p-6 transition-all duration-300 ease-out;
+  box-shadow: var(--shadow-elevation-low);
+
+  &:hover {
+    box-shadow: var(--shadow-elevation-medium);
+    @apply -translate-y-1 border-warm-200;
+  }
+}
+
+@utility bento-item-lg {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+@utility bento-item-wide {
+  grid-column: span 2;
+}
+
+@utility bento-item-tall {
+  grid-row: span 2;
+}
+
+@utility btn {
+  /* ===== PREMIUM BUTTON SYSTEM ===== */
+  @apply inline-flex items-center justify-center gap-2 font-medium rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 ease-out;
+  @media (pointer: coarse) {
+    .tap-44 &a {
+      min-height: 44px;
+    }
+  }
+}
+
+@utility btn-press {
+  @apply active:scale-[0.97] active:duration-75;
+}
+
+@utility btn-primary {
+  @apply bg-warm-900 text-white hover:bg-warm-800 shadow-sm hover:shadow-md px-4 py-2.5 text-sm btn-press;
+}
+
+@utility btn-cta {
+  @apply bg-primary-600 text-white hover:bg-primary-500 shadow-lg shadow-primary-600/25 hover:shadow-xl hover:shadow-primary-600/30 px-6 py-3 text-base font-semibold btn-press;
+}
+
+@utility btn-secondary {
+  @apply bg-white text-warm-700 border border-warm-200 hover:bg-warm-50 hover:border-warm-300 px-4 py-2.5 text-sm btn-press;
+}
+
+@utility btn-ghost {
+  @apply bg-transparent text-warm-600 hover:bg-warm-100 hover:text-warm-900 px-4 py-2.5 text-sm btn-press;
+}
+
+@utility btn-outline-light {
+  @apply bg-transparent text-white border border-white/20 hover:bg-white/10 hover:border-white/30 px-4 py-2.5 text-sm btn-press;
+}
+
+@utility btn-danger {
+  @apply bg-red-600 text-white hover:bg-red-700 shadow-sm hover:shadow-md px-4 py-2.5 text-sm btn-press;
+}
+
+@utility btn-success {
+  @apply bg-primary-600 text-white hover:bg-primary-700 shadow-sm hover:shadow-md px-4 py-2.5 text-sm btn-press;
+}
+
+@utility btn-sm {
+  @apply px-3 py-1.5 text-xs;
+}
+
+@utility btn-lg {
+  @apply px-6 py-3 text-base;
+}
+
+@utility btn-xl {
+  @apply px-8 py-4 text-lg;
+}
+
+@utility card {
+  /* ===== PREMIUM CARD SYSTEM ===== */
+  @apply bg-white border border-warm-100 rounded-2xl;
+  box-shadow: var(--shadow-elevation-low);
+  transform: translateZ(0);
+  /* Force GPU layer */
+  transition:
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out,
+    border-color 0.15s ease-out;
+}
+
+@utility card-lift {
+  @apply hover:-translate-y-1 hover:border-warm-200 cursor-pointer;
+
+  &:hover {
+    box-shadow: var(--shadow-elevation-medium);
+  }
+}
+
+@utility card-interactive {
+  @apply card card-lift;
+}
+
+@utility card-glass {
+  @apply bg-white/80 backdrop-blur-xl border border-white/20;
+  box-shadow: var(--shadow-elevation-medium);
+  @apply backdrop-blur-md bg-white/70 border border-white/30 rounded-2xl p-8;
+}
+
+@utility card-dark {
+  @apply bg-warm-900 border-warm-800 text-white;
+}
+
+@utility glass-subtle {
+  /* ===== PREMIUM GLASS SYSTEM ===== */
+  /* Glass Level 1: Subtle - Large surfaces, filter panels, secondary UI */
+  background: var(--glass-subtle-bg);
+  backdrop-filter: blur(var(--glass-subtle-blur));
+  -webkit-backdrop-filter: blur(var(--glass-subtle-blur));
+  border: 1px solid var(--glass-subtle-border);
+  box-shadow: var(--glass-shadow-sm);
+  @supports not (backdrop-filter: blur(1px)) {
+    background: rgba(255, 255, 255, 0.92);
+  }
+  @media (max-width: 1024px) {
+    /* Mobile blur reduction for glass surfaces - improves scroll performance */
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+}
+
+@utility glass-standard {
+  /* Glass Level 2: Standard - Cards, panels, metrics (most common) */
+  background: var(--glass-standard-bg);
+  backdrop-filter: blur(var(--glass-standard-blur));
+  -webkit-backdrop-filter: blur(var(--glass-standard-blur));
+  border: 1px solid var(--glass-standard-border);
+  box-shadow: var(--glass-shadow-md);
+  @supports not (backdrop-filter: blur(1px)) {
+    background: rgba(255, 255, 255, 0.95);
+  }
+  @media (max-width: 1024px) {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .density-compact & {
+    padding: 16px;
+  }
+}
+
+@utility glass-premium {
+  /* Glass Level 2.5: Premium — California-modern matte surface (Apr
+     2026 brief). Replaces the iOS-vibrancy treatment with a soft matte
+     panel: subdued blur, no saturation push, a single faint top-edge
+     highlight for "catching daylight." Borders use cream-400 so the
+     edge feels like sand inset, not a hairline rule. Hover lifts the
+     surface ~2px with a slightly stronger ambient shadow — the
+     "settling" motion the brief calls for. */
+  background: rgba(247, 245, 242, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(207, 200, 184, 0.45);
+  box-shadow:
+    0 1px 2px rgba(58, 50, 40, 0.04),
+    0 12px 28px rgba(58, 50, 40, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition:
+    background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:hover {
+    background: rgba(247, 245, 242, 0.88);
+    box-shadow:
+      0 2px 4px rgba(58, 50, 40, 0.05),
+      0 24px 44px rgba(58, 50, 40, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+}
+
+@utility surface-apple {
+  /* surface-apple — DEPRECATED naming retained as a synonym for
+     surface-matte while we migrate callers. The brief explicitly
+     pivots away from "Apple light-mode" toward California-modern matte;
+     this class now resolves to the same matte recipe so existing usage
+     reads correct without per-file edits. */
+  background:
+    linear-gradient(
+      180deg,
+      hsl(45 22% 97% / 0.5) 0%,
+      hsl(42 18% 94% / 0.62) 100%
+    ),
+    hsl(42 18% 94% / 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid hsl(40 14% 84% / 0.42);
+  box-shadow:
+    0 1px 2px hsl(42 14% 22% / 0.04),
+    0 16px 32px hsl(42 16% 22% / 0.06);
+}
+
+@utility surface-matte {
+  background:
+    linear-gradient(
+      180deg,
+      hsl(45 22% 97% / 0.5) 0%,
+      hsl(42 18% 94% / 0.62) 100%
+    ),
+    hsl(42 18% 94% / 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid hsl(40 14% 84% / 0.42);
+  box-shadow:
+    0 1px 2px hsl(42 14% 22% / 0.04),
+    0 16px 32px hsl(42 16% 22% / 0.06);
+}
+
+@utility surface-linen {
+  /* surface-linen — softest California-modern surface. No backdrop
+     blur, just the linen-base fill + a hairline cream-300 ring. Use
+     for "rooms" — full-bleed sections that should feel architectural,
+     not card-like. */
+  background: hsl(42 18% 94%);
+  border: 1px solid hsl(40 14% 84% / 0.28);
+}
+
+@utility surface-stone {
+  /* surface-stone — weightier matte plinth, for hero panels that
+     need to feel like a sculpted block carved from cream linen.
+
+     California-modern × Neo-futurism reference: the way a Rivian config
+     tile or a Nothing product card sits on its surface — clearly
+     elevated, with three-layer warm-shifted shadow (tight contact +
+     ambient occlusion + diffused penumbra) and a 10-point gradient
+     range across the body so the plinth itself has tonal depth. The
+     hairline border (~0.55 alpha at top, ~0.65 at bottom) implies a
+     subtle bevel without going glossy. */
+  background: linear-gradient(
+    180deg,
+    hsl(45 22% 98%) 0%,
+    hsl(42 16% 91%) 55%,
+    hsl(38 12% 84%) 100%
+  );
+  border: 1px solid hsl(38 12% 76% / 0.55);
+  border-bottom-color: hsl(38 12% 68% / 0.45);
+  /*
+      Five layers, in order:
+        1. Inset top — 1px specular hairline. The Rivian / Nothing
+           "edge of material" trick — implies a sharply machined top
+           edge catching light without making the body glossy.
+        2. Inset bottom — 1px hairline groove. Subtle.
+        3. Tight contact shadow.
+        4. Mid-ambient occlusion.
+        5. Diffuse penumbra — the natural-light "11am sun through
+           linen" recipe shared with the rest of the system.
+    */
+  box-shadow:
+    inset 0 1px 0 hsl(45 22% 100% / 0.85),
+    inset 0 -1px 0 hsl(38 12% 64% / 0.18),
+    0 1px 2px hsl(42 14% 22% / 0.06),
+    0 4px 12px hsl(42 16% 22% / 0.08),
+    0 22px 48px hsl(42 16% 22% / 0.12);
+}
+
+@utility glass-prominent {
+  /* Glass Level 3: Prominent - Navigation, modals, overlays */
+  background: var(--glass-prominent-bg);
+  backdrop-filter: blur(var(--glass-prominent-blur));
+  -webkit-backdrop-filter: blur(var(--glass-prominent-blur));
+  border: 1px solid var(--glass-prominent-border);
+  box-shadow: var(--glass-shadow-lg);
+  @supports not (backdrop-filter: blur(1px)) {
+    background: rgba(255, 255, 255, 0.98);
+  }
+  @media (max-width: 1024px) {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+
+@utility surface-lift {
+  /* surface-lift — v3 Liquid Glass tier for FLOATING surfaces (chat
+     drawer, tooltips, command palettes, anything suspended above the
+     page rather than sitting on it).
+
+     Distinct from surface-stone (matte plinth) + surface-matte (mid
+     content card) — both of those are opaque-ish. surface-lift is
+     the translucent material for elements that should feel suspended.
+
+     Three optical effects compose the "liquid glass" feel:
+       1. Heavy backdrop-blur (28px) so what's behind diffuses cleanly.
+       2. A subtle inset highlight at the TOP (1px specular hairline,
+          warm-white at ~0.6 alpha) — implies a machined upper edge
+          catching ambient light.
+       3. A directional drop shadow biased downward + slightly right
+          (sun roughly at 10 o'clock) for spatial consistency with
+          the rest of the v3 surface system.
+
+     Used by: ChatDrawer, GenomeRadar tooltip, future modals. */
+  background: linear-gradient(
+    180deg,
+    hsl(45 22% 99% / 0.86) 0%,
+    hsl(42 18% 96% / 0.82) 100%
+  );
+  backdrop-filter: blur(28px) saturate(1.05);
+  -webkit-backdrop-filter: blur(28px) saturate(1.05);
+  border: 1px solid hsl(40 14% 84% / 0.45);
+  box-shadow:
+    inset 0 1px 0 hsl(45 22% 100% / 0.6),
+    0 1px 2px hsl(42 14% 22% / 0.06),
+    0 12px 28px hsl(42 16% 22% / 0.14),
+    0 40px 80px hsl(42 16% 22% / 0.1);
+}
+
+@utility surface-hairline {
+  /* surface-hairline — used for delicate dividers between rows inside
+     a card. Avoids the heaviness of border-warm-200 which can read as
+     "boxy" when stacked. */
+  border-color: hsl(38 12% 76% / 0.32);
+}
+
+@utility v3-lift {
+  /* v3 interactive card lift — applied to anything tappable that
+     should physically respond. Uses transform + shadow growth rather
+     than scale, so cards lift toward the user instead of inflating. */
+  transition:
+    transform var(--v3-duration-short) var(--v3-ease-tap),
+    box-shadow var(--v3-duration-short) var(--v3-ease-tap);
+  &:hover {
+    transform: translateY(-2px);
+  }
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+@utility glass-card {
+  /* Fallback for browsers without backdrop-filter support */
+
+  /* Glass card with shine effect */
+  @apply relative glass-standard rounded-2xl transition-all duration-200 ease-out overflow-clip;
+
+  &::before {
+    content: '';
+    @apply absolute top-0 left-0 right-0 h-px pointer-events-none;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.8),
+      transparent
+    );
+  }
+
+  &:hover {
+    @apply -translate-y-0.5;
+    border-color: var(--glass-standard-border);
+    box-shadow: var(--glass-shadow-lg);
+  }
+  @media (max-width: 1024px) {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  /* ===== DISPLAY DENSITY ===== */
+  /* Compact mode reduces padding/spacing across dashboard */
+  .density-compact & {
+    padding: 16px;
+  }
+}
+
+@utility overlay-blur {
+  /* Modal overlay — standardized across all modals/dialogs/drawers */
+  @apply fixed inset-0 bg-black/40 backdrop-blur-sm;
+}
+
+@utility mesh-bg {
+  /* Mesh gradient backgrounds */
+  @apply bg-warm-50;
+  background-image:
+    radial-gradient(at 40% 20%, rgba(22, 163, 74, 0.04) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, rgba(59, 130, 246, 0.03) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, rgba(22, 163, 74, 0.03) 0px, transparent 50%),
+    radial-gradient(at 80% 80%, rgba(147, 51, 234, 0.02) 0px, transparent 50%);
+}
+
+@utility mesh-bg-cream {
+  @apply bg-[#FDF9F3]; /* cream-100 */
+  background-image:
+    radial-gradient(at 40% 20%, rgba(22, 163, 74, 0.03) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, rgba(59, 130, 246, 0.02) 0px, transparent 50%);
+}
+
+@utility input {
+  /* ===== INPUT SYSTEM ===== */
+  @apply w-full px-3.5 py-2.5 text-sm bg-white border border-warm-200 rounded-lg placeholder:text-warm-400 transition-all duration-200 focus:outline-hidden focus:border-warm-400 focus:ring-2 focus:ring-warm-100;
+}
+
+@utility input-notebook {
+  /* California-modern borderless input — feels like writing in a
+     notebook. Generous padding, no visible border at rest, focus ring
+     replaces the border. Use across forms in calendar, recruiting,
+     settings, etc. */
+  @apply w-full bg-cream-50/0 border-0 border-b border-warm-200/60 rounded-none px-0 py-3 text-[15px] text-warm-900 placeholder:text-warm-400 focus:outline-hidden focus:border-warm-500;
+  transition: border-color 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  &:focus {
+    box-shadow: none;
+  }
+}
+
+@utility pill-soft {
+  /* California-modern soft pill — low-contrast at rest, primary
+     emphasis only on hover. Use for secondary buttons + filter chips
+     that should not compete with the page hero. */
+  @apply inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium text-warm-700 bg-cream-100/80 border border-warm-200/55;
+  transition:
+    background-color 360ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 360ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 360ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  &:hover {
+    @apply text-warm-900 bg-cream-50 border-warm-300/65;
+    box-shadow:
+      0 1px 3px rgba(58, 50, 40, 0.06),
+      0 8px 18px rgba(58, 50, 40, 0.05);
+  }
+}
+
+@utility pill-soft-primary {
+  @apply text-primary-700 bg-primary-50/85 border-primary-100;
+  &:hover {
+    @apply text-primary-800 bg-primary-50 border-primary-200;
+  }
+}
+
+@utility room {
+  /* room — architectural section panel. Generous spacing, hairline
+     ring, low-blur matte fill. Reads like a room rather than a
+     container. Wrap dashboard rows in this for the "rooms" feel. */
+  @apply relative rounded-3xl;
+  background: linear-gradient(
+    180deg,
+    hsl(45 22% 97% / 0.55) 0%,
+    hsl(42 18% 94% / 0.78) 100%
+  );
+  border: 1px solid hsl(40 14% 84% / 0.28);
+  box-shadow:
+    0 1px 2px hsl(42 14% 22% / 0.03),
+    0 18px 40px hsl(42 16% 22% / 0.04);
+}
+
+@utility room-inner {
+  @apply relative z-10 px-6 py-7 md:px-8 md:py-9;
+}
+
+@utility ambient-aurora {
+  /* ambient-aurora — slow, breathing radial glow tucked behind hero
+     surfaces. Reads as morning light catching a linen wall. Pure
+     decoration, pointer-events-none, low GPU cost (transform only). */
+  position: absolute;
+  inset: -20% -10%;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      800px 480px at 18% 22%,
+      hsl(155 32% 55% / 0.07),
+      transparent 60%
+    ),
+    radial-gradient(
+      720px 420px at 88% 10%,
+      hsl(38 60% 55% / 0.06),
+      transparent 65%
+    ),
+    radial-gradient(
+      900px 540px at 60% 110%,
+      hsl(155 26% 38% / 0.05),
+      transparent 60%
+    );
+  filter: blur(2px);
+  animation: ambient-aurora-drift 22s cubic-bezier(0.65, 0, 0.35, 1) infinite
+    alternate;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility input-dark {
+  @apply bg-white/5 border-white/10 text-white placeholder:text-warm-400 focus:border-white/20 focus:ring-white/10;
+}
+
+@utility input-lg {
+  @apply px-5 py-3.5 text-base rounded-xl;
+}
+
+@utility input-error {
+  @apply border-red-300 focus:border-red-400 focus:ring-red-50;
+}
+
+@utility textarea {
+  @apply w-full px-3.5 py-2.5 text-sm bg-white border border-warm-200 rounded-lg placeholder:text-warm-400 transition-all duration-200 focus:outline-hidden focus:border-warm-400 focus:ring-2 focus:ring-warm-100 resize-none;
+}
+
+@utility label {
+  @apply block text-sm font-medium text-warm-700 mb-1.5;
+}
+
+@utility checkbox {
+  @apply w-4 h-4 text-warm-900 bg-white border-warm-300 rounded focus:ring-2 focus:ring-warm-200 transition-colors cursor-pointer checked:bg-warm-900 checked:border-warm-900;
+}
+
+@utility link {
+  @apply text-warm-600 hover:text-warm-900 underline underline-offset-2 decoration-warm-300 hover:decoration-warm-500 transition-colors;
+}
+
+@utility link-primary {
+  @apply text-primary-600 hover:text-primary-700 transition-colors;
+}
+
+@utility badge {
+  /* ===== BADGE SYSTEM ===== */
+  @apply inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full;
+}
+
+@utility badge-default {
+  @apply bg-warm-100 text-warm-600;
+}
+
+@utility badge-primary {
+  @apply bg-warm-900 text-white;
+}
+
+@utility badge-secondary {
+  @apply bg-warm-100 text-warm-700;
+}
+
+@utility badge-success {
+  @apply bg-primary-50 text-primary-700;
+}
+
+@utility badge-warning {
+  @apply bg-amber-50 text-amber-700;
+}
+
+@utility badge-error {
+  @apply bg-red-50 text-red-700;
+}
+
+@utility badge-info {
+  @apply bg-blue-50 text-blue-700;
+}
+
+@utility badge-outline {
+  @apply bg-transparent border border-warm-200 text-warm-600;
+}
+
+@utility badge-glow {
+  @apply bg-primary-600 text-white shadow-lg shadow-primary-600/30;
+}
+
+@utility skeleton {
+  /* ===== SKELETON LOADERS ===== */
+  @apply bg-warm-100 rounded;
+  animation: skeleton-pulse 2s ease-in-out infinite;
+}
+
+@utility skeleton-text {
+  @apply skeleton h-4 w-full;
+}
+
+@utility skeleton-title {
+  @apply skeleton h-6 w-3/4;
+}
+
+@utility skeleton-avatar {
+  @apply skeleton rounded-full;
+}
+
+@utility skeleton-card {
+  @apply skeleton h-32 w-full rounded-xl;
+}
+
+@utility skeleton-button {
+  @apply skeleton h-10 w-24 rounded-lg;
+}
+
+@utility custom-scrollbar {
+  /* ===== SCROLLBAR STYLING ===== */
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    @apply bg-warm-200 rounded-full hover:bg-warm-300 transition-colors;
+  }
+}
+
+@utility focus-ring {
+  /* ===== FOCUS STATES ===== */
+  @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-warm-400 focus-visible:ring-offset-2;
+}
+
+@utility focus-ring-inset {
+  @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-warm-400 focus-visible:ring-inset;
+}
+
+@utility table-premium {
+  /* ===== TABLE STYLES ===== */
+  @apply w-full;
+
+  & thead tr {
+    @apply border-b border-warm-100;
+  }
+
+  & th {
+    @apply px-4 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider;
+  }
+
+  & tbody tr {
+    @apply border-b border-warm-50 transition-colors duration-150;
+  }
+
+  & tbody tr:hover {
+    @apply bg-warm-50;
+  }
+
+  & td {
+    @apply px-4 py-4 text-sm text-warm-600;
+  }
+
+  & .row-actions {
+    @apply opacity-0 transition-opacity duration-150;
+  }
+
+  & tbody tr:hover .row-actions {
+    @apply opacity-100;
+  }
+}
+
+@utility row-actions {
+  .table-premium & {
+    @apply opacity-0 transition-opacity duration-150;
+  }
+
+  .table-premium tbody tr:hover & {
+    @apply opacity-100;
+  }
+}
+
+@utility avatar {
+  /* ===== AVATAR SYSTEM ===== */
+  @apply relative inline-flex items-center justify-center rounded-full bg-warm-100 overflow-hidden ring-2 ring-transparent transition-all duration-200;
+
+  &:hover {
+    @apply ring-warm-200;
+  }
+}
+
+@utility avatar-initials {
+  @apply font-medium text-warm-600 select-none;
+}
+
+@utility avatar-sm {
+  @apply w-8 h-8 text-xs;
+}
+
+@utility avatar-md {
+  @apply w-10 h-10 text-sm;
+}
+
+@utility avatar-lg {
+  @apply w-12 h-12 text-base;
+}
+
+@utility avatar-xl {
+  @apply w-16 h-16 text-lg;
+}
+
+@utility avatar-2xl {
+  @apply w-20 h-20 text-xl;
+}
+
+@utility truncate-2 {
+  /* ===== TEXT TRUNCATION ===== */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@utility truncate-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@utility progress-bar {
+  /* ===== PROGRESS BARS ===== */
+  @apply h-1.5 bg-warm-100 rounded-full overflow-hidden;
+}
+
+@utility progress-bar-fill {
+  @apply h-full bg-warm-900 rounded-full transition-all duration-500 ease-out;
+
+  .progress-bar-primary & {
+    @apply bg-primary-600;
+  }
+
+  .progress-bar-animated & {
+    background: linear-gradient(90deg, #16a34a 0%, #22c55e 50%, #16a34a 100%);
+    background-size: 200% 100%;
+    animation: progress-shine 2s linear infinite;
+  }
+}
+
+@utility progress-bar-primary {
+  & .progress-bar-fill {
+    @apply bg-primary-600;
+  }
+}
+
+@utility progress-bar-animated {
+  & .progress-bar-fill {
+    background: linear-gradient(90deg, #16a34a 0%, #22c55e 50%, #16a34a 100%);
+    background-size: 200% 100%;
+    animation: progress-shine 2s linear infinite;
+  }
+}
+
+@utility trend-up {
+  /* ===== TREND INDICATORS ===== */
+  @apply text-primary-600;
+}
+
+@utility trend-down {
+  @apply text-red-500;
+}
+
+@utility trend-neutral {
+  @apply text-warm-400;
+}
+
+@utility stat-number {
+  /* ===== STAT COUNTER ===== */
+  @apply text-4xl md:text-5xl font-bold tabular-nums tracking-tight;
+}
+
+@utility stat-label {
+  @apply text-sm text-warm-500 font-medium mt-1;
+}
+
+@utility logo-cloud-item {
+  /* ===== LOGO CLOUD ===== */
+  @apply opacity-40 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 ease-out;
+}
+
+@utility testimonial-card {
+  /* ===== TESTIMONIAL CARD ===== */
+  @apply bg-white rounded-2xl p-8 border border-warm-100;
+  box-shadow: var(--shadow-elevation-low);
+}
+
+@utility testimonial-quote {
+  @apply text-xl md:text-2xl font-medium text-warm-900 leading-relaxed;
+}
+
+@utility pricing-card {
+  /* ===== PRICING CARD ===== */
+  @apply relative bg-white rounded-2xl p-8 border border-warm-200 transition-all duration-300;
+}
+
+@utility pricing-card-popular {
+  @apply border-primary-500 scale-105 z-10;
+  box-shadow: 0 25px 50px -12px rgba(22, 163, 74, 0.25);
+
+  &::before {
+    content: '';
+    @apply absolute inset-0 rounded-2xl;
+    background: linear-gradient(
+      135deg,
+      rgba(22, 163, 74, 0.03) 0%,
+      transparent 50%
+    );
+  }
+}
+
+@utility kbd {
+  /* ===== KEYBOARD SHORTCUT BADGE ===== */
+  @apply inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-medium bg-warm-100 text-warm-500 rounded border border-warm-200;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@utility kbd-dark {
+  @apply bg-white/10 text-warm-300 border-white/20;
+}
+
+@utility cmdk-overlay {
+  /* ===== COMMAND PALETTE ===== */
+  @apply fixed inset-0 bg-warm-900/60 backdrop-blur-sm z-50;
+}
+
+@utility cmdk-dialog {
+  @apply fixed left-1/2 top-1/4 -translate-x-1/2 w-full max-w-xl bg-white rounded-2xl shadow-2xl overflow-hidden z-50 border border-warm-200;
+}
+
+@utility cmdk-input-wrapper {
+  @apply flex items-center gap-3 px-4 py-4 border-b border-warm-100;
+}
+
+@utility cmdk-list {
+  @apply max-h-80 overflow-y-auto p-2;
+}
+
+@utility cmdk-group-heading {
+  @apply px-3 py-2 text-xs font-semibold text-warm-400 uppercase tracking-wider;
+}
+
+@utility cmdk-item {
+  @apply flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer text-warm-700 transition-colors duration-150;
+
+  &[data-selected='true'] {
+    @apply bg-warm-100;
+  }
+
+  &:hover {
+    @apply bg-warm-50;
+  }
+}
+
+@utility cmdk-item-shortcut {
+  @apply ml-auto flex items-center gap-1;
+}
+
+@utility scroll-indicator {
+  /* ===== SCROLL INDICATOR ===== */
+  @apply flex flex-col items-center gap-2;
+}
+
+@utility scroll-indicator-dot {
+  @apply w-6 h-10 rounded-full border-2 border-white/30 flex items-start justify-center p-2;
+
+  &::before {
+    content: '';
+    @apply w-1.5 h-1.5 rounded-full bg-white;
+    animation: scroll-bounce 2s ease-in-out infinite;
+  }
+}
+
+@utility divider {
+  /* ===== DIVIDER ===== */
+  @apply h-px bg-warm-200 my-8;
+}
+
+@utility divider-dark {
+  @apply bg-white/10;
+}
+
+@utility tooltip {
+  /* ===== TOOLTIP ===== */
+  @apply absolute z-50 px-2 py-1 text-xs font-medium text-white bg-warm-900 rounded shadow-lg opacity-0 pointer-events-none transition-opacity duration-200;
+
+  .tooltip-trigger:hover & {
+    @apply opacity-100;
+  }
+}
+
+@utility tooltip-trigger {
+  &:hover .tooltip {
+    @apply opacity-100;
+  }
+}
+
+@utility card-base {
+  /* ===== BATCH 1: COMPONENT UTILITY CLASSES ===== */
+
+  /* Cards */
+  @apply bg-white border border-warm-200 rounded-2xl p-8 transition-all duration-200;
+
+  .density-compact & {
+    padding: 16px;
+  }
+}
+
+@utility card-hover {
+  @apply hover:shadow-card-hover hover:-translate-y-0.5 hover:border-warm-300;
+}
+
+@utility stat-card {
+  /* Stat Card with green accent */
+  @apply bg-white border border-warm-200 border-l-2 border-l-primary-600 rounded-2xl p-6;
+
+  .density-compact & {
+    padding: 16px;
+  }
+}
+
+@utility section-header {
+  /* Section Header with accent bar */
+  @apply flex items-center gap-3 text-base font-semibold text-warm-900;
+
+  &::before {
+    content: '';
+    @apply w-1 h-[18px] bg-primary-600 rounded-sm;
+  }
+}
+
+@utility timeline-dot {
+  /* Timeline dot */
+  @apply w-3 h-3 rounded-full border-[3px] border-warm-300 bg-white;
+}
+
+@utility timeline-dot-active {
+  @apply border-primary-600 bg-primary-600 shadow-[0_0_0_4px_rgba(22,163,74,0.2)];
+}
+
+@utility timeline-dot-completed {
+  @apply border-primary-600 bg-primary-600;
+}
+
+@utility glass-card-inner {
+  /* ===== BATCH 5: PREMIUM GLASSMORPHISM UTILITIES ===== */
+
+  /* Tier 2: Secondary/Nested Glass */
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.02),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transition: all 200ms ease-out;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.6);
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+
+  .density-compact & {
+    padding: 12px;
+  }
+}
+
+@utility glass-input {
+  /* Tier 3: Subtle Glass (inputs, buttons) */
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  transition: all 200ms ease-out;
+
+  &:focus {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(22, 163, 74, 0.4);
+    box-shadow:
+      0 0 0 3px rgba(22, 163, 74, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    outline: none;
+  }
+}
+
+@utility glass-card-accent {
+  /* Accent variant — glass card chrome only. No colored side-rail: the
+     founder-banned "card with a colored left border stripe" idiom was
+     removed (this class currently has no call sites, but a resurrection
+     should not reintroduce it — tone should live in an icon/dot/chip inside
+     the card, not a card-edge stripe). */
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 20px;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+@utility glass-panel-batch5 {
+  /* Frosted panel (headers, sidebars) */
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+@utility bg-dashboard {
+  /* Dashboard linen gradient background — matches body gradient
+     (linen-100 → warm-linen). Card glass surfaces share the same base
+     so the page doesn't read cooler than the cards. */
+  background: linear-gradient(
+    180deg,
+    #f7f5f2 0%,
+    #f4efe6 35%,
+    #f1ece0 70%,
+    #ece5d6 100%
+  );
+  min-height: 100dvh;
+
+  /* Optional noise texture */
+  &::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    opacity: 0.015;
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+@utility font-fw-mono {
+  /* ===== FAIRWAY NUMERIC ROLE =====
+     `font-fw-mono` is the numeric role, not a monospace face (2026-09-23 owner
+     decision: numbers use SF with tabular figures, never Fragment Mono and its
+     slashed zero). Tabular + lining figures keep columns aligned the way the
+     old monospace did; "zero" 0 guarantees a plain zero. */
+  /* Golf only: BaseballHelm/Lift Lab keep Fragment Mono's own figures (OD-17). */
+  :where(html[data-helm-sport='golf']) & {
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings:
+      'tnum' 1,
+      'lnum' 1,
+      'zero' 0;
+  }
+}
+
+@utility bg-dashboard-gradient {
+  /* ===== PREMIUM DASHBOARD GRADIENT BACKGROUND =====
+     Linen base (cream-100 → warm-linen) overlaid with helm-green aurora
+     blobs. Base gradient stays in sync with body + .bg-dashboard so the
+     three page backgrounds harmonize. */
+  background:
+    radial-gradient(
+      ellipse 45% 35% at 15% 20%,
+      rgba(22, 163, 74, 0.1) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 35% 40% at 85% 15%,
+      rgba(21, 128, 61, 0.08) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 30% at 60% 55%,
+      rgba(74, 222, 128, 0.06) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 40% 45% at 25% 80%,
+      rgba(22, 163, 74, 0.07) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 30% 35% at 90% 70%,
+      rgba(21, 128, 61, 0.05) 0%,
+      transparent 70%
+    ),
+    linear-gradient(180deg, #f7f5f2 0%, #f4efe6 33%, #f1ece0 66%, #ece5d6 100%);
+  background-attachment: scroll;
+  position: relative;
+}
+
+@utility text-balance {
+  /* Text Utilities */
+  text-wrap: balance;
+}
+
+@utility tracking-tighter {
+  /* Letter spacing utilities */
+  letter-spacing: -0.025em;
+}
+
+@utility tracking-display {
+  letter-spacing: -0.03em;
+}
+
+@utility animation-delay-50 {
+  /* ===== ANIMATION DELAYS ===== */
+  animation-delay: 50ms;
+}
+
+@utility animation-delay-100 {
+  animation-delay: 100ms;
+}
+
+@utility animation-delay-150 {
+  animation-delay: 150ms;
+}
+
+@utility animation-delay-200 {
+  animation-delay: 200ms;
+}
+
+@utility animation-delay-250 {
+  animation-delay: 250ms;
+}
+
+@utility animation-delay-300 {
+  animation-delay: 300ms;
+}
+
+@utility animation-delay-400 {
+  animation-delay: 400ms;
+}
+
+@utility animation-delay-500 {
+  animation-delay: 500ms;
+}
+
+@utility animation-delay-700 {
+  animation-delay: 700ms;
+}
+
+@utility animation-delay-1000 {
+  animation-delay: 1000ms;
+}
+
+@utility stagger-children {
+  /* Stagger containers */
+  & > * {
+    animation-fill-mode: both;
+  }
+}
+
+@utility stagger-quick {
+  & > *:nth-child(1) {
+    animation-delay: 0ms;
+  }
+
+  & > *:nth-child(2) {
+    animation-delay: 30ms;
+  }
+
+  & > *:nth-child(3) {
+    animation-delay: 60ms;
+  }
+
+  & > *:nth-child(4) {
+    animation-delay: 90ms;
+  }
+
+  & > *:nth-child(5) {
+    animation-delay: 120ms;
+  }
+
+  & > *:nth-child(6) {
+    animation-delay: 150ms;
+  }
+
+  & > *:nth-child(7) {
+    animation-delay: 180ms;
+  }
+
+  & > *:nth-child(8) {
+    animation-delay: 210ms;
+  }
+
+  & > * {
+    animation-fill-mode: both;
+  }
+}
+
+@utility stagger-medium {
+  & > *:nth-child(1) {
+    animation-delay: 0ms;
+  }
+
+  & > *:nth-child(2) {
+    animation-delay: 50ms;
+  }
+
+  & > *:nth-child(3) {
+    animation-delay: 100ms;
+  }
+
+  & > *:nth-child(4) {
+    animation-delay: 150ms;
+  }
+
+  & > *:nth-child(5) {
+    animation-delay: 200ms;
+  }
+
+  & > *:nth-child(6) {
+    animation-delay: 250ms;
+  }
+
+  & > *:nth-child(7) {
+    animation-delay: 300ms;
+  }
+
+  & > *:nth-child(8) {
+    animation-delay: 350ms;
+  }
+
+  & > * {
+    animation-fill-mode: both;
+  }
+}
+
+@utility no-scrollbar {
+  /* Hide Scrollbar */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@utility hover-lift {
+  /* ===== MICRO-INTERACTIONS ===== */
+  @apply transition-all duration-200 ease-out;
+
+  &:hover {
+    @apply -translate-y-1;
+    box-shadow: var(--shadow-elevation-medium);
+  }
+}
+
+@utility surface-tile-hover {
+  /*
+    surface-tile-hover — Rivian / NEO config-tile hover choreography.
+
+    Subtler than .hover-lift: a -1px lift, primary border-glow, and an
+    elevation transform on the matte sheen (not a heavy box-shadow). Use
+    on glass cards that act as primary navigation surfaces (insight cards,
+    pattern cards, focus areas, summary tiles). Same 220ms cubic-bezier
+    used everywhere else (DropdownMenu, Tooltip, Tabs, Drawer, page
+    transitions) so the whole product breathes on one timing curve.
+  */
+  transition-property: transform, border-color, box-shadow, background-color;
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-1px);
+      border-color: rgba(22, 163, 74, 0.22);
+      box-shadow:
+        0 1px 2px hsl(42 14% 22% / 0.04),
+        0 8px 24px hsl(42 14% 22% / 0.08),
+        0 0 0 1px hsl(140 60% 36% / 0.06);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+@utility hover-scale {
+  @apply transition-transform duration-200 ease-out;
+
+  &:hover {
+    @apply scale-[1.02];
+  }
+}
+
+@utility active-scale {
+  @apply transition-transform duration-100 active:scale-[0.98];
+}
+
+@utility focus-glow {
+  &:focus-visible {
+    @apply ring-2 ring-warm-200 ring-offset-2 outline-hidden;
+  }
+}
+
+@utility scroll-fade-up {
+  /* ===== SCROLL ANIMATIONS ===== */
+  @apply opacity-0 translate-y-8 transition-all duration-700 ease-out;
+
+  &.visible {
+    @apply opacity-100 translate-y-0;
+  }
+}
+
+@utility visible {
+  &.scroll-fade-up {
+    @apply opacity-100 translate-y-0;
+  }
+
+  &.scroll-fade-in {
+    @apply opacity-100;
+  }
+
+  &.scroll-scale-in {
+    @apply opacity-100 scale-100;
+  }
+}
+
+@utility scroll-fade-in {
+  @apply opacity-0 transition-opacity duration-700 ease-out;
+
+  &.visible {
+    @apply opacity-100;
+  }
+}
+
+@utility scroll-scale-in {
+  @apply opacity-0 scale-95 transition-all duration-500 ease-out;
+
+  &.visible {
+    @apply opacity-100 scale-100;
+  }
+}
+
+@utility glow-primary {
+  /* ===== GLOW EFFECTS ===== */
+  box-shadow: 0 0 40px rgba(22, 163, 74, 0.3);
+}
+
+@utility glow-primary-sm {
+  box-shadow: 0 0 20px rgba(22, 163, 74, 0.2);
+}
+
+@utility gradient-border {
+  /* ===== GRADIENT BORDERS ===== */
+  @apply relative;
+
+  &::before {
+    content: '';
+    @apply absolute inset-0 p-px;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      rgba(22, 163, 74, 0.5),
+      rgba(59, 130, 246, 0.3)
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+}
+
+@utility aspect-bento {
+  /* ===== ASPECT RATIOS ===== */
+  aspect-ratio: 1 / 1;
+}
+
+@utility aspect-bento-wide {
+  aspect-ratio: 2 / 1;
+}
+
+@utility aspect-bento-tall {
+  aspect-ratio: 1 / 2;
+}
+
+@utility z-dropdown {
+  /* ===== Z-INDEX SCALE ===== */
+  z-index: 1000;
+}
+
+@utility z-sticky {
+  z-index: 1100;
+}
+
+@utility z-modal-backdrop {
+  z-index: 1200;
+}
+
+@utility z-modal {
+  z-index: 1300;
+}
+
+@utility z-popover {
+  z-index: 1400;
+}
+
+@utility z-tooltip {
+  z-index: 1500;
+}
+
+@utility z-notification {
+  z-index: 1600;
+}
+
+@utility z-command {
+  z-index: 1700;
+}
+
+@utility animate-page-enter {
+  /* ===== PAGE TRANSITION ANIMATIONS ===== */
+  animation: page-enter var(--fw-dur-base, 280ms)
+    var(--fw-ease-glide, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+  will-change: opacity, transform;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 1ms;
+    animation-timing-function: linear;
+    will-change: auto;
+  }
+}
+
+@utility animate-fade-in {
+  animation: fade-in var(--fw-dur-fast, 180ms) var(--fw-ease-soft, ease-out)
+    forwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 1ms;
+    animation-timing-function: linear;
+    will-change: auto;
+  }
+}
+
+@utility animate-fade-in-up {
+  animation: fade-in-up var(--fw-dur-base, 280ms) var(--fw-ease-soft, ease-out)
+    forwards;
+  will-change: opacity, transform;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 1ms;
+    animation-timing-function: linear;
+    will-change: auto;
+  }
+}
+
+@utility animate-slide-in-up {
+  /* Dashboard card animations (camelCase for inline styles) */
+  animation: slide-in-up var(--fw-dur-base, 280ms) var(--fw-ease-soft, ease-out)
+    forwards;
+  will-change: opacity, transform;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 1ms;
+    animation-timing-function: linear;
+    will-change: auto;
+  }
+}
+
+@utility animate-scale-in {
+  animation: scale-in var(--fw-dur-fast, 180ms) var(--fw-ease-soft, ease-out)
+    forwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 1ms;
+    animation-timing-function: linear;
+    will-change: auto;
+  }
+}
+
+@utility animate-pulse-subtle {
+  animation: pulse-subtle 3s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    :where(html[data-helm-sport='golf']) & {
+      animation: none;
+    }
+  }
+}
+
+@utility safe-area-top {
+  /* An infinite pulse is exactly what Reduce Motion asks to stop (MOT-RM2).
+     Golf only (OD-17b). */
+
+  /* Round Review Animations */
+
+  /* Safe area for mobile devices */
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@utility safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility animate-slide-up {
+  /* Toast slide up animation */
+  animation: slide-up 0.3s ease-out forwards;
+}
+
+@utility animate-shake {
+  /* Form error shake animation */
+  animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@utility bg-noise {
+  /* Cinematic Hero Utilities */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+@utility glass-nav {
+  background: var(--glass-bg-nav);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--glass-border-subtle);
+}
+
+@utility glass-panel {
+  background: var(--glass-bg-panel);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border-medium);
+  border-radius: var(--radius-2xl);
+}
+
+@utility glass-product {
+  background: var(--glass-bg-product);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+
+  /* Shine animation for CTA buttons */
+}
+
+/* Landing Page Utilities */
+
+@utility glass {
+  @apply backdrop-blur-lg bg-white/70 border border-white/20;
+}
+
+@utility glass-dark {
+  @apply backdrop-blur-lg bg-warm-900/70 border border-white/10;
+}
+
+@utility scrollbar-hide {
+  /* Hide scrollbar but keep functionality */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility touch-target {
+  @media (max-width: 768px) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@utility touch-target-lg {
+  @media (max-width: 768px) {
+    min-height: 48px;
+    min-width: 48px;
+  }
+}
+
+@utility tap-44 {
+  @media (pointer: coarse) {
+    min-height: 44px;
+    & button {
+      min-height: 44px;
+    }
+    & [role='button'] {
+      min-height: 44px;
+    }
+    & a.btn {
+      min-height: 44px;
+    }
+  }
+}
+
+@utility fw-touch-hit {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      min-height: 44px;
+      min-width: 44px;
+      height: 100%;
+      width: 100%;
+      /* Purely a hit area — never paints, never affects layout. */
+      pointer-events: auto;
+    }
+  }
+}
+
+@utility prose {
+  @media (max-width: 1023px) {
+    /* `li a` and `span a` were removed here (audit 2026-07-24, H1).
+     *
+     * They matched every CARD and LIST ROW that happens to be an anchor — not
+     * just inline body links — and forced `display: inline-block` on them.
+     * Measured on Top Performers: rows went from block/full-width at 1280px to
+     * inline-block at 768px and below, so the row shrank to its text width
+     * (236-249px inside a 394px li), scores stopped aligning in a column, and
+     * the negative margins pulled rows out of their own padding box. At 320px
+     * names truncated while 53px of the row sat unused.
+     *
+     * Prose lists keep the treatment via `.prose a` (which already matches
+     * `.prose li a`). Card and list rows own their own 44px touch sizing
+     * through their component classes and never needed this. */
+    &
+      a:not(
+        nav a,
+        [role='navigation'] a,
+        [role='tablist'] a,
+        [role='toolbar'] a
+      ) {
+      display: inline-block;
+      padding: 0.375rem 0.125rem;
+      margin: -0.375rem -0.125rem;
+    }
+  }
+}
+
+@utility scroll-x-fade {
+  /* Ensure touch targets on mobile */
+
+  /*
+   * Coarse-pointer minimum tap target (WCAG 2.2 AA — 2.5.8 Target Size).
+   * OPT-IN via the `.tap-44` class — NOT a blanket `button` rule. A global
+   * `button { min-height: 44px }` would inflate dense desktop toolbars and
+   * inline icon buttons that are perfectly usable with a mouse, so we keep the
+   * floor scoped to elements explicitly tagged for touch ergonomics (and any
+   * actionable child they wrap). Apply `.tap-44` to interactive controls that
+   * are reachable on a touch device (e.g. CRM list rows, merge actions).
+   */
+
+  /*
+   * #1249 — `.fw-touch-hit` raises a control to the 44px Apple-HIG floor
+   * WITHOUT changing its visual size, by growing an invisible ::after box
+   * centred on the element.
+   *
+   * Gated on `pointer: coarse`, NOT a width breakpoint, for the same reason
+   * `.tap-44` above is: the thing that needs a bigger target is a FINGER, not
+   * a narrow window. A coach on an iPad in landscape is past any phone
+   * breakpoint and still needs it; a desktop user who drags their window
+   * narrow does not.
+   *
+   * Distinct from `.tap-44`, which sets `min-height` and therefore inflates
+   * the control. That is wrong for the two roster triggers this exists for —
+   * `Set intent` (88x20) and `Player status` (76x24) both deliberately wrap a
+   * non-interactive StatusPill and their own comments record that they keep
+   * that chrome exactly. Stacked in a list, those are the worst case for
+   * mis-taps: adjacent rows fall inside one thumb contact patch, so a miss
+   * lands on the NEIGHBOURING player's control rather than doing nothing.
+   *
+   * Requires a positioned, non-`overflow:hidden` element.
+   */
+
+  /* Inline link touch targets on mobile.
+   *
+   * ROOT CAUSE of #905/#927 (fixed 2026-07-17): the bare `li a` clause below
+   * matches ANY `<a>` inside ANY `<li>` app-wide, including structural
+   * flex/grid-divided nav rows like FairwayBottomNav and HubSubNav — not
+   * just inline links inside rendered prose. Every anchor those components
+   * render is a plain `<a>`/`<Link>` inside an `<li>` with NO margin utility
+   * of its own, so this rule's `margin: -0.375rem -0.125rem` (-6px/-2px)
+   * applied unchallenged (no competing Tailwind class = no specificity
+   * contest to win): a flex column computed to an honest 1/5-of-320px share
+   * had its rendered `<a>` bleed 2px past each edge (+4px total width, -2px
+   * left shift) purely from this rule — nothing to do with the row's own
+   * flex/justify-content classes. For the FIRST column that shift crosses
+   * the viewport's left edge, which is exactly the "Home" [left -2, right
+   * 66] failure e2e/mobile-viewports.spec.ts caught. `:not(...)` scopes the
+   * touch-target trick back to actual inline body-text links (its original
+   * intent) and leaves nav/tab/toolbar anchors — which already own precise
+   * touch-target sizing via their own component classes — alone.
+   */
+
+  /* Horizontal scroll container with fade edge */
+  position: relative;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility pb-safe {
+  /* iOS safe area utilities */
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility pl-safe {
+  padding-left: env(safe-area-inset-left);
+}
+
+@utility pr-safe {
+  padding-right: env(safe-area-inset-right);
+}
+
+@utility px-safe {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+@utility h-dvh {
+  @media (max-width: 1024px) {
+    @supports (-webkit-touch-callout: none) {
+      height: 100dvh;
+      /* Other sports keep the old fill-available height (OD-17b). */
+      html:not([data-helm-sport='golf']) & {
+        height: -webkit-fill-available;
+      }
+    }
+  }
+}
+
+@utility mobile-refresh-indicator {
+  @media (max-width: 1024px) {
+    /* Fix for iOS Safari viewport issues - use dvh units instead */
+
+    /* ===== MOBILE ANIMATION POLISH ===== */
+
+    /* Pull-to-refresh visual polish */
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    pointer-events: none;
+  }
+}
+
+@utility mobile-entrance {
+  @media (max-width: 1024px) {
+    /* Smooth page entrance for mobile */
+    animation: mobile-slide-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@utility mobile-stagger {
+  @media (max-width: 1024px) {
+    /* Stagger children on mobile for lists */
+    & > * {
+      animation: mobile-slide-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    & > *:nth-child(1) {
+      animation-delay: 0.02s;
+    }
+    & > *:nth-child(2) {
+      animation-delay: 0.04s;
+    }
+    & > *:nth-child(3) {
+      animation-delay: 0.06s;
+    }
+    & > *:nth-child(4) {
+      animation-delay: 0.08s;
+    }
+    & > *:nth-child(5) {
+      animation-delay: 0.1s;
+    }
+    & > *:nth-child(6) {
+      animation-delay: 0.12s;
+    }
+    & > *:nth-child(7) {
+      animation-delay: 0.14s;
+    }
+    & > *:nth-child(8) {
+      animation-delay: 0.16s;
+    }
+  }
+}
+
+@utility skeleton-sweep {
+  /* Mobile scroll optimization */
+
+  /* Skeleton sweep - global (loading states at all viewports) */
+  background: linear-gradient(
+    90deg,
+    rgba(231, 229, 228, 0.3) 25%,
+    rgba(231, 229, 228, 0.6) 50%,
+    rgba(231, 229, 228, 0.3) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-sweep-global 1.8s ease-in-out infinite;
+}
+
+@utility text-gradient-golden {
+  /* Text gradient utility */
+  @apply bg-linear-to-r from-golden-500 to-golden-600 bg-clip-text text-transparent;
+}
+
+@utility glow-golden {
+  /* Glow utilities */
+  box-shadow: 0 0 40px rgba(251, 191, 36, 0.3);
+}
+
+@utility glow-field {
+  box-shadow: 0 0 40px rgba(22, 101, 52, 0.2);
+}
+
+@utility density-compact {
+  /* ===== DISPLAY DENSITY ===== */
+  /* Compact mode reduces padding/spacing across dashboard */
+  & .glass-card {
+    padding: 16px;
+  }
+  & .card-base {
+    padding: 16px;
+  }
+  & .glass-standard {
+    padding: 16px;
+  }
+
+  & .glass-card-inner {
+    padding: 12px;
+  }
+
+  & .stat-card {
+    padding: 16px;
+  }
+}
+
+@utility reduce-motion {
+  /* ===== USER ANIMATION PREFERENCE ===== */
+  /* When user disables animations in settings */
+  & * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  & *::before {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  & *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer utilities {
+  /* ===== CSS CUSTOM PROPERTIES ===== */
+  :root {
+    /* Landing Page - Golden Hour Warm Palette */
+    --warm-cream: 255 251 245;
+    --warm-stone: 247 243 237;
+
+    /* Warm grays */
+    --warm-900: 28 25 23;
+    --warm-800: 41 37 36;
+    --warm-700: 68 64 60;
+    --warm-600: 87 83 78;
+    --warm-500: 120 113 108;
+    --warm-400: 168 162 158;
+
+    /* Golden hour */
+    --golden-50: 255 251 235;
+    --golden-100: 254 243 199;
+    --golden-200: 253 230 138;
+    --golden-400: 251 191 36;
+    --golden-500: 245 158 11;
+    --golden-600: 217 119 6;
+    --golden-700: 180 83 9;
+
+    /* Sport greens */
+    --field: 22 101 52;
+    --fairway: 21 128 61;
+
+    --aurora-green: rgba(22, 163, 74, 0.15);
+    --aurora-blue: rgba(59, 130, 246, 0.15);
+    --aurora-purple: rgba(147, 51, 234, 0.1);
+    --aurora-pink: rgba(236, 72, 153, 0.08);
+
+    /* Tinted shadows (not pure black) */
+    --shadow-color: 220 3% 15%;
+    --shadow-elevation-low:
+      0.3px 0.5px 0.7px hsl(var(--shadow-color) / 0.34),
+      0.4px 0.8px 1px -1.2px hsl(var(--shadow-color) / 0.34),
+      1px 2px 2.5px -2.5px hsl(var(--shadow-color) / 0.34);
+    --shadow-elevation-medium:
+      0.3px 0.5px 0.7px hsl(var(--shadow-color) / 0.36),
+      0.8px 1.6px 2px -0.8px hsl(var(--shadow-color) / 0.36),
+      2.1px 4.1px 5.2px -1.7px hsl(var(--shadow-color) / 0.36),
+      5px 10px 12.6px -2.5px hsl(var(--shadow-color) / 0.36);
+    --shadow-elevation-high:
+      0.3px 0.5px 0.7px hsl(var(--shadow-color) / 0.34),
+      1.5px 2.9px 3.7px -0.4px hsl(var(--shadow-color) / 0.34),
+      2.7px 5.4px 6.8px -0.7px hsl(var(--shadow-color) / 0.34),
+      4.5px 8.9px 11.2px -1.1px hsl(var(--shadow-color) / 0.34),
+      7.1px 14.3px 18px -1.4px hsl(var(--shadow-color) / 0.34),
+      11.2px 22.3px 28.1px -1.8px hsl(var(--shadow-color) / 0.34),
+      17px 33.9px 42.7px -2.1px hsl(var(--shadow-color) / 0.34),
+      25px 50px 62.9px -2.5px hsl(var(--shadow-color) / 0.34);
+
+    /* ===========================================================
    * Cinematic Hero Design Tokens — DELETED in W0 (2026-05-28).
    * The previously-duplicated `--space-*`, `--radius-*`, `--shadow-sm/md/lg/xl`,
    * `--duration-*`, and `--ease-out`/`--ease-in-out` blocks all live in
@@ -76,17 +3211,17 @@
    * 2026-05-28-ultra-audit-MASTER-synthesis.md §5 for the spec.
    * ----------------------------------------------------------
    * Surface-specific hero glow only — not part of the canonical tier. */
-  --space-24: 96px;
-  --shadow-glow: 0 0 60px rgba(22, 163, 74, 0.15);
+    --space-24: 96px;
+    --shadow-glow: 0 0 60px rgba(22, 163, 74, 0.15);
 
-  --glass-bg-nav: rgba(255, 255, 255, 0.03);
-  --glass-bg-panel: rgba(255, 255, 255, 0.02);
-  --glass-bg-product: rgba(255, 255, 255, 0.05);
-  --glass-border-subtle: rgba(255, 255, 255, 0.06);
-  --glass-border-medium: rgba(255, 255, 255, 0.1);
-  --glass-border-strong: rgba(255, 255, 255, 0.15);
+    --glass-bg-nav: rgba(255, 255, 255, 0.03);
+    --glass-bg-panel: rgba(255, 255, 255, 0.02);
+    --glass-bg-product: rgba(255, 255, 255, 0.05);
+    --glass-border-subtle: rgba(255, 255, 255, 0.06);
+    --glass-border-medium: rgba(255, 255, 255, 0.1);
+    --glass-border-strong: rgba(255, 255, 255, 0.15);
 
-  /* ===========================================================
+    /* ===========================================================
    * Glass / surface tokens — DELETED in W0. Canonical declarations
    * live in src/styles/tokens.css (--glass-*-bg/border/blur for
    * subtle/standard/prominent and --shadow-{sm,md,lg} which back the
@@ -94,14 +3229,16 @@
    * can never silently override the spec by load order.
    * ----------------------------------------------------------- */
 
-  /* Shared Golf mobile shell sizing */
-  --golf-mobile-header-offset: calc(4.5rem + env(safe-area-inset-top, 0px));
-  /* Floating navigation: 56px capsule, 8px top gap, and home-indicator clearance.
+    /* Shared Golf mobile shell sizing */
+    --golf-mobile-header-offset: calc(4.5rem + env(safe-area-inset-top, 0px));
+    /* Floating navigation: 56px capsule, 8px top gap, and home-indicator clearance.
      Share this measurement with content padding and fixed action offsets. */
-  --fw-mobile-nav-height: calc(64px + max(8px, env(safe-area-inset-bottom, 0px)));
-  --golf-mobile-bottom-nav-offset: var(--fw-mobile-nav-height);
+    --fw-mobile-nav-height: calc(
+      64px + max(8px, env(safe-area-inset-bottom, 0px))
+    );
+    --golf-mobile-bottom-nav-offset: var(--fw-mobile-nav-height);
 
-  /* ── IMMERSIVE SURFACES ────────────────────────────────────────────────
+    /* ── IMMERSIVE SURFACES ────────────────────────────────────────────────
      A focused destination that owns the whole screen — an open conversation
      is the first — sets `data-fw-immersive` on <body>.
 
@@ -116,13 +3253,13 @@
      wrapper by the bar's height, so hiding the bar alone would leave 56px of
      dead space where the bar used to be — the padding is collapsed here in the
      same rule, which is the whole reason both carry a stable slot. */
-  body[data-fw-immersive] {
-    --golf-mobile-bottom-nav-offset: 0px;
-  }
-  body[data-fw-immersive] [data-slot='fw-bottom-nav'] {
-    display: none;
-  }
-  /* The top bar goes too, and this is the point of the whole mechanism.
+    body[data-fw-immersive] {
+      --golf-mobile-bottom-nav-offset: 0px;
+    }
+    body[data-fw-immersive] [data-slot='fw-bottom-nav'] {
+      display: none;
+    }
+    /* The top bar goes too, and this is the point of the whole mechanism.
      An open conversation otherwise stacks TWO headers on a phone: the shell's
      bar ("Messages" + bell) and the thread's own (back + avatar + name). The
      thread header is strictly better — it names the person, carries Back, and
@@ -130,11 +3267,11 @@
      the scarcest 111px of the screen.
      Hidden only below `md`: on desktop the thread is one pane of a two-pane
      inbox and the shell bar is still the app's chrome. */
-  @media (max-width: 767px) {
-    body[data-fw-immersive] [data-slot='fw-topbar'] {
-      display: none;
-    }
-    /* And the hub sub-nav with it — the band the rule above kept missing.
+    @media (max-width: 767px) {
+      body[data-fw-immersive] [data-slot='fw-topbar'] {
+        display: none;
+      }
+      /* And the hub sub-nav with it — the band the rule above kept missing.
        Measured in a browser at 390x844 with a conversation open: the shell bar
        was correctly gone, but FairwayHubSubNav (rendered at shell level for
        every golf hub, 39px + its border, `position: sticky`) stayed, and the
@@ -150,49 +3287,49 @@
        attribute, so FairwayHubSubNav is untouched on every non-immersive route
        and at every width >= md, where the thread is one pane of two and the
        strip is still the app's navigation. */
-    body[data-fw-immersive] [data-slot='fairway-hub-subnav'] {
-      display: none;
+      body[data-fw-immersive] [data-slot='fairway-hub-subnav'] {
+        display: none;
+      }
     }
-  }
-  @media (max-width: 767px) {
-    /* Zero, not safe-area: the immersive surface sizes itself against the
+    @media (max-width: 767px) {
+      /* Zero, not safe-area: the immersive surface sizes itself against the
        viewport and carries its own home-indicator clearance, so leaving any
        reservation here would double-count it exactly the way the bottom nav
        was double-counted before. */
-    body[data-fw-immersive] [data-slot='fw-shell-content'] {
-      padding-bottom: 0;
+      body[data-fw-immersive] [data-slot='fw-shell-content'] {
+        padding-bottom: 0;
+      }
     }
-  }
 
-  /* The messaging workspace supplies its own header and bottom budget.
+    /* The messaging workspace supplies its own header and bottom budget.
      Keep app navigation; remove duplicate chrome only while this route exists. */
-  /* DASH-18: on a phone the conversation list keeps the shared top bar (bell,
+    /* DASH-18: on a phone the conversation list keeps the shared top bar (bell,
      avatar, compose as the route action); an open thread and the wide
      two-pane workspace still draw their own header. */
-  body:has([data-fw-messages][data-fw-thread-open]) [data-slot='fw-topbar'] {
-    display: none;
-  }
-  @media (min-width: 768px) {
-    body:has([data-fw-messages]) [data-slot='fw-topbar'] {
+    body:has([data-fw-messages][data-fw-thread-open]) [data-slot='fw-topbar'] {
       display: none;
     }
-  }
-  /* The coach Team hub tab row (Messages · Announcements · Tasks · Documents)
+    @media (min-width: 768px) {
+      body:has([data-fw-messages]) [data-slot='fw-topbar'] {
+        display: none;
+      }
+    }
+    /* The coach Team hub tab row (Messages · Announcements · Tasks · Documents)
      stays on the phone conversation list, as on the other three tabs; it was
      hidden at every width, a leftover from when the list drew its own header.
      An open thread still drops it (the immersive rule above), and the wide
      two-pane workspace, which draws its own header, still hides it. Players
      have no Messages tab row, so nothing changes for them. */
-  @media (min-width: 768px) {
-    body:has([data-fw-messages]) [data-slot='fairway-hub-subnav'] {
-      display: none;
+    @media (min-width: 768px) {
+      body:has([data-fw-messages]) [data-slot='fairway-hub-subnav'] {
+        display: none;
+      }
     }
-  }
-  body:has([data-fw-messages]) [data-slot='fw-shell-content'] {
-    padding-bottom: 0;
-  }
+    body:has([data-fw-messages]) [data-slot='fw-shell-content'] {
+      padding-bottom: 0;
+    }
 
-  /* BaseballHelm-only (#481 mustFix): the coach `HubSubNav` strip
+    /* BaseballHelm-only (#481 mustFix): the coach `HubSubNav` strip
      (hub-sub-nav.tsx) publishes its OWN rendered height here via a
      ResizeObserver, so any leaf pane computing a fixed dvh-based height
      (Messages' MessagesFairway / ConversationClient / loading.tsx) can
@@ -203,35 +3340,36 @@
      no sub-nav mounts at all; the mounted strip's effect overwrites this,
      and its unmount (cleanup / route change) resets it back to `0px` so a
      subsequent sub-nav-less route never inherits a stale value. */
-  --baseball-hub-subnav-offset: 0px;
-}
+    --baseball-hub-subnav-offset: 0px;
+  }
 
-/* Zeroes at `md` (768px) — the SAME breakpoint FairwayBottomNav uses for
+  /* Zeroes at `md` (768px) — the SAME breakpoint FairwayBottomNav uses for
    `md:hidden` (and AppShell's rail offset flips at `md:pl-[...]`), not `lg`
    (1024px) below — those two chrome pieces change on different axes
    (header content density vs. the bottom bar existing at all), so they no
    longer share one media query. */
-@media (min-width: 768px) {
-  :root {
-    --golf-mobile-bottom-nav-offset: 0px;
+  @media (min-width: 768px) {
+    :root {
+      --golf-mobile-bottom-nav-offset: 0px;
+    }
   }
-}
 
-@media (min-width: 1024px) {
-  :root {
-    --golf-mobile-header-offset: 0px;
+  @media (min-width: 1024px) {
+    :root {
+      --golf-mobile-header-offset: 0px;
+    }
   }
-}
 
-/* Focus-visible halo for the warm-black Fairway nav rail (`.on-dark` scope).
+  /* Focus-visible halo for the warm-black Fairway nav rail (`.on-dark` scope).
    FairwaySidebar marks itself `.on-dark`; without this the green focus ring sits
    on a dark surface with a light ring-offset and reads poorly. A solid green
    outline + cream halo survives the black background (DESIGN-SYSTEM §7.2). */
-.on-dark :where(a, button, [role='button'], [tabindex]):focus-visible {
-  outline: 2px solid #4ade80; /* green-400 — the nav accent */
-  outline-offset: 2px;
-  border-radius: 10px;
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+  .on-dark :where(a, button, [role='button'], [tabindex]):focus-visible {
+    outline: 2px solid #4ade80; /* green-400 — the nav accent */
+    outline-offset: 2px;
+    border-radius: 10px;
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16);
+  }
 }
 
 @layer base {
@@ -584,7 +3722,7 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    @apply outline-none ring-2 ring-primary-500/40 ring-offset-2 ring-offset-white;
+    @apply outline-hidden ring-2 ring-primary-500/40 ring-offset-2 ring-offset-white;
   }
 
   /* Dark background focus */
@@ -614,46 +3752,10 @@
 }
 
 @layer components {
-  .golf-mobile-page-header {
-    @apply sticky top-0 z-20 border-b border-warm-200/30;
-    background: rgba(255, 254, 250, 0.72);
-    backdrop-filter: blur(24px) saturate(1.2);
-    -webkit-backdrop-filter: blur(24px) saturate(1.2);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-    padding-top: max(0.25rem, env(safe-area-inset-top, 0px));
-  }
-
-  @media (min-width: 1024px) {
-    .golf-mobile-page-header {
-      padding-top: 0;
-    }
-  }
-
-  /* ===== MOBILE SAFE-AREA SAFETY NET =====
-     Any page inside the dashboard that did NOT wrap itself in
-     .golf-mobile-page-header gets automatic top padding at the main
-     content level. This prevents content from hiding under the Dynamic
-     Island / notch on notched iPhones. Desktop disables this. */
   @media (max-width: 1023px) {
     main[role="main"] > :first-child:not(.golf-mobile-page-header):not([data-safe-top-exempt]) {
       padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
     }
-  }
-
-  /* ===== AURORA GRADIENT BACKGROUNDS ===== */
-  .aurora-bg {
-    @apply relative overflow-hidden;
-    background: linear-gradient(to bottom, #0f172a, #020617);
-  }
-
-  .aurora-bg::before {
-    content: '';
-    @apply absolute inset-0 pointer-events-none;
-    background:
-      radial-gradient(ellipse 80% 50% at 50% -20%, var(--aurora-green), transparent),
-      radial-gradient(ellipse 60% 40% at 80% 0%, var(--aurora-blue), transparent),
-      radial-gradient(ellipse 50% 30% at 20% 10%, var(--aurora-purple), transparent);
-    animation: aurora 15s ease-in-out infinite alternate;
   }
 
   @keyframes aurora {
@@ -671,31 +3773,6 @@
       opacity: 0.6;
       transform: translateY(0) scale(1);
     }
-  }
-
-  /* Aurora blobs - animated floating gradient orbs */
-  .aurora-blob {
-    @apply absolute rounded-full pointer-events-none;
-    filter: blur(100px);
-    animation: blob-float 20s ease-in-out infinite;
-  }
-
-  .aurora-blob-1 {
-    @apply w-[600px] h-[600px] -top-[200px] -left-[200px];
-    background: radial-gradient(circle, rgba(22, 163, 74, 0.4) 0%, transparent 70%);
-    animation-delay: 0s;
-  }
-
-  .aurora-blob-2 {
-    @apply w-[500px] h-[500px] top-[20%] -right-[100px];
-    background: radial-gradient(circle, rgba(22, 163, 74, 0.3) 0%, transparent 70%);
-    animation-delay: -5s;
-  }
-
-  .aurora-blob-3 {
-    @apply w-[400px] h-[400px] bottom-[10%] left-[20%];
-    background: radial-gradient(circle, rgba(74, 222, 128, 0.25) 0%, transparent 70%);
-    animation-delay: -10s;
   }
 
   @keyframes blob-float {
@@ -722,296 +3799,6 @@
     }
   }
 
-  /* Dark section background with gradient mesh */
-  .dark-mesh-bg {
-    @apply bg-warm-900;
-    background-image:
-      radial-gradient(at 27% 37%, hsla(153, 63%, 30%, 0.15) 0px, transparent 50%),
-      radial-gradient(at 97% 21%, hsla(210, 100%, 30%, 0.1) 0px, transparent 50%),
-      radial-gradient(at 52% 99%, hsla(268, 100%, 50%, 0.08) 0px, transparent 50%),
-      radial-gradient(at 10% 29%, hsla(153, 63%, 30%, 0.08) 0px, transparent 50%),
-      radial-gradient(at 97% 96%, hsla(210, 100%, 30%, 0.08) 0px, transparent 50%);
-  }
-
-  /* Gradient text */
-  .gradient-text {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #16a34a 0%, #22c55e 50%, #4ade80 100%);
-  }
-
-  .gradient-text-hero {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #ffffff 0%, #a8a29e 100%);
-  }
-
-  /* ===== BENTO GRID SYSTEM ===== */
-  .bento-grid {
-    @apply grid gap-4;
-    grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: minmax(180px, auto);
-  }
-
-  .bento-item {
-    @apply relative overflow-hidden rounded-2xl bg-white border border-warm-100 p-6 transition-all duration-300 ease-out;
-    box-shadow: var(--shadow-elevation-low);
-  }
-
-  .bento-item:hover {
-    box-shadow: var(--shadow-elevation-medium);
-    @apply -translate-y-1 border-warm-200;
-  }
-
-  .bento-item-lg {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
-
-  .bento-item-wide {
-    grid-column: span 2;
-  }
-
-  .bento-item-tall {
-    grid-row: span 2;
-  }
-
-  /* ===== PREMIUM BUTTON SYSTEM ===== */
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 font-medium rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 ease-out;
-  }
-
-  .btn-press {
-    @apply active:scale-[0.97] active:duration-75;
-  }
-
-  .btn-primary {
-    @apply bg-warm-900 text-white hover:bg-warm-800 shadow-sm hover:shadow-md px-4 py-2.5 text-sm btn-press;
-  }
-
-  .btn-cta {
-    @apply bg-primary-600 text-white hover:bg-primary-500 shadow-lg shadow-primary-600/25 hover:shadow-xl hover:shadow-primary-600/30 px-6 py-3 text-base font-semibold btn-press;
-  }
-
-  .btn-secondary {
-    @apply bg-white text-warm-700 border border-warm-200 hover:bg-warm-50 hover:border-warm-300 px-4 py-2.5 text-sm btn-press;
-  }
-
-  .btn-ghost {
-    @apply bg-transparent text-warm-600 hover:bg-warm-100 hover:text-warm-900 px-4 py-2.5 text-sm btn-press;
-  }
-
-  .btn-outline-light {
-    @apply bg-transparent text-white border border-white/20 hover:bg-white/10 hover:border-white/30 px-4 py-2.5 text-sm btn-press;
-  }
-
-  .btn-danger {
-    @apply bg-red-600 text-white hover:bg-red-700 shadow-sm hover:shadow-md px-4 py-2.5 text-sm btn-press;
-  }
-
-  .btn-success {
-    @apply bg-primary-600 text-white hover:bg-primary-700 shadow-sm hover:shadow-md px-4 py-2.5 text-sm btn-press;
-  }
-
-  .btn-sm {
-    @apply px-3 py-1.5 text-xs;
-  }
-
-  .btn-lg {
-    @apply px-6 py-3 text-base;
-  }
-
-  .btn-xl {
-    @apply px-8 py-4 text-lg;
-  }
-
-  /* ===== PREMIUM CARD SYSTEM ===== */
-  .card {
-    @apply bg-white border border-warm-100 rounded-2xl;
-    box-shadow: var(--shadow-elevation-low);
-    transform: translateZ(0);
-    /* Force GPU layer */
-    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, border-color 0.15s ease-out;
-  }
-
-  .card-lift {
-    @apply hover:-translate-y-1 hover:border-warm-200 cursor-pointer;
-  }
-
-  .card-lift:hover {
-    box-shadow: var(--shadow-elevation-medium);
-  }
-
-  .card-interactive {
-    @apply card card-lift;
-  }
-
-  .card-glass {
-    @apply bg-white/80 backdrop-blur-xl border border-white/20;
-    box-shadow: var(--shadow-elevation-medium);
-  }
-
-  .card-dark {
-    @apply bg-warm-900 border-warm-800 text-white;
-  }
-
-  /* ===== PREMIUM GLASS SYSTEM ===== */
-  /* Glass Level 1: Subtle - Large surfaces, filter panels, secondary UI */
-  .glass-subtle {
-    background: var(--glass-subtle-bg);
-    backdrop-filter: blur(var(--glass-subtle-blur));
-    -webkit-backdrop-filter: blur(var(--glass-subtle-blur));
-    border: 1px solid var(--glass-subtle-border);
-    box-shadow: var(--glass-shadow-sm);
-  }
-
-  /* Glass Level 2: Standard - Cards, panels, metrics (most common) */
-  .glass-standard {
-    background: var(--glass-standard-bg);
-    backdrop-filter: blur(var(--glass-standard-blur));
-    -webkit-backdrop-filter: blur(var(--glass-standard-blur));
-    border: 1px solid var(--glass-standard-border);
-    box-shadow: var(--glass-shadow-md);
-  }
-
-  /* Glass Level 2.5: Premium — California-modern matte surface (Apr
-     2026 brief). Replaces the iOS-vibrancy treatment with a soft matte
-     panel: subdued blur, no saturation push, a single faint top-edge
-     highlight for "catching daylight." Borders use cream-400 so the
-     edge feels like sand inset, not a hairline rule. Hover lifts the
-     surface ~2px with a slightly stronger ambient shadow — the
-     "settling" motion the brief calls for. */
-  .glass-premium {
-    background: rgba(247, 245, 242, 0.78);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(207, 200, 184, 0.45);
-    box-shadow:
-      0 1px 2px rgba(58, 50, 40, 0.04),
-      0 12px 28px rgba(58, 50, 40, 0.05),
-      inset 0 1px 0 rgba(255, 255, 255, 0.55);
-    transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .glass-premium:hover {
-    background: rgba(247, 245, 242, 0.88);
-    box-shadow:
-      0 2px 4px rgba(58, 50, 40, 0.05),
-      0 24px 44px rgba(58, 50, 40, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  }
-
-  /* surface-apple — DEPRECATED naming retained as a synonym for
-     surface-matte while we migrate callers. The brief explicitly
-     pivots away from "Apple light-mode" toward California-modern matte;
-     this class now resolves to the same matte recipe so existing usage
-     reads correct without per-file edits. */
-  .surface-apple,
-  .surface-matte {
-    background:
-      linear-gradient(180deg, hsl(45 22% 97% / 0.5) 0%, hsl(42 18% 94% / 0.62) 100%),
-      hsl(42 18% 94% / 0.92);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid hsl(40 14% 84% / 0.42);
-    box-shadow:
-      0 1px 2px hsl(42 14% 22% / 0.04),
-      0 16px 32px hsl(42 16% 22% / 0.06);
-  }
-
-  /* surface-linen — softest California-modern surface. No backdrop
-     blur, just the linen-base fill + a hairline cream-300 ring. Use
-     for "rooms" — full-bleed sections that should feel architectural,
-     not card-like. */
-  .surface-linen {
-    background: hsl(42 18% 94%);
-    border: 1px solid hsl(40 14% 84% / 0.28);
-  }
-
-  /* surface-stone — weightier matte plinth, for hero panels that
-     need to feel like a sculpted block carved from cream linen.
-
-     California-modern × Neo-futurism reference: the way a Rivian config
-     tile or a Nothing product card sits on its surface — clearly
-     elevated, with three-layer warm-shifted shadow (tight contact +
-     ambient occlusion + diffused penumbra) and a 10-point gradient
-     range across the body so the plinth itself has tonal depth. The
-     hairline border (~0.55 alpha at top, ~0.65 at bottom) implies a
-     subtle bevel without going glossy. */
-  .surface-stone {
-    background:
-      linear-gradient(180deg,
-        hsl(45 22% 98%) 0%,
-        hsl(42 16% 91%) 55%,
-        hsl(38 12% 84%) 100%);
-    border: 1px solid hsl(38 12% 76% / 0.55);
-    border-bottom-color: hsl(38 12% 68% / 0.45);
-    /*
-      Five layers, in order:
-        1. Inset top — 1px specular hairline. The Rivian / Nothing
-           "edge of material" trick — implies a sharply machined top
-           edge catching light without making the body glossy.
-        2. Inset bottom — 1px hairline groove. Subtle.
-        3. Tight contact shadow.
-        4. Mid-ambient occlusion.
-        5. Diffuse penumbra — the natural-light "11am sun through
-           linen" recipe shared with the rest of the system.
-    */
-    box-shadow:
-      inset 0 1px 0 hsl(45 22% 100% / 0.85),
-      inset 0 -1px 0 hsl(38 12% 64% / 0.18),
-      0 1px 2px hsl(42 14% 22% / 0.06),
-      0 4px 12px hsl(42 16% 22% / 0.08),
-      0 22px 48px hsl(42 16% 22% / 0.12);
-  }
-
-  /* Glass Level 3: Prominent - Navigation, modals, overlays */
-  .glass-prominent {
-    background: var(--glass-prominent-bg);
-    backdrop-filter: blur(var(--glass-prominent-blur));
-    -webkit-backdrop-filter: blur(var(--glass-prominent-blur));
-    border: 1px solid var(--glass-prominent-border);
-    box-shadow: var(--glass-shadow-lg);
-  }
-
-  /* surface-lift — v3 Liquid Glass tier for FLOATING surfaces (chat
-     drawer, tooltips, command palettes, anything suspended above the
-     page rather than sitting on it).
-
-     Distinct from surface-stone (matte plinth) + surface-matte (mid
-     content card) — both of those are opaque-ish. surface-lift is
-     the translucent material for elements that should feel suspended.
-
-     Three optical effects compose the "liquid glass" feel:
-       1. Heavy backdrop-blur (28px) so what's behind diffuses cleanly.
-       2. A subtle inset highlight at the TOP (1px specular hairline,
-          warm-white at ~0.6 alpha) — implies a machined upper edge
-          catching ambient light.
-       3. A directional drop shadow biased downward + slightly right
-          (sun roughly at 10 o'clock) for spatial consistency with
-          the rest of the v3 surface system.
-
-     Used by: ChatDrawer, GenomeRadar tooltip, future modals. */
-  .surface-lift {
-    background:
-      linear-gradient(180deg,
-        hsl(45 22% 99% / 0.86) 0%,
-        hsl(42 18% 96% / 0.82) 100%);
-    backdrop-filter: blur(28px) saturate(1.05);
-    -webkit-backdrop-filter: blur(28px) saturate(1.05);
-    border: 1px solid hsl(40 14% 84% / 0.45);
-    box-shadow:
-      inset 0 1px 0 hsl(45 22% 100% / 0.6),
-      0 1px 2px hsl(42 14% 22% / 0.06),
-      0 12px 28px hsl(42 16% 22% / 0.14),
-      0 40px 80px hsl(42 16% 22% / 0.10);
-  }
-
-  /* surface-hairline — used for delicate dividers between rows inside
-     a card. Avoids the heaviness of border-warm-200 which can read as
-     "boxy" when stacked. */
-  .surface-hairline {
-    border-color: hsl(38 12% 76% / 0.32);
-  }
-
   /* v3 motion system — exported as CSS vars so non-framer transitions
      (e.g. CSS-only hover lifts) can share the same easing language. */
   :root {
@@ -1021,143 +3808,6 @@
     --v3-duration-short: 280ms;
     --v3-duration-medium: 440ms;
     --v3-duration-long: 680ms;
-  }
-
-  /* v3 interactive card lift — applied to anything tappable that
-     should physically respond. Uses transform + shadow growth rather
-     than scale, so cards lift toward the user instead of inflating. */
-  .v3-lift {
-    transition:
-      transform var(--v3-duration-short) var(--v3-ease-tap),
-      box-shadow var(--v3-duration-short) var(--v3-ease-tap);
-  }
-  .v3-lift:hover {
-    transform: translateY(-2px);
-  }
-  .v3-lift:active {
-    transform: translateY(0);
-  }
-
-  /* Fallback for browsers without backdrop-filter support */
-  @supports not (backdrop-filter: blur(1px)) {
-    .glass-subtle {
-      background: rgba(255, 255, 255, 0.92);
-    }
-
-    .glass-standard {
-      background: rgba(255, 255, 255, 0.95);
-    }
-
-    .glass-prominent {
-      background: rgba(255, 255, 255, 0.98);
-    }
-  }
-
-  /* Glass card with shine effect */
-  .glass-card {
-    @apply relative glass-standard rounded-2xl transition-all duration-200 ease-out overflow-clip;
-  }
-
-  .glass-card::before {
-    content: '';
-    @apply absolute top-0 left-0 right-0 h-px pointer-events-none;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
-  }
-
-  .glass-card:hover {
-    @apply -translate-y-0.5;
-    border-color: var(--glass-standard-border);
-    box-shadow: var(--glass-shadow-lg);
-  }
-
-  /* Modal overlay — standardized across all modals/dialogs/drawers */
-  .overlay-blur {
-    @apply fixed inset-0 bg-black/40 backdrop-blur-sm;
-  }
-
-  /* Mesh gradient backgrounds */
-  .mesh-bg {
-    @apply bg-warm-50;
-    background-image:
-      radial-gradient(at 40% 20%, rgba(22, 163, 74, 0.04) 0px, transparent 50%),
-      radial-gradient(at 80% 0%, rgba(59, 130, 246, 0.03) 0px, transparent 50%),
-      radial-gradient(at 0% 50%, rgba(22, 163, 74, 0.03) 0px, transparent 50%),
-      radial-gradient(at 80% 80%, rgba(147, 51, 234, 0.02) 0px, transparent 50%);
-  }
-
-  .mesh-bg-cream {
-    @apply bg-[#FDF9F3]; /* cream-100 */
-    background-image:
-      radial-gradient(at 40% 20%, rgba(22, 163, 74, 0.03) 0px, transparent 50%),
-      radial-gradient(at 80% 0%, rgba(59, 130, 246, 0.02) 0px, transparent 50%);
-  }
-
-  /* ===== INPUT SYSTEM ===== */
-  .input {
-    @apply w-full px-3.5 py-2.5 text-sm bg-white border border-warm-200 rounded-lg placeholder:text-warm-400 transition-all duration-200 focus:outline-none focus:border-warm-400 focus:ring-2 focus:ring-warm-100;
-  }
-
-  /* California-modern borderless input — feels like writing in a
-     notebook. Generous padding, no visible border at rest, focus ring
-     replaces the border. Use across forms in calendar, recruiting,
-     settings, etc. */
-  .input-notebook {
-    @apply w-full bg-cream-50/0 border-0 border-b border-warm-200/60 rounded-none px-0 py-3 text-[15px] text-warm-900 placeholder:text-warm-400 focus:outline-none focus:border-warm-500;
-    transition: border-color 320ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .input-notebook:focus {
-    box-shadow: none;
-  }
-
-  /* California-modern soft pill — low-contrast at rest, primary
-     emphasis only on hover. Use for secondary buttons + filter chips
-     that should not compete with the page hero. */
-  .pill-soft {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium text-warm-700 bg-cream-100/80 border border-warm-200/55;
-    transition: background-color 360ms cubic-bezier(0.16, 1, 0.3, 1),
-                color 360ms cubic-bezier(0.16, 1, 0.3, 1),
-                border-color 360ms cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 360ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .pill-soft:hover {
-    @apply text-warm-900 bg-cream-50 border-warm-300/65;
-    box-shadow: 0 1px 3px rgba(58, 50, 40, 0.06), 0 8px 18px rgba(58, 50, 40, 0.05);
-  }
-  .pill-soft-primary {
-    @apply text-primary-700 bg-primary-50/85 border-primary-100;
-  }
-  .pill-soft-primary:hover {
-    @apply text-primary-800 bg-primary-50 border-primary-200;
-  }
-
-  /* room — architectural section panel. Generous spacing, hairline
-     ring, low-blur matte fill. Reads like a room rather than a
-     container. Wrap dashboard rows in this for the "rooms" feel. */
-  .room {
-    @apply relative rounded-3xl;
-    background: linear-gradient(180deg, hsl(45 22% 97% / 0.55) 0%, hsl(42 18% 94% / 0.78) 100%);
-    border: 1px solid hsl(40 14% 84% / 0.28);
-    box-shadow:
-      0 1px 2px hsl(42 14% 22% / 0.03),
-      0 18px 40px hsl(42 16% 22% / 0.04);
-  }
-  .room-inner {
-    @apply relative z-10 px-6 py-7 md:px-8 md:py-9;
-  }
-
-  /* ambient-aurora — slow, breathing radial glow tucked behind hero
-     surfaces. Reads as morning light catching a linen wall. Pure
-     decoration, pointer-events-none, low GPU cost (transform only). */
-  .ambient-aurora {
-    position: absolute;
-    inset: -20% -10%;
-    pointer-events: none;
-    background:
-      radial-gradient(800px 480px at 18% 22%, hsl(155 32% 55% / 0.07), transparent 60%),
-      radial-gradient(720px 420px at 88% 10%, hsl(38 60% 55% / 0.06), transparent 65%),
-      radial-gradient(900px 540px at 60% 110%, hsl(155 26% 38% / 0.05), transparent 60%);
-    filter: blur(2px);
-    animation: ambient-aurora-drift 22s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
   }
 
   @keyframes ambient-aurora-drift {
@@ -1175,89 +3825,6 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .ambient-aurora { animation: none; }
-  }
-
-  .input-dark {
-    @apply bg-white/5 border-white/10 text-white placeholder:text-warm-400 focus:border-white/20 focus:ring-white/10;
-  }
-
-  .input-lg {
-    @apply px-5 py-3.5 text-base rounded-xl;
-  }
-
-  .input-error {
-    @apply border-red-300 focus:border-red-400 focus:ring-red-50;
-  }
-
-  .textarea {
-    @apply w-full px-3.5 py-2.5 text-sm bg-white border border-warm-200 rounded-lg placeholder:text-warm-400 transition-all duration-200 focus:outline-none focus:border-warm-400 focus:ring-2 focus:ring-warm-100 resize-none;
-  }
-
-  .label {
-    @apply block text-sm font-medium text-warm-700 mb-1.5;
-  }
-
-  .checkbox {
-    @apply w-4 h-4 text-warm-900 bg-white border-warm-300 rounded focus:ring-2 focus:ring-warm-200 transition-colors cursor-pointer checked:bg-warm-900 checked:border-warm-900;
-  }
-
-  .link {
-    @apply text-warm-600 hover:text-warm-900 underline underline-offset-2 decoration-warm-300 hover:decoration-warm-500 transition-colors;
-  }
-
-  .link-primary {
-    @apply text-primary-600 hover:text-primary-700 transition-colors;
-  }
-
-  /* ===== BADGE SYSTEM ===== */
-  .badge {
-    @apply inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-full;
-  }
-
-  .badge-default {
-    @apply bg-warm-100 text-warm-600;
-  }
-
-  .badge-primary {
-    @apply bg-warm-900 text-white;
-  }
-
-  .badge-secondary {
-    @apply bg-warm-100 text-warm-700;
-  }
-
-  .badge-success {
-    @apply bg-primary-50 text-primary-700;
-  }
-
-  .badge-warning {
-    @apply bg-amber-50 text-amber-700;
-  }
-
-  .badge-error {
-    @apply bg-red-50 text-red-700;
-  }
-
-  .badge-info {
-    @apply bg-blue-50 text-blue-700;
-  }
-
-  .badge-outline {
-    @apply bg-transparent border border-warm-200 text-warm-600;
-  }
-
-  .badge-glow {
-    @apply bg-primary-600 text-white shadow-lg shadow-primary-600/30;
-  }
-
-  /* ===== SKELETON LOADERS ===== */
-  .skeleton {
-    @apply bg-warm-100 rounded;
-    animation: skeleton-pulse 2s ease-in-out infinite;
-  }
-
   @keyframes skeleton-pulse {
 
     0%,
@@ -1270,149 +3837,6 @@
     }
   }
 
-  .skeleton-text {
-    @apply skeleton h-4 w-full;
-  }
-
-  .skeleton-title {
-    @apply skeleton h-6 w-3/4;
-  }
-
-  .skeleton-avatar {
-    @apply skeleton rounded-full;
-  }
-
-  .skeleton-card {
-    @apply skeleton h-32 w-full rounded-xl;
-  }
-
-  .skeleton-button {
-    @apply skeleton h-10 w-24 rounded-lg;
-  }
-
-  /* ===== SCROLLBAR STYLING ===== */
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-track {
-    @apply bg-transparent;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    @apply bg-warm-200 rounded-full hover:bg-warm-300 transition-colors;
-  }
-
-  /* ===== FOCUS STATES ===== */
-  .focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-400 focus-visible:ring-offset-2;
-  }
-
-  .focus-ring-inset {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-400 focus-visible:ring-inset;
-  }
-
-  /* ===== TABLE STYLES ===== */
-  .table-premium {
-    @apply w-full;
-  }
-
-  .table-premium thead tr {
-    @apply border-b border-warm-100;
-  }
-
-  .table-premium th {
-    @apply px-4 py-3 text-left text-xs font-medium text-warm-500 uppercase tracking-wider;
-  }
-
-  .table-premium tbody tr {
-    @apply border-b border-warm-50 transition-colors duration-150;
-  }
-
-  .table-premium tbody tr:hover {
-    @apply bg-warm-50;
-  }
-
-  .table-premium td {
-    @apply px-4 py-4 text-sm text-warm-600;
-  }
-
-  .table-premium .row-actions {
-    @apply opacity-0 transition-opacity duration-150;
-  }
-
-  .table-premium tbody tr:hover .row-actions {
-    @apply opacity-100;
-  }
-
-  /* ===== AVATAR SYSTEM ===== */
-  .avatar {
-    @apply relative inline-flex items-center justify-center rounded-full bg-warm-100 overflow-hidden ring-2 ring-transparent transition-all duration-200;
-  }
-
-  .avatar:hover {
-    @apply ring-warm-200;
-  }
-
-  .avatar-initials {
-    @apply font-medium text-warm-600 select-none;
-  }
-
-  .avatar-sm {
-    @apply w-8 h-8 text-xs;
-  }
-
-  .avatar-md {
-    @apply w-10 h-10 text-sm;
-  }
-
-  .avatar-lg {
-    @apply w-12 h-12 text-base;
-  }
-
-  .avatar-xl {
-    @apply w-16 h-16 text-lg;
-  }
-
-  .avatar-2xl {
-    @apply w-20 h-20 text-xl;
-  }
-
-  /* ===== TEXT TRUNCATION ===== */
-  .truncate-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .truncate-3 {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  /* ===== PROGRESS BARS ===== */
-  .progress-bar {
-    @apply h-1.5 bg-warm-100 rounded-full overflow-hidden;
-  }
-
-  .progress-bar-fill {
-    @apply h-full bg-warm-900 rounded-full transition-all duration-500 ease-out;
-  }
-
-  .progress-bar-primary .progress-bar-fill {
-    @apply bg-primary-600;
-  }
-
-  .progress-bar-animated .progress-bar-fill {
-    background: linear-gradient(90deg, #16a34a 0%, #22c55e 50%, #16a34a 100%);
-    background-size: 200% 100%;
-    animation: progress-shine 2s linear infinite;
-  }
-
   @keyframes progress-shine {
     0% {
       background-position: 200% 0;
@@ -1421,121 +3845,6 @@
     100% {
       background-position: -200% 0;
     }
-  }
-
-  /* ===== TREND INDICATORS ===== */
-  .trend-up {
-    @apply text-primary-600;
-  }
-
-  .trend-down {
-    @apply text-red-500;
-  }
-
-  .trend-neutral {
-    @apply text-warm-400;
-  }
-
-  /* ===== STAT COUNTER ===== */
-  .stat-number {
-    @apply text-4xl md:text-5xl font-bold tabular-nums tracking-tight;
-  }
-
-  .stat-label {
-    @apply text-sm text-warm-500 font-medium mt-1;
-  }
-
-  /* ===== LOGO CLOUD ===== */
-  .logo-cloud-item {
-    @apply opacity-40 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-300 ease-out;
-  }
-
-  /* ===== TESTIMONIAL CARD ===== */
-  .testimonial-card {
-    @apply bg-white rounded-2xl p-8 border border-warm-100;
-    box-shadow: var(--shadow-elevation-low);
-  }
-
-  .testimonial-quote {
-    @apply text-xl md:text-2xl font-medium text-warm-900 leading-relaxed;
-  }
-
-  /* ===== PRICING CARD ===== */
-  .pricing-card {
-    @apply relative bg-white rounded-2xl p-8 border border-warm-200 transition-all duration-300;
-  }
-
-  .pricing-card-popular {
-    @apply border-primary-500 scale-105 z-10;
-    box-shadow: 0 25px 50px -12px rgba(22, 163, 74, 0.25);
-  }
-
-  .pricing-card-popular::before {
-    content: '';
-    @apply absolute inset-0 rounded-2xl;
-    background: linear-gradient(135deg, rgba(22, 163, 74, 0.03) 0%, transparent 50%);
-  }
-
-  /* ===== KEYBOARD SHORTCUT BADGE ===== */
-  .kbd {
-    @apply inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-medium bg-warm-100 text-warm-500 rounded border border-warm-200;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  }
-
-  .kbd-dark {
-    @apply bg-white/10 text-warm-300 border-white/20;
-  }
-
-  /* ===== COMMAND PALETTE ===== */
-  .cmdk-overlay {
-    @apply fixed inset-0 bg-warm-900/60 backdrop-blur-sm z-50;
-  }
-
-  .cmdk-dialog {
-    @apply fixed left-1/2 top-1/4 -translate-x-1/2 w-full max-w-xl bg-white rounded-2xl shadow-2xl overflow-hidden z-50 border border-warm-200;
-  }
-
-  .cmdk-input-wrapper {
-    @apply flex items-center gap-3 px-4 py-4 border-b border-warm-100;
-  }
-
-  .cmdk-list {
-    @apply max-h-80 overflow-y-auto p-2;
-  }
-
-  .cmdk-group-heading {
-    @apply px-3 py-2 text-xs font-semibold text-warm-400 uppercase tracking-wider;
-  }
-
-  .cmdk-item {
-    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer text-warm-700 transition-colors duration-150;
-  }
-
-  .cmdk-item[data-selected="true"] {
-    @apply bg-warm-100;
-  }
-
-  .cmdk-item:hover {
-    @apply bg-warm-50;
-  }
-
-  .cmdk-item-shortcut {
-    @apply ml-auto flex items-center gap-1;
-  }
-
-  /* ===== SCROLL INDICATOR ===== */
-  .scroll-indicator {
-    @apply flex flex-col items-center gap-2;
-  }
-
-  .scroll-indicator-dot {
-    @apply w-6 h-10 rounded-full border-2 border-white/30 flex items-start justify-center p-2;
-  }
-
-  .scroll-indicator-dot::before {
-    content: '';
-    @apply w-1.5 h-1.5 rounded-full bg-white;
-    animation: scroll-bounce 2s ease-in-out infinite;
   }
 
   @keyframes scroll-bounce {
@@ -1551,495 +3860,9 @@
       opacity: 0.3;
     }
   }
-
-  /* ===== DIVIDER ===== */
-  .divider {
-    @apply h-px bg-warm-200 my-8;
-  }
-
-  .divider-dark {
-    @apply bg-white/10;
-  }
-
-  /* ===== TOOLTIP ===== */
-  .tooltip {
-    @apply absolute z-50 px-2 py-1 text-xs font-medium text-white bg-warm-900 rounded shadow-lg opacity-0 pointer-events-none transition-opacity duration-200;
-  }
-
-  .tooltip-trigger:hover .tooltip {
-    @apply opacity-100;
-  }
-
-  /* ===== BATCH 1: COMPONENT UTILITY CLASSES ===== */
-
-  /* Cards */
-  .card-base {
-    @apply bg-white border border-warm-200 rounded-2xl p-8 transition-all duration-200;
-  }
-
-  .card-glass {
-    @apply backdrop-blur-md bg-white/70 border border-white/30 rounded-2xl p-8;
-  }
-
-  .card-hover {
-    @apply hover:shadow-card-hover hover:-translate-y-0.5 hover:border-warm-300;
-  }
-
-  /* Stat Card with green accent */
-  .stat-card {
-    @apply bg-white border border-warm-200 border-l-2 border-l-primary-600 rounded-2xl p-6;
-  }
-
-  /* Section Header with accent bar */
-  .section-header {
-    @apply flex items-center gap-3 text-base font-semibold text-warm-900;
-  }
-
-  .section-header::before {
-    content: '';
-    @apply w-1 h-[18px] bg-primary-600 rounded-sm;
-  }
-
-  /* Timeline dot */
-  .timeline-dot {
-    @apply w-3 h-3 rounded-full border-[3px] border-warm-300 bg-white;
-  }
-
-  .timeline-dot-active {
-    @apply border-primary-600 bg-primary-600 shadow-[0_0_0_4px_rgba(22, 163, 74, 0.2)];
-  }
-
-  .timeline-dot-completed {
-    @apply border-primary-600 bg-primary-600;
-  }
-
-  /* ===== BATCH 5: PREMIUM GLASSMORPHISM UTILITIES ===== */
-
-  /* Tier 2: Secondary/Nested Glass */
-  .glass-card-inner {
-    background: rgba(255, 255, 255, 0.50);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.30);
-    border-radius: 14px;
-    box-shadow:
-      0 1px 3px rgba(0, 0, 0, 0.02),
-      inset 0 1px 0 rgba(255, 255, 255, 0.40);
-    transition: all 200ms ease-out;
-  }
-
-  .glass-card-inner:hover {
-    background: rgba(255, 255, 255, 0.60);
-    border-color: rgba(255, 255, 255, 0.40);
-  }
-
-  /* Tier 3: Subtle Glass (inputs, buttons) */
-  .glass-input {
-    background: rgba(255, 255, 255, 0.60);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 10px;
-    transition: all 200ms ease-out;
-  }
-
-  .glass-input:focus {
-    background: rgba(255, 255, 255, 0.80);
-    border-color: rgba(22, 163, 74, 0.40);
-    box-shadow:
-      0 0 0 3px rgba(22, 163, 74, 0.10),
-      inset 0 1px 0 rgba(255, 255, 255, 0.60);
-    outline: none;
-  }
-
-  /* Accent variant — glass card chrome only. No colored side-rail: the
-     founder-banned "card with a colored left border stripe" idiom was
-     removed (this class currently has no call sites, but a resurrection
-     should not reintroduce it — tone should live in an icon/dot/chip inside
-     the card, not a card-edge stripe). */
-  .glass-card-accent {
-    background: rgba(255, 255, 255, 0.70);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.40);
-    border-radius: 20px;
-    box-shadow:
-      0 4px 12px rgba(0, 0, 0, 0.03),
-      inset 0 1px 0 rgba(255, 255, 255, 0.60);
-  }
-
-  /* Frosted panel (headers, sidebars) */
-  .glass-panel-batch5 {
-    background: rgba(255, 255, 255, 0.80);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.50);
-  }
-
-  /* Dashboard linen gradient background — matches body gradient
-     (linen-100 → warm-linen). Card glass surfaces share the same base
-     so the page doesn't read cooler than the cards. */
-  .bg-dashboard {
-    background: linear-gradient(180deg,
-        #F7F5F2 0%,
-        #F4EFE6 35%,
-        #F1ECE0 70%,
-        #ECE5D6 100%);
-    min-height: 100dvh;
-  }
-
-  /* Optional noise texture */
-  .bg-dashboard::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-    opacity: 0.015;
-    pointer-events: none;
-    z-index: 0;
-  }
 }
 
 @layer utilities {
-
-  /* ===== FAIRWAY NUMERIC ROLE =====
-     `font-fw-mono` is the numeric role, not a monospace face (2026-09-23 owner
-     decision: numbers use SF with tabular figures, never Fragment Mono and its
-     slashed zero). Tabular + lining figures keep columns aligned the way the
-     old monospace did; "zero" 0 guarantees a plain zero. */
-  /* Golf only: BaseballHelm/Lift Lab keep Fragment Mono's own figures (OD-17). */
-  :where(html[data-helm-sport='golf']) .font-fw-mono {
-    font-variant-numeric: lining-nums tabular-nums;
-    font-feature-settings: "tnum" 1, "lnum" 1, "zero" 0;
-  }
-
-  /* ===== PREMIUM DASHBOARD GRADIENT BACKGROUND =====
-     Linen base (cream-100 → warm-linen) overlaid with helm-green aurora
-     blobs. Base gradient stays in sync with body + .bg-dashboard so the
-     three page backgrounds harmonize. */
-  .bg-dashboard-gradient {
-    background:
-        radial-gradient(ellipse 45% 35% at 15% 20%, rgba(22, 163, 74, 0.10) 0%, transparent 70%),
-        radial-gradient(ellipse 35% 40% at 85% 15%, rgba(21, 128, 61, 0.08) 0%, transparent 70%),
-        radial-gradient(ellipse 50% 30% at 60% 55%, rgba(74, 222, 128, 0.06) 0%, transparent 70%),
-        radial-gradient(ellipse 40% 45% at 25% 80%, rgba(22, 163, 74, 0.07) 0%, transparent 70%),
-        radial-gradient(ellipse 30% 35% at 90% 70%, rgba(21, 128, 61, 0.05) 0%, transparent 70%),
-        linear-gradient(180deg,
-        #F7F5F2 0%,
-        #F4EFE6 33%,
-        #F1ECE0 66%,
-        #ECE5D6 100%);
-    background-attachment: scroll;
-    position: relative;
-  }
-
-  /* Text Utilities */
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  /* Letter spacing utilities */
-  .tracking-tighter {
-    letter-spacing: -0.025em;
-  }
-
-  .tracking-display {
-    letter-spacing: -0.03em;
-  }
-
-  /* ===== ANIMATION DELAYS ===== */
-  .animation-delay-50 {
-    animation-delay: 50ms;
-  }
-
-  .animation-delay-100 {
-    animation-delay: 100ms;
-  }
-
-  .animation-delay-150 {
-    animation-delay: 150ms;
-  }
-
-  .animation-delay-200 {
-    animation-delay: 200ms;
-  }
-
-  .animation-delay-250 {
-    animation-delay: 250ms;
-  }
-
-  .animation-delay-300 {
-    animation-delay: 300ms;
-  }
-
-  .animation-delay-400 {
-    animation-delay: 400ms;
-  }
-
-  .animation-delay-500 {
-    animation-delay: 500ms;
-  }
-
-  .animation-delay-700 {
-    animation-delay: 700ms;
-  }
-
-  .animation-delay-1000 {
-    animation-delay: 1000ms;
-  }
-
-  /* Stagger containers */
-  .stagger-children>* {
-    animation-fill-mode: both;
-  }
-
-  .stagger-quick>*:nth-child(1) {
-    animation-delay: 0ms;
-  }
-
-  .stagger-quick>*:nth-child(2) {
-    animation-delay: 30ms;
-  }
-
-  .stagger-quick>*:nth-child(3) {
-    animation-delay: 60ms;
-  }
-
-  .stagger-quick>*:nth-child(4) {
-    animation-delay: 90ms;
-  }
-
-  .stagger-quick>*:nth-child(5) {
-    animation-delay: 120ms;
-  }
-
-  .stagger-quick>*:nth-child(6) {
-    animation-delay: 150ms;
-  }
-
-  .stagger-quick>*:nth-child(7) {
-    animation-delay: 180ms;
-  }
-
-  .stagger-quick>*:nth-child(8) {
-    animation-delay: 210ms;
-  }
-
-  .stagger-medium>*:nth-child(1) {
-    animation-delay: 0ms;
-  }
-
-  .stagger-medium>*:nth-child(2) {
-    animation-delay: 50ms;
-  }
-
-  .stagger-medium>*:nth-child(3) {
-    animation-delay: 100ms;
-  }
-
-  .stagger-medium>*:nth-child(4) {
-    animation-delay: 150ms;
-  }
-
-  .stagger-medium>*:nth-child(5) {
-    animation-delay: 200ms;
-  }
-
-  .stagger-medium>*:nth-child(6) {
-    animation-delay: 250ms;
-  }
-
-  .stagger-medium>*:nth-child(7) {
-    animation-delay: 300ms;
-  }
-
-  .stagger-medium>*:nth-child(8) {
-    animation-delay: 350ms;
-  }
-
-  .stagger-quick>*,
-  .stagger-medium>* {
-    animation-fill-mode: both;
-  }
-
-  /* Hide Scrollbar */
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  /* ===== MICRO-INTERACTIONS ===== */
-  .hover-lift {
-    @apply transition-all duration-200 ease-out;
-  }
-
-  .hover-lift:hover {
-    @apply -translate-y-1;
-    box-shadow: var(--shadow-elevation-medium);
-  }
-
-  /*
-    surface-tile-hover — Rivian / NEO config-tile hover choreography.
-
-    Subtler than .hover-lift: a -1px lift, primary border-glow, and an
-    elevation transform on the matte sheen (not a heavy box-shadow). Use
-    on glass cards that act as primary navigation surfaces (insight cards,
-    pattern cards, focus areas, summary tiles). Same 220ms cubic-bezier
-    used everywhere else (DropdownMenu, Tooltip, Tabs, Drawer, page
-    transitions) so the whole product breathes on one timing curve.
-  */
-  .surface-tile-hover {
-    transition-property: transform, border-color, box-shadow, background-color;
-    transition-duration: 220ms;
-    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: transform;
-  }
-
-  @media (hover: hover) {
-    .surface-tile-hover:hover {
-      transform: translateY(-1px);
-      border-color: rgba(22, 163, 74, 0.22);
-      box-shadow:
-        0 1px 2px hsl(42 14% 22% / 0.04),
-        0 8px 24px hsl(42 14% 22% / 0.08),
-        0 0 0 1px hsl(140 60% 36% / 0.06);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .surface-tile-hover {
-      transition: none;
-    }
-
-    .surface-tile-hover:hover {
-      transform: none;
-    }
-  }
-
-  .hover-scale {
-    @apply transition-transform duration-200 ease-out;
-  }
-
-  .hover-scale:hover {
-    @apply scale-[1.02];
-  }
-
-  .active-scale {
-    @apply transition-transform duration-100 active:scale-[0.98];
-  }
-
-  .focus-glow:focus-visible {
-    @apply ring-2 ring-warm-200 ring-offset-2 outline-none;
-  }
-
-  /* ===== SCROLL ANIMATIONS ===== */
-  .scroll-fade-up {
-    @apply opacity-0 translate-y-8 transition-all duration-700 ease-out;
-  }
-
-  .scroll-fade-up.visible {
-    @apply opacity-100 translate-y-0;
-  }
-
-  .scroll-fade-in {
-    @apply opacity-0 transition-opacity duration-700 ease-out;
-  }
-
-  .scroll-fade-in.visible {
-    @apply opacity-100;
-  }
-
-  .scroll-scale-in {
-    @apply opacity-0 scale-95 transition-all duration-500 ease-out;
-  }
-
-  .scroll-scale-in.visible {
-    @apply opacity-100 scale-100;
-  }
-
-  /* ===== GLOW EFFECTS ===== */
-  .glow-primary {
-    box-shadow: 0 0 40px rgba(22, 163, 74, 0.3);
-  }
-
-  .glow-primary-sm {
-    box-shadow: 0 0 20px rgba(22, 163, 74, 0.2);
-  }
-
-  /* ===== GRADIENT BORDERS ===== */
-  .gradient-border {
-    @apply relative;
-  }
-
-  .gradient-border::before {
-    content: '';
-    @apply absolute inset-0 rounded-inherit p-px;
-    background: linear-gradient(135deg, rgba(22, 163, 74, 0.5), rgba(59, 130, 246, 0.3));
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-  }
-
-  /* ===== ASPECT RATIOS ===== */
-  .aspect-bento {
-    aspect-ratio: 1 / 1;
-  }
-
-  .aspect-bento-wide {
-    aspect-ratio: 2 / 1;
-  }
-
-  .aspect-bento-tall {
-    aspect-ratio: 1 / 2;
-  }
-
-  /* ===== Z-INDEX SCALE ===== */
-  .z-dropdown {
-    z-index: 1000;
-  }
-
-  .z-sticky {
-    z-index: 1100;
-  }
-
-  .z-modal-backdrop {
-    z-index: 1200;
-  }
-
-  .z-modal {
-    z-index: 1300;
-  }
-
-  .z-popover {
-    z-index: 1400;
-  }
-
-  .z-tooltip {
-    z-index: 1500;
-  }
-
-  .z-notification {
-    z-index: 1600;
-  }
-
-  .z-command {
-    z-index: 1700;
-  }
-
-  /* ===== PAGE TRANSITION ANIMATIONS ===== */
-  .animate-page-enter {
-    animation: page-enter var(--fw-dur-base, 280ms) var(--fw-ease-glide, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
-    will-change: opacity, transform;
-  }
-
   @keyframes page-enter {
     from {
       opacity: 0;
@@ -2052,10 +3875,6 @@
     }
   }
 
-  .animate-fade-in {
-    animation: fade-in var(--fw-dur-fast, 180ms) var(--fw-ease-soft, ease-out) forwards;
-  }
-
   @keyframes fade-in {
     from {
       opacity: 0;
@@ -2064,11 +3883,6 @@
     to {
       opacity: 1;
     }
-  }
-
-  .animate-fade-in-up {
-    animation: fade-in-up var(--fw-dur-base, 280ms) var(--fw-ease-soft, ease-out) forwards;
-    will-change: opacity, transform;
   }
 
   @keyframes fade-in-up {
@@ -2082,8 +3896,6 @@
       transform: translateY(0);
     }
   }
-
-  /* Dashboard card animations (camelCase for inline styles) */
   @keyframes fadeInUp {
     from {
       opacity: 0;
@@ -2094,11 +3906,6 @@
       opacity: 1;
       transform: translateY(0);
     }
-  }
-
-  .animate-slide-in-up {
-    animation: slide-in-up var(--fw-dur-base, 280ms) var(--fw-ease-soft, ease-out) forwards;
-    will-change: opacity, transform;
   }
 
   @keyframes slide-in-up {
@@ -2113,10 +3920,6 @@
     }
   }
 
-  .animate-scale-in {
-    animation: scale-in var(--fw-dur-fast, 180ms) var(--fw-ease-soft, ease-out) forwards;
-  }
-
   @keyframes scale-in {
     from {
       opacity: 0;
@@ -2126,30 +3929,6 @@
     to {
       opacity: 1;
       transform: translate(-50%, 0) scale(1);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .animate-page-enter,
-    .animate-fade-in,
-    .animate-fade-in-up,
-    .animate-slide-in-up,
-    .animate-scale-in {
-      animation-duration: 1ms;
-      animation-timing-function: linear;
-      will-change: auto;
-    }
-  }
-
-  .animate-pulse-subtle {
-    animation: pulse-subtle 3s ease-in-out infinite;
-  }
-
-  /* An infinite pulse is exactly what Reduce Motion asks to stop (MOT-RM2).
-     Golf only (OD-17b). */
-  @media (prefers-reduced-motion: reduce) {
-    :where(html[data-helm-sport='golf']) .animate-pulse-subtle {
-      animation: none;
     }
   }
 
@@ -2164,8 +3943,6 @@
       opacity: 0.7;
     }
   }
-
-  /* Round Review Animations */
   @keyframes scoreReveal {
     0% {
       opacity: 0;
@@ -2192,20 +3969,6 @@
     }
   }
 
-  /* Safe area for mobile devices */
-  .safe-area-top {
-    padding-top: env(safe-area-inset-top, 0px);
-  }
-
-  .safe-area-bottom {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-
-  /* Toast slide up animation */
-  .animate-slide-up {
-    animation: slide-up 0.3s ease-out forwards;
-  }
-
   @keyframes slide-up {
     from {
       opacity: 0;
@@ -2216,11 +3979,6 @@
       opacity: 1;
       transform: translateY(0);
     }
-  }
-
-  /* Form error shake animation */
-  .animate-shake {
-    animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
   }
 
   @keyframes shake {
@@ -2245,39 +4003,6 @@
       transform: translateX(8px);
     }
   }
-
-  /* Cinematic Hero Utilities */
-  .bg-noise {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  }
-
-  .glass-nav {
-    background: var(--glass-bg-nav);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--glass-border-subtle);
-  }
-
-  .glass-panel {
-    background: var(--glass-bg-panel);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid var(--glass-border-medium);
-    border-radius: var(--radius-2xl);
-  }
-
-  .glass-product {
-    background: var(--glass-bg-product);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid var(--glass-border-strong);
-    border-radius: var(--radius-xl);
-    box-shadow:
-      0 25px 50px -12px rgba(0, 0, 0, 0.5),
-      0 0 0 1px rgba(255, 255, 255, 0.05) inset;
-  }
-
-  /* Shine animation for CTA buttons */
   @keyframes shine {
     0% {
       transform: translateX(-100%);
@@ -2289,163 +4014,7 @@
   }
 }
 
-/* Landing Page Utilities */
-@layer components {
-  .glass {
-    @apply backdrop-blur-lg bg-white/70 border border-white/20;
-  }
-
-  .glass-dark {
-    @apply backdrop-blur-lg bg-warm-900/70 border border-white/10;
-  }
-}
-
 @layer utilities {
-
-  /* Hide scrollbar but keep functionality */
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Ensure touch targets on mobile */
-  @media (max-width: 768px) {
-    .touch-target {
-      min-height: 44px;
-      min-width: 44px;
-    }
-    .touch-target-lg {
-      min-height: 48px;
-      min-width: 48px;
-    }
-
-  }
-
-  /*
-   * Coarse-pointer minimum tap target (WCAG 2.2 AA — 2.5.8 Target Size).
-   * OPT-IN via the `.tap-44` class — NOT a blanket `button` rule. A global
-   * `button { min-height: 44px }` would inflate dense desktop toolbars and
-   * inline icon buttons that are perfectly usable with a mouse, so we keep the
-   * floor scoped to elements explicitly tagged for touch ergonomics (and any
-   * actionable child they wrap). Apply `.tap-44` to interactive controls that
-   * are reachable on a touch device (e.g. CRM list rows, merge actions).
-   */
-  @media (pointer: coarse) {
-    .tap-44,
-    .tap-44 button,
-    .tap-44 [role="button"],
-    .tap-44 a.btn {
-      min-height: 44px;
-    }
-  }
-
-  /*
-   * #1249 — `.fw-touch-hit` raises a control to the 44px Apple-HIG floor
-   * WITHOUT changing its visual size, by growing an invisible ::after box
-   * centred on the element.
-   *
-   * Gated on `pointer: coarse`, NOT a width breakpoint, for the same reason
-   * `.tap-44` above is: the thing that needs a bigger target is a FINGER, not
-   * a narrow window. A coach on an iPad in landscape is past any phone
-   * breakpoint and still needs it; a desktop user who drags their window
-   * narrow does not.
-   *
-   * Distinct from `.tap-44`, which sets `min-height` and therefore inflates
-   * the control. That is wrong for the two roster triggers this exists for —
-   * `Set intent` (88x20) and `Player status` (76x24) both deliberately wrap a
-   * non-interactive StatusPill and their own comments record that they keep
-   * that chrome exactly. Stacked in a list, those are the worst case for
-   * mis-taps: adjacent rows fall inside one thumb contact patch, so a miss
-   * lands on the NEIGHBOURING player's control rather than doing nothing.
-   *
-   * Requires a positioned, non-`overflow:hidden` element.
-   */
-  @media (pointer: coarse) {
-    .fw-touch-hit {
-      position: relative;
-    }
-    .fw-touch-hit::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      min-height: 44px;
-      min-width: 44px;
-      height: 100%;
-      width: 100%;
-      /* Purely a hit area — never paints, never affects layout. */
-      pointer-events: auto;
-    }
-  }
-
-  /* Inline link touch targets on mobile.
-   *
-   * ROOT CAUSE of #905/#927 (fixed 2026-07-17): the bare `li a` clause below
-   * matches ANY `<a>` inside ANY `<li>` app-wide, including structural
-   * flex/grid-divided nav rows like FairwayBottomNav and HubSubNav — not
-   * just inline links inside rendered prose. Every anchor those components
-   * render is a plain `<a>`/`<Link>` inside an `<li>` with NO margin utility
-   * of its own, so this rule's `margin: -0.375rem -0.125rem` (-6px/-2px)
-   * applied unchallenged (no competing Tailwind class = no specificity
-   * contest to win): a flex column computed to an honest 1/5-of-320px share
-   * had its rendered `<a>` bleed 2px past each edge (+4px total width, -2px
-   * left shift) purely from this rule — nothing to do with the row's own
-   * flex/justify-content classes. For the FIRST column that shift crosses
-   * the viewport's left edge, which is exactly the "Home" [left -2, right
-   * 66] failure e2e/mobile-viewports.spec.ts caught. `:not(...)` scopes the
-   * touch-target trick back to actual inline body-text links (its original
-   * intent) and leaves nav/tab/toolbar anchors — which already own precise
-   * touch-target sizing via their own component classes — alone.
-   */
-  @media (max-width: 1023px) {
-    /* `li a` and `span a` were removed here (audit 2026-07-24, H1).
-     *
-     * They matched every CARD and LIST ROW that happens to be an anchor — not
-     * just inline body links — and forced `display: inline-block` on them.
-     * Measured on Top Performers: rows went from block/full-width at 1280px to
-     * inline-block at 768px and below, so the row shrank to its text width
-     * (236-249px inside a 394px li), scores stopped aligning in a column, and
-     * the negative margins pulled rows out of their own padding box. At 320px
-     * names truncated while 53px of the row sat unused.
-     *
-     * Prose lists keep the treatment via `.prose a` (which already matches
-     * `.prose li a`). Card and list rows own their own 44px touch sizing
-     * through their component classes and never needed this. */
-    .prose a:not(nav a, [role="navigation"] a, [role="tablist"] a, [role="toolbar"] a),
-    p a:not(nav a, [role="navigation"] a, [role="tablist"] a, [role="toolbar"] a) {
-      display: inline-block;
-      padding: 0.375rem 0.125rem;
-      margin: -0.375rem -0.125rem;
-    }
-  }
-
-  /* Horizontal scroll container with fade edge */
-  .scroll-x-fade {
-    position: relative;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .scroll-x-fade::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* iOS safe area utilities */
-  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
-  .pt-safe { padding-top: env(safe-area-inset-top); }
-  .pl-safe { padding-left: env(safe-area-inset-left); }
-  .pr-safe { padding-right: env(safe-area-inset-right); }
-  .px-safe {
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
-  }
-
-  /* Mobile scroll optimization */
   @media (max-width: 1024px) {
 
     /* Page-level overscroll is left at the default so iOS rubber-band bounce
@@ -2514,18 +4083,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Mobile blur reduction for glass surfaces - improves scroll performance */
-    .glass-subtle {
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-    }
-    .glass-standard,
-    .glass-prominent,
-    .glass-card {
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-    }
-
     /* Allow text selection in inputs */
     input,
     textarea,
@@ -2533,109 +4090,15 @@
       user-select: text;
       -webkit-user-select: text;
     }
-
-    /* Fix for iOS Safari viewport issues - use dvh units instead */
-    @supports (-webkit-touch-callout: none) {
-      .h-dvh {
-        height: 100dvh;
-      }
-      /* Other sports keep the old fill-available height (OD-17b). */
-      html:not([data-helm-sport='golf']) .h-dvh {
-        height: -webkit-fill-available;
-      }
-    }
-
-    /* ===== MOBILE ANIMATION POLISH ===== */
-
-    /* Pull-to-refresh visual polish */
-    .mobile-refresh-indicator {
-      position: fixed;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 60;
-      pointer-events: none;
-    }
-
-    /* Smooth page entrance for mobile */
     @keyframes mobile-slide-up {
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .mobile-entrance {
-      animation: mobile-slide-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    /* Stagger children on mobile for lists */
-    .mobile-stagger > * {
-      animation: mobile-slide-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .mobile-stagger > *:nth-child(1) { animation-delay: 0.02s; }
-    .mobile-stagger > *:nth-child(2) { animation-delay: 0.04s; }
-    .mobile-stagger > *:nth-child(3) { animation-delay: 0.06s; }
-    .mobile-stagger > *:nth-child(4) { animation-delay: 0.08s; }
-    .mobile-stagger > *:nth-child(5) { animation-delay: 0.10s; }
-    .mobile-stagger > *:nth-child(6) { animation-delay: 0.12s; }
-    .mobile-stagger > *:nth-child(7) { animation-delay: 0.14s; }
-    .mobile-stagger > *:nth-child(8) { animation-delay: 0.16s; }
-
   }
-
-  /* Skeleton sweep - global (loading states at all viewports) */
   @keyframes skeleton-sweep-global {
     0% { background-position: -200% 0; }
     100% { background-position: 200% 0; }
-  }
-
-  .skeleton-sweep {
-    background: linear-gradient(90deg,
-      rgba(231,229,228,0.3) 25%,
-      rgba(231,229,228,0.6) 50%,
-      rgba(231,229,228,0.3) 75%
-    );
-    background-size: 200% 100%;
-    animation: skeleton-sweep-global 1.8s ease-in-out infinite;
-  }
-
-  /* Text gradient utility */
-  .text-gradient-golden {
-    @apply bg-gradient-to-r from-golden-500 to-golden-600 bg-clip-text text-transparent;
-  }
-
-  /* Glow utilities */
-  .glow-golden {
-    box-shadow: 0 0 40px rgba(251, 191, 36, 0.3);
-  }
-
-  .glow-field {
-    box-shadow: 0 0 40px rgba(22, 101, 52, 0.2);
-  }
-
-  /* ===== DISPLAY DENSITY ===== */
-  /* Compact mode reduces padding/spacing across dashboard */
-  .density-compact .glass-card,
-  .density-compact .card-base,
-  .density-compact .glass-standard {
-    padding: 16px;
-  }
-
-  .density-compact .glass-card-inner {
-    padding: 12px;
-  }
-
-  .density-compact .stat-card {
-    padding: 16px;
-  }
-
-  /* ===== USER ANIMATION PREFERENCE ===== */
-  /* When user disables animations in settings */
-  .reduce-motion *,
-  .reduce-motion *::before,
-  .reduce-motion *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 }
 

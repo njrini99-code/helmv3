@@ -351,12 +351,12 @@ export const Badge = ({
     >
       {showDot && (
         <span className={cn(
-          'w-1.5 h-1.5 rounded-full flex-shrink-0',
+          'w-1.5 h-1.5 rounded-full shrink-0',
           dotClass,
           pulse && 'animate-pulse-subtle',
         )} />
       )}
-      {icon && <span className="flex-shrink-0 -ml-0.5">{icon}</span>}
+      {icon && <span className="shrink-0 -ml-0.5">{icon}</span>}
       {children}
       {onRemove && (
         <button
@@ -367,7 +367,7 @@ export const Badge = ({
           }}
           aria-label="Remove"
           className={cn(
-            'flex-shrink-0 -mr-1 w-4 h-4 rounded-full',
+            'shrink-0 -mr-1 w-4 h-4 rounded-full',
             'inline-flex items-center justify-center',
             'hover:bg-black/10 transition-colors duration-150',
             'active:scale-90',

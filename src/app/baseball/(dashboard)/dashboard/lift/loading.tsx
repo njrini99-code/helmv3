@@ -17,7 +17,7 @@ export default function PlayerLiftLoading() {
       </div>
 
       {/* Readiness reminder card */}
-      <div className="mt-6 flex items-center gap-3 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] px-4 py-4">
+      <div className="mt-6 flex items-center gap-3 rounded-card border border-(--hairline) bg-(--paper) px-4 py-4">
         <Skeleton variant="circular" className="h-9 w-9 shrink-0" />
         <div className="min-w-0 flex-1 space-y-1.5">
           <Skeleton className="h-4 w-28" />
@@ -29,7 +29,7 @@ export default function PlayerLiftLoading() {
       {/* Today / Upcoming / Recent */}
       <div className="mt-4 space-y-4">
         {['Today', 'Upcoming', 'Recent'].map((label) => (
-          <div key={label} className="rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-5">
+          <div key={label} className="rounded-card border border-(--hairline) bg-(--paper) p-5">
             <Skeleton className="h-5 w-24" />
             <div className="mt-3 space-y-2">
               <Skeleton className="h-10 w-full rounded-fw-sm" />

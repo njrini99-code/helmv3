@@ -247,7 +247,7 @@ export function PlayerRSVPCard({
                       // Loading state
                       loading && 'opacity-50 cursor-not-allowed',
                       // Focus ring for accessibility
-                      'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-offset-2',
+                      'focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-offset-2',
                       isSelected
                         ? 'focus-visible:ring-white'
                         : 'focus-visible:ring-warm-300'

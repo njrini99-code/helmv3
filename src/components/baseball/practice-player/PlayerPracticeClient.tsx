@@ -258,7 +258,7 @@ function PracticeCard({
               transition={{ duration: 0.22 }}
               className="overflow-hidden"
             >
-              <div className="border-t border-[color:var(--hairline)] px-5 pb-5 pt-4">
+              <div className="border-t border-(--hairline) px-5 pb-5 pt-4">
                 {practice.blocks.length === 0 ? (
                   <p className="font-annual text-body-sm text-text-secondary">No blocks in this practice.</p>
                 ) : (
@@ -309,8 +309,8 @@ function PracticeBlockRow({
       className={cn(
         'rounded-fw-sm border px-3 py-2.5',
         block.hasClassConflict
-          ? 'border-[color:var(--hairline)] bg-sodium/5'
-          : 'border-[color:var(--hairline)] bg-[var(--paper-canvas)]',
+          ? 'border-(--hairline) bg-sodium/5'
+          : 'border-(--hairline) bg-(--paper-canvas)',
       )}
     >
       <div className="flex items-start gap-3">
@@ -328,7 +328,7 @@ function PracticeBlockRow({
             <span className="font-annual text-body-sm font-semibold text-text-primary">{block.activity}</span>
             {block.stationType && <InkBadge label={block.stationType} tone="neutral" />}
             {block.isMeasured && (
-              <span className="inline-flex items-center gap-1 text-microbadge font-medium uppercase tracking-[0.1em] text-grade-plus">
+              <span className="inline-flex items-center gap-1 text-microbadge font-medium uppercase tracking-widest text-grade-plus">
                 <BarChart2 className="h-2.5 w-2.5" aria-hidden />
                 Measured
               </span>
@@ -413,8 +413,8 @@ function PracticeBlockRow({
 
 function CoachReviews({ reviews }: { reviews: PlayerPracticeView['coachReviews'] }) {
   return (
-    <section className="mt-5 border-t border-[color:var(--hairline)] pt-4" aria-label="From your coach">
-      <h3 className="text-eyebrow font-medium uppercase tracking-[0.1em] text-text-tertiary">From your coach</h3>
+    <section className="mt-5 border-t border-(--hairline) pt-4" aria-label="From your coach">
+      <h3 className="text-eyebrow font-medium uppercase tracking-widest text-text-tertiary">From your coach</h3>
       <ul className="mt-2 space-y-3">
         {reviews.map((review) => (
           <li key={review.id} className="font-annual text-body-sm">

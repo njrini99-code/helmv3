@@ -165,7 +165,7 @@ export function AthleteProfileCard({ athlete, latestCheckin, size = 'card' }: Pr
     return (
       <Link
         href={`/lifting/dashboard/athletes/${athlete.id}`}
-        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-2 rounded-2xl"
+        className="block focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-offset-2 rounded-2xl"
       >
         {inner}
       </Link>

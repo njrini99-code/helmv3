@@ -112,11 +112,11 @@ export const GLASS_REGULAR_CLASS = 'fw-glass-regular';
 
 /** Shared focus-visible ring that survives black + cream (green, 2px + offset). */
 export const FOCUS_RING =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-elevated';
+  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-elevated';
 
 /** Minimum-size + interactive-state recipe for the close affordance (>=24px target, §7.4). */
 export const CLOSE_BUTTON_CLASS =
-  'inline-flex h-9 w-9 min-h-[24px] min-w-[24px] items-center justify-center rounded-full ' +
+  'inline-flex h-9 w-9 min-h-6 min-w-6 items-center justify-center rounded-full ' +
   'text-text-tertiary transition-colors duration-fast ' +
   'hover:bg-surface-sunken hover:text-text-secondary ' +
   'active:translate-y-[0.5px] ' +

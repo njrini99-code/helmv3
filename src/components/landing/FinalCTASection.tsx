@@ -73,12 +73,12 @@ export function FinalCTASection({ onRequestDemo }: FinalCTASectionProps) {
         <Reveal className="relative">
           <div className="font-fw-mono text-[0.75rem] uppercase tracking-[0.2em] text-accent-400">See GolfHelm</div>
           <h2
-            className="mx-auto mt-[18px] max-w-[15em] text-[clamp(2.1rem,4.6vw,3.6rem)] leading-[1.03] tracking-[-0.022em] text-text-on-accent [text-wrap:balance]"
+            className="mx-auto mt-[18px] max-w-[15em] text-[clamp(2.1rem,4.6vw,3.6rem)] leading-[1.03] tracking-[-0.022em] text-text-on-accent text-balance"
             style={{ fontWeight: 600 }}
           >
             See GolfHelm with your program in mind.
           </h2>
-          <p className="mx-auto mt-5 max-w-[34em] text-[clamp(1rem,1.4vw,1.18rem)] leading-relaxed text-[oklch(0.82_0.008_85)] [text-wrap:pretty]">
+          <p className="mx-auto mt-5 max-w-[34em] text-[clamp(1rem,1.4vw,1.18rem)] leading-relaxed text-[oklch(0.82_0.008_85)] text-pretty">
             Bring your rounds and roster. We&apos;ll show you the operating view built for college golf.
           </p>
           <div className="mt-[34px] flex flex-wrap items-center justify-center gap-5">

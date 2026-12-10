@@ -20,7 +20,7 @@ describe('Sheet', () => {
   const src = read('src/components/fairway/overlays/Sheet.tsx');
 
   it('lifts every bottom-touching edge by the keyboard height', () => {
-    expect(src).toContain("'bottom-[var(--keyboard-height,0px)]");
+    expect(src).toContain("'bottom-(--keyboard-height,0px)");
     // bottom, left and right sheets share the lift; a top sheet does not touch the keyboard.
     expect(src.split('KEYBOARD_LIFT +').length - 1).toBe(3);
     expect(src).not.toMatch(/'inset-y-0 (left|right)-0/);

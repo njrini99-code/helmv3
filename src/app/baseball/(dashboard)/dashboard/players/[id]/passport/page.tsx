@@ -217,7 +217,7 @@ function PerformanceSection({ performance }: { performance: PassportPerformance 
               <Eyebrow ink="muted" className="mb-2.5">
                 Recent games
               </Eyebrow>
-              <div className="divide-y divide-[color:var(--hairline)]">
+              <div className="divide-y divide-(--hairline)">
                 {gameLogs.slice(0, 10).map((row) => (
                   <div key={row.gameId} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                     <div className="min-w-0">
@@ -307,12 +307,12 @@ function MediaTile({ item }: { item: PassportMediaItem }) {
   const content = (
     <div
       className={cn(
-        'flex h-full flex-col overflow-hidden rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)]',
+        'flex h-full flex-col overflow-hidden rounded-fw-md border border-(--hairline) bg-(--paper)',
         item.url && pressableClass({ ink: 'team' }),
       )}
     >
       <div
-        className="relative flex aspect-video items-center justify-center bg-[var(--paper-canvas)] bg-cover bg-center"
+        className="relative flex aspect-video items-center justify-center bg-(--paper-canvas) bg-cover bg-center"
         style={item.thumbnailUrl ? { backgroundImage: `url(${JSON.stringify(item.thumbnailUrl)})` } : undefined}
       >
         {!item.thumbnailUrl ? <IconVideo size={22} className="text-text-tertiary" /> : null}
@@ -332,7 +332,7 @@ function MediaTile({ item }: { item: PassportMediaItem }) {
         position="overlay"
         className="h-full"
         reveal={
-          <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--paper)]/90 text-grade-plus shadow-sm">
+          <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-(--paper)/90 text-grade-plus shadow-sm">
             <IconExternalLink size={12} />
           </span>
         }
@@ -460,7 +460,7 @@ export default async function CoachPlayerPassportPage({ params }: PageProps) {
 
               {/* Non-fatal error — a quiet note, never a yellow warning box */}
               {passport.error ? (
-                <div className="mt-4 flex items-start gap-2 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] px-3.5 py-2.5">
+                <div className="mt-4 flex items-start gap-2 rounded-fw-md border border-(--hairline) bg-(--paper-canvas) px-3.5 py-2.5">
                   <IconAlertCircle size={16} className="mt-0.5 shrink-0 text-text-tertiary" />
                   <p className="text-body-sm text-text-secondary">{passport.error}</p>
                 </div>
@@ -501,7 +501,7 @@ export default async function CoachPlayerPassportPage({ params }: PageProps) {
               ) : null}
 
               {/* Recent activity (counts only, source-labeled) */}
-              <div className="mt-8 flex items-center gap-3 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper-canvas)] px-4 py-3">
+              <div className="mt-8 flex items-center gap-3 rounded-fw-md border border-(--hairline) bg-(--paper-canvas) px-4 py-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-fw-sm bg-grade-plus/10 text-grade-plus">
                   <IconActivity size={16} />
                 </span>
@@ -538,7 +538,7 @@ export default async function CoachPlayerPassportPage({ params }: PageProps) {
                   ink="team"
                   emphasis={passport.completeness.percent >= 100}
                 />
-                <div className="mt-5 divide-y divide-[color:var(--hairline)]">
+                <div className="mt-5 divide-y divide-(--hairline)">
                   {passport.completeness.signals.map((s) => (
                     <div key={s.section} className="flex items-start gap-2.5 py-2.5">
                       <InkBadge

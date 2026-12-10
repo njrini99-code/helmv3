@@ -168,7 +168,7 @@ export function AvatarUpload({
           className="ring-4 ring-surface shadow-soft"
         />
         {uploading && (
-          <div className="absolute inset-0 flex items-center justify-center rounded-[10px] bg-text-primary/50">
+          <div className="absolute inset-0 flex items-center justify-center rounded-md bg-text-primary/50">
             <IconLoader size={24} className="animate-spin text-text-on-accent" aria-hidden />
             <span className="sr-only">Uploading…</span>
           </div>

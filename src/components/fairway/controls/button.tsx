@@ -112,14 +112,14 @@ const variantStyles: Record<FwButtonVariant, string> = {
     'border-transparent bg-accent-fill text-text-on-accent-fill',
     '[box-shadow:inset_0_1px_0_oklch(1_0_0/0.22),var(--fw-shadow-flat)]',
     'hover:bg-accent-fill-hover hover:[box-shadow:inset_0_1px_0_oklch(1_0_0/0.22),var(--fw-shadow-soft)] hover:-translate-y-px',
-    'active:bg-accent-fill-hover active:[box-shadow:inset_0_1px_0_oklch(1_0_0/0.12),var(--fw-shadow-flat)] active:-translate-y-0',
+    'active:bg-accent-fill-hover active:[box-shadow:inset_0_1px_0_oklch(1_0_0/0.12),var(--fw-shadow-flat)] active:translate-y-0',
   ),
   // Matte surface with a warm hairline AND the card material (lit top edge +
   // resting whisper — the same recipe Surface uses, light-cards-only safe).
   secondary: cn(
     'border-border-subtle bg-surface text-text-primary [box-shadow:var(--fw-shadow-card)]',
     'hover:bg-surface-tint hover:border-border-strong hover:shadow-soft hover:-translate-y-px',
-    'active:shadow-flat active:-translate-y-0',
+    'active:shadow-flat active:translate-y-0',
   ),
   // Chrome-light: no fill at rest, warm tint wash on hover.
   ghost: cn(
@@ -140,15 +140,15 @@ const sizeStyles: Record<FwButtonSize, string> = {
   // WCAG 2.2 / DoD-required >=44px touch target on coarse pointers (touch). This
   // keeps the compact triage/toolbar density on desktop while every primary
   // action stays tappable on mobile without a layout rewrite.
-  sm: 'min-h-[36px] [@media(pointer:coarse)]:min-h-[44px] px-3.5 py-1.5 text-[13px] leading-4',
+  sm: 'min-h-[36px] pointer-coarse:min-h-[44px] px-3.5 py-1.5 text-[13px] leading-4',
   md: 'min-h-[44px] px-5 py-2.5 text-[15px] leading-6',
-  lg: 'min-h-[48px] px-6 py-3 text-[15px] leading-6',
+  lg: 'min-h-12 px-6 py-3 text-[15px] leading-6',
 };
 
 function Spinner({ className }: { className?: string }) {
   return (
     <svg
-      className={cn('h-4 w-4 flex-shrink-0 animate-spin motion-reduce:animate-none', className)}
+      className={cn('h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none', className)}
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
@@ -209,9 +209,9 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
     (children as ReactNode)
   ) : (
     <>
-      {busy ? <Spinner /> : leftIcon ? <span className="flex-shrink-0">{leftIcon}</span> : null}
+      {busy ? <Spinner /> : leftIcon ? <span className="shrink-0">{leftIcon}</span> : null}
       <span>{children}</span>
-      {!busy && rightIcon ? <span className="flex-shrink-0">{rightIcon}</span> : null}
+      {!busy && rightIcon ? <span className="shrink-0">{rightIcon}</span> : null}
     </>
   );
 
@@ -303,7 +303,7 @@ const iconVariantStyles: Record<FwIconButtonVariant, string> = {
 // All sizes clear the WCAG 2.2 >=24px minimum; on coarse pointers `sm` expands
 // to the DoD-preferred >=44px touch target (md/lg already exceed it).
 const iconSizeStyles: Record<FwIconButtonSize, string> = {
-  sm: 'h-9 w-9 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 [&_svg]:h-4 [&_svg]:w-4',
+  sm: 'h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 [&_svg]:h-4 [&_svg]:w-4',
   md: 'h-11 w-11 [&_svg]:h-5 [&_svg]:w-5',
   lg: 'h-12 w-12 [&_svg]:h-5 [&_svg]:w-5',
 };

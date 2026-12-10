@@ -140,7 +140,7 @@ export function PlayerPeekPanel({ playerId, onClose }: PlayerPeekPanelProps) {
       {loading ? (
         <div className="p-6 space-y-5 animate-pulse">
           <div className="flex items-start gap-4">
-            <div className="w-16 h-16 rounded-full bg-warm-200 flex-shrink-0" />
+            <div className="w-16 h-16 rounded-full bg-warm-200 shrink-0" />
             <div className="flex-1 space-y-2">
               <div className="h-5 bg-warm-200 rounded w-2/3" />
               <div className="h-3 bg-warm-100 rounded w-1/2" />

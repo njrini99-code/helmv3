@@ -226,7 +226,7 @@ async function FeatureHealthPanel() {
           →" was a ~16px-tall tap target reading as a URL. */}
       <Link
         href="/admin/health"
-        className="mt-2 inline-flex items-center text-body-sm text-accent-700 underline [@media(pointer:coarse)]:min-h-11"
+        className="mt-2 inline-flex items-center text-body-sm text-accent-700 underline pointer-coarse:min-h-11"
       >
         Open the full cross-sport board →
       </Link>

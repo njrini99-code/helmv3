@@ -153,7 +153,7 @@ export function segmentedTabClass(isActive: boolean): string {
 }
 
 export function segmentedTabIconClass(isActive: boolean): string {
-  return `flex-shrink-0 ${isActive ? 'text-accent-700' : 'text-text-tertiary'}`;
+  return `shrink-0 ${isActive ? 'text-accent-700' : 'text-text-tertiary'}`;
 }
 
 export const CRM_RADIX_TAB_CLASS =

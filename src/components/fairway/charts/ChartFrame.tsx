@@ -191,14 +191,14 @@ function ViewToggle({ showTable, onToggle }: { showTable: boolean; onToggle: () 
       aria-pressed={showTable}
       data-slot="chart-view-toggle"
       className={cn(
-        'inline-flex h-7 min-w-[24px] items-center gap-1.5 rounded-fw-sm px-2.5',
+        'inline-flex h-7 min-w-6 items-center gap-1.5 rounded-fw-sm px-2.5',
         // 28px visual chip, 44px tap target via invisible hit-slop (audit M10).
         "relative before:absolute before:-inset-2 before:content-['']",
         'font-fw-sans text-caption font-medium',
         'text-text-secondary',
-        'transition-colors [transition-duration:180ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)]',
+        'transition-colors duration-180 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
         'hover:bg-inset hover:text-text-primary',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
         'active:translate-y-[0.5px]',
         showTable && 'bg-inset text-text-primary',
       )}

@@ -198,7 +198,7 @@ export function EventDocumentsSection({
                 key={row.document.id}
                 className="group flex items-center gap-3 px-3 py-2 rounded-xl bg-cream-100/75 ring-1 ring-warm-200/60 hover:bg-cream-50 transition-colors"
               >
-                <span className="w-8 h-8 rounded-lg bg-primary-50 ring-1 ring-primary-100 flex items-center justify-center flex-shrink-0">
+                <span className="w-8 h-8 rounded-lg bg-primary-50 ring-1 ring-primary-100 flex items-center justify-center shrink-0">
                   <Icon className="w-4 h-4 text-primary-700" />
                 </span>
                 <div className="flex-1 min-w-0">
@@ -253,7 +253,7 @@ export function EventDocumentsSection({
                     onClick={() => handleDetach(row.document.id)}
                     disabled={pendingAction === row.document.id}
                     className={cn(
-                      'flex-shrink-0 p-1.5 rounded-lg text-warm-400',
+                      'shrink-0 p-1.5 rounded-lg text-warm-400',
                       'hover:bg-rose-50 hover:text-rose-600',
                       'transition-colors disabled:opacity-50',
                     )}
@@ -402,10 +402,10 @@ function DocumentPickerDialog({
                         alreadyAttached
                           ? 'bg-warm-50 opacity-60 cursor-not-allowed'
                           : 'hover:bg-warm-50 active:bg-warm-100',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40',
+                        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40',
                       )}
                     >
-                      <span className="w-9 h-9 rounded-lg bg-primary-50 ring-1 ring-primary-100 flex items-center justify-center flex-shrink-0">
+                      <span className="w-9 h-9 rounded-lg bg-primary-50 ring-1 ring-primary-100 flex items-center justify-center shrink-0">
                         <Icon className="w-4 h-4 text-primary-700" />
                       </span>
                       <div className="flex-1 min-w-0">
@@ -417,13 +417,13 @@ function DocumentPickerDialog({
                         </p>
                       </div>
                       {pending ? (
-                        <Loader2 className="w-4 h-4 animate-spin text-warm-400 flex-shrink-0" />
+                        <Loader2 className="w-4 h-4 animate-spin text-warm-400 shrink-0" />
                       ) : alreadyAttached ? (
-                        <span className="text-eyebrow text-warm-500 flex-shrink-0 font-medium">
+                        <span className="text-eyebrow text-warm-500 shrink-0 font-medium">
                           Attached
                         </span>
                       ) : (
-                        <Plus className="w-4 h-4 text-warm-400 flex-shrink-0" />
+                        <Plus className="w-4 h-4 text-warm-400 shrink-0" />
                       )}
                     </Button>
                   </li>

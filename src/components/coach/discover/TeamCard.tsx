@@ -108,7 +108,7 @@ export const TeamCard = memo(function TeamCard({
           {/* Team Logo */}
           <div
             className={cn(
-              'relative flex-shrink-0 w-11 h-11 rounded-lg overflow-hidden',
+              'relative shrink-0 w-11 h-11 rounded-lg overflow-hidden',
               'border border-warm-200 bg-warm-50',
               'flex items-center justify-center'
             )}
@@ -158,14 +158,14 @@ export const TeamCard = memo(function TeamCard({
               {team.name}
             </h3>
             <div className="flex items-center gap-1 mt-0.5 text-xs text-warm-500">
-              <IconMapPin size={12} className="flex-shrink-0" />
+              <IconMapPin size={12} className="shrink-0" />
               <span className="truncate">
                 {team.city}, {team.state}
               </span>
             </div>
             {team.headCoachName && (
               <div className="flex items-center gap-1 mt-0.5 text-xs text-warm-500">
-                <IconUser size={12} className="flex-shrink-0" />
+                <IconUser size={12} className="shrink-0" />
                 <span className="truncate">{team.headCoachName}</span>
               </div>
             )}
@@ -175,7 +175,7 @@ export const TeamCard = memo(function TeamCard({
         {/* Stats Row */}
         <div className="mt-4 flex items-center gap-3 flex-wrap">
           <div className="flex items-center gap-1.5">
-            <IconUsers size={14} className="text-warm-400 flex-shrink-0" />
+            <IconUsers size={14} className="text-warm-400 shrink-0" />
             <span className="text-xs text-warm-600 whitespace-nowrap">
               <span className="font-semibold text-warm-900">
                 {team.playerCount}
@@ -186,7 +186,7 @@ export const TeamCard = memo(function TeamCard({
 
           {team.recruitingActiveCount > 0 && (
             <div className="flex items-center gap-1.5">
-              <IconSparkles size={14} className="text-primary-500 flex-shrink-0" />
+              <IconSparkles size={14} className="text-primary-500 shrink-0" />
               <span className="text-xs text-warm-600 whitespace-nowrap">
                 <span className="font-semibold text-primary-600">
                   {team.recruitingActiveCount}
@@ -205,7 +205,7 @@ export const TeamCard = memo(function TeamCard({
             </p>
             <div className="flex items-center gap-2">
               {/* Avatar Stack */}
-              <div className="flex -space-x-1.5 flex-shrink-0">
+              <div className="flex -space-x-1.5 shrink-0">
                 {team.topProspects.slice(0, 3).map((prospect, index) => (
                   <div
                     key={prospect.id}
@@ -271,9 +271,9 @@ export const TeamCard = memo(function TeamCard({
               onViewProfile?.(team.id);
             }}
           >
-            <IconEye size={14} className="flex-shrink-0" />
+            <IconEye size={14} className="shrink-0" />
             <span>View Profile</span>
-            <IconChevronRight size={12} className="flex-shrink-0" />
+            <IconChevronRight size={12} className="shrink-0" />
           </Button>
         </div>
       </div>

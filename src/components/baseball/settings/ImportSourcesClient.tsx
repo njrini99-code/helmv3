@@ -126,7 +126,7 @@ const TOGGLE_BASE =
   'rounded-fw-sm border px-2.5 py-1.5 text-xs font-medium transition-colors duration-200';
 const TOGGLE_ON = 'border-grade-plus bg-grade-plus/10 text-text-primary';
 const TOGGLE_OFF =
-  'border-[color:var(--hairline)] bg-[var(--paper-canvas)] text-text-secondary hover:border-grade-plus/40';
+  'border-(--hairline) bg-(--paper-canvas) text-text-secondary hover:border-grade-plus/40';
 
 interface DraftSource {
   source_name: string;
@@ -645,7 +645,7 @@ export function ImportSourcesClient({ teamName, canManage, sources }: Props) {
                               aria-label={`Remove ${s.source_name}`}
                               className={cn(
                                 'shrink-0 rounded-fw-sm p-2 text-text-tertiary transition-colors duration-200',
-                                'hover:bg-[var(--notice-error-ink)]/10 hover:text-[color:var(--notice-error-ink)]',
+                                'hover:bg-(--notice-error-ink)/10 hover:text-(--notice-error-ink)',
                                 isPending && 'cursor-not-allowed opacity-50',
                               )}
                             >

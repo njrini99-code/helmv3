@@ -164,8 +164,8 @@ export function ExpenseForm({
                 className={cn(
                   'rounded-fw-md border p-3 text-center transition-colors',
                   category === cat.value
-                    ? 'border-grade-plus bg-grade-plus/[0.08]'
-                    : 'border-[color:var(--hairline)] hover:border-grade-plus/40',
+                    ? 'border-grade-plus bg-grade-plus/8'
+                    : 'border-(--hairline) hover:border-grade-plus/40',
                 )}
               >
                 <span className="text-xl block mb-1">{cat.icon}</span>
@@ -225,8 +225,8 @@ export function ExpenseForm({
                 className={cn(
                   'rounded-fw-md border px-3 py-2 text-center font-annual text-sm font-medium transition-colors',
                   paidBy === option.value
-                    ? 'border-grade-plus bg-grade-plus/[0.08] text-grade-plus'
-                    : 'border-[color:var(--hairline)] text-text-secondary hover:border-grade-plus/40',
+                    ? 'border-grade-plus bg-grade-plus/8 text-grade-plus'
+                    : 'border-(--hairline) text-text-secondary hover:border-grade-plus/40',
                 )}
               >
                 {option.label}
@@ -248,7 +248,7 @@ export function ExpenseForm({
         </div>
 
         {/* Actions */}
-        <div className="flex justify-end gap-3 border-t border-[color:var(--hairline)] pt-4">
+        <div className="flex justify-end gap-3 border-t border-(--hairline) pt-4">
           <Button variant="secondary" type="button" onClick={onClose}>
             Cancel
           </Button>

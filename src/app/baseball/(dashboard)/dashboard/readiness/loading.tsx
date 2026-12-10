@@ -17,7 +17,7 @@ export default function PlayerReadinessLoading() {
       </div>
 
       {/* How you feel */}
-      <div className="mt-5 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-5">
+      <div className="mt-5 rounded-card border border-(--hairline) bg-(--paper) p-5">
         <Skeleton className="h-5 w-32" />
         <div className="mt-4 space-y-4">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -37,13 +37,13 @@ export default function PlayerReadinessLoading() {
       </div>
 
       {/* Bodyweight */}
-      <div className="mt-4 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-5">
+      <div className="mt-4 rounded-card border border-(--hairline) bg-(--paper) p-5">
         <Skeleton className="h-5 w-40" />
         <Skeleton className="mt-3 h-10 w-32 rounded-fw-sm" />
       </div>
 
       {/* Notes */}
-      <div className="mt-4 rounded-card border border-[color:var(--hairline)] bg-[var(--paper)] p-5">
+      <div className="mt-4 rounded-card border border-(--hairline) bg-(--paper) p-5">
         <Skeleton className="h-5 w-56 max-w-full" />
         <Skeleton className="mt-3 h-20 w-full rounded-fw-sm" />
       </div>

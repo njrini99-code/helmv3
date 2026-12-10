@@ -94,7 +94,7 @@ export function AllClearBanner({
           {clear ? null : (
             <Link
               href={olderOpenHref}
-              className="mt-2 inline-flex items-center text-body-sm font-medium text-accent-700 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 [@media(pointer:coarse)]:min-h-11"
+              className="mt-2 inline-flex items-center text-body-sm font-medium text-accent-700 underline underline-offset-2 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 pointer-coarse:min-h-11"
             >
               Review the {older} older {olderNoun} →
             </Link>

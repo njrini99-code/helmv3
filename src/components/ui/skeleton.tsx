@@ -108,7 +108,7 @@ export function Skeleton({
     default: 'rounded-md',
     circular: 'rounded-full',
     text: 'rounded h-4',
-    button: 'rounded-[10px] h-11',
+    button: 'rounded-md h-11',
     // Semantic variants map onto the canonical matte shapes.
     line: 'rounded h-4',
     block: 'rounded-md',
@@ -130,7 +130,7 @@ export function Skeleton({
         // `bg-shimmer`, not a literal `via-white/40`: the specular is a
         // theme-aware token, so this sweep stays a whisper on dark surfaces
         // instead of dragging a 40% white bar across them.
-        <div className="absolute inset-0 -translate-x-full animate-shimmer bg-shimmer bg-[length:200%_100%]" />
+        <div className="absolute inset-0 -translate-x-full animate-shimmer bg-shimmer bg-size-[200%_100%]" />
       )}
     </div>
   );
@@ -206,7 +206,7 @@ export function ListSkeleton({ items = 3 }: { items?: number }) {
           className="flex items-center gap-3 p-3"
           style={{ animationDelay: `${i * 75}ms` }}
         >
-          <Skeleton variant="circular" className="w-10 h-10 flex-shrink-0" />
+          <Skeleton variant="circular" className="w-10 h-10 shrink-0" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-4 w-2/3" />
             <Skeleton className="h-3 w-1/2" />
@@ -557,7 +557,7 @@ export function SkeletonPipelineKanban({ className }: { className?: string }) {
       {stages.map((stage, stageIndex) => (
         <div
           key={stage}
-          className="flex-shrink-0 w-72 bg-warm-50/50 rounded-2xl p-4"
+          className="shrink-0 w-72 bg-warm-50/50 rounded-2xl p-4"
           style={{ animationDelay: `${stageIndex * 100}ms` }}
         >
           {/* Column header */}
@@ -855,7 +855,7 @@ function RoundRowSkeleton({ delay = 0, showPlayer = true }: { delay?: number; sh
       style={{ animationDelay: `${delay}ms` }}
     >
       {/* Score badge */}
-      <div className="w-12 h-12 rounded-lg bg-warm-100/60 flex-shrink-0 skeleton-shimmer" />
+      <div className="w-12 h-12 rounded-lg bg-warm-100/60 shrink-0 skeleton-shimmer" />
 
       {/* Details */}
       <div className="flex-1 space-y-2">
@@ -880,7 +880,7 @@ export function QuickActionSkeleton({ delay = 0 }: { delay?: number }) {
       <div className="absolute inset-0 skeleton-shimmer pointer-events-none" />
 
       <div className="relative flex items-center gap-4">
-        <div className="w-10 h-10 rounded-lg bg-warm-100/60 flex-shrink-0 skeleton-shimmer" />
+        <div className="w-10 h-10 rounded-lg bg-warm-100/60 shrink-0 skeleton-shimmer" />
         <div className="flex-1 space-y-1.5">
           <div className="h-3.5 w-28 bg-warm-200/60 rounded skeleton-shimmer" />
           <div className="h-2.5 w-36 bg-warm-100/60 rounded skeleton-shimmer" />
@@ -943,7 +943,7 @@ function MessageThreadSkeleton({ delay = 0 }: { delay?: number }) {
       className="flex items-center gap-3 px-4 py-3"
       style={{ animationDelay: `${delay}ms` }}
     >
-      <div className="w-10 h-10 rounded-full bg-warm-200/60 flex-shrink-0 skeleton-shimmer" />
+      <div className="w-10 h-10 rounded-full bg-warm-200/60 shrink-0 skeleton-shimmer" />
       <div className="flex-1 min-w-0 space-y-1.5">
         <div className="h-3.5 w-32 bg-warm-200/60 rounded skeleton-shimmer" />
         <div className="h-3 w-48 bg-warm-100/60 rounded skeleton-shimmer" />
@@ -979,7 +979,7 @@ export function CalendarEventSkeleton({ delay = 0 }: { delay?: number }) {
       className="flex items-center gap-3 p-3 rounded-lg"
       style={{ animationDelay: `${delay}ms` }}
     >
-      <div className="w-10 h-10 rounded-lg bg-warm-100/60 flex-shrink-0 skeleton-shimmer" />
+      <div className="w-10 h-10 rounded-lg bg-warm-100/60 shrink-0 skeleton-shimmer" />
       <div className="flex-1 space-y-1.5">
         <div className="h-3.5 w-36 bg-warm-200/60 rounded skeleton-shimmer" />
         <div className="h-3 w-24 bg-warm-100/60 rounded skeleton-shimmer" />
@@ -998,7 +998,7 @@ function DocumentCardSkeleton({ delay = 0 }: { delay?: number }) {
       <div className="absolute inset-0 skeleton-shimmer pointer-events-none" />
 
       <div className="relative flex items-center gap-3">
-        <div className="w-10 h-10 rounded-lg bg-warm-100/60 flex-shrink-0 skeleton-shimmer" />
+        <div className="w-10 h-10 rounded-lg bg-warm-100/60 shrink-0 skeleton-shimmer" />
         <div className="flex-1 space-y-1.5">
           <div className="h-4 w-40 bg-warm-200/60 rounded skeleton-shimmer" />
           <div className="h-3 w-28 bg-warm-100/60 rounded skeleton-shimmer" />
@@ -1138,7 +1138,7 @@ export function MessagesPageSkeleton() {
   return (
     <div className="h-[calc(100dvh-64px)] flex">
       {/* Conversation List */}
-      <div className="w-full lg:w-80 xl:w-96 flex-shrink-0 border-r border-warm-200/60 bg-cream-100/55 backdrop-blur-sm md:backdrop-blur-glass-prominent flex flex-col">
+      <div className="w-full lg:w-80 xl:w-96 shrink-0 border-r border-warm-200/60 bg-cream-100/55 backdrop-blur-sm md:backdrop-blur-glass-prominent flex flex-col">
         {/* Header */}
         <div className="p-4 border-b border-warm-100">
           <div className="flex items-center justify-between mb-1">
@@ -1422,7 +1422,7 @@ export function AlertsPageSkeleton() {
             >
               <div className="absolute inset-0 skeleton-shimmer pointer-events-none" />
               <div className="relative flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-warm-100/60 flex-shrink-0 skeleton-shimmer" />
+                <div className="w-8 h-8 rounded-lg bg-warm-100/60 shrink-0 skeleton-shimmer" />
                 <div className="flex-1 space-y-2">
                   <div className="h-4 w-3/4 bg-warm-200/60 rounded skeleton-shimmer" />
                   <div className="h-3 w-1/2 bg-warm-100/60 rounded skeleton-shimmer" />

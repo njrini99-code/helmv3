@@ -86,7 +86,7 @@ function PlanFilterControl({ value, onChange }: { value: FilterValue; onChange: 
     <div
       role="radiogroup"
       aria-label="Plan filter"
-      className="inline-flex flex-wrap gap-1 rounded-fw-md border border-[color:var(--hairline)] bg-[var(--paper)] p-1"
+      className="inline-flex flex-wrap gap-1 rounded-fw-md border border-(--hairline) bg-(--paper) p-1"
     >
       {FILTERS.map((f) => {
         const active = f.value === value;
@@ -103,7 +103,7 @@ function PlanFilterControl({ value, onChange }: { value: FilterValue; onChange: 
               'min-h-0 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium',
               active
                 ? 'bg-grade-plus text-white shadow-sm hover:bg-grade-plus'
-                : 'text-text-secondary hover:bg-[color:var(--paper-canvas)]',
+                : 'text-text-secondary hover:bg-(--paper-canvas)',
             )}
           >
             {f.label}
@@ -254,7 +254,7 @@ export default function DevPlansClient() {
       />
 
       {/* Plans List */}
-      <div className="border-t border-[color:var(--hairline)] pt-6">
+      <div className="border-t border-(--hairline) pt-6">
         <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <Eyebrow as="h2" ink="team">Development Plans</Eyebrow>
@@ -309,7 +309,7 @@ export default function DevPlansClient() {
                           {plan.description && (
                             <p className="mb-2 line-clamp-2 font-annual text-body-sm text-text-tertiary">{plan.description}</p>
                           )}
-                          <div className="flex items-center gap-4 font-annual text-eyebrow uppercase tracking-[0.1em] text-text-tertiary">
+                          <div className="flex items-center gap-4 font-annual text-eyebrow uppercase tracking-widest text-text-tertiary">
                             {Array.isArray(plan.goals) && plan.goals.length > 0 && (
                               <span className="flex items-center gap-1">
                                 <IconTarget size={14} />
@@ -347,7 +347,7 @@ export default function DevPlansClient() {
       </div>
 
       {/* Info Cards */}
-      <div className="grid grid-cols-1 gap-6 border-t border-[color:var(--hairline)] pt-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 border-t border-(--hairline) pt-6 md:grid-cols-2">
         <PaperCard className="p-5">
           <Eyebrow as="h2" ink="team">What are Development Plans?</Eyebrow>
           <p className="mb-4 mt-3 font-annual text-body-sm text-text-secondary">
@@ -355,19 +355,19 @@ export default function DevPlansClient() {
           </p>
           <ul className="space-y-2 font-annual text-body-sm text-text-secondary">
             <li className="flex items-start gap-2">
-              <IconCheck size={16} className="mt-0.5 flex-shrink-0 text-grade-plus" />
+              <IconCheck size={16} className="mt-0.5 shrink-0 text-grade-plus" />
               <span>Specific, measurable goals with target dates</span>
             </li>
             <li className="flex items-start gap-2">
-              <IconCheck size={16} className="mt-0.5 flex-shrink-0 text-grade-plus" />
+              <IconCheck size={16} className="mt-0.5 shrink-0 text-grade-plus" />
               <span>Customized drills and practice routines</span>
             </li>
             <li className="flex items-start gap-2">
-              <IconCheck size={16} className="mt-0.5 flex-shrink-0 text-grade-plus" />
+              <IconCheck size={16} className="mt-0.5 shrink-0 text-grade-plus" />
               <span>Progress tracking and completion status</span>
             </li>
             <li className="flex items-start gap-2">
-              <IconCheck size={16} className="mt-0.5 flex-shrink-0 text-grade-plus" />
+              <IconCheck size={16} className="mt-0.5 shrink-0 text-grade-plus" />
               <span>Video references and instructional content</span>
             </li>
           </ul>
@@ -377,7 +377,7 @@ export default function DevPlansClient() {
           <Eyebrow as="h2" ink="team">Best Practices</Eyebrow>
           <ul className="mt-3 space-y-3 font-annual text-body-sm text-text-secondary">
             <li className="flex gap-3">
-              <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-[color:var(--hairline)] text-xs font-medium text-text-secondary">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-(--hairline) text-xs font-medium text-text-secondary">
                 1
               </span>
               <div>
@@ -386,7 +386,7 @@ export default function DevPlansClient() {
               </div>
             </li>
             <li className="flex gap-3">
-              <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-[color:var(--hairline)] text-xs font-medium text-text-secondary">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-(--hairline) text-xs font-medium text-text-secondary">
                 2
               </span>
               <div>
@@ -395,7 +395,7 @@ export default function DevPlansClient() {
               </div>
             </li>
             <li className="flex gap-3">
-              <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-[color:var(--hairline)] text-xs font-medium text-text-secondary">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-(--hairline) text-xs font-medium text-text-secondary">
                 3
               </span>
               <div>

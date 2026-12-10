@@ -93,7 +93,7 @@ export function CoachPageHeader({
         coach.is_starred ? (
           <IconStar
             size={18}
-            className="fill-fw-warning text-fw-warning flex-shrink-0"
+            className="fill-fw-warning text-fw-warning shrink-0"
           />
         ) : undefined
       }

@@ -76,7 +76,7 @@ export function AttentionStack({
               {row.href ? (
                 <Link
                   href={row.href}
-                  className="shrink-0 self-center text-caption text-accent-700 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+                  className="shrink-0 self-center text-caption text-accent-700 underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
                 >
                   Open →
                 </Link>

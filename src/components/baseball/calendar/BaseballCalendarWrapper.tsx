@@ -142,7 +142,7 @@ function BaseballCalendarSkeleton() {
       aria-busy="true"
     >
       {/* Header strip */}
-      <div className="flex-shrink-0 flex items-center justify-between px-5 py-4 border-b border-warm-100/60">
+      <div className="shrink-0 flex items-center justify-between px-5 py-4 border-b border-warm-100/60">
         <div className="h-5 w-28 rounded-lg bg-warm-100 motion-safe:animate-pulse" />
         <div className="flex items-center gap-2">
           <div className="h-8 w-8 rounded-lg bg-warm-100 motion-safe:animate-pulse" />
@@ -152,7 +152,7 @@ function BaseballCalendarSkeleton() {
       </div>
 
       {/* Day-of-week header row */}
-      <div className="flex-shrink-0 grid grid-cols-7 px-4 pt-3 pb-2 gap-1">
+      <div className="shrink-0 grid grid-cols-7 px-4 pt-3 pb-2 gap-1">
         {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
           <div key={d} className="text-center">
             <div className="h-3.5 w-6 mx-auto rounded bg-warm-100 motion-safe:animate-pulse" />

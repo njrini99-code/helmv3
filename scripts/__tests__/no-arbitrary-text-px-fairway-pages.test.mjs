@@ -39,12 +39,12 @@ const repoRoot = resolve(import.meta.dirname, '../..');
 // dead consumer. Dropped rather than left failing.
 const REQUIRED_TOKENS = ['microlabel', 'microbadge'];
 
-test('P403 named type tokens are declared in tailwind.config.ts', () => {
-  const config = readFileSync(resolve(repoRoot, 'tailwind.config.ts'), 'utf8');
-  const missing = REQUIRED_TOKENS.filter((t) => !new RegExp(`['"]${t}['"]\\s*:`).test(config));
+test('P403 named type tokens are declared in the Tailwind theme (globals.css @theme)', () => {
+  const config = readFileSync(resolve(repoRoot, 'src/app/globals.css'), 'utf8');
+  const missing = REQUIRED_TOKENS.filter((t) => !new RegExp(`--text-${t}:`).test(config));
   assert.deepEqual(
     missing,
     [],
-    `P403 type tokens missing from tailwind.config.ts fontSize block: ${missing.join(', ')}`,
+    `P403 type tokens missing from the globals.css @theme block: ${missing.join(', ')}`,
   );
 });

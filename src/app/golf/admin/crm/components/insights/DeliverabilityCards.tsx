@@ -163,7 +163,7 @@ function KpiCard({
         </div>
         <div
           className={cn(
-            'w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0',
+            'w-10 h-10 rounded-full flex items-center justify-center shrink-0',
             'transition-transform duration-200 group-hover:scale-105',
             iconBg,
             iconColor,

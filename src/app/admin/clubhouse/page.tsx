@@ -135,7 +135,7 @@ function IdsCell({ row }: { row: PageRow }) {
 function PagesTable({ rows, scope }: { rows: PageRow[]; scope: ClubhouseScope }) {
   return (
     <div className="hidden overflow-x-auto rounded-fw-md border border-border-subtle bg-surface md:block">
-      <table className="w-full min-w-[56rem] text-left text-body-sm">
+      <table className="w-full min-w-4xl text-left text-body-sm">
         <caption className="sr-only">Clubhouse pages against their contracts</caption>
         <thead className="border-b border-border-subtle bg-surface-sunken text-caption uppercase tracking-wide text-text-tertiary">
           <tr>
@@ -156,7 +156,7 @@ function PagesTable({ rows, scope }: { rows: PageRow[]; scope: ClubhouseScope })
                 <Link
                   href={withScope(clubhouseHref.page(row.id), scope)}
                   data-br={BR.pages.row}
-                  className="group inline-flex min-h-8 items-center gap-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+                  className="group inline-flex min-h-8 items-center gap-2 rounded focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
                 >
                   <span className="font-fw-mono font-semibold text-text-primary">{row.id}</span>
                   <span className="text-text-secondary group-hover:text-text-primary group-hover:underline">{row.name}</span>
@@ -195,7 +195,7 @@ function PagesCards({ rows, scope }: { rows: PageRow[]; scope: ClubhouseScope })
           <Link
             href={withScope(clubhouseHref.page(row.id), scope)}
             data-br={BR.pages.row}
-            className="block rounded-fw-md border border-border-subtle bg-surface p-3 active:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+            className="block rounded-fw-md border border-border-subtle bg-surface p-3 active:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
           >
             <span className="flex items-baseline justify-between gap-2">
               <span className="min-w-0 truncate">

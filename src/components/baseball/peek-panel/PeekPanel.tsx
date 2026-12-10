@@ -117,7 +117,7 @@ const PeekPanelComponent = function PeekPanel({ className }: PeekPanelProps) {
               // Full-screen scrim backdrop — the one Living Annual backdrop-blur
               // exemption (a true scrim, not a panel/inner surface). Keep as-is.
               'fixed inset-0 z-40',
-              'bg-black/20 backdrop-blur-[2px]',
+              'bg-black/20 backdrop-blur-xs',
               'cursor-pointer'
             )}
             onClick={handleBackdropClick}
@@ -157,7 +157,7 @@ const PeekPanelComponent = function PeekPanel({ className }: PeekPanelProps) {
                 'rounded-xl bg-warm-100',
                 'text-warm-500 hover:text-warm-700 hover:bg-warm-200/80',
                 'transition-colors duration-200',
-                'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2'
+                'focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2'
               )}
               whileHover={prefersReducedMotion ? undefined : ({ scale: 1.05 })}
               whileTap={prefersReducedMotion ? undefined : ({ scale: 0.95 })}

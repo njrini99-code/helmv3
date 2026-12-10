@@ -94,7 +94,7 @@ export default async function PermissionsPage() {
             {group.capabilities.map((cap) => (
               <span
                 key={cap}
-                className="rounded-fw-sm border border-[color:var(--hairline)] bg-[var(--paper-canvas)] px-3 py-1.5 font-mono text-sm capitalize text-text-secondary"
+                className="rounded-fw-sm border border-(--hairline) bg-(--paper-canvas) px-3 py-1.5 font-mono text-sm capitalize text-text-secondary"
               >
                 {capLabel(cap)}
               </span>

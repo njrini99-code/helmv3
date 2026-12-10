@@ -60,8 +60,8 @@ function ErrorBudgetRow({ row }: { row: FeatureErrorBudget }) {
     // the one number that makes the observed count mean anything.
     <div className="flex items-start justify-between gap-3 py-2">
       <div className="min-w-0">
-        <p className="break-words text-sm text-warm-800 [overflow-wrap:anywhere]">{row.featureId}</p>
-        <p className="break-words text-caption text-warm-500">
+        <p className="wrap-break-word text-sm text-warm-800 wrap-anywhere">{row.featureId}</p>
+        <p className="wrap-break-word text-caption text-warm-500">
           {row.state === 'unknown'
             ? `no readable collector window in the last ${row.windowsConsidered}`
             : `${row.observedCount.toLocaleString()}${row.observedIsFloor ? '+' : ''} observed / ${row.allowedCount?.toLocaleString()} allowed over ${row.windowsReadable} window${row.windowsReadable === 1 ? '' : 's'} (${row.tier} tier)`}
@@ -127,8 +127,8 @@ function JourneyRow({ journey }: { journey: JourneyHealth }) {
     <details className="rounded-lg border-b border-warm-100 py-1.5">
       <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="break-words text-sm text-warm-800">{journey.name}</p>
-          <p className="break-words text-caption text-warm-500">
+          <p className="wrap-break-word text-sm text-warm-800">{journey.name}</p>
+          <p className="wrap-break-word text-caption text-warm-500">
             {journey.role} · {journey.criticality} criticality
             {journey.status === 'collecting' ? ' · registry status: collecting' : ''}
           </p>
@@ -139,7 +139,7 @@ function JourneyRow({ journey }: { journey: JourneyHealth }) {
       </summary>
       <ul className="mt-2 space-y-1 pl-2">
         {journey.stages.map((s) => (
-          <li key={s.stageId} className="break-words text-xs text-warm-600 [overflow-wrap:anywhere]">
+          <li key={s.stageId} className="wrap-break-word text-xs text-warm-600 wrap-anywhere">
             <span className="font-fw-mono">{s.stageId}</span> ({s.featureId}
             {s.resolvedFeatureKey ? ` → ${s.resolvedFeatureKey}` : ''}) — <StatusPill tone={STATE_TONE[s.state]} size="sm">{s.state}</StatusPill>{' '}
             {s.reason}
@@ -172,8 +172,8 @@ function SilenceRow({ row }: { row: FeatureSilence }) {
   return (
     <div className="flex items-start justify-between gap-3 py-2">
       <div className="min-w-0">
-        <p className="break-words text-sm text-warm-800">{row.label}</p>
-        <p className="break-words text-caption text-warm-500">{row.reason}</p>
+        <p className="wrap-break-word text-sm text-warm-800">{row.label}</p>
+        <p className="wrap-break-word text-caption text-warm-500">{row.reason}</p>
       </div>
       <StatusPill tone={SILENCE_TONE[row.state]} dot size="sm" className="shrink-0">
         {row.state.replace(/_/g, ' ')}
@@ -218,7 +218,7 @@ async function SilenceBody() {
       )}
       {other.length > 0 ? (
         <details className="mt-3">
-          <summary className="flex cursor-pointer items-center text-xs text-warm-600 underline decoration-dotted [@media(pointer:coarse)]:min-h-11">
+          <summary className="flex cursor-pointer items-center text-xs text-warm-600 underline decoration-dotted pointer-coarse:min-h-11">
             {other.length} feature{other.length === 1 ? '' : 's'} unknown / no heartbeat signal
           </summary>
           <div className="mt-1 divide-y divide-warm-100">
@@ -250,7 +250,7 @@ function FunnelCard({ funnel }: { funnel: WorkflowFunnel }) {
         )}
       </div>
       {funnel.status === 'error' ? (
-        <p className="mt-2 break-words text-xs text-warm-500 [overflow-wrap:anywhere]">{funnel.error}</p>
+        <p className="mt-2 wrap-break-word text-xs text-warm-500 wrap-anywhere">{funnel.error}</p>
       ) : total === 0 ? (
         <p className="mt-2 text-xs text-warm-500">No traces recorded for this workflow yet.</p>
       ) : (

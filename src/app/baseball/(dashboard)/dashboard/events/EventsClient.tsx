@@ -52,7 +52,7 @@ interface Event {
 const MONOGRAM_TONE: Record<NonNullable<InkBadgeProps['tone']>, string> = {
   team: 'border-grade-plus/25 bg-grade-plus/10 text-grade-plus',
   pursuit: 'border-pursuit/25 bg-pursuit/10 text-pursuit',
-  neutral: 'border-[color:var(--hairline)] text-text-primary',
+  neutral: 'border-(--hairline) text-text-primary',
   sodium: 'border-sodium/25 bg-sodium/10 text-sodium',
 };
 
@@ -80,7 +80,7 @@ function EventsSkeleton() {
             {[0, 1, 2].map((i) => (
               <PaperCard key={i} className="p-4">
                 <div className="flex items-start gap-4">
-                  <div className="w-11 h-11 rounded-fw-md bg-warm-200 flex-shrink-0" />
+                  <div className="w-11 h-11 rounded-fw-md bg-warm-200 shrink-0" />
                   <div className="flex-1 space-y-2">
                     <div className="h-4 w-48 bg-warm-200 rounded" />
                     <div className="h-3 w-32 bg-warm-100 rounded" />
@@ -716,7 +716,7 @@ export default function EventsPage() {
                 </Button>
                 <Button
                   type="button"
-                  className="flex-1 border-transparent bg-pursuit text-white hover:border-transparent hover:bg-pursuit/90 hover:-translate-y-0 hover:shadow-none"
+                  className="flex-1 border-transparent bg-pursuit text-white hover:border-transparent hover:bg-pursuit/90 hover:translate-y-0 hover:shadow-none"
                   onClick={confirmDeleteEvent}
                   isLoading={isPending}
                 >

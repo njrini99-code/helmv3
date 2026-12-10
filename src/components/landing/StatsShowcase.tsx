@@ -35,12 +35,12 @@ export function StatsShowcase() {
         <Reveal wipeOnly data-parallax="18" className="mx-auto max-w-[620px] text-center">
           <div className="font-fw-mono text-[0.719rem] uppercase tracking-[0.18em] text-accent-700">Player detail</div>
           <h2
-            className="mt-4 text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.05] tracking-[-0.02em] text-text-primary [text-wrap:balance]"
+            className="mt-4 text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.05] tracking-tight text-text-primary text-balance"
             style={{ fontWeight: 600 }}
           >
             See exactly where the strokes leak.
           </h2>
-          <p className="mx-auto mt-4 max-w-[36em] text-[clamp(1rem,1.3vw,1.15rem)] leading-relaxed text-text-secondary [text-wrap:pretty]">
+          <p className="mx-auto mt-4 max-w-[36em] text-[clamp(1rem,1.3vw,1.15rem)] leading-relaxed text-text-secondary text-pretty">
             Open any player and GolfHelm benchmarks them against the field and the team, then ranks the leaks in
             order — so the practice plan writes itself.
           </p>

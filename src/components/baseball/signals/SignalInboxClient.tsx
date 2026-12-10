@@ -332,7 +332,7 @@ export function SignalInboxClient({
           active={severityFilter === 'info'}
           onClick={() => updateParams({ sev: severityFilter === 'info' ? null : 'info' })}
         />
-        <span className="mx-1 mb-2 h-8 w-px bg-[color:var(--hairline)]" aria-hidden />
+        <span className="mx-1 mb-2 h-8 w-px bg-(--hairline)" aria-hidden />
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
           <InkBadge label={`${summary.sampleTooSmall} sample-too-small`} tone="neutral" />
           <InkBadge label={`${summary.converted} converted`} tone="team" />
@@ -396,7 +396,7 @@ export function SignalInboxClient({
                     shape="round"
                     selected={grouping === g.id}
                     onClick={() => updateParams({ group: g.id === 'player' ? null : g.id })}
-                    className="min-h-[32px] px-3 text-caption font-medium"
+                    className="min-h-8 px-3 text-caption font-medium"
                   >
                     By {g.label}
                   </SelectablePill>
@@ -502,7 +502,7 @@ function SeverityStatChip({
       aria-label={`${label}: ${count}${active ? ' (filter active)' : ''}`}
       className={cn(
         'h-auto min-h-0 flex-col items-start justify-start gap-1 rounded-fw-sm px-3 py-2 text-left',
-        active && 'bg-pursuit/[0.07] hover:bg-pursuit/[0.1]',
+        active && 'bg-pursuit/[0.07] hover:bg-pursuit/10',
       )}
     >
       <span className="font-annual text-eyebrow font-medium uppercase tracking-[0.12em] text-text-tertiary">

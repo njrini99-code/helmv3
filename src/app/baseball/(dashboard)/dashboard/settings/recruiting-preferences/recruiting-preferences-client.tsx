@@ -289,7 +289,7 @@ export function RecruitingPreferencesClient({
           `--golf-mobile-bottom-nav-offset` (globals.css; zeroes out at md,
           where there's no bottom nav to clear) mirrors the Messages sticky
           footer's fix for the same bug. */}
-      <div className="sticky bottom-[calc(1rem+var(--golf-mobile-bottom-nav-offset,0px))] z-[var(--fw-z-sticky)]">
+      <div className="sticky bottom-[calc(1rem+var(--golf-mobile-bottom-nav-offset,0px))] z-(--fw-z-sticky)">
         <PaperCard className="border-warm-200 p-4 shadow-lg">
           <div className="flex items-center justify-between gap-4">
             <div className="text-sm text-warm-600">

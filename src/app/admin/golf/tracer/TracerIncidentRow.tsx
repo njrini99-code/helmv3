@@ -22,7 +22,7 @@ export function TracerIncidentRow({ incident }: { incident: TracerIncident }) {
           <StatusPill tone={TRACER_SEVERITY_TONE[incident.severity]} dot size="sm">
             {incident.severity}
           </StatusPill>
-          <span className="min-w-0 flex-1 basis-full break-words text-warm-900 [overflow-wrap:anywhere] sm:basis-auto">
+          <span className="min-w-0 flex-1 basis-full wrap-break-word text-warm-900 wrap-anywhere sm:basis-auto">
             {incident.title}
           </span>
           <span className="whitespace-nowrap font-fw-mono text-xs tabular-nums text-warm-600">
@@ -37,7 +37,7 @@ export function TracerIncidentRow({ incident }: { incident: TracerIncident }) {
             aria-hidden
           />
         </summary>
-        <div className="mt-2 space-y-1.5 break-words rounded-lg bg-surface-sunken p-3 text-xs leading-5 text-warm-700 [overflow-wrap:anywhere]">
+        <div className="mt-2 space-y-1.5 wrap-break-word rounded-lg bg-surface-sunken p-3 text-xs leading-5 text-warm-700 wrap-anywhere">
           <p><span className="font-semibold text-warm-900">What happened — </span>{incident.summary}</p>
           <p><span className="font-semibold text-warm-900">Why — </span>{incident.whyItHappened}</p>
           <p><span className="font-semibold text-warm-900">How to fix — </span>{incident.howToFix}</p>

@@ -27,7 +27,7 @@
  * Uses `ring-offset-canvas` so the offset gap matches the warm page beneath.
  */
 export const fwFocusRing =
-  'outline-none focus-visible:ring-2 focus-visible:ring-border-focus ' +
+  'outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus ' +
   'focus-visible:ring-offset-2 focus-visible:ring-offset-canvas';
 
 /**
@@ -43,7 +43,7 @@ export const fwDisabled =
  */
 export const fwTransition =
   'transition-[color,background-color,border-color,box-shadow,transform,opacity] ' +
-  '[transition-duration:180ms] [transition-timing-function:cubic-bezier(0.22,0.61,0.36,1)] motion-reduce:transition-none';
+  'duration-180 ease-[cubic-bezier(0.22,0.61,0.36,1)] motion-reduce:transition-none';
 
 /**
  * The Fairway press response — the ONE tactile language for "I felt that".
@@ -60,7 +60,7 @@ export const fwTransition =
  * here so the two cannot drift and so a press feels identical everywhere.
  */
 export const fwPress =
-  'active:translate-y-[0.5px] active:scale-[0.98] active:[transition-timing-function:var(--fw-ease-spring)] ' +
+  'active:translate-y-[0.5px] active:scale-[0.98] active:ease-(--fw-ease-spring) ' +
   'motion-reduce:active:translate-y-0 motion-reduce:active:scale-100';
 
 /**
@@ -80,7 +80,7 @@ export const fwPress =
  */
 export const fwPressSurface =
   'active:scale-[0.994] active:shadow-flat active:brightness-[0.985] ' +
-  'active:[transition-duration:110ms] active:[transition-timing-function:var(--fw-ease-spring)] ' +
+  'active:duration-110 active:ease-(--fw-ease-spring) ' +
   'motion-reduce:active:scale-100 motion-reduce:active:brightness-100';
 
 /** Status families shared by StatusPill / Badge / FilterPill semantics. */

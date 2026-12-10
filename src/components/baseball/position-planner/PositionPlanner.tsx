@@ -53,9 +53,9 @@ const STAGE_FILTER_OPTIONS = [
 // `--pursuit-ink` as a recruit moves toward a commitment — the same "darkens
 // toward the deadline" language as `<AgingBar>`, not raw amber/green swatches.
 const LEGEND_ITEMS = [
-  { label: 'Watching', dot: 'bg-pursuit/[0.3]' },
+  { label: 'Watching', dot: 'bg-pursuit/30' },
   { label: 'Priority', dot: 'bg-pursuit/[0.55]' },
-  { label: 'Offer', dot: 'bg-pursuit/[0.8]' },
+  { label: 'Offer', dot: 'bg-pursuit/80' },
   { label: 'Committed', dot: 'bg-pursuit' },
 ] as const;
 
@@ -222,7 +222,7 @@ export function PositionPlanner({
                       />
                     </div>
                   </div>
-                  <div className="h-8 w-px bg-[color:var(--hairline)]" />
+                  <div className="h-8 w-px bg-(--hairline)" />
                   <div className="flex items-center gap-3">
                     <span className="text-eyebrow font-medium uppercase tracking-[0.14em] text-text-tertiary">
                       Stage
@@ -239,7 +239,7 @@ export function PositionPlanner({
                   </div>
                   {(gradYearFilter || stageFilter !== 'all') && (
                     <>
-                      <div className="h-8 w-px bg-[color:var(--hairline)]" />
+                      <div className="h-8 w-px bg-(--hairline)" />
                       <Button
                         variant="ghost"
                         size="sm"
@@ -379,13 +379,13 @@ function PositionEmptyMarker({
         'pointer-events-auto',
         isActive
           ? [
-              'bg-[var(--paper)]',
+              'bg-(--paper)',
               'text-warm-700',
               'border-warm-400',
               'shadow-md'
             ]
           : [
-              'bg-[var(--paper-canvas)]',
+              'bg-(--paper-canvas)',
               'text-warm-400',
               'border-warm-200/60',
               'hover:bg-cream-100/68',

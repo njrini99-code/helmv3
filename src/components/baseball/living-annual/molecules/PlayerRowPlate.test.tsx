@@ -28,7 +28,7 @@ describe('PlayerRowPlate — name plate width', () => {
     render(<PlayerRowPlate firstName="Marcus" lastName="Rodriguez" stats={[]} />);
     const nameSpan = screen.getByText('Rodriguez').parentElement;
     expect(nameSpan?.className).toContain('truncate');
-    expect(nameSpan?.className).toMatch(/min-w-\[\d/);
+    expect(nameSpan?.className).toMatch(/min-w-(\[\d|\d)/);
     expect(nameSpan?.className).not.toContain('min-w-0');
   });
 

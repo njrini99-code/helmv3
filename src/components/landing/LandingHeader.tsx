@@ -206,7 +206,7 @@ export function LandingHeader({ onRequestDemo }: LandingHeaderProps) {
   };
 
   return (
-    <header className="pointer-events-auto sticky top-0 z-[100] isolate py-3.5">
+    <header className="pointer-events-auto sticky top-0 z-100 isolate py-3.5">
       {/* Frosted bar — transparent while pinned over the hero, fades in once
           the page scrolls so sections passing underneath don't collide with
           the floating logo / Request Demo CTA (on mobile the nav lens is

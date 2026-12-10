@@ -115,11 +115,11 @@ export const FairwayBottomNav = memo(function FairwayBottomNav({
       className="pointer-events-none absolute inset-0 rounded-full fw-nav-selection border shadow-soft" />
   );
   const badge = (count: number | undefined, cap = 99) => Boolean(count && count > 0) && (
-    <span className="absolute -right-2 -top-1.5 min-w-[16px] rounded-full bg-accent-fill px-1 text-center ring-1 ring-surface font-fw-mono text-eyebrow font-semibold leading-4 tabular-nums text-text-on-accent-fill">
+    <span className="absolute -right-2 -top-1.5 min-w-4 rounded-full bg-accent-fill px-1 text-center ring-1 ring-surface font-fw-mono text-eyebrow font-semibold leading-4 tabular-nums text-text-on-accent-fill">
       {count! > cap ? `${cap}+` : count}
     </span>
   );
-  const control = cn('group relative m-0 flex h-12 min-h-[44px] w-full min-w-0 items-center justify-center rounded-full outline-none transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus', stackLabel ? 'flex-col gap-0.5 px-1' : 'gap-1.5 px-2');
+  const control = cn('group relative m-0 flex h-12 min-h-[44px] w-full min-w-0 items-center justify-center rounded-full outline-hidden transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus', stackLabel ? 'flex-col gap-0.5 px-1' : 'gap-1.5 px-2');
   const labelClass = stackLabel
     ? // px-1 + tight tracking: at 390px a five-item bar leaves ~65px per
       // item, and "CoachHelm" was cut to "CoachH…" with px-2. The label may
@@ -130,7 +130,7 @@ export const FairwayBottomNav = memo(function FairwayBottomNav({
 
   return (
     <nav data-slot="fw-bottom-nav" aria-label="Primary"
-      className={cn('pointer-events-none fixed inset-x-0 bottom-0 z-[var(--fw-z-nav)] px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom,0px))] md:hidden', className)}>
+      className={cn('pointer-events-none fixed inset-x-0 bottom-0 z-(--fw-z-nav) px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom,0px))] md:hidden', className)}>
         <ul className="pointer-events-auto relative flex h-14 items-stretch gap-0.5 rounded-full fw-glass-chrome border p-1 shadow-raise">
           {items.map((item) => {
             const routeActive = item.active ?? (item.activeMatch && pathname ? item.activeMatch(pathname) : matchActive(item.href, pathname));
@@ -145,7 +145,7 @@ export const FairwayBottomNav = memo(function FairwayBottomNav({
                   className={cn(control, active ? 'text-text-on-accent-fill' : 'text-nav-icon hover:text-text-secondary')}>
                   {pill(active)}
                   <span className="relative z-10 inline-flex shrink-0">
-                    <Icon size={21} aria-hidden className="flex-shrink-0" />
+                    <Icon size={21} aria-hidden className="shrink-0" />
                     {badge(item.badge)}
                   </span>
                   <span className={cn(labelClass, !active && 'sr-only')}>
@@ -163,7 +163,7 @@ export const FairwayBottomNav = memo(function FairwayBottomNav({
                 className={cn(control, 'bg-transparent hover:bg-transparent', moreSelected ? 'text-text-on-accent-fill' : 'text-nav-icon')}>
                 {pill(moreSelected)}
                 <span className="relative z-10 inline-flex shrink-0">
-                  <MoreIcon size={21} aria-hidden className="flex-shrink-0" />
+                  <MoreIcon size={21} aria-hidden className="shrink-0" />
                   {badge(moreBadge, 9)}
                 </span>
                 <span className={cn(labelClass, !moreSelected && 'sr-only')}>{moreLabel}</span>

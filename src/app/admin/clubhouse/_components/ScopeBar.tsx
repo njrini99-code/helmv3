@@ -66,7 +66,7 @@ export function ScopeBar({ pages, live = false }: { pages: readonly ScopeBarPage
   }
 
   const selectClass =
-    'h-9 min-w-0 max-w-full rounded-fw-sm border border-border-control bg-surface px-2 text-body-sm text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 [@media(pointer:coarse)]:h-11';
+    'h-9 min-w-0 max-w-full rounded-fw-sm border border-border-control bg-surface px-2 text-body-sm text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 pointer-coarse:h-11';
 
   return (
     <div
@@ -152,7 +152,7 @@ export function ScopeBar({ pages, live = false }: { pages: readonly ScopeBarPage
           size="sm"
           onClick={() => go({ page: 'all', role: 'all', vp: 'all', w: DEFAULT_LIVE.w, pf: 'all' })}
           leftIcon={<X size={14} aria-hidden />}
-          className="[@media(pointer:coarse)]:h-11"
+          className="pointer-coarse:h-11"
         >
           Clear scope
         </Button>

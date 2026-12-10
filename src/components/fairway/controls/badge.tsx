@@ -47,7 +47,7 @@ const toneOutline: Record<FwStatusTone, string> = {
 // the amber pill (owner device report, 2026-08-26). A minimum height keeps
 // every single-line badge pixel-identical while letting a wrapping one grow.
 const badgeSize: Record<'sm' | 'md', string> = {
-  sm: 'min-h-5 px-2 py-0.5 text-[11px] gap-1',
+  sm: 'min-h-5 px-2 py-0.5 text-2xs gap-1',
   md: 'min-h-6 px-2.5 py-0.5 text-[12px] gap-1',
 };
 
@@ -79,7 +79,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
       )}
       {...props}
     >
-      {leadingIcon && <span className="flex-shrink-0 [&_svg]:h-3 [&_svg]:w-3">{leadingIcon}</span>}
+      {leadingIcon && <span className="shrink-0 [&_svg]:h-3 [&_svg]:w-3">{leadingIcon}</span>}
       {children}
     </span>
   );
@@ -132,7 +132,7 @@ export const Chip = forwardRef<HTMLSpanElement, ChipProps>(function Chip(
       )}
       {...props}
     >
-      {leadingIcon && <span className="flex-shrink-0 [&_svg]:h-3.5 [&_svg]:w-3.5">{leadingIcon}</span>}
+      {leadingIcon && <span className="shrink-0 [&_svg]:h-3.5 [&_svg]:w-3.5">{leadingIcon}</span>}
       <span className="truncate">{children}</span>
       {removable && (
         <button
@@ -140,7 +140,7 @@ export const Chip = forwardRef<HTMLSpanElement, ChipProps>(function Chip(
           onClick={onRemove}
           aria-label={removeLabel}
           className={cn(
-            'ml-0.5 inline-flex flex-shrink-0 items-center justify-center rounded-full',
+            'ml-0.5 inline-flex shrink-0 items-center justify-center rounded-full',
             'text-current/70 hover:text-current hover:bg-warm-900/10 active:bg-warm-900/15',
             fwTransition,
             fwFocusRing,

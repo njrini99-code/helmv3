@@ -132,7 +132,7 @@ export function ResolutionSummary({ resolution }: { resolution: ArchivedResoluti
                 href={resolution.prUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center text-accent-700 underline [@media(pointer:coarse)]:min-h-11"
+                className="inline-flex items-center text-accent-700 underline pointer-coarse:min-h-11"
               >
                 {resolution.prNumber ? `PR #${resolution.prNumber}` : 'open PR'}
               </a>
@@ -151,7 +151,7 @@ export function ResolutionSummary({ resolution }: { resolution: ArchivedResoluti
         </div>
       </dl>
       {resolution.note ? (
-        <p className="mt-3 break-words text-caption text-warm-600 [overflow-wrap:anywhere]">{resolution.note}</p>
+        <p className="mt-3 wrap-break-word text-caption text-warm-600 wrap-anywhere">{resolution.note}</p>
       ) : null}
     </Surface>
   );

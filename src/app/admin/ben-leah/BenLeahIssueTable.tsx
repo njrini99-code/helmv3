@@ -122,7 +122,7 @@ function IssueCard({ issue }: { issue: BenLeahTrackedIssue }) {
           {/* break-words, not truncate — Mobile Doctrine's "text clipped
               mid-word" defect class. A long issue title should wrap, never
               cut off inside a card whose width is the whole viewport. */}
-          <p className="mt-1 break-words text-sm font-medium text-warm-900">{issue.displayTitle}</p>
+          <p className="mt-1 wrap-break-word text-sm font-medium text-warm-900">{issue.displayTitle}</p>
         </div>
         <StatusPill tone={meta.tone} dot size="sm" className="shrink-0">
           {meta.label}
@@ -172,10 +172,10 @@ export function BenLeahIssueTable({ issues }: { issues: BenLeahTrackedIssue[] })
       {/* max-h + overflow-auto (not just overflow-x-auto) — the sticky thead
           below only pins relative to a scroll container that actually
           scrolls internally; matches the `<thead className="sticky top-0
-          z-10 ...">` inside a `max-h-[28rem] overflow-auto` wrapper idiom
+          z-10 ...">` inside a `max-h-112 overflow-auto` wrapper idiom
           already used for a long reviewed-item list in
           src/components/baseball/import-center/ImportWizardClient.tsx. */}
-      <div className="hidden max-h-[28rem] overflow-auto rounded-xl border border-warm-200/70 md:block">
+      <div className="hidden max-h-112 overflow-auto rounded-xl border border-warm-200/70 md:block">
         <table className="w-full min-w-[980px] text-sm">
           <thead className="sticky top-0 z-20 bg-surface-sunken">
             <tr className="text-left text-xs uppercase tracking-widest text-warm-500">

@@ -246,7 +246,7 @@ function Entries({ entries, meta, waitsOnSignal }: { entries: DriftEntry[]; meta
                   {e.label}
                 </span>
               )}
-              <p className="text-caption text-text-secondary [overflow-wrap:anywhere]">{e.detail}</p>
+              <p className="text-caption text-text-secondary wrap-anywhere">{e.detail}</p>
             </div>
             {e.page ? <PageChip id={e.page} href={clubhouseHref.page(e.page)} br={BR.pages.row} /> : null}
           </li>

@@ -78,11 +78,11 @@ function EventBody({ event }: { event: ChangeEvent }) {
           <span className="font-fw-mono text-caption text-warm-500">{event.ref}</span>
         ) : null}
       </div>
-      <p className="break-words text-body-sm font-semibold leading-snug text-warm-900 [overflow-wrap:anywhere]">
+      <p className="wrap-break-word text-body-sm font-semibold leading-snug text-warm-900 wrap-anywhere">
         {event.title}
       </p>
       {event.detail ? (
-        <p className="break-words text-caption leading-5 text-warm-500 [overflow-wrap:anywhere]">
+        <p className="wrap-break-word text-caption leading-5 text-warm-500 wrap-anywhere">
           {event.detail}
         </p>
       ) : null}

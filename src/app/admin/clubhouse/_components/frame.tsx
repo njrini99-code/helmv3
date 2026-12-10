@@ -80,7 +80,7 @@ export interface LiveTruth {
 }
 
 const pipeLink =
-  'inline-flex min-h-6 items-center gap-1 rounded-fw-sm underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500';
+  'inline-flex min-h-6 items-center gap-1 rounded-fw-sm underline-offset-2 hover:underline focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500';
 
 const PIPE_TONE: Record<PipeStatus['tone'], string> = {
   live: 'text-fw-success-ink',
@@ -138,7 +138,7 @@ export function TruthLine({
       )}
       <span aria-hidden className="hidden sm:inline">·</span>
       {/* The scope bar right below says the same thing on a phone. */}
-      <span className="hidden min-w-0 break-words font-fw-sans sm:inline">
+      <span className="hidden min-w-0 wrap-break-word font-fw-sans sm:inline">
         {describeScope(scope, graph)}
         {live ? ` · ${describeLive(live.scope)}` : null}
       </span>
@@ -167,7 +167,7 @@ export function EvidenceFooter({
         <p className="font-medium text-text-secondary">Read from</p>
         <ul className="mt-0.5 space-y-0.5">
           {sources.map((s) => (
-            <li key={s} className="break-words font-fw-mono [overflow-wrap:anywhere]">
+            <li key={s} className="wrap-break-word font-fw-mono wrap-anywhere">
               {s}
             </li>
           ))}
@@ -272,7 +272,7 @@ export function PackLink({ code, target, label = 'Context pack' }: { code: strin
       href={clubhouseHref.duet(target)}
       data-br={code}
       prefetch={false}
-      className="inline-flex min-h-9 items-center gap-1.5 rounded-fw-sm border border-border-control bg-surface px-3 text-caption font-medium text-text-primary hover:border-border-strong hover:bg-surface-sunken focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-500"
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-fw-sm border border-border-control bg-surface px-3 text-caption font-medium text-text-primary hover:border-border-strong hover:bg-surface-sunken focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent-500"
     >
       <PackageOpen size={14} aria-hidden />
       {label}
@@ -330,7 +330,7 @@ export function LinkChips({
             data-br={code}
             aria-current={o.active ? 'true' : undefined}
             className={cn(
-              'inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 text-caption font-medium [@media(pointer:coarse)]:min-h-10',
+              'inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 text-caption font-medium pointer-coarse:min-h-10',
               o.active
                 ? 'border-accent-300 bg-accent-wash text-accent-ink'
                 : 'border-border-control bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary',
@@ -345,7 +345,7 @@ export function LinkChips({
             data-br={code}
             aria-disabled="true"
             title={o.pending}
-            className="inline-flex min-h-8 cursor-not-allowed items-center rounded-full border border-dashed border-border-subtle px-2.5 text-caption text-text-tertiary [@media(pointer:coarse)]:min-h-10"
+            className="inline-flex min-h-8 cursor-not-allowed items-center rounded-full border border-dashed border-border-subtle px-2.5 text-caption text-text-tertiary pointer-coarse:min-h-10"
           >
             {o.label}
             {o.pending ? <span className="sr-only">: {o.pending}</span> : null}
