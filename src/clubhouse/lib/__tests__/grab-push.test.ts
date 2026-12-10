@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CH_PUSH_MS, CH_EASE_IOS, chBezier } from '../motion';
+import { cssValue } from '@/test/css-value';
 
 type Fake = { currentTime: number; cancel: ReturnType<typeof vi.fn>; pause: ReturnType<typeof vi.fn>; play: ReturnType<typeof vi.fn>; finished: Promise<void>; land?: () => void };
 let anims: Fake[] = [];
@@ -82,7 +83,7 @@ describe('the grabbable push (C1)', () => {
     const share = curve.ease(0.3);
     expect(grab.share).toBeCloseTo(share, 5);
     expect(anims.every((a) => a.cancel.mock.calls.length === 1)).toBe(true);
-    expect(document.getElementById('ch-content')!.style.translate).toBe(`${nav.cssNum((1 - share) * window.innerWidth)}px 0`);
+    expect(document.getElementById('ch-content')!.style.translate).toBe(cssValue('translate', `${nav.cssNum((1 - share) * window.innerWidth)}px 0`));
     // Taken once: nothing is left running to take again.
     expect(nav.grabPush()).toBeNull();
   });

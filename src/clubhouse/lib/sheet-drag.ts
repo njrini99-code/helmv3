@@ -97,6 +97,18 @@ function offsetNow(el: HTMLElement, direction: ChSheetDirection): number {
   return along(getComputedStyle(el).translate, direction);
 }
 
+/**
+ * The y of a computed `translate` value, in px. A browser drops a zero y when it serializes (`translate: 0 0px`
+ * reads back `0px`), so one value means y = 0, and `none` is no offset. NaN only when there is no value at all.
+ */
+export function chTranslateY(translate: string | null | undefined): number {
+  const t = (translate ?? '').trim();
+  if (!t) return Number.NaN;
+  if (t === 'none') return 0;
+  const parts = t.split(/\s+/);
+  return parts.length > 1 ? parseFloat(parts[1]!) : 0;
+}
+
 /** The vertical offset in a computed `transform` (a matrix in a browser; the authored string in a test DOM), in px. */
 function transformY(transform: string): number {
   const t = transform.trim();

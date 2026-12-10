@@ -30,6 +30,11 @@ beforeEach(() => {
   scrollH = 40;
   width = 300;
   resized = null;
+  // These tests are about the measuring fallback, for an engine that cannot size a field to its text. jsdom 31 answers
+  // CSS.supports('field-sizing', 'content') with true (jsdom 28 had no CSS.supports), so the box would leave sizing to an
+  // engine that has no layout to do it. Say no to that one question; every other answer is jsdom's own.
+  const supports = CSS.supports.bind(CSS) as (...args: string[]) => boolean;
+  vi.spyOn(CSS, 'supports').mockImplementation((...args: string[]) => (args[0] === 'field-sizing' ? false : supports(...args)));
   vi.spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get').mockImplementation(() => scrollH);
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(() => width);
   vi.stubGlobal(

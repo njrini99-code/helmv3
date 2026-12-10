@@ -1035,12 +1035,12 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/messages/thread/Composer.tsx`
 
-- CTL-P007-124 346 `IconButton` "Cancel edit" (button, onClick)
-- CTL-P007-125 353 `IconButton` "Cancel reply" (button, onClick)
-- CTL-P007-126 358 `button` "Dismiss {name}" (button, onClick)
-- CTL-P007-127 367 `div` "Composer field edge (ledger)" (onClick)
-- CTL-P007-128 425 `Button` "Keep my draft" (button, onClick)
-- CTL-P007-129 428 `Button` "Replace" (button, onClick)
+- CTL-P007-124 349 `IconButton` "Cancel edit" (button, onClick)
+- CTL-P007-125 356 `IconButton` "Cancel reply" (button, onClick)
+- CTL-P007-126 361 `button` "Dismiss {name}" (button, onClick)
+- CTL-P007-127 370 `div` "Composer field edge (ledger)" (onClick)
+- CTL-P007-128 428 `Button` "Keep my draft" (button, onClick)
+- CTL-P007-129 431 `Button` "Replace" (button, onClick)
 
 ### `src/clubhouse/screens/messages/thread/MessageText.tsx`
 

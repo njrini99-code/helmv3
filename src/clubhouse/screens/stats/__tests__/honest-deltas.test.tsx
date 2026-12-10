@@ -7,6 +7,7 @@ import { FormLine } from '../../../ui/FormLine';
 import { POOLED_SD } from '../../../lib/stats-signal';
 import { PREVIEW_PLAYER } from '../../../preview/fixtures-stats';
 import type { ChPlayerProfile } from '../../../data/stats-player';
+import { cssValue } from '@/test/css-value';
 
 afterEach(cleanup);
 
@@ -64,7 +65,8 @@ describe('FigureGauge', () => {
     };
     expect(width(-0.9)).toEqual({ w: (0.9 / GAUGE_END) * 50, tone: 'is-loss' });
     expect(width(-3.4).w).toBeGreaterThan(width(-0.9).w);
-    expect(width(-4.6).w).toBeCloseTo((4.6 / GAUGE_END) * 50, 5);
+    // The CSSOM keeps 6 significant digits (src/test/css-value.ts): 38.33333…% reads back 38.3333%.
+    expect(width(-4.6).w).toBeCloseTo(parseFloat(cssValue('width', `${(4.6 / GAUGE_END) * 50}%`)), 5);
     expect(width(2.4)).toEqual({ w: (2.4 / GAUGE_END) * 50, tone: 'is-gain' });
   });
 

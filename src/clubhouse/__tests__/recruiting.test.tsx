@@ -909,6 +909,8 @@ describe('Recruiting · desktop', () => {
     expect((form.getByRole('textbox', { name: 'Email' }) as HTMLInputElement).value).toBe('mason.reilly@example.com');
     expect((form.getByRole('textbox', { name: 'Class of' }) as HTMLInputElement).value).toBe('2027');
     expect(form.getByRole('radio', { name: 'Offered' }).getAttribute('aria-checked')).toBe('true');
+    // Same opening-focus race as CH-14910 below: let First name take focus before typing elsewhere.
+    await waitFor(() => expect(form.getByRole('textbox', { name: 'First name' })).toHaveFocus());
     const hometown = form.getByRole('textbox', { name: 'Hometown' });
     await user.clear(hometown);
     await user.type(hometown, 'Raleigh');
@@ -941,6 +943,9 @@ describe('Recruiting · desktop', () => {
     w.update.mockImplementation(() => fail('Failed to update recruit'));
     wrap(PREVIEW_RECRUITING, w);
     await user.click(within(panel('Mason Reilly')).getByRole('button', { name: 'Edit' }));
+    // The form puts focus in First name on the next frame. Wait for it, as a person would: typing before it lands has
+    // the frame move focus mid-word (`R` in Hometown, `aleigh` after "Mason"), a race that only test speed decides.
+    await waitFor(() => expect(within(dlg()).getByRole('textbox', { name: 'First name' })).toHaveFocus());
     const hometown = within(dlg()).getByRole('textbox', { name: 'Hometown' });
     await user.clear(hometown);
     await user.type(hometown, 'Raleigh');

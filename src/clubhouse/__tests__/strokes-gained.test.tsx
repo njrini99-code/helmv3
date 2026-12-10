@@ -48,6 +48,7 @@ import { PREVIEW_REVIEW, PREVIEW_REVIEW_NO_SG, PREVIEW_REVIEW_ROUND } from '../p
 import { PREVIEW_PLAYER, PREVIEW_PLAYER_EARLY, PREVIEW_TEAM_STATS } from '../preview/fixtures-stats';
 import { shotsAnswer } from '../data/__tests__/sg-shots-fake';
 import { sgPolicy } from '../data/stats-sg-mix';
+import { CSS_NUMBER_REL_ERROR } from '@/test/css-value';
 
 // These tests pin figures and reads written for every stored strokes gained figure, so they run under `include`. The shipped policy
 // (`exclude`, SC-07) and what it changes are pinned in src/clubhouse/data/__tests__/sg-mix.test.ts.
@@ -215,7 +216,9 @@ describe('bar scale', () => {
     // The page kept the chart (no remount on a window change), so the bar starts where it was; it ends on the new scale (2).
     expect(bar()).toBe(before);
     expect(parseFloat(bar().style.width)).toBeCloseTo((1.0 / 2) * 50, 1);
-    expect(drawnWidth(bar())).toBeCloseTo(was, 5);
+    // Width and scale each read back from the CSSOM at 6 significant digits (src/test/css-value.ts), so the drawn length
+    // can differ from where it started by those roundings (two here, one in `was`) and by nothing else.
+    expect(Math.abs(drawnWidth(bar()) - was)).toBeLessThanOrEqual(3 * CSS_NUMBER_REL_ERROR * was);
     expect(document.querySelectorAll('.ch-lb__v')[1]!.textContent).toBe('−1.0');
     await waitFor(() => expect(bar().style.transform).toBe(''), { timeout: 2000 });
     expect(drawnWidth(bar())).toBeCloseTo((1.0 / 2) * 50, 1);

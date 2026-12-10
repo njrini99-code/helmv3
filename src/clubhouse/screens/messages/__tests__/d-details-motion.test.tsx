@@ -10,6 +10,7 @@ import { MUTE_CHOICES, MuteMenu, detailsLine, forgetSigned, muteToast, signedOnc
 import { durationLabel, fileSubline, fileTypeLabel } from '../files';
 import { faceOrder, pollHeadWords, soleLeader } from '../polls';
 import { MS_BEATS } from '../motion/messages-motion';
+import { cssValue } from '@/test/css-value';
 
 /**
  * Package D motion and rules: MOT-DET-2/3, MOT-EMP-2/3, MOT-POLL, with Reduce Motion per id. jsdom has no Web Animations, so
@@ -40,7 +41,7 @@ describe('MOT-DET-3: the mute menu and the quick action', () => {
     expect(frames).toEqual([{ transform: 'scale(0.8)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }]);
     expect(opts.duration).toBe(chSpringCurve('settle').ms);
     expect(opts.easing).toBe(chSpringCurve('settle').linear);
-    expect(screen.getByRole('menu').style.transformOrigin).toBe('0 100%');
+    expect(screen.getByRole('menu').style.transformOrigin).toBe(cssValue('transform-origin', '0 100%'));
     cleanup();
     animate.mockClear();
     reduce.current = true;

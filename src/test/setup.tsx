@@ -190,6 +190,21 @@ if (typeof window !== 'undefined') {
   });
 }
 
+// vaul's drawers open and close without their CSS slide here, because jsdom never finishes a CSS animation.
+// vaul injects `[data-vaul-drawer][data-state=closed]{animation-name:slideToBottom}` (and the overlay's fadeOut). Radix's
+// Presence, under vaul's Content, keeps a closing dialog mounted until `animationend` when the computed animation-name
+// changed on close. jsdom runs no animations, so that event never comes. Before jsdom 31 the computed style Radix held
+// was a snapshot from mount, so it saw no change and unmounted at once; jsdom 31 keeps computed styles live, so it now
+// sees the change and waits forever (every Sheet and Drawer stayed open after Escape). This rule is vaul's own
+// `[data-vaul-animate=false]{animation:none!important}` applied to every drawer: the open and close logic under test
+// runs unchanged, only the slide that cannot finish is gone.
+if (typeof document !== 'undefined' && !document.querySelector('style[data-test-setup="vaul-no-animation"]')) {
+  const noSlide = document.createElement('style');
+  noSlide.setAttribute('data-test-setup', 'vaul-no-animation');
+  noSlide.textContent = '[data-vaul-drawer],[data-vaul-overlay]{animation:none!important}';
+  document.head.appendChild(noSlide);
+}
+
 // Mock ResizeObserver / IntersectionObserver.
 // Real classes, NOT vi.fn().mockImplementation(arrow): `new` on a vi.fn()
 // constructs the implementation, and an arrow function is not constructible —
