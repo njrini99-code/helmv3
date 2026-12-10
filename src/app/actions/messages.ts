@@ -23,7 +23,6 @@ import { assertGolfConversationAudience } from '@/lib/golf/conversation-audience
 import { readGolfPlayerProfiles } from '@/lib/golf/player-profiles';
 import { readViewerParticipants } from '@/lib/golf/unread-message-count';
 import { validateGolfReplyTarget } from '@/lib/golf/message-replies';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 
 type Sport = 'baseball' | 'golf';
 
@@ -53,8 +52,7 @@ interface SendMessageOptions {
   /**
    * P-10 Notify anyway (golf, 1:1 or group, from a coach): the coach chose to interrupt, so this message skips the class hold. Stored in
    * `golf_messages.notify_anyway`; the database trigger keeps it only for a coach of the conversation's team and resets it otherwise, so the
-   * stored value, read back below, is what the fan-out trusts. Ignored with `class_awareness_v1` off or for another sport: nothing then names
-   * the column, so a send never depends on a migration that is held.
+   * stored value, read back below, is what the fan-out trusts. Ignored for another sport: nothing then names the column.
    */
   notifyAnyway?: boolean;
   /** Golf's existing same-conversation reply link; omitted for ordinary messages. */
@@ -165,7 +163,7 @@ async function sendMessageCore({
 
     // Insert message
     const messagesTable = sport === 'golf' ? 'golf_messages' : 'baseball_messages';
-    const wantsNotifyAnyway = notifyAnyway === true && sport === 'golf' && isFlagEnabled('class_awareness_v1');
+    const wantsNotifyAnyway = notifyAnyway === true && sport === 'golf';
     const { data: insertedMessage, error: messageError } = await supabase
       .from(messagesTable as any)
       .insert({
@@ -788,11 +786,8 @@ async function sendGolfMessageImpl(conversationId: string, content: string, clie
         conversationId,
         user.id,
         preview,
-        // The message id lets a held push be dropped at release if the player read the message in the app first. Flag off and not flagged:
-        // the call is the three arguments it always was.
-        stored?.notifyAnyway || isFlagEnabled('class_awareness_v1', { skipTelemetry: true })
-          ? { notifyAnyway: stored?.notifyAnyway === true, messageId: stored?.id ?? clientMessageId }
-          : undefined,
+        // The message id lets a held push be dropped at release if the player read the message in the app first.
+        { notifyAnyway: stored?.notifyAnyway === true, messageId: stored?.id ?? clientMessageId },
       );
     }
   }

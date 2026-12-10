@@ -102,10 +102,9 @@ describe('R-08 page went quiet and R-09 pipe silent', () => {
     expect(pageWentQuiet({ page: 'P007', usualViewsPerHour: 0.2, lastViewAt: null, now, activeHours: true })).toBeNull();
     expect(pageWentQuiet({ page: 'P007', usualViewsPerHour: 12, lastViewAt: now - HOUR, now, activeHours: true })).toBeNull();
   });
-  it('the pipe silent 15 minutes in active hours is critical, unless it was switched off', () => {
-    expect(pipeSilent({ lastEnvelopeAt: now - 15 * 60_000, now, activeHours: true, switchedOff: false })).toMatchObject({ rule: 'R-09', severity: 'critical' });
-    expect(pipeSilent({ lastEnvelopeAt: now - 15 * 60_000, now, activeHours: true, switchedOff: true })).toBeNull();
-    expect(pipeSilent({ lastEnvelopeAt: now - 14 * 60_000, now, activeHours: true, switchedOff: false })).toBeNull();
+  it('the pipe silent 15 minutes in active hours is critical', () => {
+    expect(pipeSilent({ lastEnvelopeAt: now - 15 * 60_000, now, activeHours: true })).toMatchObject({ rule: 'R-09', severity: 'critical' });
+    expect(pipeSilent({ lastEnvelopeAt: now - 14 * 60_000, now, activeHours: true })).toBeNull();
   });
 });
 

@@ -3,9 +3,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * P-5 11.2: the calendar editor's tournament section. Choosing Tournament (with golf_tournaments_v1 on) opens it in
- * place with Track on and hides the date, all-day, repeat, place and find-a-time fields; with the flag off the editor is
- * exactly today's. A save goes to createTournamentFromCalendar with the model's payload; a refusal keeps the editor
+ * P-5 11.2: the calendar editor's tournament section. Choosing Tournament opens it in place with Track on and hides
+ * the date, all-day, repeat, place and find-a-time fields; without the tournament tables the editor is a plain event's. A save goes to createTournamentFromCalendar with the model's payload; a refusal keeps the editor
  * open with its numbered notice.
  */
 
@@ -79,7 +78,7 @@ describe('P-5 the tournament section', () => {
     expect(days.every((d) => d.getAttribute('aria-hidden') === 'true')).toBe(true);
   });
 
-  it('with golf_tournaments_v1 off, Tournament is today’s editor: no section, the date and place fields stay', async () => {
+  it('without the tournament tables, Tournament is a plain event’s editor: no section, the date and place fields stay', async () => {
     wrap(data({ tournamentsEnabled: false }), { initialNew: true, initialType: 'tournament' });
     const dlg = await waitFor(editor);
     expect(within(dlg).queryByRole('group', { name: 'Tournament details' })).toBeNull();

@@ -51,7 +51,7 @@ function data(over: Partial<PackLiveData> = {}): PackLiveData {
     now: NOW,
     release: LIVE_RELEASE,
     ...day,
-    pipe: pipeStatus({ flagOn: true, state: 'ok', lastEnvelopeAt: new Date(NOW - 60_000).toISOString(), now: NOW, activeHours: true }),
+    pipe: pipeStatus({ state: 'ok', lastEnvelopeAt: new Date(NOW - 60_000).toISOString(), now: NOW, activeHours: true }),
     categoryOf: categoryLookup(graph),
   });
   return {

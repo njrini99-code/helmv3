@@ -131,7 +131,7 @@ export function wallInWords(tiles: readonly PulseTile[]): string[] {
 
 /** The digest's Clubhouse section (plan §10): what the email says, built from the same model Pulse renders. */
 export interface ClubhouseDigest {
-  state: 'ok' | 'no-signal' | 'off' | 'error';
+  state: 'ok' | 'no-signal' | 'error';
   pipe: string;
   untrusted: boolean;
   /** R-01 to R-07 hits in the last day, plus R-09 when it holds. */
@@ -159,7 +159,7 @@ export function clubhouseDigest(i: {
   const m = pulseModel({ graph: i.graph, rows: i.dayRows, dayRows: i.dayRows, alerts: i.alerts, pipe: i.pipe, release: i.release, notes: i.notes });
   const d = m.release?.diff;
   return {
-    state: i.pipe.tone === 'off' ? 'off' : i.state,
+    state: i.state,
     pipe: i.pipe.label,
     untrusted: m.untrusted,
     alerts: i.alerts.filter((a) => DIGEST_RULES.has(a.rule)).map((a) => ({ rule: a.rule, severity: a.severity, title: a.title })),
@@ -174,7 +174,6 @@ export function clubhouseDigest(i: {
 /** Plain-text lines for the digest. Unknown is said as unknown, never as zero. */
 export function clubhouseDigestLines(c: ClubhouseDigest | undefined): string[] {
   if (!c) return ['  Could not check.'];
-  if (c.state === 'off') return ['  The signal pipe is switched off; nothing was counted.'];
   if (c.state === 'no-signal') return ['  No signal yet (the signal tables are held or empty); nothing was counted.'];
   if (c.state === 'error') return ['  The signals could not be read.'];
   const out = [`  ${c.pipe}${c.untrusted ? ' (no all-clear can be trusted)' : ''}`];

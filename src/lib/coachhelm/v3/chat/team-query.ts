@@ -44,22 +44,20 @@ const isScalar = (v: unknown): v is string | number => typeof v === 'string' || 
 
 /**
  * Describes the sources for the tool's description: each table, what it holds and its columns with their units, then the reading guide
- * (units, signs, quirks). Tournament tables only while their flag is on.
+ * (units, signs, quirks).
  */
-export function describeQueryTables(opts: { tournamentsOn: boolean }): string {
-  const tables = TEAM_QUERY_TABLE_NAMES.filter((t) => opts.tournamentsOn || !looseRule(t)?.flag)
-    .map((t) => {
-      const r = looseRule(t) as LooseRule;
-      return `${t} (${r.label}; ${r.scope === 'player' ? 'roster players' : 'this team'}): ${r.columns.map((c) => columnWithUnit(t, c)).join(', ')}`;
-    })
-    .join('\n');
+export function describeQueryTables(): string {
+  const tables = TEAM_QUERY_TABLE_NAMES.map((t) => {
+    const r = looseRule(t) as LooseRule;
+    return `${t} (${r.label}; ${r.scope === 'player' ? 'roster players' : 'this team'}): ${r.columns.map((c) => columnWithUnit(t, c)).join(', ')}`;
+  }).join('\n');
   return `${describeRoundLines()}\n${tables}\n\n${describeDictionary()}`;
 }
 
-export async function queryTeamData(sb: Sb, ctx: CoachChatContext, input: TeamQueryInput, opts: { tournamentsOn: boolean }): Promise<ToolEnvelope> {
+export async function queryTeamData(sb: Sb, ctx: CoachChatContext, input: TeamQueryInput): Promise<ToolEnvelope> {
   if (input.table === ROUND_LINES) return queryRoundLines(sb, ctx, input);
   const rule = looseRule(input.table);
-  if (!rule || (rule.flag && !opts.tournamentsOn)) return refused('That table is not available.');
+  if (!rule) return refused('That table is not available.');
   const allowed = new Set(rule.columns);
 
   const columns = [...new Set(input.columns)];

@@ -1,5 +1,4 @@
 import { logServerException } from '@/lib/server-error-logger';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { ambientUiSurface, CLUBHOUSE_UI } from '@/lib/observability/ui-surface';
 import { shouldEmit, drainCollapsedCount } from '@/lib/admin/emit-throttle';
 import { scheduleBridgeWrite } from '@/lib/admin/schedule-bridge-write';
@@ -75,13 +74,12 @@ async function resolveObservedUser(): Promise<{ userId: string | null; userEmail
 /**
  * E9 (Bridge plan §4.2): the server half of a Clubhouse action that failed: how long it ran, the Postgres or
  * PostgREST code, and the table a message names, so the Bridge can tell the network from RLS from a constraint.
- * Only for a request serving Clubhouse while the `clubhouse_signals` switch is on; it rides on the row the wrapper
+ * Only for a request serving Clubhouse; it rides on the row the wrapper
  * already writes, as `metadata.bridge`. Pure reads (the ambient UI is in memory); never throws.
  */
 export function clubhouseServerHalf(failure: unknown, startedAt: number): Record<string, unknown> | null {
   try {
     if (ambientUiSurface() !== CLUBHOUSE_UI) return null;
-    if (!isFlagEnabled('clubhouse_signals', { skipTelemetry: true })) return null;
     const f = failure && typeof failure === 'object' ? (failure as { code?: unknown; message?: unknown }) : {};
     const code = typeof f.code === 'string' && /^[A-Z0-9]{3,10}$/.test(f.code) ? f.code : null;
     const message = typeof f.message === 'string' ? f.message : '';

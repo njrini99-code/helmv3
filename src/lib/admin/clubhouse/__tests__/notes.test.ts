@@ -128,7 +128,7 @@ describe('expected codes in the rules', () => {
   it('R-01 and R-02 skip a code marked expected; the other rules still see it', () => {
     const graph = fixtureGraph();
     const day = badDay();
-    const pipe = pipeStatus({ flagOn: true, state: 'ok', lastEnvelopeAt: new Date(NOW - 60_000).toISOString(), now: NOW, activeHours: true });
+    const pipe = pipeStatus({ state: 'ok', lastEnvelopeAt: new Date(NOW - 60_000).toISOString(), now: NOW, activeHours: true });
     const all = runRules({ now: NOW, release: LIVE_RELEASE, ...day, pipe, categoryOf: categoryLookup(graph) });
     const target = all.find((a) => (a.rule === 'R-01' || a.rule === 'R-02') && a.code);
     expect(target, 'the bad day fires R-01 or R-02').toBeTruthy();

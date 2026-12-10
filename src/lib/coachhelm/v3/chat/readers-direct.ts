@@ -37,7 +37,6 @@ import { CompositionSpecV2 } from './visuals/composition';
 import { VisualSpec } from './visuals/schema';
 
 const PlayerId = z.string().uuid();
-const tournamentsOn = () => isFlagEnabled('golf_tournaments_v1');
 
 /** A player reads their own words back: "Your last round", never their name in the third person. */
 const asOwn = (ctx: ToolContext, envelope: ToolEnvelope): ToolEnvelope => {
@@ -345,7 +344,7 @@ async function runReference(ctx: ToolContext, input: ReferenceInput): Promise<To
     case 'team_settings':
       return me ? failed('the team settings', 'This part is the coach\'s.') : plain(await getTeamSeasonSettings(ctx.sb, who), wordsFor(ctx));
     default:
-      return me ? failed('the data dictionary', 'This part is the coach\'s.') : notice('The tables and columns query_team_data can read, with their units.', { detail: { dictionary: describeQueryTables({ tournamentsOn: tournamentsOn() }) } });
+      return me ? failed('the data dictionary', 'This part is the coach\'s.') : notice('The tables and columns query_team_data can read, with their units.', { detail: { dictionary: describeQueryTables() } });
   }
 }
 
@@ -377,7 +376,7 @@ export const queryTeamDataTool = (): ReadTool<TeamQueryInput> => ({
   description: `Rows from this team's own records when no other reader fits: filtered (eq, in, gte, lte, is), ordered, at most 200 rows, with the exact count of matches. Scope is fixed to this team and its roster. It returns rows, not figures: hand its evidence_ref to summarise_data for any count, sum or average. Call get_reference with topic data_dictionary first for each table's columns and units.`,
   input: TeamQueryInput,
   progress: () => 'Reading the team\'s records',
-  run: (ctx, input) => queryTeamData(ctx.sb, teamOf(ctx), input, { tournamentsOn: tournamentsOn() }),
+  run: (ctx, input) => queryTeamData(ctx.sb, teamOf(ctx), input),
 });
 
 /**

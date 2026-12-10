@@ -12,7 +12,7 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('server-only', () => ({}));
 const gate = vi.hoisted(() => ({ on: false, routeCalls: 0 }));
-vi.mock('@/clubhouse/gate', () => ({ isTournamentsFor: async () => gate.on }));
+vi.mock('@/clubhouse/gate', () => ({ isClubhouseFor: async () => gate.on }));
 vi.mock('@/lib/auth/session', () => ({ getGolfSessionProfile: async () => ({ coach: { id: 'c1' } }) }));
 vi.mock('@/lib/auth/get-golf-dashboard-role', () => ({ getGolfDashboardRole: async () => 'coach' }));
 vi.mock('@/clubhouse/routes/tournaments', () => ({
@@ -42,8 +42,8 @@ beforeEach(() => {
 });
 
 /**
- * P016 wired (2026-10-25): the route states every Tournaments page draws instead of a view, the nav entry and routes
- * behind golf_tournaments_v1, and the flag-off answer of every page (not found, before any read).
+ * P016 wired (2026-10-25): the route states every Tournaments page draws instead of a view, the nav entry and routes,
+ * and every page's answer for a role Clubhouse doesn't draw (not found, before any read).
  */
 describe('Tournaments route states', () => {
   it('CH-16302: not set up yet (the held migrations are not applied), for a coach and a player', () => {
@@ -77,32 +77,23 @@ describe('Tournaments route states', () => {
   });
 });
 
-describe('Tournaments in the nav, behind golf_tournaments_v1', () => {
-  it('off (nothing passed): no entry, no strip section, not a rebuilt route', () => {
+describe('Tournaments in the nav', () => {
+  it('the Team group after Qualifiers (D-80), for coaches and players', () => {
     for (const role of ['coach', 'player'] as const) {
-      expect(navFor(role).some((i) => i.id === 'tournaments')).toBe(false);
-      expect(phoneSectionsFor(role).some((i) => i.id === 'tournaments')).toBe(false);
-      expect(isRebuilt('/golf/dashboard/tournaments', role)).toBe(false);
-    }
-  });
-
-  it('on: the Team group after Qualifiers (D-80), for coaches and players', () => {
-    for (const role of ['coach', 'player'] as const) {
-      const nav = navFor(role, { tournaments: true });
+      const nav = navFor(role);
       const at = nav.findIndex((i) => i.id === 'qualifiers');
       expect(nav[at + 1]).toMatchObject({ id: 'tournaments', section: 'Team', href: '/golf/dashboard/tournaments' });
-      expect(phoneSectionsFor(role, { tournaments: true }).some((i) => i.id === 'tournaments')).toBe(true);
+      expect(phoneSectionsFor(role).some((i) => i.id === 'tournaments')).toBe(true);
     }
   });
 
-  it('on: every planned route is rebuilt and highlights Tournaments', () => {
-    const f = { tournaments: true };
+  it('every planned route is rebuilt and highlights Tournaments', () => {
     const id = '6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b';
     for (const path of ['', '/new', '/compare', '/history', '/links', `/${id}`, `/${id}/edit`, `/${id}/lineup`, `/${id}/live`]) {
-      expect(isRebuilt(`/golf/dashboard/tournaments${path}`, 'coach', f)).toBe(true);
-      expect(activeNavItem(`/golf/dashboard/tournaments${path}`, 'coach', f)?.id).toBe('tournaments');
+      expect(isRebuilt(`/golf/dashboard/tournaments${path}`, 'coach')).toBe(true);
+      expect(activeNavItem(`/golf/dashboard/tournaments${path}`, 'coach')?.id).toBe('tournaments');
     }
-    expect(isRebuilt('/golf/dashboard/tournaments/not-an-id', 'coach', f)).toBe(false);
+    expect(isRebuilt('/golf/dashboard/tournaments/not-an-id', 'coach')).toBe(false);
   });
 });
 
@@ -127,7 +118,7 @@ const PAGES: Array<[string, Page]> = [
 ];
 const props = () => ({ params: Promise.resolve({ id: '6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b' }), searchParams: Promise.resolve({}) }) as never;
 
-describe('every Tournaments page with the flag off', () => {
+describe('every Tournaments page for a role Clubhouse doesn’t draw', () => {
   for (const [p, page] of PAGES) {
     it(`/tournaments/${p} is not found, and the route never runs`, async () => {
       await expect(page(props())).rejects.toThrow('NEXT_NOT_FOUND');
@@ -135,7 +126,7 @@ describe('every Tournaments page with the flag off', () => {
     });
   }
 
-  it('with the flag on, the page hands over to the route', async () => {
+  it('for a coach or a player, the page hands over to the route', async () => {
     gate.on = true;
     await expect(HomePage(props())).resolves.toBeTruthy();
   });

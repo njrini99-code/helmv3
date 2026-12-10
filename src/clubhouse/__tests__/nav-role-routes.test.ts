@@ -51,7 +51,7 @@ describe('role-aware aliases (F-0055, F-0056)', () => {
           .map((s) => (/^\[.*\]$/.test(s) ? 'x' : s))
           .join('/');
       // L-004: a role whose segment the frame already renders (a rebuilt screen or its dynamic child) needs no row for its redirect to run.
-      const renders = (role: 'coach' | 'player') => nav.isRebuilt(address, role, { tournaments: true }) || nav.isRebuiltDynamicChild(address, role, { tournaments: true });
+      const renders = (role: 'coach' | 'player') => nav.isRebuilt(address, role) || nav.isRebuiltDynamicChild(address, role);
       for (const role of ['coach', 'player'] as const) expect(nav.isAliased(address, role), `${address} ${role}`).toBe(new RegExp(`\\b${role}:`).test(body) && !renders(role));
     }
   });

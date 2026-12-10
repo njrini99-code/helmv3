@@ -11,7 +11,6 @@
  * context only ever searches the player's places, and a player id is only ever honoured for a coach's roster.
  */
 import { z } from 'zod';
-import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { isPlayerContext, type ChatDataPart, type ReadTool, type ToolContext, type ToolResult } from '../engine/tool';
 import { nowIso } from '../provenance';
 import { hrefOf, placesFor, searchPlaces, type AppPlace, type AppRole } from './app-map';
@@ -49,7 +48,6 @@ export function linkPart(place: AppPlace, href: string, playerName: string | nul
 async function run(ctx: ToolContext, input: { query: string; player_id?: string | null }): Promise<ToolResult> {
   const player = isPlayerContext(ctx.who);
   const role: AppRole = player ? 'player' : 'coach';
-  const opts = { tournaments: isFlagEnabled('golf_tournaments_v1') };
 
   // A player's own pages take no id; a coach's player must be on their active roster.
   let forPlayer: { id: string; name: string } | null = null;
@@ -59,14 +57,14 @@ async function run(ctx: ToolContext, input: { query: string; player_id?: string 
     forPlayer = { id: found.id, name: found.name };
   }
 
-  const ranked = searchPlaces(role, input.query, opts)
+  const ranked = searchPlaces(role, input.query)
     // With a player named, that player's own pages come first; without one they are still listed, and say what they need.
     .map((m) => ({ ...m, score: m.score + (forPlayer && m.place.href.includes('{player}') ? 2 : 0) }))
     .sort((a, b) => b.score - a.score)
     .slice(0, MAX_MATCHES);
 
   if (ranked.length === 0) {
-    const main = placesFor(role, opts)
+    const main = placesFor(role)
       .filter((p) => !p.tab || p.tab === 'home')
       .map((p) => p.name);
     return result(`No place in the app matches that. The main places are: ${[...new Set(main)].join(', ')}. Ask again in other words, or tell the ${player ? 'player' : 'coach'} which of these is closest.`);

@@ -12,7 +12,6 @@ import { describeError } from '@/lib/utils/describe-error';
 import { isUuid } from '@/lib/utils/uuid';
 import { TOUR_REFUSAL_COPY, tourRefusalOf, type TourRefusalCode } from '@/lib/golf/tournament-refusals';
 import { isMissingSchemaError } from '@/lib/coachhelm/v3/verdicts/schema-missing';
-import { isFlagEnabled } from '@/lib/flags';
 import { resolveCoachActiveTeamForRequest } from '@/lib/golf/dashboard-request-cache';
 import { tourTable } from '@/lib/golf/tournaments-tables';
 import { fanOutTournamentLineup } from '@/lib/golf/tournament-fanout';
@@ -22,8 +21,6 @@ import type { ActionResult } from './golf-action-shared';
  * P016 Tournaments server actions. The writes are held migration 20261024100200's RPCs (SECURITY INVOKER, so the
  * 100100 policies decide every row) plus four plain writes the policies already allow a coach (link a round, enter a
  * score, dismiss a link candidate, save the review). Every action:
- *   - asks golf_tournaments_v1 first: an export is callable without its route, so with the
- *     flag off nothing reaches a tournament table;
  *   - is coach only (the player's writes, a reflection or a link of their own round, are held file 4's);
  *   - returns `{ success: false, error, code }` on a refusal, where `code` is a `TourRefusalCode`
  *     (`src/lib/golf/tournament-refusals.ts`: stale, round_order, round_started, not_set_up, …) and `error` its copy;
@@ -56,9 +53,7 @@ async function refused<T>(action: string, error: { code?: string | null; message
 
 /** The gate, the role and the team, before any read or write. */
 async function asCoach<T>(run: (c: Coach) => Promise<ActionResult<T>>): Promise<ActionResult<T>> {
-  // The routes' gate is src/clubhouse/gate.ts (isTournamentsFor), which code outside src/clubhouse may not import: the
-  // same two flags here; the Clubhouse team allowlist is the routes', and RLS admits only a coach of the team either way.
-  if (!isFlagEnabled('golf_tournaments_v1')) return refuse('off');
+  // An export is callable without its route: the role is checked here too, and RLS admits only a coach of the team.
   const role = await getGolfDashboardRole();
   if (role !== 'coach') return refuse('not_coach');
   const session = await getGolfSessionProfile();
