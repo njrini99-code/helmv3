@@ -295,6 +295,53 @@ describe('usePresence authenticated heartbeat lifecycle (#1016)', () => {
     expect(logErrorMock).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['WebKit', 'TypeError: Load failed (qmnssrrolpinvwjjnufo.supabase.co)'],
+    ['Chrome', 'TypeError: Failed to fetch'],
+    ['Firefox', 'TypeError: NetworkError when attempting to fetch resource.'],
+  ])(
+    'does not report a %s transport failure (the request never reached the server) as a product error (a64ca4d5)',
+    async (_engine, message) => {
+      // Production 2026-10-24 and again 2026-12-10, Safari 27 on
+      // /golf/dashboard/recruiting: supabase-js resolves a dropped request as
+      // a value whose text is `msg=TypeError: Load failed (...)`. No HTTP
+      // response was received, presence is best effort, and the next tick
+      // retries, so it is the same class as the request-deadline timeout.
+      getUserMock.mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
+      rpcMock.mockResolvedValue({
+        data: undefined,
+        error: { message, details: '', hint: '', code: '' },
+      });
+      vi.spyOn(console, 'debug').mockImplementation(() => undefined);
+
+      renderHook(() => usePresence());
+      await act(async () => {
+        await Promise.resolve();
+        await vi.advanceTimersByTimeAsync(5_000);
+      });
+
+      expect(rpcMock).toHaveBeenCalledTimes(1);
+      expect(logErrorMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it('still reports a heartbeat failure that came back from the server', async () => {
+    getUserMock.mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
+    rpcMock.mockResolvedValue({
+      data: undefined,
+      error: { message: 'permission denied for function heartbeat', code: '42501' },
+    });
+    vi.spyOn(console, 'debug').mockImplementation(() => undefined);
+
+    renderHook(() => usePresence());
+    await act(async () => {
+      await Promise.resolve();
+      await vi.advanceTimersByTimeAsync(5_000);
+    });
+
+    expect(logErrorMock).toHaveBeenCalledTimes(1);
+  });
+
   it('does not overlap a scheduled heartbeat while the prior refresh is pending', async () => {
     getUserMock.mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
     let resolveRpc: ((value: { data: undefined; error: null }) => void) | undefined;
