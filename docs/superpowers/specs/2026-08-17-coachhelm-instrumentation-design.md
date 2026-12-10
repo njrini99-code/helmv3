@@ -217,7 +217,7 @@ cheaply. Until acting costs one tap:
 
 - the outcome columns stay empty (2 of 612),
 - effectiveness stays undefined regardless of 1.2,
-- and the learning loop in `src/lib/coachhelm/v2/learning/` never receives a
+- and the learning loop in `src/lib/coachhelm/core/learning/` never receives a
   training signal.
 
 **One-tap "Working on this"** on the insight card. It sets `action_taken`,
