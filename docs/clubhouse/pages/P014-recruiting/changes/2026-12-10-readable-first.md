@@ -30,3 +30,9 @@ Held items:     none
 ### Changed (phone)
 
 - The recruiting period line ("Division I · Quiet period" and the three lines of what it allows) sits on a card under the title. It was on the paint (audit finding 23).
+
+### Fixed after the cold re-score
+
+- **The list's Class and Hometown columns are back on the desk.** The sheet's edges had taken 32px from the list: 636px at 1440 with the panel open, 668px before. That put it under the 660px container query that folds both columns under the name.
+  - On the sheet they keep their columns down to 600px, above the 620px at which the search and the sort wrap.
+  - With the next-step column showing, the 820px rule still folds them, as before.
