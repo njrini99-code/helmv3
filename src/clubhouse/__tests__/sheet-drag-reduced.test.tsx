@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
  */
 vi.mock('../lib/haptics', () => ({ haptic: vi.fn(), hapticScrub: vi.fn() }));
 import { useSheetDrag } from '../lib/sheet-drag';
+import { cssValue } from '@/test/css-value';
 
 function pointer(type: string, y: number, time: number) {
   const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: 0, clientY: y, button: 0 });
@@ -37,7 +38,7 @@ describe('sheet drag under Reduce Motion (F-0018)', () => {
       screen.getByTestId('head').dispatchEvent(pointer('pointerdown', 100, 1000));
       window.dispatchEvent(pointer('pointermove', 220, 1100));
     });
-    expect(sheet.style.translate).toBe('0 120px');
+    expect(sheet.style.translate).toBe(cssValue('translate', '0 120px'));
     act(() => {
       window.dispatchEvent(pointer('pointermove', 140, 1400));
       window.dispatchEvent(pointer('pointerup', 140, 1500));

@@ -1993,9 +1993,13 @@ describe('Settings · phone (docs/clubhouse/phone/settings.md)', () => {
         }),
       });
     });
-    afterEach(() => {
+    afterEach(async () => {
       vi.restoreAllMocks();
       delete (HTMLElement.prototype as { animate?: unknown }).animate;
+      // After a drop, dnd-kit's pointer sensor keeps a capturing click guard on the document for 50 ms (so the drop is not
+      // also a click on the row) and takes it off on a timer. The document outlives the test, so the next test's first
+      // click could land inside that window and be swallowed: the Settings row never opens. Let the guard lapse here.
+      await new Promise((r) => setTimeout(r, 60));
     });
 
     it('81901 CH-8701 holding a row and dragging it moves it a step at a time with a tick each, and saves once, on drop', async () => {

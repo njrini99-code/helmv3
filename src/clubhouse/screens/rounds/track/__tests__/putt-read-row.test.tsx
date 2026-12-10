@@ -8,6 +8,7 @@ import type { HoleStats, RoundHole, ShotRecord } from '@/lib/types/golf';
 import { RoundTracking, type RoundTrackingProps } from '../RoundTracking';
 import { ToastProvider } from '../../../../ui/Toast';
 import '../../../../__tests__/dialog-polyfill';
+import { cssValue } from '@/test/css-value';
 
 /**
  * Putting (owner, 2026-11-11): Putt result first, the required leave distance directly under it, and Break and slope
@@ -68,7 +69,7 @@ describe('a putt asks its result first, then the leave, then the optional read',
     setup();
     const group = screen.getByRole('radiogroup', { name: 'Putt result' });
     expect(within(group).getAllByRole('radio').map((r) => r.childNodes[0]!.textContent)).toEqual(['Holed', 'Missed', 'Rough', 'Sand']);
-    expect(group.style.gridTemplateColumns).toBe('repeat(4, minmax(0, 1fr))');
+    expect(group.style.gridTemplateColumns).toBe(cssValue('grid-template-columns', 'repeat(4, minmax(0, 1fr))'));
   });
 
   it('Break and slope is one row, closed until it is opened', async () => {

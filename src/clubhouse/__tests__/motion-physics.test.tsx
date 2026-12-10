@@ -26,6 +26,7 @@ import { Modal } from '../ui/Modal';
 import { Slider } from '../ui/Slider';
 import { CH_TOAST_DONE_MS, ToastProvider, useToast } from '../ui/Toast';
 import './dialog-polyfill';
+import { cssValue } from '@/test/css-value';
 
 /** A pointer event as WebKit sends it: an id, a time and a primary flag (jsdom has no PointerEvent). Times start
  *  above 0, since React reads a 0 timeStamp as missing. */
@@ -200,7 +201,7 @@ describe('CH-1611 sheet physics', () => {
         screen.getByTestId('head').dispatchEvent(pointer('pointerdown', 200, 1100));
       });
       expect(sheet.style.transition).toBe('none');
-      expect(sheet.style.translate).toBe('0 -3px');
+      expect(sheet.style.translate).toBe(cssValue('translate', '0 -3px'));
       expect(sheet.style.boxShadow).toContain('120px');
       act(() => {
         window.dispatchEvent(pointer('pointerup', 200, 1120));
@@ -226,7 +227,7 @@ describe('CH-1611 sheet physics', () => {
       window.dispatchEvent(pointer('pointermove', 130, 24));
       window.dispatchEvent(pointer('pointermove', 230, 40));
     });
-    expect(sheet.style.translate).toBe('0 100px');
+    expect(sheet.style.translate).toBe(cssValue('translate', '0 100px'));
     act(() => {
       window.dispatchEvent(pointer('pointermove', 230, 64));
       window.dispatchEvent(pointer('pointerup', 230, 70));
@@ -387,7 +388,7 @@ describe('CH-1614 a toast swipes away and waits while held', () => {
       el.dispatchEvent(pointer('pointerdown', 720, 300));
       window.dispatchEvent(pointer('pointermove', 790, 316));
     });
-    expect(el.style.translate).toBe('0 70px');
+    expect(el.style.translate).toBe(cssValue('translate', '0 70px'));
     act(() => {
       window.dispatchEvent(pointer('pointerup', 790, 320));
     });

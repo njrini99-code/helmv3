@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { acquireOverlayScroll, OverlayScrollLock } from '../lib/overlay-scroll';
 import { Modal } from '../ui/Modal';
 import './dialog-polyfill';
+import { cssValue } from '@/test/css-value';
 
 vi.mock('@/hooks/golf/use-appearance-preferences', () => ({ useAppearancePreferences: () => ({ showAnimations: true }) }));
 vi.mock('../lib/haptics', () => ({ haptic: vi.fn() }));
@@ -67,7 +68,7 @@ describe('Overlay scroll lifetime', () => {
     expect(sheet.style.translate).toBe('');
     expect(close).not.toHaveBeenCalled();
     act(() => { window.dispatchEvent(pointer('pointermove', 1, 130)); });
-    expect(sheet.style.translate).toBe('0 30px');
+    expect(sheet.style.translate).toBe(cssValue('translate', '0 30px'));
     act(() => { window.dispatchEvent(pointer('pointercancel', 1, 130)); });
     expect(sheet.style.translate).toBe('');
     expect(close).not.toHaveBeenCalled();
@@ -91,7 +92,7 @@ describe('Overlay scroll lifetime', () => {
       return event;
     };
     act(() => { sheet.querySelector('header')!.dispatchEvent(pointer('pointerdown', 100, 100)); window.dispatchEvent(pointer('pointermove', 135, 120)); });
-    expect(sheet.style.translate).toBe('0 35px');
+    expect(sheet.style.translate).toBe(cssValue('translate', '0 35px'));
     act(() => { window.dispatchEvent(pointer('pointerup', 135, 470)); });
     expect(close).not.toHaveBeenCalled();
     expect(sheet.style.translate).toBe('');

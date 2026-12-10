@@ -21,6 +21,7 @@ import { createRef, type RefObject } from 'react';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Reveal, useParallax, useSequence } from './motion';
+import { cssValue } from '@/test/css-value';
 
 let rafCallbacks: Map<number, FrameRequestCallback>;
 let nextRafId: number;
@@ -107,7 +108,7 @@ describe('Reveal — fail-visible when the scroll trigger never fires', () => {
   it('starts clipped (the normal hidden entrance state)', () => {
     const { container } = render(<Reveal>Good coaches aren&apos;t buried in spreadsheets.</Reveal>);
     const el = container.firstElementChild as HTMLElement;
-    expect(el.style.clipPath).toBe('inset(0 0 100% 0)');
+    expect(el.style.clipPath).toBe(cssValue('clip-path', 'inset(0 0 100% 0)'));
   });
 
   it('settles visible once scrolled fully past, even though it never crossed the reveal threshold', () => {
@@ -123,7 +124,7 @@ describe('Reveal — fail-visible when the scroll trigger never fires', () => {
     flushAnimationFrame(); // 2: outer rAF of Reveal's double-rAF settle
     flushAnimationFrame(); // 3: inner rAF actually writes the settled style
 
-    expect(el.style.clipPath).toBe('inset(0 0 0 0)');
+    expect(el.style.clipPath).toBe(cssValue('clip-path', 'inset(0 0 0 0)'));
     expect(el.style.transform).toBe('none');
   });
 
@@ -135,7 +136,7 @@ describe('Reveal — fail-visible when the scroll trigger never fires', () => {
     flushAnimationFrame();
     flushAnimationFrame();
 
-    expect(el.style.clipPath).toBe('inset(0 0 100% 0)');
+    expect(el.style.clipPath).toBe(cssValue('clip-path', 'inset(0 0 100% 0)'));
   });
 
   it('prefers-reduced-motion: renders fully visible immediately, never clipped', () => {
@@ -165,7 +166,7 @@ describe('useSequence — same fail-visible fallback for [data-anim]/[data-rise]
     const heading = container.querySelector('[data-anim]') as HTMLElement;
 
     // Prepared hidden state from mount.
-    expect(heading.style.clipPath).toBe('inset(0 0 100% 0)');
+    expect(heading.style.clipPath).toBe(cssValue('clip-path', 'inset(0 0 100% 0)'));
 
     setRect(container, { top: -900, bottom: -200 });
     act(() => window.dispatchEvent(new Event('scroll')));
@@ -174,7 +175,7 @@ describe('useSequence — same fail-visible fallback for [data-anim]/[data-rise]
     // runSequence schedules the staged reveal on a real window.setTimeout —
     // vi.waitFor polls with real timers, so it resolves once that fires.
     await vi.waitFor(() => {
-      expect(heading.style.clipPath).toBe('inset(0 0 0 0)');
+      expect(heading.style.clipPath).toBe(cssValue('clip-path', 'inset(0 0 0 0)'));
     });
   });
 

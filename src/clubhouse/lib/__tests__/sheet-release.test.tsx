@@ -11,6 +11,7 @@ vi.mock('../haptics', () => ({ haptic: vi.fn() }));
 
 import { CH_SETTLE_KEY, chResetSettleMode } from '../motion';
 import { useSheetDrag } from '../sheet-drag';
+import { cssValue } from '@/test/css-value';
 
 function Sheet({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -45,7 +46,7 @@ describe('a sheet let go short of closing', () => {
     const grab = document.querySelector('.grab')!;
     pointer(grab, 'pointerdown', 100, 0);
     for (let i = 1; i <= 6; i++) pointer(window, 'pointermove', 100 + i * 10, i * 16);
-    expect(sheet.style.translate).toBe('0 60px');
+    expect(sheet.style.translate).toBe(cssValue('translate', '0 60px'));
     // Held still a moment before letting go: no flick, so it goes home.
     pointer(window, 'pointerup', 160, 6 * 16 + 120);
     return { sheet, onClose, dialog: document.querySelector('dialog')! };

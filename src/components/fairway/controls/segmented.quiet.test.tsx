@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Segmented, TRACK_SUNKEN_SHADOW, type SegmentedOption } from './segmented';
+import { cssValue } from '@/test/css-value';
 
 const VIEW_OPTIONS: ReadonlyArray<SegmentedOption> = [
   { value: 'day', label: 'Day' },
@@ -22,7 +23,7 @@ describe('Segmented — quiet', () => {
       <Segmented options={VIEW_OPTIONS} value="day" onValueChange={() => {}} aria-label="Calendar view" />,
     );
     const track = screen.getByRole('radiogroup', { name: 'Calendar view' });
-    expect(track.style.boxShadow).toBe(TRACK_SUNKEN_SHADOW);
+    expect(track.style.boxShadow).toBe(cssValue('box-shadow', TRACK_SUNKEN_SHADOW));
     expect(track).not.toHaveAttribute('data-quiet');
   });
 
