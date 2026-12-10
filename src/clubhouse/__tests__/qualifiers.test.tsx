@@ -76,6 +76,7 @@ import './dialog-polyfill';
 const ALL_SCREENS = { list: QualifiersList, detail: QualifierDetail, form: QualifierForm, selection: QualifierSelection };
 import { formatDate, localToday } from '../ui/date-time';
 import { crashReported } from './_crash-report';
+import { cssValue } from '@/test/css-value';
 
 /** A date as a DateField shows it: this year's dates without the year (ui/date-time formatDate). */
 const fieldDate = (iso: string) => formatDate(iso, { omitYear: iso.slice(0, 4) === localToday().slice(0, 4) });
@@ -968,7 +969,7 @@ describe('Qualifiers · one qualifier', () => {
     expect(fact('Spots')).toBe('Spots54 on score · 1 pick');
     // Two facts drawn (decorative): 13 of 24 rounds along a bar, and five seats, four won on score and one pick.
     const facts = document.querySelector('.ch-qf-facts')!;
-    expect((facts.querySelector('.ch-qf-bar i') as HTMLElement).style.width).toBe(`${(13 / 24) * 100}%`);
+    expect((facts.querySelector('.ch-qf-bar i') as HTMLElement).style.width).toBe(cssValue('width', `${(13 / 24) * 100}%`));
     expect(facts.querySelectorAll('.ch-qf-seats i.is-score')).toHaveLength(4);
     expect(facts.querySelectorAll('.ch-qf-seats i.is-pick')).toHaveLength(1);
     for (const v of facts.querySelectorAll('.ch-qf-facts__viz')) expect(v.getAttribute('aria-hidden')).toBe('true');

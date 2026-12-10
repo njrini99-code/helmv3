@@ -33,6 +33,11 @@ updates:
       - dependency-name: "@types/node"
         update-types:
           - "version-update:semver-major"
+      # The dev copy mirrors the APNs edge function's `npm:@noble/curves@1.9.7`
+      # (supabase/functions/send-apns-push/index.ts), so the provider-token test
+      # signs the way production does. 2.x also moved p256 to nist.js and changed
+      # sign()'s return type. Bump both together, with the function's deploy.
+      - dependency-name: "@noble/curves"
     groups:
       # ALL dev-dependency bumps (majors included) → one PR.
       dev-dependencies:

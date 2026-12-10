@@ -19,6 +19,7 @@ vi.mock('../context', () => ({ useClubhouseRole: () => app.role }));
 import { PhoneScreen } from '../PhoneScreen';
 import { PhoneChromeProvider, PushedTopStandIn, standInAction, usePhoneChromeState } from '../phone-chrome';
 import { useEdgeSwipeBack, type EdgeExitHold } from '../use-edge-swipe';
+import { cssValue } from '@/test/css-value';
 
 const W = 390;
 
@@ -129,7 +130,7 @@ describe('the edge swipe on a pushed screen', () => {
     const { el, page, bar } = mount();
     const move = swipeTo(el, 108);
     expect(move.prevented()).toBe(true);
-    expect(el.style.translate).toBe('100px 0');
+    expect(el.style.translate).toBe(cssValue('translate', '100px 0'));
     // 30% (S4.1) of the share the pop uses (progress 100 / 390), from fully drawn back at rest.
     const shift = parseFloat(page.style.translate);
     expect(shift).toBeCloseTo(-30 * (1 - 100 / W), 1);
@@ -187,7 +188,7 @@ describe('the edge swipe on a pushed screen', () => {
     touch(el, 'touchend', 0, 0, now);
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(exit.current.holding).toBe(true);
-    expect(el.style.translate).toBe(`${W}px 0`);
+    expect(el.style.translate).toBe(cssValue('translate', `${W}px 0`));
     // Let go at 212 px of 390: 178 px left, 520 × 178 / 390 = 237 ms.
     expect(el.style.transition).toBe(`translate ${Math.round(520 * (1 - 212 / W))}ms cubic-bezier(0.32, 0.72, 0, 1)`);
     // The page is left where it is for PhoneUnderlay to carry home from there on the same timing.
@@ -293,7 +294,7 @@ describe('the edge swipe on a pushed screen', () => {
   it('a touch the system takes (iOS’s own swipe) puts everything back at once', () => {
     const { el, page } = mount();
     swipeTo(el, 90);
-    expect(el.style.translate).toBe('82px 0');
+    expect(el.style.translate).toBe(cssValue('translate', '82px 0'));
     touch(el, 'touchcancel', 0, 0, now + 10);
     expect(el.style.translate).toBe('');
     expect(parseFloat(page.style.translate)).toBeCloseTo(-30, 1);

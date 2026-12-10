@@ -170,10 +170,17 @@ describe('the live configuration', () => {
       'request_promote',
       'request_rollback',
       'create_deployment',
-      'deploy_to_vercel',
       'buy_domain',
-      'buy_domains',
-      'buy_single_domain',
+      'assign_alias',
+      'start_rolling_release',
+      'approve_rolling_release_stage',
+      'complete_rolling_release',
+      'create_or_transfer_domain',
+      'pause_project',
+      'unpause_project',
+      'accept_project_transfer_request',
+      'put_firewall_config',
+      'update_firewall_config',
     ];
     const prefixes = ['mcp__claude_ai_Vercel__', ...new Set(vercelIds.map((id) => `mcp__${id}__`))];
     const expected = prefixes.flatMap((p) => tools.map((t) => `${p}${t}`));

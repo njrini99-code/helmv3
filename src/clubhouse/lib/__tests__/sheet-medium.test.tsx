@@ -20,6 +20,7 @@ import '../../__tests__/dialog-polyfill';
 import { CH_SHEET_MEDIUM_DIM, CH_SHEET_MEDIUM_MIN_PX, CH_SHEET_MEDIUM_SHARE } from '../gesture-rules';
 import { chDetentScrimAt, chScrimAt, chScrimRest, sheetDetentLands, sheetMediumOffset } from '../sheet-drag';
 import { Modal } from '../../ui/Modal';
+import { cssValue } from '@/test/css-value';
 
 describe('the numbers (G1: one place)', () => {
   it('medium shows half the screen, needs 120px below full height to exist, and dims at 0.4', () => {
@@ -140,8 +141,8 @@ describe('the event editor’s sheet on the phone', () => {
   it('opens at medium: half the screen showing, its footer at the foot of the screen, and a lighter dim', () => {
     render(<Editor />);
     expect(dialog()).toHaveAttribute('data-ch-medium');
-    expect(dialog().style.translate).toBe('0 338px');
-    expect(foot().style.translate).toBe('0 -338px');
+    expect(dialog().style.translate).toBe(cssValue('translate', '0 338px'));
+    expect(foot().style.translate).toBe(cssValue('translate', '0 -338px'));
     frames();
     expect(chScrimRest(dialog())).toBe(CH_SHEET_MEDIUM_DIM);
     expect(dim()).toBe('0.4');
@@ -161,7 +162,7 @@ describe('the event editor’s sheet on the phone', () => {
     render(<Editor />);
     frames();
     act(() => screen.getByRole('button', { name: 'Start time' }).focus());
-    expect(dialog().style.translate).toBe('0 338px');
+    expect(dialog().style.translate).toBe(cssValue('translate', '0 338px'));
     act(() => screen.getByRole('textbox', { name: 'Title' }).focus());
     expect(dialog().style.translate).toBe('');
   });
@@ -172,10 +173,10 @@ describe('the event editor’s sheet on the phone', () => {
     frames();
     drag(400, 520);
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(dialog().style.translate).toBe('0 458px');
+    expect(dialog().style.translate).toBe(cssValue('translate', '0 458px'));
     frames();
-    expect(dialog().style.translate).toBe('0 338px');
-    expect(foot().style.translate).toBe('0 -338px');
+    expect(dialog().style.translate).toBe(cssValue('translate', '0 338px'));
+    expect(foot().style.translate).toBe(cssValue('translate', '0 -338px'));
     expect(dim()).toBe('0.4');
   });
 
@@ -185,7 +186,7 @@ describe('the event editor’s sheet on the phone', () => {
     frames();
     drag(400, 460);
     expect(onClose).not.toHaveBeenCalled();
-    expect(dialog().style.translate).toBe('0 338px');
+    expect(dialog().style.translate).toBe(cssValue('translate', '0 338px'));
   });
 
   it('every other sheet, and the editor on a desk, opens as it always has', () => {

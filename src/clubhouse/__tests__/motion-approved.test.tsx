@@ -23,6 +23,7 @@ import { PhoneScreen } from '../shell/PhoneScreen';
 import { PullToRefresh } from '../shell/PullToRefresh';
 import { RouteFrame } from '../shell/RouteFrame';
 import { CH_UNDERLAY_SHIFT, PhoneChromeProvider, placeUnderlay, underlayParts, usePhoneChromeState } from '../shell/phone-chrome';
+import { cssValue } from '@/test/css-value';
 
 /** matchMedia answering the phone layout, and reduced motion when asked. */
 function media({ phone = true, reduce = false }: { phone?: boolean; reduce?: boolean } = {}) {
@@ -88,10 +89,10 @@ describe('CH-1618 the page draws back under a pushed screen', () => {
     const parts = underlayParts();
     placeUnderlay(parts, 1);
     expect(CH_UNDERLAY_SHIFT).toBe(0.3);
-    expect(q('.list').style.translate).toBe('-30.000vw 0');
+    expect(q('.list').style.translate).toBe(cssValue('translate', '-30.000vw 0'));
     expect(q('.ch-topbar').style.willChange).toBe('transform');
     placeUnderlay(parts, 0.5);
-    expect(q('.ch-offline').style.translate).toBe('-15.000vw 0');
+    expect(q('.ch-offline').style.translate).toBe(cssValue('translate', '-15.000vw 0'));
     placeUnderlay(parts, 0);
     for (const el of parts) {
       expect(el.style.translate).toBe('');
@@ -525,7 +526,7 @@ describe('CH-1909 pull to refresh in the iPhone app', () => {
     expect(router.refresh).toHaveBeenCalledTimes(1);
     expect(band()!.dataset.state).toBe('spin');
     // Reduced motion: let go, it settles at the spinner at once.
-    expect(route.style.translate).toBe('0 52.00px');
+    expect(route.style.translate).toBe(cssValue('translate', '0 52.00px'));
   });
 
   it('the haptic marks the trigger mid-drag, but the read starts only when the finger lets go (S4.6, MOT-02)', () => {
@@ -582,7 +583,7 @@ describe('CH-1909 pull to refresh in the iPhone app', () => {
     media({ reduce: true });
     const { band, row, route } = app();
     pull(row, 220);
-    expect(route.style.translate).toBe('0 52.00px');
+    expect(route.style.translate).toBe(cssValue('translate', '0 52.00px'));
     act(() => vi.advanceTimersByTime(700));
     expect(route.style.translate).toBe('');
     expect(band()!.dataset.state).toBe('rest');

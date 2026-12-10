@@ -163,7 +163,10 @@ async function main() {
     }
     console.log(`Signed in. Starting Claude in audit mode; open ${base}/golf/dashboard in the audit browsers.`);
     claudeRunning = true;
-    const claude = spawn('claude', ['--strict-mcp-config', '--mcp-config', '.claude/audit.mcp.json'], {
+    // Not --strict-mcp-config: it drops the claude.ai connectors, and the audit needs Sentry's real-user speed data.
+    // The audit config's servers win over .mcp.json's of the same name; the no-prod-in-audit hook pins Supabase to
+    // staging and keeps Sentry and Vercel read-only.
+    const claude = spawn('claude', ['--mcp-config', '.claude/audit.mcp.json'], {
       cwd: ROOT,
       env: { ...process.env, HELM_AUDIT: '1', HELM_AUDIT_BASE: base },
       stdio: 'inherit',

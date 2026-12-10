@@ -268,6 +268,40 @@ describe('chips', () => {
     expect(api.edit).not.toHaveBeenCalled();
   });
 
+  it('edit: a key typed before the focus frame keeps its place (CI caught "6:15 sharp" saved as "6:15sharp")', async () => {
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => (frames.push(cb), frames.length));
+    try {
+      show(fakeApi(), { editing: msg({ mine: true, text: 'First go' }) });
+      await waitFor(() => expect(field().value).toBe('First go'));
+      // The person is already typing: the field has focus and the caret sits after the new space.
+      field().focus();
+      fireEvent.change(field(), { target: { value: 'First go ' } });
+      field().setSelectionRange(9, 9);
+      for (const cb of frames.splice(0)) cb(0);
+      expect(field().selectionStart).toBe(9);
+      expect(document.activeElement).toBe(field());
+    } finally {
+      raf.mockRestore();
+    }
+  });
+
+  it('edit: with nothing typed yet, the frame focuses the field with the caret at the end', async () => {
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => (frames.push(cb), frames.length));
+    try {
+      show(fakeApi(), { editing: msg({ mine: true, text: 'First go' }) });
+      await waitFor(() => expect(field().value).toBe('First go'));
+      (document.activeElement as HTMLElement | null)?.blur();
+      for (const cb of frames.splice(0)) cb(0);
+      expect(document.activeElement).toBe(field());
+      expect(field().selectionStart).toBe(8);
+      expect(field().selectionEnd).toBe(8);
+    } finally {
+      raf.mockRestore();
+    }
+  });
+
   it('edit: Cancel empties the field', async () => {
     const onEditDone = vi.fn();
     show(fakeApi(), { editing: msg({ mine: true, text: 'First go' }), onEditDone });

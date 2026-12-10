@@ -18,7 +18,7 @@ setting, light or dark: the dark theme ("Clubhouse at night", owner
 
 ## How the app works (read this first)
 
-- The iOS app (`ios/App`, Capacitor 8) is a shell around the live website: it
+- The iOS app (`ios/App`, Capacitor 9) is a shell around the live website: it
   loads `https://helmsportslabs.com/golf/dashboard` (`capacitor.config.ts`).
   A phone layout is web code. It reaches phones with a normal web deploy, and
   needs no App Store build unless native code changes.

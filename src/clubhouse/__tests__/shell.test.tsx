@@ -59,6 +59,7 @@ import { PhoneBar } from '../ui/PhoneBar';
 import { Modal } from '../ui/Modal';
 import './dialog-polyfill';
 import type { GolfUserData } from '@/contexts/golf-user-context';
+import { cssValue } from '@/test/css-value';
 
 const code = (c: string) => document.querySelector(`[data-ch-code="${c}"]`);
 async function expectCode(c: string, text?: RegExp) {
@@ -689,7 +690,7 @@ describe('Shell · navigation and accessibility', () => {
         handle.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientY: 100, button: 0 }));
         window.dispatchEvent(new MouseEvent('pointermove', { clientY: 100 + to }));
       });
-      expect(sheet.style.translate).toBe(`0 ${to}px`);
+      expect(sheet.style.translate).toBe(cssValue('translate', `0 ${to}px`));
       await new Promise((r) => setTimeout(r, 20));
       act(() => {
         window.dispatchEvent(new MouseEvent('pointermove', { clientY: 100 + to }));

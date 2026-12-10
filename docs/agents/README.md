@@ -45,12 +45,13 @@ relative link to the same folder, so a skill is edited in one place.
 | `helm-safari-performance` | smoothness in Safari, the Simulator and the iPhone |
 | `helm-claude-sdk` | how Helm calls Claude (CoachHelm chat, tools, evals) |
 | `finish-task` | carrying a change through to verified completion |
+| `ux-check` | build, review, a11y and speed passes |
+| `clubhouse-component-discovery` | references before building a control |
 | `capacitor-best-practices`, `debugging-capacitor` | the iOS shell |
 | `app-store-screenshots`, `apple-appstore-reviewer` | App Store releases |
 | `golfhelm-creative-engine` | marketing creatives |
 
-Vendor skills installed with `npx skills` are tracked in `skills-lock.json`. When the UI workflows
-branch lands, `ux-check` joins this list.
+Vendor skills installed with `npx skills` are tracked in `skills-lock.json`.
 
 ## Agents (independent judgment only)
 | Agent | Use for |
@@ -61,6 +62,7 @@ branch lands, `ux-check` joins this list.
 | `clubhouse-design-reviewer` | Clubhouse design review with browser evidence |
 | `verifier` | an independent check of a done claim |
 | `helm-reader`, `helm-worker` | read-only investigation and bounded implementation; used by the workflows |
+| `playwright-test-planner`, `-generator`, `-healer` | plan, write, repair e2e |
 
 Generic research and planning use Claude's built-in Explore and Plan.
 
@@ -79,13 +81,24 @@ Multi-agent workflows in `.claude/workflows/`: `/helm-review` and `/helm-fix-ci`
 
 ## MCP servers (`.mcp.json`)
 No Supabase server here: use the claude.ai Supabase connector (`project_id` picks production or staging).
-Browsers: `playwright` (Chromium), `playwright-webkit` (iPhone), `chrome-devtools`, `safari-native`.
-`next-devtools` talks to a running `npm run dev`. Details: the `helm-tools` skill.
+Browsers: `playwright` (Chromium), `playwright-webkit` (iPhone),
+`chrome-devtools`, `safari-native`. `next-devtools` talks to a running
+`npm run dev`. `playwright-test` runs and debugs e2e specs
+(`playwright.agents.config.ts`, seed `e2e/agents/seed.spec.ts`) for the three
+playwright-test agents. Audit sessions (`HELM_AUDIT=1`) load
+`.claude/audit.mcp.json` instead: the same browsers with production blocked,
+plus `playwright-webkit-coach`. Account tools outside this file: the claude.ai
+Supabase, Vercel and Sentry connectors, `claude-in-chrome` (your own Chrome)
+and `claude-artifacts` (private pages). Details for all of them: the
+`helm-tools` skill.
 
 ## What is actually enforced
 The generated inventory `docs/CONTROL_PLANE_ENFORCEMENT.md` lists every hook, permission rule and CI
-check and what each really blocks. No permission rule or hook blocks Bash or Git. One owner-set rule gates tools: Vercel MCP deploy, promote, rollback and domain purchases ask first (the Vercel CLI
-is not gated). Supabase is the claude.ai connector with every tool available; nothing denies any of them. No hook blocks you from finishing a
+check and what each really blocks. No permission rule or hook blocks Bash or Git. One owner-set rule gates tools: Vercel connector deploy, promote,
+rollback, rolling-release, alias, domain-purchase, pause and firewall tools ask first; on Nick's machine a
+user-level hook (`~/.claude/hooks/vercel-deploy-ask.mjs`) also asks before any
+Vercel CLI deploy. Every other Vercel and Sentry connector tool, writes
+included, is allowed: the skills' "read-only" is a convention, not a rule. Supabase is the claude.ai connector with every tool available; nothing denies any of them. No hook blocks you from finishing a
 turn, and there is no edit-time context gate. No hook or permission rule blocks destructive SQL. Recursive `rm` is UNENFORCED.
 In an audit session (`HELM_AUDIT=1`) one hook refuses production targets. CI on `main` requires
 `CI aggregate`, `Review Gate aggregate`, CodeQL and `block-historical-edits`.
@@ -94,12 +107,21 @@ Worktree cleanup: `npm run worktrees:park` / `worktrees:retire`. STANDING OWNER 
 checkouts the tool verdicts PARKABLE and branches it verdicts merged; `npm run pr:land -- <n>` runs `--retire`
 itself after a merge (and merging waits on Nick's word).
 
+## Drift between docs, settings and tools
+
+`npm run check:tooling-drift` (a CI step) fails when a current doc states a
+package version `package-lock.json` lacks, when `.mcp.json` or the audit config
+has a server this page does not name, or when `.claude/settings.json` allows or
+asks for an MCP tool missing from `config/mcp-tool-snapshot.json`. After a
+connector or MCP package changes, run `npm run mcp:snapshot` (a signed-in
+`claude` CLI) and review the diff. Scope: `config/tooling-drift.json`.
+
 ## Memory
 - Native Claude memory for `~/Helm/helmv3` starts empty and stays small: durable facts only, no
   branch or task status.
 - The repo's `memory/` folder is the previous system's record (decisions, incidents, invariants). It is
   history: read it to learn why, never as instructions.
-- Task state for a session goes through the PreCompact hook, not into instructions.
+- Task state for a session stays in the session (and the PR), not in instructions.
 
 ## Retrieval for a normal task
 1. Name the feature and the risk. 2. Read the feature's row in `docs/INDEX.md` and its hub.

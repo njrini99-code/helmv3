@@ -203,6 +203,26 @@ Still open:
   can't be read from a script, and tier D needs the iPhone on the cable; both
   are NEEDS NICK in the doctor.
 
+## Tool versions: what is held back and why (checked 2026-12-09)
+
+Everything else in `npm outdated` was current that day. Held on purpose:
+
+- `typescript` 6.0 (7.0 exists): `typescript-eslint` 8.75 declares
+  `typescript <6.1.0`. Move when typescript-eslint supports 7.
+- `@types/node` 24: tracks the runtime (Node 24 on Vercel); Dependabot
+  ignores its majors.
+- `@noble/curves` 1.9.7: mirrors the APNs edge function's
+  `npm:@noble/curves@1.9.7`; 2.x moved `p256` to `nist.js` and changed
+  `sign()`. Dependabot ignores it; bump both together.
+- `jsdom` 28: 29 and later change CSS serialization and some DOM behavior;
+  23 unit files fail on 31. Migration is its own PR (`agent/jsdom-31`).
+- Seven-day cooldown (`.npmrc` `min-release-age=7`, Dependabot `cooldown`):
+  `chrome-devtools-mcp` 1.16.0 (turns DevTools comments on by default, so
+  `--devtoolsComments` can go), `lighthouse` 13.8 and `typescript-eslint`
+  8.75 were days old. Dependabot proposes them after the wait.
+- CI's Deno is pinned exactly (`ci.yml`); local Deno is newer. Bump CI past
+  the seven-day window.
+
 ## Open, unresolved
 
 - **`next dev` logs a server action's full argument list, including

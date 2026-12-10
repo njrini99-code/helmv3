@@ -122,8 +122,11 @@ export function Composer({
     setDraft(editing.text);
     const t = ta.current;
     requestAnimationFrame(() => {
-      t?.focus();
-      t?.setSelectionRange(editing.text.length, editing.text.length);
+      // A key typed before this frame has already focused the field and placed the caret: leave both. Moving the caret to the
+      // old text's length here put the next letters before what was just typed ("6:15 sharp" saved as "6:15sharp").
+      if (!t || document.activeElement === t) return;
+      t.focus();
+      t.setSelectionRange(t.value.length, t.value.length);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per message put up for editing
   }, [editId]);

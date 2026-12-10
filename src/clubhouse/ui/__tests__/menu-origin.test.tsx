@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Menu } from '../Menu';
+import { cssValue } from '@/test/css-value';
 
 vi.mock('../../lib/haptics', () => ({ haptic: vi.fn() }));
 vi.mock('@/hooks/golf/use-appearance-preferences', () => ({ useAppearancePreferences: () => ({ showAnimations: false }) }));
@@ -21,7 +22,7 @@ describe('menu origin', () => {
     at(720);
     const view = render(<Menu label="Actions" items={[{ label: 'Copy link' }, { label: 'Delete' }]} trigger={trigger} />);
     fireEvent.click(view.getByRole('button', { name: 'Actions' }));
-    expect(view.getByRole('menu').style.transformOrigin).toBe('bottom right');
+    expect(view.getByRole('menu').style.transformOrigin).toBe(cssValue('transform-origin', 'bottom right'));
   });
 
   it('a menu opening below its trigger grows from the top, on the side it is aligned to', () => {
@@ -30,6 +31,6 @@ describe('menu origin', () => {
     at(80);
     const view = render(<Menu label="Actions" align="start" items={[{ label: 'Copy link' }]} trigger={trigger} />);
     fireEvent.click(view.getByRole('button', { name: 'Actions' }));
-    expect(view.getByRole('menu').style.transformOrigin).toBe('top left');
+    expect(view.getByRole('menu').style.transformOrigin).toBe(cssValue('transform-origin', 'top left'));
   });
 });

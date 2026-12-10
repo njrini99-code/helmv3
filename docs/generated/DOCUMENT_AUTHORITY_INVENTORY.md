@@ -203,6 +203,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `docs/clubhouse/pages/P017-practice/PAGE.md` | generated | - | - | - | - |
 | `docs/generated/ENTRY_POINTS.md` | generated | - | - | - | - |
 | `docs/generated/HELM_FEATURE_MAP.md` | generated | - | - | - | - |
+| `docs/generated/NPM_SCRIPTS.md` | generated | - | - | yes | - |
 | `docs/generated/RETRIEVAL_BENCH.md` | generated | - | - | - | - |
 | `docs/generated/WORLD_MODEL.md` | generated | - | - | - | - |
 | `docs/generated/contracts/README.md` | generated | - | - | - | - |
@@ -592,7 +593,7 @@ them would bury everything above.
 | `.agents/skills/clubhouse-component-discovery/SKILL.md` | current | - | - | yes | - |
 | `.agents/skills/debugging-capacitor/SKILL.md` | current | - | - | - | - |
 | `.agents/skills/finish-task/SKILL.md` | current | - | - | - | - |
-| `.agents/skills/golfhelm-creative-engine/SKILL.md` | current | - | - | yes | 1 |
+| `.agents/skills/golfhelm-creative-engine/SKILL.md` | current | - | - | yes | - |
 | `.agents/skills/golfhelm-creative-engine/references/creative-rules.md` | current | - | - | - | - |
 | `.agents/skills/golfhelm-creative-engine/references/design-tokens.md` | current | - | - | yes | - |
 | `.agents/skills/golfhelm-creative-engine/references/product-features.md` | current | - | - | - | - |
@@ -1102,6 +1103,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-12-06-coachhelm-gate-once-per-request.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-06-modal-medium-detent-unused.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-10-readable-first-ink.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-10-translate-y-reader.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/LOOK.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/MOTION.md` | current | - | - | - | - |
@@ -1309,6 +1311,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-screen-reads-a-whats-new-team-lookup.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-03-skeletons-shell.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P001-shell/changes/2026-12-06-coachhelm-gate-once.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P001-shell/changes/2026-12-10-pull-to-refresh-caught-at-zero.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P002-home/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P002-home/DESIGN.md` | current | - | - | - | - |
@@ -1883,6 +1886,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-swiperow-as-li.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-03-tab-scout-bugs.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P007-messages/changes/2026-12-10-day-marker-ink.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P007-messages/changes/2026-12-10-edit-caret-keeps-its-place.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P008-settings/CONTRACT.md` | current | - | - | yes | - |
 | `docs/clubhouse/pages/P008-settings/DESIGN.md` | current | - | - | - | - |

@@ -86,6 +86,8 @@ iPhone (the only proof of smoothness) come third. Every finding names its tier.
 | Real iPhone | D | iOS Safari | Nick signs in on the phone | `scripts/phone/` (README there): `wda-start.sh`, then `chunk.sh <plan>` for Animation Hitches mapped to steps. Web Inspector: Mac Safari > Develop > the iPhone > the page > Timelines > Frames. Needs the cable and an unlocked phone. |
 | `chrome-devtools` MCP | C | Chrome, isolated profile | Not signed in (`--isolated`) | Traces (`performance_start_trace` / `stop` / `analyze_insight`; `ignoreCache` for a cold load), CPU and network throttling, `lighthouse_audit` (`mode: "snapshot"` audits the page as it stands, signed in; `device: "mobile"`; no performance category), memory (`--memoryDebugging`: heap snapshots, `compare_heapsnapshots`, retained-by-context), logpoints (`set_logpoints`), `get_css_styles` (computed and matched rules, inherited, pseudo-elements, `@keyframes`, `@position-try`: why a style wins). Closer to the phone: `emulate` with `viewport: "402x874x3,mobile,touch"` and an iPhone `userAgent` (still Chromium; no safe areas). Files save under `~/helm-audit-runs/` (`--workspace`). The audit config blocks production URLs. `--autoConnect` to your own Chrome only when Nick says so in that session. |
 | `next-devtools` MCP | n/a | Next dev server | n/a | Runtime errors, routes, logs, compile issues and server-action lookups from a running `next dev` (Next 16 serves its MCP endpoint by default). Telemetry off. |
+| `playwright-test` MCP | W or C | The repo's Playwright test runner (`playwright.agents.config.ts`) | Whatever the spec sets up | `test_list`, `test_run`, `test_debug` on e2e specs; `planner_*` and `generator_*` drive the `playwright-test-planner`, `-generator` and `-healer` agents (seed: `e2e/agents/seed.spec.ts`). Use it to write or repair an e2e spec, not for audits. |
+| `claude-in-chrome` | C | Nick's own Chrome, through the extension | Nick's real sessions | Only when Nick asks for his browser: it acts as him. Load the tools in one `ToolSearch` call, start with `tabs_context_mcp`, open a new tab, never trigger `alert`/`confirm`. Never point it at production writes. |
 
 Extra tools the Playwright servers carry (`--caps
 vision,devtools,network,storage,testing --snapshot-boxes`, in both `.mcp.json`
@@ -98,6 +100,12 @@ America/New_York like the Clubhouse suite):
   `safari-native` (S) still pastes them through `evaluate_javascript`.
 
 - Every `browser_snapshot` line has `[box=x,y,width,height]` in CSS pixels.
+
+- Less used but available: Playwright `browser_pdf_save`, `browser_check`/`uncheck`,
+  `browser_press_sequentially`, `browser_keydown`/`keyup`, `browser_drop` (files),
+  `browser_webmcp_list`/`call` and `browser_get_config`; Chrome DevTools `click_at`
+  (coordinates), `configure_webauthn` (passkeys), `get_os_app_state`, WebMCP
+  (`list_webmcp_tools`, `execute_webmcp_tool`), extensions and PWA install/launch.
   Overlap, misalignment, overflow past the 402-wide screen and tap targets
   under 44 pt can be read from the snapshot, without a screenshot.
 - Files: the server writes only inside `~/helm-audit-runs/mcp/` and the
@@ -162,8 +170,11 @@ so two browsers on one file sign each other out. The audit servers read
 mint each with `--out` right before that server's first page, and again after a
 `browser_close`.
 
-Start an audit session with only the audit servers: `HELM_AUDIT=1 claude
---strict-mcp-config --mcp-config .claude/audit.mcp.json`.
+Start an audit session: `HELM_AUDIT=1 claude --mcp-config
+.claude/audit.mcp.json`. Not `--strict-mcp-config`: it drops the claude.ai
+connectors, and the audit needs Sentry's real-user speed data. The audit
+config's browsers win over `.mcp.json`'s; the `no-prod-in-audit` hook pins
+Supabase to staging and keeps Sentry and Vercel read-only.
 
 Or in one step, with nothing to mint by hand: `npm run clubhouse:signed-in`
 starts `next dev` on `http://127.0.0.1:3200` against staging (env files
@@ -181,6 +192,11 @@ log each one in the run's `writes.md`. List and file:line in
 `docs/clubhouse/audit/WRITES-ON-OPEN.md`.
 
 ## 4. Scripts (read the file's `--help` first)
+
+Every npm script, one line each by area: `docs/generated/NPM_SCRIPTS.md`
+(`npm run knowledge:npm-scripts`). Machine tools (Homebrew CLIs, Node, Deno,
+browsers, MCP packages): `npm run doctor` checks them and prints the fix;
+`doctor -- --claude` checks Claude Code's own setup.
 
 | Need | Command | Engine |
 | --- | --- | --- |
@@ -202,9 +218,16 @@ they edit stylesheets.
 ## 5. Other services
 
 - Vercel: account connector (`claude_ai_Vercel` / `mcp__fba2ada3…`). Reading is
-  fine. Deploy, promote and rollback are `ask` in settings and are Nick's call;
-  a preview deploy is a deploy too.
+  fine. Deploy, promote, rollback, rolling releases and alias changes are `ask`
+  in settings and are Nick's call; a preview deploy is a deploy too. The CLI
+  (`npm run vc -- …`) is read-only unless Nick asks; on his machine a user hook
+  asks before any CLI deploy. Other connector writes (env vars, domains,
+  firewall, project settings) are allowed by settings but are Nick's call too.
 - Sentry: `claude_ai_Sentry` (org helm-xs), read-only investigation
-  (`helm-sentry` skill).
+  (`helm-sentry` skill). Write tools (`update_issue`, alert and monitor edits)
+  are allowed by settings; use them only when Nick asks.
+- `claude-artifacts`: publishes a private page on claude.ai (a report, a
+  dashboard) that Nick can choose to share. Never put credentials, player data
+  or production row dumps in one.
 - PostHog: no MCP. Don't add events or change capture settings without Nick
   (players can be minors).
