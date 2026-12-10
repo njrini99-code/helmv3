@@ -25,6 +25,7 @@ Tests beside the code in `src/lib/coachhelm/**/__tests__/`; `npm run test:file -
 
 ## Gaps and history
 Older plans and audits stay where they are; link them here when they matter.
+
 - 2026-12-10: the hidden v2 writer is retired. The after-round run
   (`triggerPlayerInsightsAfterRoundImpl`, `src/app/golf/actions/insights-coachhelm.ts`) writes no
   `metadata.v2_engine` rows, no longer sweeps them to `dismissed` after 3 days, and pushes the coach only
