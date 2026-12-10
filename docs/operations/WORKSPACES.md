@@ -132,6 +132,16 @@ has merged and the checkout's tip is that merged head, or every change is proven
 in main, it parks like a released one. An explicit `KEEP`, an unreadable marker,
 and an unmarked checkout on an open, closed or missing PR are still kept.
 
+A clean, idle checkout with no upstream also parks when it has nothing of its
+own to lose: its tip adds no commit to `origin/main` (an isolated subagent's
+checkout whose work happened elsewhere), or every commit on it is already on a
+pushed branch (a worker branch merged into a pushed train). Until 2026-12-10
+both were kept as "no upstream", and twelve such checkouts (about 2 GiB each)
+filled the disk to the reserve.
+
+`npm run pr:land` also runs `ensure-worktree-deps.mjs --gc` after a merge, so
+the deps store no longer keeps one tree for every lockfile it has ever seen.
+
 The SessionStart backstop (`.claude/hooks/stamp-workspace.mjs`) writes a marker
 into an unmarked linked checkout that a session starts in. It stamps
 `parkPolicy: PARK_IF_REPRODUCIBLE`, the door's own default, never `KEEP`: `KEEP`

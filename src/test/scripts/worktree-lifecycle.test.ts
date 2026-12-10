@@ -189,6 +189,30 @@ describe('worktree classification — refusals first', () => {
     ).toBe(UNKNOWN_REMOTE);
   });
 
+  // 2026-12-10: checkouts with nothing of their own piled up (twelve, about 2 GiB each) because "no upstream" kept them.
+  it('PARKS a no-upstream checkout whose tip adds no commit to origin/main', () => {
+    const v = classifyWorktree({ ...clean, upstream: null, remoteSha: null, uniqueCommits: 0 });
+    expect(v.verdict).toBe(PARKABLE);
+    expect(v.reason).toMatch(/no commits beyond origin\/main/);
+  });
+
+  it('PARKS a no-upstream checkout whose every commit is on another pushed branch', () => {
+    const v = classifyWorktree({
+      ...clean, upstream: null, remoteSha: null, uniqueCommits: 3, onRemoteBranch: 'origin/agent/train',
+    });
+    expect(v.verdict).toBe(PARKABLE);
+    expect(v.reason).toMatch(/origin\/agent\/train/);
+  });
+
+  it('still KEEPS such a checkout when it is dirty, in use, or has commits nowhere else', () => {
+    const none = { ...clean, upstream: null, remoteSha: null, uniqueCommits: 0 };
+    expect(classifyWorktree({ ...none, dirtyCount: 2 }).verdict).toBe(ACTIVE);
+    expect(classifyWorktree({ ...none, hasLiveProcess: true }).verdict).toBe(ACTIVE);
+    expect(
+      classifyWorktree({ ...clean, upstream: null, remoteSha: null, uniqueCommits: 2, onRemoteBranch: null }).verdict,
+    ).toBe(UNKNOWN_REMOTE);
+  });
+
   it('PARKS a clean, idle, fully-pushed worktree when no PR claims it', () => {
     // This assertion used to end "— regardless of PR state", and that sentence
     // was the #1681 defect written as a guarantee. It is now scoped: with no PR
