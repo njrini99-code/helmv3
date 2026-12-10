@@ -12,7 +12,6 @@ import { isCoachHelmEnabledForPlayer } from '@/lib/coachhelm/v2/gate';
 import { getCoachChatContext, getCoachProgramPulse } from '@/lib/coachhelm/v3/chat/request-cache';
 import { applyInsightVisibility } from '@/lib/coachhelm/v3/insight-visibility';
 import { isCountableRound } from '@/lib/golf/round-countable';
-import { isCoursePlanEnabled } from '@/lib/coachhelm/course-plan/flag';
 import { getPlayerSignalSettings } from '@/lib/golf/player-signal-settings';
 import { resolveMinerWindows } from '@/lib/coachhelm/v2/mining/pattern-miner';
 import { chLogServer } from '../lib/track-server';
@@ -406,8 +405,8 @@ export async function loadPlayerCoachHelm(input: { playerId: string }): Promise<
   };
 
   if (threw) return done(failed);
-  // chs-21: the player's own course plan is offered on the board while `coachhelm_course_plan_v1` is on; it reads on request.
-  const plan = isCoursePlanEnabled() ? { coursePlan: true as const } : {};
+  // chs-21: the player's own course plan is offered on the board; it reads on request.
+  const plan = { coursePlan: true as const };
   const team = await teamRead;
   // Without the team there is no telling what was proposed: the page says so, never "nothing proposed".
   const proposalsOf = async (insights: ReadonlyArray<{ id: string; title: string }>): Promise<ChPlayerHelm['proposals']> =>
@@ -622,7 +621,7 @@ export async function loadCoachCoachHelm(input: { coachId: string; teamId: strin
   // CoachHelm reads (flag `coachhelm_reads_v1`, listed team): a player whose top card is a "nothing found" or good-news row leaves the
   // board's list. Nothing is deleted; every other team is exactly as before.
   const shown = readsOnForTeam(input.teamId) ? list.filter((p) => !isHiddenForReads(p.top.kind)) : list;
-  return { off: null, roster: { count: roster.length, error: false }, pulse, players: { list: sortCoachPlayers(shown), error: false }, withoutSignals: roster.length - shown.length - allHeld.size, withoutNames, withoutIds, ...(missing ? { missing } : {}), ...(teamPatterns ? { teamPatterns } : {}), ...(isCoursePlanEnabled() ? { coursePlan: true } : {}), ...(notEnough ? { notEnough } : {}) };
+  return { off: null, roster: { count: roster.length, error: false }, pulse, players: { list: sortCoachPlayers(shown), error: false }, withoutSignals: roster.length - shown.length - allHeld.size, withoutNames, withoutIds, ...(missing ? { missing } : {}), ...(teamPatterns ? { teamPatterns } : {}), coursePlan: true, ...(notEnough ? { notEnough } : {}) };
 }
 
 /**

@@ -47,11 +47,11 @@ export type RoundTrackingProps = ShotTrackingProps & {
   /** Opens the finished round to post it, once every hole is in (CH-11910). Drawn as the shot review's footer action. */
   onReviewRound?: () => void;
   /**
-   * CoachHelm Slice 8a (`coachhelm_data_gap_prompt_v1`): the player's open putt-miss asks (`loadDataGapAsks`). Absent or
-   * empty (the flag off), nothing is asked (CH-11960).
+   * CoachHelm Slice 8a: the player's open putt-miss asks (`loadDataGapAsks`). Absent or empty (none open, or a player the
+   * HELM_COACHHELM_TEAMS canary leaves out), nothing is asked (CH-11960).
    */
   dataGapAsks?: readonly DataGapAsk[];
-  /** CoachHelm Slice 8b (`coachhelm_data_prompts_v2`): ask after a tee shot into the rough or an 'other' lie (CH-11961). */
+  /** CoachHelm Slice 8b: ask after a tee shot into the rough or an 'other' lie (CH-11961). */
   recoveryPrompt?: boolean;
   /** Drawn first in the entry card at the round's start only (first hole in play order, no shot yet): the course nudge, CH-11962. */
   startPrompt?: ReactNode;

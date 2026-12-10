@@ -17,7 +17,7 @@ export interface ChCourseNudgeView {
 }
 
 /**
- * The course nudge's state (CoachHelm Slice 8b, `coachhelm_data_prompts_v2`), owned by the round screen (New round, Continue
+ * The course nudge's state (CoachHelm Slice 8b), owned by the round screen (New round, Continue
  * round) because one nudge shows in two places: the shot screen at the round's start and the Round complete sheet. Off, or
  * the round already has a library course: null, and nothing is drawn or changed.
  */

@@ -4,8 +4,6 @@ import { redirect } from 'next/navigation';
 import { isFlagEnabled } from '@/lib/flags/is-enabled';
 import { pickGolfDashboardRole } from '@/lib/auth/golf-dashboard-role';
 import { getGolfSessionProfile } from '@/lib/auth/session';
-import { isTrackRecordEnabled } from '@/lib/coachhelm/v3/track-record/flag';
-import { isMondayBriefEnabled } from '@/lib/coachhelm/v3/monday-brief/flag';
 import { COURSE_TAB } from '@/lib/coachhelm/v3/team-board/flag';
 import { loadCoachPlayerFile, loadFileRoster, loadPlayerYourWeek } from '../data/coachhelm-file';
 import { loadCoachAnalystRead, loadCoachTeamReads, loadPlayerOwnAnalystRead, readsOnForTeam } from '../data/coachhelm-analyst-read';
@@ -148,7 +146,7 @@ async function PlayerReadView({ playerId, insight }: { playerId: string; insight
   return <ReadPage load={await loadPlayerRead({ playerId, insightId: insight })} voice={{ role: 'player' }} />;
 }
 
-/** The coach's Track record (`?view=track-record`, flag `coachhelm_track_record_v1`; the route checks the flag). Its loader checks the CoachHelm gate. */
+/** The coach's Track record (`?view=track-record`). Its loader checks the CoachHelm gate. */
 async function CoachTrackRecordView({ coachId, teamId }: { coachId: string; teamId: string }) {
   return <TrackRecord load={await loadCoachTrackRecord({ coachId, teamId })} />;
 }
@@ -158,7 +156,7 @@ async function CoachTeamReadsView({ coachId, teamId }: { coachId: string; teamId
   return <TeamReads load={await loadCoachTeamReads({ coachId, teamId })} />;
 }
 
-/** The coach's Monday brief (`?view=monday-brief`, flag `coachhelm_monday_brief_v1`; the route checks the flag). Its loader checks the CoachHelm gate. */
+/** The coach's Monday brief (`?view=monday-brief`). Its loader checks the CoachHelm gate. */
 async function CoachMondayBriefView({ coachId, teamId }: { coachId: string; teamId: string }) {
   return <MondayBrief load={await loadCoachMondayBrief({ coachId, teamId })} />;
 }
@@ -259,7 +257,6 @@ export async function ClubhouseCoachHelmRoute({ view, player, c, insight, open, 
         </main>
       );
     }
-    // The Track record is the coach's alone, and only with its flag on; with it off the address is the board.
     if (view === READ_VIEW && typeof player === 'string') {
       if (typeof insight !== 'string') redirect(coachPlayerHref('deep-dive', player));
       return (
@@ -277,7 +274,8 @@ export async function ClubhouseCoachHelmRoute({ view, player, c, insight, open, 
         </Suspense>
       );
     }
-    if (view === 'track-record' && isTrackRecordEnabled()) {
+    // The Track record is the coach's alone.
+    if (view === 'track-record') {
       return (
         <Suspense fallback={<TrackRecordSkeleton chained />}>
           <CoachTrackRecordView coachId={team.coachId} teamId={team.teamId} />
@@ -303,8 +301,8 @@ export async function ClubhouseCoachHelmRoute({ view, player, c, insight, open, 
         </Suspense>
       );
     }
-    // The Monday brief is the coach's alone, and only with its flag on; with it off the address is the board.
-    if (view === 'monday-brief' && isMondayBriefEnabled()) {
+    // The Monday brief is the coach's alone.
+    if (view === 'monday-brief') {
       return (
         <Suspense fallback={<MondayBriefSkeleton chained />}>
           <CoachMondayBriefView coachId={team.coachId} teamId={team.teamId} />

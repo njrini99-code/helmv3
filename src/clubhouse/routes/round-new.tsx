@@ -1,6 +1,6 @@
 import 'server-only';
 import { dataGapAsksForShotEntry } from '@/lib/coachhelm/data-gap/load-asks';
-import { dataPromptsV2ForShotEntry } from '@/lib/golf/data-prompts/flag';
+import { dataPromptsV2ForShotEntry } from '@/lib/golf/data-prompts/canary';
 import { NewRound } from '../screens/rounds/entry/NewRound';
 import { loadSetupQualifiers } from '../data/setup-qualifiers';
 
@@ -9,8 +9,8 @@ import { loadSetupQualifiers } from '../data/setup-qualifiers';
  * library and today's date are read by the screen, in the browser, as the legacy screen does. The route reads, all at
  * once: the player's open qualifiers with each one's next round (PMAC-03: read in the browser they ran one server action
  * after another behind a 3 s skeleton; here the form is the first paint), and CoachHelm's one-tap data prompts, the same
- * two reads the Fairway page makes: the putt-miss asks (undefined with `coachhelm_data_gap_prompt_v1` off, so nothing is
- * read) and whether `coachhelm_data_prompts_v2` is on for this player. None throws: round entry opens whatever they do (a
+ * two reads the Fairway page makes: the putt-miss asks (undefined for a player the HELM_COACHHELM_TEAMS canary leaves
+ * out, so nothing is read) and whether the recovery tap and course nudge are on for this player (the same canary). None throws: round entry opens whatever they do (a
  * qualifier list that failed is null, CH-11211). Coaches don't log rounds: they keep the legacy page's own message, and
  * Clubhouse's shell draws its not-rebuilt page for them.
  */

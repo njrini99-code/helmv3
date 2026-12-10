@@ -166,7 +166,7 @@ export function TrackRecordSkeleton({ chained = false }: { chained?: boolean }) 
 }
 
 /**
- * The coach's Track record (P013, `?view=track-record`, flag `coachhelm_track_record_v1`; supercharge 02 §9, 03 §7.3): the
+ * The coach's Track record (P013, `?view=track-record`; supercharge 02 §9, 03 §7.3): the
  * program line, the five-level strip with the target drawn as a thin line, the staff's corrections and one row per family. Read
  * only; words and counts, never a percent, and "Not enough yet" below the minimum.
  */

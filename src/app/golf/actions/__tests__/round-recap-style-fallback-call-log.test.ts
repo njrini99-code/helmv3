@@ -85,6 +85,11 @@ vi.mock('@/lib/coachhelm/v3/llm/compose', () => ({
 }));
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+// The single-flight lock runs before every LLM call; here this call always holds the lease. The lock itself is
+// tested in round-recap-claim-gate.test.ts.
+vi.mock('@/lib/coachhelm/round-single-flight-lock', () => ({
+  acquireRoundLockOrWait: vi.fn(async () => ({ outcome: 'winner', release: async () => {} })),
+}));
 vi.mock('@/lib/golf/recap-season-context', () => ({
   loadRecapSeasonContext: vi.fn(async () => null),
 }));

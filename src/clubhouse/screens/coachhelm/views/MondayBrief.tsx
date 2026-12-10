@@ -225,7 +225,7 @@ export function MondayBriefSkeleton({ chained = false }: { chained?: boolean }) 
 }
 
 /**
- * The coach's Monday brief (P013, `?view=monday-brief`, flag `coachhelm_monday_brief_v1`; CoachHelm task chs-28, supercharge 04
+ * The coach's Monday brief (P013, `?view=monday-brief`; CoachHelm task chs-28, supercharge 04
  * §4 and Layout 1): the team line, up to five rows (the team pattern first when one exists, then one read per player at Likely or
  * above, most strokes first), the week's counts, and below them what cleared and what is out of date. Read only.
  */

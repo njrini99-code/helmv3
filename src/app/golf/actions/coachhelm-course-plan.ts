@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * CoachHelm course plan (Slice 7c, flag `coachhelm_course_plan_v1`, off).
+ * CoachHelm course plan (Slice 7c).
  *
  * On a coach's request (no event source carries a course yet: production has
  * 1,957 `golf_events` rows and none with `course_id`), lists the courses a
@@ -11,7 +11,7 @@
  *
  * Read only: nothing is written. The caller must coach a team the player is
  * active on (golf_team_coach_staff ∩ golf_team_members); RLS scopes the reads
- * as well. Flag off: `{ status: 'not_available' }` and nothing is read.
+ * as well.
  *
  * The player's own copy (chs-21) is two more actions, `listMyCoursePlanCourses`
  * and `getMyCoursePlan`, which take no player id: the player is the session's
@@ -24,12 +24,11 @@ import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
 import { withAdminObserved } from '@/lib/admin/observed-action';
 import { logServerError } from '@/lib/server-error-logger';
 import { filterCountableRounds } from '@/lib/golf/round-countable';
-import { isCoursePlanEnabled } from '@/lib/coachhelm/course-plan/flag';
 import { buildCoursePlan, eligibleCourses, type CoursePlan, type CoursePlanCourse, type CoursePlanHole, type CoursePlanShot } from '@/lib/coachhelm/course-plan/build-plan';
 
 type ServerClient = Awaited<ReturnType<typeof createClient>>;
 
-export type CoursePlanFailure = { status: 'not_available' } | { status: 'forbidden' } | { status: 'failed' };
+export type CoursePlanFailure = { status: 'forbidden' } | { status: 'failed' };
 export type CoursePlanCoursesResult = CoursePlanFailure | { status: 'ok'; courses: CoursePlanCourse[] };
 export type CoursePlanResult = CoursePlanFailure | { status: 'ok'; plan: CoursePlan };
 
@@ -102,9 +101,8 @@ interface PlanContext {
   playerId: string;
 }
 
-/** Session, flag and coach check shared by the coach's two actions. */
+/** Session and coach check shared by the coach's two actions. */
 async function open(action: string, playerId: string): Promise<PlanContext | CoursePlanFailure> {
-  if (!isCoursePlanEnabled()) return { status: 'not_available' };
   if (!UUID.test(playerId)) return { status: 'forbidden' };
   const supabase = await createClient();
   const {
@@ -118,12 +116,11 @@ async function open(action: string, playerId: string): Promise<PlanContext | Cou
 }
 
 /**
- * Session and flag check for the player's own two actions. The player is the session user's own `golf_players` row, never
+ * Session check for the player's own two actions. The player is the session user's own `golf_players` row, never
  * an id from the caller, so a player reads only their own rounds (RLS scopes the reads to their own rows as well). A user
  * with no player row (a coach) is refused.
  */
 async function openSelf(action: string): Promise<PlanContext | CoursePlanFailure> {
-  if (!isCoursePlanEnabled()) return { status: 'not_available' };
   const supabase = await createClient();
   const {
     data: { user },

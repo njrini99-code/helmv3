@@ -5,8 +5,7 @@
  * from Slice 7b's computation over the current reads. Read only.
  *
  * Fail closed: any read that fails answers null (the view says it did not
- * load; the cron sends nothing for that team), and nothing here throws. The
- * caller checks `coachhelm_monday_brief_v1` before calling.
+ * load; the cron sends nothing for that team), and nothing here throws.
  */
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';

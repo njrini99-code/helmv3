@@ -14,8 +14,8 @@
  * different screen's.
  *
  * ── WHY A SEPARATE COPY, NOT A SHARED IMPORT ────────────────────────────
- * A7's `distance-profile-window.ts` (`coachhelm_a7_distance_profile_surface`
- * / `coachhelm_a7_scoring_surface`, PR #2010) builds the identical rolling
+ * A7's `distance-profile-window.ts` (the Scoring and Distance Profile
+ * surfaces, PR #2010) builds the identical rolling
  * scope but is not on `main` yet. This PR is scoped to stack on #2015 and
  * #2020 only — importing from #2010 would make this PR depend on a THIRD
  * unmerged PR. The month-arithmetic below is a deliberate, small copy of
