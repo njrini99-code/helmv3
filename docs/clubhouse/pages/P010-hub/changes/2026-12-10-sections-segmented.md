@@ -1,6 +1,6 @@
 # P010 — Changelog
 
-## 2026-12-10 — Team Hub: the sections are a Segmented tab list; documents name their size
+## 2026-12-10 — Team Hub: sections are a Segmented control; files say their size
 
 ```text
 Design package: GolfHelm ultra polish, fix pass (audit 2026-12-10)

@@ -495,9 +495,6 @@
   box-shadow: var(--ch-ring-accent-inset);
 }
 /* MSG-9: "4 new" leads a busy group's preview, in the unread line's ink and weight. */
-.ch-ms-row__new::before {
-  content: attr(data-new);
-}
 [data-ch-ms-v2] .ch-ms-row__new {
   font-weight: var(--ch-fw-600);
   color: var(--ch-text-primary);

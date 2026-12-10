@@ -1,6 +1,6 @@
 # P011 — Changelog
 
-## 2026-12-10 — Rounds: the tracker's Scorecard key and hole numbers name what they show
+## 2026-12-10 — Rounds: the tracker's Scorecard key and holes name what they show
 
 ```text
 Design package: GolfHelm ultra polish, fix pass (audit 2026-12-10)

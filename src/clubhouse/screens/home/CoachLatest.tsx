@@ -76,10 +76,12 @@ export function CoachLatest({ data, covered, years, moreRounds = null }: { data:
                 type="button"
                 className={'ch-ph-faces__k' + (j === at ? ' is-on' : '')}
                 aria-pressed={j === at}
-                aria-label={`${x.playerName}, ${x.score}${x.date ? `, ${fullDay(x.date)}` : ''}`}
                 onClick={() => jump(j)}
                 data-ch-press=""
               >
+                {/* Named by this hidden text, not an aria-label: axe's label-in-name rule (WCAG 2.5.3) counts the coin's
+                    initials as drawn text an aria-label must contain. The coin is hidden from assistive tech either way. */}
+                <span className="ch-sr-only">{`${x.playerName}, ${x.score}${x.date ? `, ${fullDay(x.date)}` : ''}`}</span>
                 <Avatar name={x.playerName} id={x.playerId} size="sm" year={years?.[x.playerId] ?? null} />
               </button>
             ))}

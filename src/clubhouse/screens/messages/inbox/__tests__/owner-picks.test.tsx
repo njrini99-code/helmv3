@@ -6,6 +6,7 @@ import { ConvRowButton } from '../ConvRowButton';
 import { AckCard, ackCardTitle } from '../AckCard';
 import { convRowLabel, newCountLabel, nextUnreadId } from '../model';
 import { mayTakeOptionArrow, useNextUnreadKey } from '../next-unread-key';
+import { accessibleName as computeAccessibleName, expectLabelInName } from '../../../../__tests__/label-in-name';
 
 vi.mock('../../../../lib/haptics', () => ({ haptic: vi.fn() }));
 
@@ -46,29 +47,31 @@ describe('70104 MSG-9 a busy group says how many messages are new', () => {
 
   it('leads the row’s preview line', () => {
     const row = rowOf(conv({ group: true, title: 'Travel squad', unread: 4, lastText: 'Bus at 6', lastSenderId: 'eli' }));
-    expect(row.querySelector('.ch-ms-row__new')!.getAttribute('data-new')).toBe('4 new · ');
+    expect(row.querySelector('.ch-ms-row__new')!.textContent).toBe('4 new · ');
   });
 });
 
-describe('71807 MSG-7 each row reads who, when, what was last said, and how many unread', () => {
+describe('71807 MSG-7 each row reads who, how many unread, and what was last said', () => {
   it('composes one name for VoiceOver', () => {
     const row = rowOf(conv({ group: true, title: 'Travel squad', unread: 3, lastText: 'Bus at 6', lastSenderId: 'eli', muted: true }));
-    expect(row.getAttribute('aria-label')).toMatch(/^Travel squad, [^,]+, Eli: Bus at 6, 3 unread, muted$/);
+    // The name VoiceOver reads (a hidden sentence in the row, ConvRowButton.tsx), not an attribute.
+    expect(computeAccessibleName(row)).toMatch(/^Travel squad, 3 unread, Eli: Bus at 6, .+, muted$/);
+    // WCAG 2.5.3 (axe label-content-name-mismatch, red in CI since 3 Dec): no aria-label for the drawn row, which runs
+    // title, time, "N new", sender and text with no spaces between, to disagree with; the name opens with the title.
+    expectLabelInName(row, 'Travel squad');
   });
 
   it('a busy group that is not muted says its count once, as unread, never as part of what was said', () => {
     cleanup();
     const row = rowOf(conv({ group: true, title: 'Travel squad', unread: 4, lastText: 'Bus at 6', lastSenderId: 'eli' }));
-    const label = row.getAttribute('aria-label')!;
-    expect(label).toMatch(/^Travel squad, [^,]+, Eli: Bus at 6, 4 unread$/);
+    const label = computeAccessibleName(row);
+    expect(label).toMatch(/^Travel squad, 4 unread, Eli: Bus at 6, [^,]+$/);
     expect(label).not.toMatch(/new/);
   });
 
   it('marked unread, your own last message, and a poll read in words', () => {
-    expect(convRowLabel(conv({ markedUnread: true }), { sender: 'You', preview: 'See you there', time: '2:00 PM' })).toBe('Maya Reyes, 2:00 PM, You: See you there, marked unread');
-    // The question as the row draws it (glyph, then the question), and "poll" after it for the glyph (10 Dec 2026).
-    expect(convRowLabel(conv({ lastIsPoll: true }), { preview: 'Which tee time?' })).toBe('Maya Reyes, Which tee time?, poll');
-    expect(convRowLabel(conv({ lastIsPoll: true }), { sender: 'Maya', preview: 'Poll: Which van?', time: '11:06 AM' })).toBe('Maya Reyes, 11:06 AM, Maya: Which van?, poll');
+    expect(convRowLabel(conv({ markedUnread: true }), { sender: 'You', preview: 'See you there', time: '2:00 PM' })).toBe('Maya Reyes, marked unread, You: See you there, 2:00 PM');
+    expect(convRowLabel(conv({ lastIsPoll: true }), { preview: 'Which tee time?' })).toBe('Maya Reyes, Poll: Which tee time?');
   });
 });
 

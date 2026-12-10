@@ -73,8 +73,7 @@ export default defineConfig({
     env: {
       NEXT_TELEMETRY_DISABLED: '1',
       HELM_DEV_KEEP_ROUTES: '1',
-      // The react-grab dev toolbar (src/components/dev/ReactGrabScript.tsx) is a developer tool, not Clubhouse: off here, so the
-      // axe pass and the screenshots see only the app (its 20px button failed target-size on every screen, 10 Dec 2026).
+      // React Grab is a dev overlay, not Clubhouse: its toolbar button fails axe target-size on every screen (12-09).
       HELM_REACT_GRAB: '0',
       NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321',
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'local-presentation-fixture-only',

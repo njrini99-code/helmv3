@@ -86,6 +86,8 @@ export function CoachQueue({ queue, covered = false, phone = false }: { queue: C
               {/* HOME-10: on the phone a quiet second part of the capsule; on the desk's line, after a dot. */}
               {p.sub && (
                 <small className={`${base}__sub`}>
+                  {/* The phone's capsule sets it on its own line; the space keeps "3 not accepted 2 events" two words
+                      for assistive tech, whose name ("3 not accepted, 2 events") must hold the drawn text (WCAG 2.5.3). */}
                   {phone ? ' ' : ' · '}
                   {p.sub}
                 </small>

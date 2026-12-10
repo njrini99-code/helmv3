@@ -168,13 +168,13 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 ### `src/clubhouse/screens/home/CoachLatest.tsx`
 
 - CTL-P002-088 74 `button` "{playerName}, {score}{, {fullDay…" (button, onClick)
-- CTL-P002-006 140 `Button` "{Open recap|{firstName}’s stats}" (button, href)
-- CTL-P002-080 151 `Link` "Team stats" (link, href)
+- CTL-P002-006 142 `Button` "{Open recap|{firstName}’s stats}" (button, href)
+- CTL-P002-080 153 `Link` "Team stats" (link, href)
 
 ### `src/clubhouse/screens/home/CoachQueue.tsx`
 
 - CTL-P002-007 84 `Link` "{{text}, {sub}|undefined}" (link, href)
-- CTL-P002-008 129 `Link` "{text}, {VERB}" (link, href)
+- CTL-P002-008 131 `Link` "{text}, {VERB}" (link, href)
 
 ### `src/clubhouse/screens/home/DayCard.tsx`
 
@@ -934,7 +934,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/messages/inbox/ConvRowButton.tsx`
 
-- CTL-P007-071 114 `button` "{body}" (button)
+- CTL-P007-071 108 `button` "{body}" (button)
 
 ### `src/clubhouse/screens/messages/inbox/PhoneInboxV2.tsx`
 

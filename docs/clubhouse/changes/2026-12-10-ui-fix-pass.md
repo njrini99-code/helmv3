@@ -21,13 +21,18 @@ Held items: none
 - `ui/Segmented.tsx`: an option can carry an `id`, so a tab list's panel can be
   labelled by its tab.
 - `playwright.clubhouse.config.ts`: the UI check's server runs with
-  `HELM_REACT_GRAB=0`, so the dev toolbar is not on the page axe reads.
+  `HELM_REACT_GRAB=0`, so the dev toolbar is not on the page axe reads (#2828
+  made the same change on `main`).
   `scripts/clubhouse/a11y.mjs`: two tap selectors fixed; a failed tap says why.
 
 ### Why
 
 - The CI Clubhouse UI check failed on every screen: the react-grab toolbar's
   target size and coins' names.
+- Messages inbox rows and Home's queue capsule: this branch fixed the same axe
+  rule its own way, and #2828 fixed it on `main` first. At the merge the branch
+  took `main`'s fix (a hidden sentence names the row; the drawn parts are hidden
+  from assistive tech), and dropped its own label reorder and CSS-drawn count.
 
 ### Verification
 
