@@ -39,7 +39,7 @@ so a needless re-render is visible; its toolbar pauses scanning. Use it with Rea
 
 | Tool (MCP server) | Project | Mode | Use for |
 | --- | --- | --- | --- |
-| `claude_ai_Supabase` / `mcp__e139bbde…` (the one Supabase tool, account connector) | **STAGING** "PROSP DATA" `ybmwektreyrwjscxlogv` or **PRODUCTION** `qmnssrrolpinvwjjnufo`: the `project_id` argument decides | read/write; migrations, project and branch disasters denied | Everything: staging for what a page should show and for audits, production when the task is about production |
+| `claude_ai_Supabase` / `mcp__e139bbde…` (the one Supabase tool, account connector) | **STAGING** "PROSP DATA" `ybmwektreyrwjscxlogv` or **PRODUCTION** `qmnssrrolpinvwjjnufo`: the `project_id` argument decides | read/write, nothing denied; `apply_migration` asks Nick first | Everything: staging for what a page should show and for audits, production when the task is about production |
 | Local Docker stack (`npx supabase start`) | local | read/write | Rehearsing migrations, `clubhouse:perf` |
 
 Rules:
