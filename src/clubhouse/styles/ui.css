@@ -190,8 +190,10 @@
     box-shadow: var(--ch-btn-secondary-shadow-press);
   }
 }
+/* Readable first (10 Dec 2026): the ghost's label is the 700 green, 7:1 on the page's paint at its worst point (the 600 read
+   6.5-6.9). Hover keeps the ink and answers with its wash; the dark theme's 700 is the lighter, so it reads better there too. */
 .ch-btn--ghost {
-  color: var(--ch-green-600);
+  color: var(--ch-green-700);
   background: transparent;
 }
 @media (hover: hover) {
@@ -273,6 +275,9 @@
 }
 
 /* Monogram coin with the extra depth the owner asked for. */
+.ch-avatar[data-mark]::before {
+  content: attr(data-mark);
+}
 .ch-avatar {
   --ch-av-bg: var(--ch-avatar-neutral-bg);
   --ch-av-fg: var(--ch-avatar-neutral-fg);

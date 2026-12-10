@@ -34,7 +34,8 @@ describe('the task card shell (chat v3, SPEC Moment 7)', () => {
     expect(card().querySelector('.ch-ak-task__body')).not.toBeNull();
     // The card is the thing itself: who it is for, then the focus as its title. Who is told and where it appears is ONE quiet line
     // under the body's rule, and there is no chip, no bold reach sentence, no table of fields and no "On confirm" row (owner, 11 Nov).
-    expect(card().querySelector('.ch-akc-who')?.textContent).toBe('JOJonah Okafor');
+    expect(card().querySelector('.ch-akc-who')?.textContent).toBe('Jonah Okafor');
+    expect(card().querySelector('.ch-akc-who .ch-avatar')?.getAttribute('data-mark')).toBe('JO');
     expect(card().querySelector('.ch-akc-thing__t')?.textContent).toBe('Downhill putts, 4 to 6 feet');
     expect(card().querySelectorAll('.ch-akc-told').length).toBe(1);
     // The planner's own sentence ends once (it brings its own full stop), then where it appears, then that the wording is not shown.

@@ -128,6 +128,9 @@ export interface ChSettingsData {
   playerId: string | null;
   teamId: string | null;
   teamName: string | null;
+  /** The season in the head ("2026–27"), computed from 1 August in the team's zone like every other tab; never the free-text
+   *  `golf_teams.season`, which a coach typed once and which never turns over (audit 10 Dec 2026: Settings read "2025-26"). */
+  seasonLabel: string;
   profile: Section<ChProfileInput>;
   delivery: Section<ChDeliveryPrefs>;
   /** Players only: the CoachHelm updates matrix (golf_player_notification_state). */

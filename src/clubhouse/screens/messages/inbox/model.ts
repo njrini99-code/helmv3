@@ -142,8 +142,8 @@ export function newCountLabel(c: Pick<ChConv, 'group' | 'channel' | 'unread' | '
 }
 
 /**
- * MSG-7: what VoiceOver reads for an inbox row, in one breath: who, how many unread, what was said last and by whom,
- * when, and that it is muted. `preview` is the line the row draws (typing, the last message, or why there is none).
+ * MSG-7: what VoiceOver reads for an inbox row, in one breath: who, when, what was said last and by whom, how many
+ * unread, and that it is muted (the row's own order, 10 Dec 2026). `preview` is the line the row draws (typing, the last message, or why there is none).
  */
 export function convRowLabel(
   c: Pick<ChConv, 'title' | 'unread' | 'markedUnread' | 'muted' | 'lastIsPoll'>,
@@ -151,9 +151,12 @@ export function convRowLabel(
 ): string {
   const who = parts.hint ? `${c.title}, ${parts.hint}` : c.title;
   const unread = c.unread > 0 ? `${c.unread} unread` : c.markedUnread ? 'marked unread' : null;
-  const text = c.lastIsPoll && !parts.preview.startsWith('Poll') ? `Poll: ${parts.preview}` : parts.preview;
+  // A poll is drawn as its glyph then the question (D25), so its name says the question as drawn and "poll" after it.
+  const text = c.lastIsPoll ? parts.preview.replace(/^Poll: /, '') : parts.preview;
   const said = parts.sender ? `${parts.sender}: ${text}` : text;
-  return [who, unread, said, parts.time || null, c.muted ? 'muted' : null].filter(Boolean).join(', ');
+  // In the order the row draws them (name, time, what was said), then what the row shows only as a dot or a glyph: a voice
+  // user's words for the row are then a run inside its name (axe label-content-name-mismatch, audit 10 Dec 2026).
+  return [who, parts.time || null, said, c.lastIsPoll ? 'poll' : null, unread, c.muted ? 'muted' : null].filter(Boolean).join(', ');
 }
 
 /**

@@ -68,9 +68,11 @@ export function Avatar({
       data-dim={dim ? '' : undefined}
       data-small={small ? '' : undefined}
       style={{ ['--ch-av-size' as string]: `${px}px`, ['--ch-av-type' as string]: `${type}px` }}
+      // The initials are drawn by CSS (ui.css .ch-avatar::before), not as text: a coin sits inside named buttons and links
+      // ("Theo Marchetti, 70"), and text in it, hidden or not, counts as the control's visible label (axe
+      // label-content-name-mismatch, audit 10 Dec 2026), so a voice user's "tap Theo" would not match a "T".
+      data-mark={mark || undefined}
       aria-hidden="true"
-    >
-      {mark}
-    </span>
+    />
   );
 }

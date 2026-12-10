@@ -500,7 +500,7 @@ describe('111903 a new round and the shot screen are full-screen flows on the ph
     expect(screen.getByTestId('tabs').textContent).toBe('hidden');
     const top = document.querySelector('.ch-rt-top') as HTMLElement;
     expect(within(top).getByRole('button', { name: /Exit/ })).toBeTruthy();
-    expect(within(top).getByRole('button', { name: 'Scorecard' })).toBeTruthy();
+    expect(within(top).getByRole('button', { name: /^Scorecard/ })).toBeTruthy();
     view.rerender(wrap(framed(null)));
     expect(screen.getByTestId('tabs').textContent).toBe('shown');
   });

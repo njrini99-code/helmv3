@@ -98,7 +98,7 @@ export function QualifierDetail({
     updatedAt: forcedFeed?.updatedAt,
     refresh: liveFeed.refresh,
     // P009-D3: still open after its last day reads "Waiting on n rounds" (or "Past last day"), never Live.
-    ended: endedLive({ status, endDate: data.endDate, today: data.today, entrants: data.entrants, numRounds: data.numRounds, submitted: data.board?.submitted ?? null, owed: data.board?.owed ?? null }),
+    ended: endedLive({ status, endDate: data.endDate, startDate: data.startDate, today: data.today, entrants: data.entrants, numRounds: data.numRounds, submitted: data.board?.submitted ?? null, owed: data.board?.owed ?? null }),
   };
 
   // What follows a landed write is part of the action, not of the button that started it, so the toast's Retry

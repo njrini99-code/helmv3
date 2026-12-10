@@ -27,7 +27,7 @@ export function QualifiersSkeleton() {
         <SkeletonListAction />
       </header>
       <div className="ch-qf-tools">
-        <Skeleton width={260} height={32} radius={16} />
+        <Skeleton width={260} height={36} radius={10} />
         <Skeleton width={360} height={36} radius={10} />
       </div>
       <div className="ch-qf-hero" style={{ cursor: 'default' }}>

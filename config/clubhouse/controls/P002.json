@@ -30,7 +30,6 @@
   {"id":"CTL-P002-028","page":"P002","file":"src/clubhouse/screens/home/HomeDeskCrh.tsx","element":"Button","label":"New event","description":"\"New event\" link: goes to Calendar (/golf/dashboard/calendar?new=1)","role":"both","viewport":"desktop","actions":[],"verdict":null,"code":"CH-2301","via":"button, href"},
   {"id":"CTL-P002-029","page":"P002","file":"src/clubhouse/screens/home/HomeDeskCrh.tsx","element":"DeskHead","label":"Latest rounds","description":"\"Latest rounds\" link: opens a page chosen at run time (rebuiltHref)","role":"both","viewport":"desktop","actions":[],"verdict":null,"via":"href"},
   {"id":"CTL-P002-030","page":"P002","file":"src/clubhouse/screens/home/HomePhone.tsx","element":"Link","label":null,"labelTemplate":"Up next · {TYPE_LABEL} {title} {t}","description":"\"Up next · {TYPE_LABEL} {title} {t}\" link: opens a page chosen at run time (eventHref)","role":"both","viewport":"phone","actions":[],"verdict":null,"via":"link, onClick, href"},
-  {"id":"CTL-P002-031","page":"P002","file":"src/clubhouse/screens/home/HomePhone.tsx","element":"NewEventLink","label":null,"labelTemplate":"{TYPE_LABEL}","description":"\"{TYPE_LABEL}\" link: opens a page chosen at run time (newEventHref)","role":"both","viewport":"phone","actions":[],"verdict":null,"code":"CH-2309","via":"link, href"},
   {"id":"CTL-P002-032","page":"P002","file":"src/clubhouse/screens/home/HomePhone.tsx","element":"Button","label":"Plan","description":"\"Plan\" link: opens a page chosen at run time (newEventHref)","role":"both","viewport":"phone","actions":[],"verdict":{"status":"works","board":"Coach - Home - Mobile.html (coach, phone)","control":"Plan"},"code":"CH-2301","via":"button, href"},
   {"id":"CTL-P002-033","page":"P002","file":"src/clubhouse/screens/home/HomePhone.tsx","element":"Link","label":null,"labelTemplate":"{All day|{replace}} {title} {{location}|} {Overlap|{{Now|Next}|{…}}}","description":"\"{All day|{replace}} {title} {{location}|} {Overlap|{{Now|Next}|{…}}}\" link: opens a page chosen at run time (eventHref)","role":"both","viewport":"phone","actions":[],"verdict":null,"via":"link, href"},
   {"id":"CTL-P002-034","page":"P002","file":"src/clubhouse/screens/home/HomePhone.tsx","element":"Link","label":"Calendar","description":"\"Calendar\" link: opens a page chosen at run time (CALENDAR)","role":"both","viewport":"phone","actions":[],"verdict":{"status":"works","board":"Coach - Home - Mobile.html (coach, phone)","control":"Calendar"},"via":"link, href"},
@@ -91,6 +90,7 @@
  ],
  "tombstones": [
   {"id":"CTL-P002-004","file":"src/clubhouse/screens/home/CoachLatest.tsx","label":"Previous round","removedAt":"2026-12-04"},
-  {"id":"CTL-P002-005","file":"src/clubhouse/screens/home/CoachLatest.tsx","label":"Next round","removedAt":"2026-12-04"}
+  {"id":"CTL-P002-005","file":"src/clubhouse/screens/home/CoachLatest.tsx","label":"Next round","removedAt":"2026-12-04"},
+  {"id":"CTL-P002-031","file":"src/clubhouse/screens/home/HomePhone.tsx","label":"{TYPE_LABEL}","removedAt":"2026-12-10"}
  ]
 }

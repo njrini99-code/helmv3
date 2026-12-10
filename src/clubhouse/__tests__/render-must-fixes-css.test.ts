@@ -26,8 +26,11 @@ describe('Render must-fixes (A24, A29)', () => {
     // The tabs still scroll, and a scroller's clipped edge fades over 28px on a phone (the edge-fade token, B4).
     expect(css('ui.css')).toMatch(/\.ch-hscroll \{\s*--ch-hs-fade: var\(--ch-edge-fade\);/);
     expect(css('tokens.css')).toMatch(/--ch-edge-fade: 28px;/);
-    expect(hub).toMatch(/\.ch-hb-tabs \{\s*justify-content: flex-start;\s*gap: calc\(16 \* var\(--ch-type-k\)\);/);
-    expect(hub).not.toMatch(/\.ch-hb-tabs \{\s*justify-content: space-between;/);
+    // S6 (10 Dec 2026): the tabs are one Segmented that fills the phone's row, its five sections sharing it whole, so
+    // nothing scrolls and nothing is cut ("Tas…").
+    expect(hub).toMatch(/\.ch-hb-seg > \.ch-seg \{\s*flex: 1;\s*min-width: 0;\s*\}/);
+    expect(hub).toMatch(/\.ch-hb-seg > \.ch-seg \.ch-seg__b \{\s*flex: 1;\s*min-width: 0;\s*padding-inline: var\(--ch-space-1\);\s*\}/);
+    expect(hub).not.toMatch(/\.ch-hb-seg[^{]*\{[^}]*overflow-x/);
   });
 
   it('the phone round card’s strokes gained sit on one baseline, and the season’s Putts column is the wide one', () => {

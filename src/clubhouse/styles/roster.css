@@ -3034,6 +3034,9 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
   [data-ch-crh='on'] .ch-rsx-req__coins > * + * {
     margin-left: -8px;
   }
+  [data-ch-crh='on'] :is(.ch-rsx-req__more, .ch-rsx-badge)[data-n]::before {
+    content: attr(data-n);
+  }
   [data-ch-crh='on'] .ch-rsx-req__more {
     display: grid;
     place-items: center;
@@ -3961,10 +3964,14 @@ html:has([data-ui='clubhouse'])::view-transition-new(.ch-rsm-reorder) {
 
 /* Owner picks, 2026-12-03 (P003, ROS-1 to ROS-10). Phone classes are drawn only by the phone roster; desk ones only on the desk. */
 
-/* ROS-7: when the roster was read, under the team's name. Quiet: it answers "is this current", nothing more. */
+/* ROS-7: when the roster was read, after the team's name on its line (finding 22, 10 Dec 2026). Quiet: it answers "is this
+   current", nothing more. Alone (the team's read failed) it is its own line. */
 [data-ch-crh='on'] .ch-rsx-updated {
   margin: calc(var(--ch-space-1) / 2) 0 0;
   font: var(--ch-type-footnote);
+  color: var(--ch-crh-ink2);
+}
+[data-ch-crh='on'] .ch-rsx-updated-inline {
   color: var(--ch-crh-ink2);
 }
 

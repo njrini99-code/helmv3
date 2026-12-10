@@ -86,7 +86,7 @@ export function CoachQueue({ queue, covered = false, phone = false }: { queue: C
               {/* HOME-10: on the phone a quiet second part of the capsule; on the desk's line, after a dot. */}
               {p.sub && (
                 <small className={`${base}__sub`}>
-                  {phone ? '' : ' · '}
+                  {phone ? ' ' : ' · '}
                   {p.sub}
                 </small>
               )}

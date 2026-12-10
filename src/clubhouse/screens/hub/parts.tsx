@@ -42,6 +42,10 @@ function quietBusy(result: ActionResult, copy: ActionCopy): ActionCopy {
  * accepted and who hasn't, with no going / maybe / can't breakdown. An older Maybe or Can't make it (written before the
  * change) counts apart, plainly, as "answered before", and only when there is one.
  */
+/** A document's quiet line: who sees a plan, else its size, then its date. */
+const fileLine = (d: { planId?: string | null; isPublic?: boolean; size?: string | null; date?: string | null }) =>
+  [d.planId ? (d.isPublic ? 'Shared with players' : 'Draft · Only coaches') : d.size, d.date].filter(Boolean).join(' · ');
+
 export function repliesLine(c: { going: number; maybe: number; no: number; none: number }, compact: boolean): string {
   const before = c.maybe + c.no;
   const terms = [
@@ -826,14 +830,17 @@ export function Documents({
             <div className="ch-hb-files">
               {f.files.map((d) => (
                 <div key={d.id} className="ch-hb-file">
-                  <button data-ctl="CTL-P010-023" type="button" className="ch-hb-file__open" onClick={() => onOpen(d)} disabled={opening === d.id} aria-label={`Open ${d.title}, ${d.type}`}>
+                  {/* Named in the order it reads (title, then its line), then the type the icon draws: a voice user's words are
+                      a run inside the name (axe label-content-name-mismatch, audit 10 Dec 2026). The type on the icon is
+                      drawn by CSS (hub.css), not text. */}
+                  <button data-ctl="CTL-P010-023" type="button" className="ch-hb-file__open" onClick={() => onOpen(d)} disabled={opening === d.id} aria-label={`Open ${d.title}, ${fileLine(d)}, ${d.type}`}>
                     <span className={`ch-hb-file__ic is-${d.type.toLowerCase()}`} aria-hidden="true">
                       <Icon icon={FILE_ICON[d.type] ?? FileText} size={18} />
-                      {!d.planId && <em>{d.type}</em>}
+                      {!d.planId && <em data-type={d.type} />}
                     </span>
                     <span className="ch-hb-file__b">
                       <b>{d.title}</b>
-                      <span className="ch-num">{[d.planId ? (d.isPublic ? 'Shared with players' : 'Draft · Only coaches') : d.size, d.date].filter(Boolean).join(' · ')}</span>
+                      <span className="ch-num">{fileLine(d)}</span>
                     </span>
                     <Icon icon={d.planId ? ChevronRight : Download} size={15} className="ch-hb-muted" />
                   </button>

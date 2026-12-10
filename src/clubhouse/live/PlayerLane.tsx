@@ -80,7 +80,7 @@ export function PlayerLane({ lane, density, now, hours, change, reduced, selecte
       </span>
       <span className="ch-lv-id">
         <span className="ch-lv-name">{lane.name || 'Player'}</span>
-        <span className="ch-lv-sub" data-tone={sub.tone} data-ch-code={sub.code}>
+        <span className="ch-lv-sub" data-tone={sub.tone} data-ch-code={sub.code} aria-hidden={onOpen ? true : undefined}>
           {sub.text}
         </span>
       </span>
@@ -94,27 +94,33 @@ export function PlayerLane({ lane, density, now, hours, change, reduced, selecte
         // A new change remounts the cell's layer so the wash runs again.
         key={change ? `par-${change.n}` : 'par'}
         className={'ch-lv-par ch-num' + (under ? ' is-under' : '')}
+        aria-hidden={onOpen ? true : undefined}
         data-wash={wash}
         data-ring={ring ? '' : undefined}
       >
         {toParText(lane.toPar)}
       </span>
-      <span className="ch-lv-thru ch-num" data-final={posted || lane.phase === 'finished' ? '' : undefined}>
+      <span className="ch-lv-thru ch-num" aria-hidden={onOpen ? true : undefined} data-final={posted || lane.phase === 'finished' ? '' : undefined}>
         {thru}
       </span>
     </>
   );
 
+  // The button is named by its content: the name it draws, then the spoken rest of laneAria in words, with the drawn
+  // shorthand (R2 · 12 · Par 3, −3, thru 11) hidden from it. An aria-label had to hold every drawn word in order, and
+  // the shorthand is not words (axe label-content-name-mismatch, WCAG 2.5.3, audit 10 Dec 2026).
+  const shown = lane.name || 'Player';
+  const spokenRest = label.startsWith(shown) ? label.slice(shown.length) : `, ${label}`;
   const hit = onOpen ? (
     <button data-ctl="CTL-P011-002"
       type="button"
       className="ch-lv-hit"
-      aria-label={label}
       aria-current={selected ? 'true' : undefined}
       data-ch-row={rowAttr ? '' : undefined}
       onClick={() => onOpen(lane)}
     >
       {body}
+      <span className="ch-sr-only">{spokenRest}</span>
     </button>
   ) : (
     <div className="ch-lv-hit is-static" role="group" aria-label={label}>

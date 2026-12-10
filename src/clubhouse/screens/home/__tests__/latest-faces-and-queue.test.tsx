@@ -118,7 +118,7 @@ describe('the capsule says how many events are not accepted, in words (HOME-10)'
     expect(queueParts(q).parts[0]!.sub).toBe('3 events');
     render(<CoachQueue queue={q} phone />);
     const a = screen.getByRole('link', { name: '5 not accepted, 3 events' });
-    expect(a.textContent).toBe('5 not accepted3 events');
+    expect(a.textContent).toBe('5 not accepted 3 events');
     expect(a.getAttribute('title')).toBeNull();
   });
 

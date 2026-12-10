@@ -13,6 +13,7 @@ import type { CoachPhilosophy } from '@/lib/coachhelm/types';
 import { isCustomerEmailEnabled } from '@/lib/email/outbound-gate';
 import { DEFAULT_NOTIFICATION_PREFERENCES } from '@/lib/notifications/types';
 import { chLogServer } from '../lib/track-server';
+import { currentSeasonLabel } from './season';
 import { readPlayerPrivateFields } from '@/lib/golf/player-private-fields';
 import type { ChCoachHelmSettings, ChProgramCode, ChScoring, ChSettingsData } from '../screens/settings/model';
 
@@ -150,6 +151,7 @@ export async function loadSettings(session: GolfSessionProfile, teamId: string |
     playerId,
     teamId,
     teamName: null,
+    seasonLabel: currentSeasonLabel(),
     profile,
     // A failed read of the saved keys leaves the action's own values (the reason it is logged above): the switches then may show a default.
     delivery:
@@ -225,6 +227,7 @@ export async function loadSettings(session: GolfSessionProfile, teamId: string |
       timezone: s?.timezone || 'America/New_York',
     };
     base.scoring = settingsRes.error ? failed : ok(scoring);
+    base.seasonLabel = currentSeasonLabel(new Date(), scoring.timezone);
     const r = resolveEventReminderSettings(s ?? null);
     base.reminders = settingsRes.error ? failed : ok({ enabled: r.enabled, earlyHours: r.earlyHours, lateMinutes: r.lateMinutes });
 

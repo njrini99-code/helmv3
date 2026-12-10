@@ -571,6 +571,8 @@ export function endDayFor(now: Date, tz?: string): string {
 export function endedLive(input: {
   status: ChQStatus;
   endDate: string | null;
+  /** A one-day qualifier has no end date: its start date is its last day (audit 10 Dec 2026: Nov 20 and Nov 23 still read Upcoming). */
+  startDate?: string | null;
   today: string | null | undefined;
   entrants: number;
   numRounds: number;
@@ -578,7 +580,8 @@ export function endedLive(input: {
   /** Q4: the rounds the field still owes (`ChQBoard.owed`, best N when it counts). Given, it is the count; left out, every round is owed. */
   owed?: number | null;
 }): { outstanding: number | null } | null {
-  if (input.status === 'completed' || !input.endDate || !input.today || input.today.slice(0, 10) <= input.endDate.slice(0, 10)) return null;
+  const last = input.endDate || input.startDate;
+  if (input.status === 'completed' || !last || !input.today || input.today.slice(0, 10) <= last.slice(0, 10)) return null;
   // One that never started is past its last day too (coach audit, 13 Nov 2026: "Test Qualy", 17–19 Sep, still said Upcoming in
   // November). Nothing was played, so there is no count of rounds to wait on: it reads "Past last day".
   if (input.status === 'upcoming') return { outstanding: null };

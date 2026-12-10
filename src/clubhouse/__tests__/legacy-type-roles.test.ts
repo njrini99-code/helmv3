@@ -43,7 +43,8 @@ describe('type roles (MOTION-AND-VISUAL 4.3)', () => {
     expect(phone).toMatch(/--ch-type-callout: 500 calc\(15 /);
     const reads = hits(/var\(--ch-type-detail\)/, css);
     // 2026-12-03 (CoachHelm audit): the note chip's line and Undo, and the chat rename field, read the detail role.
-    expect(reads.length).toBe(304);
+    // 2026-12-10 (S6): the player's phone view chips (.ch-hv-chip) are gone, one Segmented at both widths.
+    expect(reads.length).toBe(303);
   });
   it('no older named role is defined or read anywhere in Clubhouse', () => {
     expect(hits(OLD, walk(ROOT, /\.(tsx?|css)$/))).toEqual([]);
@@ -67,7 +68,7 @@ const STEP_READS: Record<string, number> = {
   'styles/component-playground.css': 3,
   'styles/controls.css': 28,
   'styles/home.css': 150,
-  'styles/hub.css': 92,
+  'styles/hub.css': 91,
   'styles/messages-inbox.css': 12,
   'styles/messages-overlays.css': 9,
   'styles/messages.css': 113,

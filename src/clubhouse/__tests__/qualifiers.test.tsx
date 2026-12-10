@@ -836,12 +836,13 @@ describe('Qualifiers · list', () => {
     wrap(<QualifiersList data={data} />);
     // W34: one name for the page, as the sidebar and breadcrumb say it.
     expect(screen.getByRole('heading', { level: 1, name: 'Qualifiers' })).toBeTruthy();
-    // The pills carry the counts; the eyebrow does not repeat them.
+    // The filter's options carry the counts (S6: a radio group, 10 Dec 2026); the eyebrow does not repeat them.
     expect(document.querySelector('.ch-qf-eyebrow')!.textContent).toBe('Qualifiers');
-    expect(screen.getByRole('button', { name: /^Active\s*2$/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^Concluded\s*3$/ })).toBeTruthy();
+    expect(screen.getByRole('radiogroup', { name: 'Filter qualifiers by status' })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /^Active\s*2$/ })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /^Concluded\s*3$/ })).toBeTruthy();
     expect(screen.getByText('Rank players over counted rounds and pick who travels.')).toBeTruthy();
-    expect([...document.querySelectorAll('.ch-qf-pill')].map((b) => b.textContent)).toEqual(['All5', 'Active2', 'Concluded3']);
+    expect(within(screen.getByRole('radiogroup', { name: 'Filter qualifiers by status' })).getAllByRole('radio').map((b) => b.textContent)).toEqual(['All5', 'Active2', 'Concluded3']);
     expect(screen.getByRole('link', { name: 'New qualifier' }).getAttribute('href')).toBe('/golf/dashboard/qualifiers/new');
     // The live one leads, with its leaders; the other active one is a card under Active.
     const hero = document.querySelector('.ch-qf-hero') as HTMLAnchorElement;
@@ -881,8 +882,10 @@ describe('Qualifiers · list', () => {
     expect(code('CH-09302')!.getAttribute('data-ch-state')).toBe('filtered');
     await user.click(screen.getByRole('button', { name: 'Clear filters' }));
     expect(code('CH-09302')).toBeNull();
-    await user.click(screen.getByRole('button', { name: /Concluded/ }));
+    hapticSpy.mockClear();
+    await user.click(screen.getByRole('radio', { name: /Concluded/ }));
     expect(hapticSpy).toHaveBeenCalledWith('select');
+    expect(hapticSpy).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('Pinehurst qualifier')).toBeNull();
   });
 
@@ -1453,7 +1456,7 @@ describe('Qualifiers · the list comes back as it was left, and Back is a real B
   const FROM_LIST = 'ch:qualifiers:from-list';
   const FROM_DETAIL = 'ch:qualifiers:from-detail';
   const scoped = (scope: string, node: ReactNode) => <RouteScope value={scope}>{node}</RouteScope>;
-  const pill = (name: RegExp) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
+  const pill = (name: RegExp) => screen.getByRole('radio', { name }).getAttribute('aria-checked');
   const searchBox = () => screen.getByLabelText('Search qualifiers') as HTMLInputElement;
   /** What a Back note says, read straight from this tab's session. */
   const kept = (key: string) => {
@@ -1505,7 +1508,7 @@ describe('Qualifiers · the list comes back as it was left, and Back is a real B
   it('CH-09904 the filter and the search come back when the list is opened again in the same tab and team, and nowhere else', async () => {
     const user = userEvent.setup();
     const first = wrap(scoped(TEAM_LIST, <QualifiersList data={list()} />));
-    await user.click(screen.getByRole('button', { name: /^Concluded/ }));
+    await user.click(screen.getByRole('radio', { name: /^Concluded/ }));
     await user.type(searchBox(), 'spring');
     first.unmount();
 
@@ -1539,7 +1542,7 @@ describe('Qualifiers · the list comes back as it was left, and Back is a real B
     const push = vi.spyOn(window.history, 'pushState');
     const before = window.location.href;
     wrap(scoped(TEAM_LIST, <QualifiersList data={list()} />));
-    await user.click(screen.getByRole('button', { name: /^Active/ }));
+    await user.click(screen.getByRole('radio', { name: /^Active/ }));
     await user.type(searchBox(), 'pine');
     await new Promise((resolve) => setTimeout(resolve, 350));
     expect(replace).not.toHaveBeenCalled();
@@ -1858,7 +1861,7 @@ describe('Qualifiers · the list comes back as it was left, and Back is a real B
 
     const view = render(tree(page('/golf/dashboard\u0000t1', <main>home</main>)), { container: canvas });
     view.rerender(tree(page(TEAM_LIST, <QualifiersList data={list()} />)));
-    await user.click(screen.getByRole('button', { name: /^Active/ }));
+    await user.click(screen.getByRole('radio', { name: /^Active/ }));
     await user.type(searchBox(), 'pine');
     canvas.scrollTop = 520;
     canvas.dispatchEvent(new Event('scroll'));
@@ -3698,7 +3701,7 @@ describe('Qualifiers · what is reported', () => {
     const user = userEvent.setup();
     const trail = () => vi.mocked(chTrail).mock.calls;
     const list1 = wrap(<QualifiersList data={list()} />);
-    await user.click(screen.getByRole('button', { name: /^Active/ }));
+    await user.click(screen.getByRole('radio', { name: /^Active/ }));
     expect(trail()).toContainEqual(['qualifiers filter', { filter: 'active' }]);
     list1.unmount();
     const detail1 = wrap(<QualifierDetail data={detail()} writes={fakeWrites()} live={false} />);

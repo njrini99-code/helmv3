@@ -114,7 +114,8 @@ describe('N13C-67 · N13P-18 the CoachHelm switch is mounted once, above the vie
     );
     const row = document.querySelector('.ch-hsw[data-ch-switch="player"]') as HTMLElement;
     expect(row.nextElementSibling?.tagName).toBe('MAIN');
-    expect(within(row).getAllByRole('button').map((b) => b.textContent)).toEqual(['Board', 'Standing', 'Deep dive', 'Ask']);
+    // One Segmented at both widths since S6 (10 Dec 2026): the views are its radios.
+    expect(within(row).getAllByRole('radio').map((b) => b.textContent)).toEqual(['Board', 'Standing', 'Deep dive', 'Ask']);
   });
 
   it('prefetches the other views once idle, with the route’s own prefetch and never whole (CH-R1)', () => {

@@ -489,7 +489,7 @@ Everything uses the v2 tokens (D-64).
 
 | Bridge ID | Code | Name | Meaning |
 | --- | --- | --- | --- |
-| 91601 | CH-09601 | `PRESSING_A_CARD_THE_HERO_OR_A` | Pressing a card, the hero or a status pill |
+| 91601 | CH-09601 | `PRESSING_A_CARD_THE_HERO_OR_A` | Pressing a card, the hero or a status filter |
 | 91602 | CH-09602 | `OPENING_A_LEADERBOARD_ROW` | Opening a leaderboard row |
 | 91603 | CH-09603 | `CHOOSING_A_ROUND_IN_A_PLAYERS_ROUNDS` | Choosing a round in a player's rounds sheet (phone) |
 

@@ -1311,7 +1311,7 @@ Every Bridge ID (D-68: namespace, two-digit category, two-digit item), its catal
 | 91401 | — | 14 Retry / recovery | `RETRY_FINISHES_THE_JOB` | implemented | The error toast's Retry runs the same write again with the same arguments, and when it lands everything a landed write does follows: the status changes, the question closes, and the page opens the qualifier or reads again. |
 | 91402 | — | 14 Retry / recovery | `TRY_AGAIN_REREADS_THE_PAGE` | implemented | Try again on a section that did not load has the server read the whole page again (router.refresh), except the course picker, which re-reads only its own list, and the edit form's round courses, which offer none so a re-read cannot drop the coach's changes. |
 | 91501 | — | 15 Data freshness / sync | `WRITES_RE_READ_THE_PAGE` | implemented | A landed close, reopen, save, start selecting, save a pick, remove a pick or confirm has the server read the page again so it shows the server's state (a create opens the new qualifier instead), and a write that fails re-reads nothing. |
-| 91601 | CH-09601 | 16 Micro animation | `PRESSING_A_CARD_THE_HERO_OR_A` | implemented | Pressing a card, the hero or a status pill |
+| 91601 | CH-09601 | 16 Micro animation | `PRESSING_A_CARD_THE_HERO_OR_A` | implemented | Pressing a card, the hero or a status filter |
 | 91602 | CH-09602 | 16 Micro animation | `OPENING_A_LEADERBOARD_ROW` | implemented | Opening a leaderboard row |
 | 91603 | CH-09603 | 16 Micro animation | `CHOOSING_A_ROUND_IN_A_PLAYERS_ROUNDS` | reserved | Choosing a round in a player's rounds sheet (phone) |
 | 91701 | CH-09701 | 17 Haptic | `A_STATUS_PILL_A_LEADERBOARD_ROW_A` | reserved | A status pill, a leaderboard row, a player checkbox, a course, a tee, or a player in the pick dialog |

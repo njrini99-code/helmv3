@@ -57,18 +57,23 @@ export function ConvRowButton({ api, c, onOpen, bind, plain = false, 'data-ctl':
             {c.title}
             {hint && <span className="ch-ms-row__hint"> · {hint}</span>}
           </b>
+          {/* A space between the row's parts (whitespace in a flex row draws nothing), so its text reads "Eli Brandt 8:14 AM
+              You: …" as its name does, not "Eli Brandt8:14 AMYou" (axe label-content-name-mismatch, 10 Dec 2026). */}
+          {' '}
           {c.muted && <Icon icon={BellOff} size={13} className="ch-ms-row__mute" aria-label="Muted" />}
           <span className="ch-num">
             {time}
           </span>
-        </span>
+        </span>{' '}
         <span className="ch-ms-row__bot">
           <span>
             {/* One inline child, so the phone's two-line clamp (a vertical -webkit-box, which blockifies each child)
                 keeps the sender, the poll glyph and the text on one line (F-0052). */}
             {/* CH-7219: a last message that didn't load is a neutral line, never "No messages yet". */}
             <span className="ch-ms-row__prev" data-ch-code={!typers?.length && !c.lastText && c.lastFailed ? 'CH-7219' : undefined}>
-              {fresh && !typers?.length && <strong className="ch-ms-row__new ch-num">{fresh} · </strong>}
+              {/* Drawn by CSS (messages-inbox.css): the row's name already says the count once, as unread (MSG-7), and drawn
+                  text would have to be in that name too (axe label-content-name-mismatch). */}
+              {fresh && !typers?.length && <strong className="ch-ms-row__new ch-num" data-new={`${fresh} · `} />}
               {typers?.length ? (
                 <TypingMini label={typingLabel(api, typers)} />
               ) : c.lastText ? (
@@ -97,6 +102,7 @@ export function ConvRowButton({ api, c, onOpen, bind, plain = false, 'data-ctl':
               ) : c.lastFailed ? "Last message didn’t load" : "No messages yet"}
             </span>
           </span>
+          {' '}
           {(
             isUnread(c) ? <span className="ch-sr-only">{c.unread > 0 ? `${c.unread} unread` : "Marked unread"}</span> : null
           )}

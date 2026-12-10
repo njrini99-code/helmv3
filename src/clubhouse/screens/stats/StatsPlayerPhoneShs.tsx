@@ -18,6 +18,7 @@ import { sgBaseline, sgScale } from '../../lib/sg';
 import { chTrail } from '../../lib/track';
 import { useArrivalPainted } from '../../lib/use-painted';
 import { rebuiltHref } from '../../shell/nav';
+import { postRoundHref } from '../home/player-links';
 import { useRefresh } from '../../lib/use-refresh';
 import { useSegFade } from './seg-fade';
 import { PhoneTop } from '../../shell/phone-chrome';
@@ -450,6 +451,7 @@ function FailedCard({ onRetry, seen }: { onRetry: () => void; /** The page's dat
 /** A player with no rounds yet. The player reads it as theirs; a coach opening the player reads it about them (by first name). */
 function FirstRunCard({ coach = false, first }: { coach?: boolean; first?: string }) {
   const who = coach ? first || 'This player' : null;
+  const post = postRoundHref();
   return (
     <section className="ch-shs-card ch-shs-empty" suppressHydrationWarning>
       <span className="ch-shs-empty__ic">
@@ -461,6 +463,13 @@ function FirstRunCard({ coach = false, first }: { coach?: boolean; first?: strin
           ? `When ${who} finishes a round with shot tracking, this page fills in: their scoring average, strokes gained, greens, scrambling and putting, each against the Tour.`
           : 'Finish a round with shot tracking and this page fills in: your scoring average, strokes gained, greens, scrambling and putting, each against the Tour.'}
       </p>
+      {/* The way on (audit 10 Dec 2026, finding 21): the player's own page starts a round, where round entry is built for them;
+          a coach reading about a player has nothing to start here. */}
+      {!coach && post && (
+        <Button data-ctl="CTL-P005-054" variant="primary" href={post} leftIcon={Flag}>
+          New round
+        </Button>
+      )}
     </section>
   );
 }

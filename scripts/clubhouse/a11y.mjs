@@ -104,7 +104,7 @@ export const CH_A11Y_PAGES = [
   ['messages', '/clubhouse-preview/messages?state=rail', { phone: ['button[aria-label="New message"]', '.ch-msp-new button:has-text("Announcement")'] }],
   ['messages', '/clubhouse-preview/messages-player?state=rail', { phone: 'button[aria-label="New message"]' }],
   ['messages', '/clubhouse-preview/messages?state=files-failed', { phone: ['.ch-msp-list .ch-ms-row', 'button[aria-label="Details"]'] }],
-  ['messages', '/clubhouse-preview/messages', { phone: ['.ch-msp-list .ch-ms-row', 'button[aria-label="Details"]', '.ch-msp-details .ch-msp-link:has-text("Add")'] }],
+  ['messages', '/clubhouse-preview/messages', { phone: ['.ch-msp-list .ch-ms-row', 'button[aria-label="Details"]', '.ch-msp-details .ch-msp-tile:has-text("Add")'] }],
   ['settings', '/clubhouse-preview/settings'],
   ['settings', '/clubhouse-preview/settings?section=notifications'],
   ['settings', '/clubhouse-preview/settings?section=team'],
@@ -128,7 +128,7 @@ export const CH_A11Y_PAGES = [
   ['qualifiers', '/clubhouse-preview/qualifier?state=scores'],
   ['qualifiers', '/clubhouse-preview/qualifier?state=partial&q=selected'],
   ['qualifiers', '/clubhouse-preview/qualifier?state=loading'],
-  ['qualifiers', '/clubhouse-preview/qualifier?q=live', { wide: 'button[aria-label^="Show"]', phone: 'button[aria-label*=". Show "]' }],
+  ['qualifiers', '/clubhouse-preview/qualifier?q=live', { wide: 'button[aria-label^="Show"]', phone: 'button.ch-qfm-lb__row' }],
   ['qualifiers', '/clubhouse-preview/qualifier?q=live', { wide: '.ch-qf-head button:has-text("Close qualifier")' }],
   ['qualifiers', '/clubhouse-preview/qualifier-player?q=live'],
   ['qualifiers', '/clubhouse-preview/qualifier-player?q=selected'],
@@ -328,7 +328,9 @@ async function main() {
       for (const step of stuck ? [] : [opener ?? []].flat()) {
         try {
           await tab.click(step, { timeout: 10_000 });
-        } catch {
+        } catch (e) {
+          // Say why: a covered, detached or missing target reads differently, and the reason was thrown away.
+          console.log(`     could not tap ${step}: ${String(e?.message ?? e).split('\n')[0]}`);
           stuck = step;
           break;
         }

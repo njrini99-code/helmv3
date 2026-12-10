@@ -166,7 +166,8 @@ export function ClassGroupBlock({
         // Selected, it gives up its lane's z-index and comes forward by its class, as an event block does.
         // Under the team's events (P1-13) it takes no lane's z-index: its class lays it under them.
         style={{ top, height: h + drop, ...(drop ? { paddingTop: drop + (short ? 0 : lanes > 1 ? 4 : 6) } : {}), left: box.left, width: box.width, zIndex: lanes > 1 && !under && !(sel || open) ? lane + 1 : undefined }}
-        aria-label={`Class: ${names.length} players, ${fmtHour(g.start, true, clock)} to ${fmtHour(g.until, true, clock)}. ${names.join(', ')}`}
+        // Starts with the words it shows ("Class Ana Diaz 2 more"), then says the rest (axe label-content-name-mismatch, 10 Dec 2026).
+        aria-label={`Class ${names[0] ?? ''}${more > 0 ? ` ${more} more` : ''}: ${names.length} players, ${fmtHour(g.start, true, clock)} to ${fmtHour(g.until, true, clock)}. ${names.join(', ')}`}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={id}

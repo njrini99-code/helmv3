@@ -409,7 +409,7 @@ describe('Team Hub · player', () => {
     const win = { location: { href: '' }, close: vi.fn() };
     const openSpy = vi.spyOn(window, 'open').mockReturnValue(win as unknown as Window);
     show(PREVIEW_HUB_PLAYER, writes(), 'docs');
-    await user.click(screen.getByRole('button', { name: 'Open Pairings and tee times, PDF' }));
+    await user.click(screen.getByRole('button', { name: 'Open Pairings and tee times, 84 KB · Oct 14, PDF' }));
     await waitFor(() => expect(win.location.href).toBe('https://files.example/d1'));
     openSpy.mockRestore();
   });
@@ -419,7 +419,7 @@ describe('Team Hub · player', () => {
     const win = { location: { href: '' }, close: vi.fn() };
     const openSpy = vi.spyOn(window, 'open').mockReturnValue(win as unknown as Window);
     show(PREVIEW_HUB_PLAYER, writes({ openDocument: refuse() }), 'docs');
-    await user.click(screen.getByRole('button', { name: 'Open Travel waiver, PDF' }));
+    await user.click(screen.getByRole('button', { name: 'Open Travel waiver, 46 KB · Oct 10, PDF' }));
     await expectCode('CH-10004', /Couldn’t open Travel waiver/);
     expect(win.close).toHaveBeenCalled();
     openSpy.mockRestore();
@@ -1416,13 +1416,13 @@ const scenarios: Scenario[] = [
       fileTabs = [fileTab(), fileTab()];
       const queue = [...fileTabs];
       vi.spyOn(window, 'open').mockImplementation(() => queue.shift() as unknown as Window);
-      await user.click(screen.getByRole('button', { name: 'Open Travel waiver, PDF' }));
+      await user.click(screen.getByRole('button', { name: 'Open Travel waiver, 46 KB · Oct 10, PDF' }));
     },
     notYet: () => {
       expect(fileTabs[0]!.close).toHaveBeenCalled();
       expect(fileTabs[0]!.location.href).toBe('');
       // The file can be pressed again.
-      expect(screen.getByRole('button', { name: 'Open Travel waiver, PDF' }).hasAttribute('disabled')).toBe(false);
+      expect(screen.getByRole('button', { name: 'Open Travel waiver, 46 KB · Oct 10, PDF' }).hasAttribute('disabled')).toBe(false);
     },
     // A Retry is a second tap, so it opens its own tab: the link lands in one of them.
     landed: () => waitFor(() => expect(fileTabs.some((t) => t.location.href === 'https://files.example/d1')).toBe(true)),
@@ -1699,10 +1699,10 @@ describe('Team Hub · every write, by the button and by the failure toast’s Re
     const win = fileTab();
     vi.spyOn(window, 'open').mockReturnValue(win as unknown as Window);
     show(PREVIEW_HUB_PLAYER, writes({ openDocument: vi.fn(() => Promise.reject(new Error('signed link failed'))) }), 'docs');
-    await user.click(screen.getByRole('button', { name: 'Open Travel waiver, PDF' }));
+    await user.click(screen.getByRole('button', { name: 'Open Travel waiver, 46 KB · Oct 10, PDF' }));
     await expectCode('CH-10004', /Couldn’t open Travel waiver/);
     expect(win.close).toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Open Travel waiver, PDF' }).hasAttribute('disabled')).toBe(false);
+    expect(screen.getByRole('button', { name: 'Open Travel waiver, 46 KB · Oct 10, PDF' }).hasAttribute('disabled')).toBe(false);
   });
 
   it('101301 an accept whose write throws (not only one that is refused) puts Accept back, says so, and is reported', async () => {
@@ -2107,7 +2107,7 @@ describe('Team Hub · phone', () => {
     await user.click(screen.getByRole('tab', { name: /^Travel/ }));
     expect(within(top).getByRole('button', { name: 'Plan a trip' })).toBeTruthy();
     // Visual pass 2026-10-28: Documents keeps the bar's plus too; it opens the drop zone's file chooser.
-    await user.click(screen.getByRole('tab', { name: /^Documents/ }));
+    await user.click(screen.getByRole('tab', { name: /^Docs/ }));
     expect(within(top).getByRole('button', { name: 'Upload a document' })).toBeTruthy();
     await user.click(screen.getByRole('tab', { name: /^Tasks/ }));
     await user.click(within(top).getByRole('button', { name: 'Assign a task' }));

@@ -297,9 +297,11 @@ describe('31590 ROS-7 · when the phone roster was read', () => {
     expect(updatedAtLabel(undefined, 'America/New_York')).toBeNull();
   });
 
-  it('shows under the team’s name', () => {
+  it('rides the team’s line under the title (finding 22, 10 Dec 2026)', () => {
     show(OUT, true);
-    expect(screen.getByText('Updated 4:52 PM')).toBeTruthy();
+    const stamp = screen.getByText('· Updated 4:52 PM', { exact: false });
+    expect(stamp.textContent).toBe(' · Updated 4:52 PM');
+    expect(stamp.parentElement!.className).toContain('ch-large-title__context');
   });
 });
 
