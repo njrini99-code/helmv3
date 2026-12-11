@@ -10,18 +10,19 @@ import { useChClock } from '../lib/use-clock';
 import { refetchMyClassDay, useMyClassDay } from '../lib/use-class-day';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
-import { useClubhouseRole } from './context';
+import { useClubhouseFixture, useClubhouseRole } from './context';
 import '../styles/class-awareness.css';
 
 /**
  * P-10 class awareness: the Bell's first row for a player while pushes are held for their class ("3 updates held until
  * 11:50 AM" and Deliver now). The held items themselves are already in the Bell's list (the in-app rows are never held), so
- * the row lists nothing twice. Draws nothing for a coach or when nothing is held. After Deliver now it
+ * the row lists nothing twice. Draws nothing for a coach, in a fixture preview (no backend to read) or when nothing is held. After Deliver now it
  * reads "Delivered" for 2 seconds and goes.
  */
 export function BellHeldRow() {
   const role = useClubhouseRole();
-  const enabled = role === 'player';
+  const fixture = useClubhouseFixture();
+  const enabled = role === 'player' && !fixture;
   const { day } = useMyClassDay({ enabled });
   const clock = useChClock();
   const [delivered, setDelivered] = useState(false);

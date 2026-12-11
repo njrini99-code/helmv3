@@ -14,6 +14,7 @@ export interface ChHelmViews {
   team?: boolean;
 }
 const HelmViews = createContext<ChHelmViews>({});
+const Fixture = createContext(false);
 
 /** Marks a subtree as rendered inside the Clubhouse shell, for the signed-in role. */
 export function ClubhouseMarker({
@@ -21,18 +22,23 @@ export function ClubhouseMarker({
   role = null,
   userId = null,
   helmViews,
+  fixture = false,
 }: {
   children: ReactNode;
   role?: 'coach' | 'player' | null;
   /** The signed-in person's auth user id: what this device's drafts are kept under (lib/use-local-draft.ts). */
   userId?: string | null;
   helmViews?: ChHelmViews;
+  /** Drawn from fixtures with no backend (ChShellData.fixture). */
+  fixture?: boolean;
 }) {
   return (
     <InClubhouse.Provider value>
       <Role.Provider value={role}>
         <UserId.Provider value={userId}>
-          <HelmViews.Provider value={helmViews ?? NO_VIEWS}>{children}</HelmViews.Provider>
+          <HelmViews.Provider value={helmViews ?? NO_VIEWS}>
+            <Fixture.Provider value={fixture}>{children}</Fixture.Provider>
+          </HelmViews.Provider>
         </UserId.Provider>
       </Role.Provider>
     </InClubhouse.Provider>
@@ -66,4 +72,13 @@ export function useClubhouseRole(): 'coach' | 'player' | null {
  */
 export function useClubhouseUserId(): string | null {
   return useContext(UserId);
+}
+
+/**
+ * True when the shell is drawn from fixtures with no backend (/clubhouse-preview, ChShellData.fixture). Shell parts that
+ * read Supabase from the browser on their own (the Bell's class-hold row) stay off, rather than calling a database that
+ * is not there.
+ */
+export function useClubhouseFixture(): boolean {
+  return useContext(Fixture);
 }
