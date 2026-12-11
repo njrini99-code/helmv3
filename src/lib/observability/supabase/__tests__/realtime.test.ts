@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -189,6 +190,51 @@ describe('observeRealtimeChannel', () => {
     channel.emit('SUBSCRIBED');
     outlastRecoveryWindow();
     expect(mocks.captureMessage).not.toHaveBeenCalled();
+  });
+
+  describe('a hidden page', () => {
+    const setVisibility = (state: 'visible' | 'hidden') => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    afterEach(() => setVisibility('visible'));
+
+    it('is not reported while hidden; the window starts again once it is shown', () => {
+      const channel = observeRealtimeChannel(new FakeChannel(), baseOptions) as FakeChannel;
+      setVisibility('hidden');
+      channel.emit('CHANNEL_ERROR');
+      outlastRecoveryWindow();
+      expect(mocks.captureMessage).not.toHaveBeenCalled();
+
+      setVisibility('visible');
+      vi.advanceTimersByTime(REALTIME_RECOVERY_GRACE_MS - 1);
+      expect(mocks.captureMessage).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(mocks.captureMessage).toHaveBeenCalledTimes(1);
+    });
+
+    it('a channel that re-joins after the page is shown never reaches Sentry', () => {
+      const channel = observeRealtimeChannel(new FakeChannel(), baseOptions) as FakeChannel;
+      setVisibility('hidden');
+      channel.emit('CHANNEL_ERROR');
+      outlastRecoveryWindow();
+      setVisibility('visible');
+      channel.emit('SUBSCRIBED');
+      outlastRecoveryWindow();
+      expect(mocks.captureMessage).not.toHaveBeenCalled();
+      expect(mocks.recordRealtimeChannelFailure).toHaveBeenCalledTimes(1);
+    });
+
+    it('a channel re-joined while still hidden is never reported', () => {
+      const channel = observeRealtimeChannel(new FakeChannel(), baseOptions) as FakeChannel;
+      setVisibility('hidden');
+      channel.emit('CHANNEL_ERROR');
+      outlastRecoveryWindow();
+      channel.emit('SUBSCRIBED');
+      setVisibility('visible');
+      outlastRecoveryWindow();
+      expect(mocks.captureMessage).not.toHaveBeenCalled();
+    });
   });
 
   it('never throws even when subscribe itself throws synchronously', () => {

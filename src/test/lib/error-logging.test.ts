@@ -587,3 +587,41 @@ describe('logError → client-report throttle', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
+
+/**
+ * Prod 2026-12-11 (CH-1955): three "Script error." rows on Home from iPhone Safari with no file, line or stack. The
+ * browser hides a script's error from the page when the script is not the page's to see (another origin without CORS,
+ * or an extension's). The row now says so, and lists the page's scripts from elsewhere so the next one names a cause.
+ */
+describe('opaque "Script error." reports', () => {
+  it('is the bare message with no file and no Error object, and nothing else', async () => {
+    const { isOpaqueScriptError } = await import('@/lib/error-logging');
+    expect(isOpaqueScriptError({ message: 'Script error.', filename: '', error: null })).toBe(true);
+    expect(isOpaqueScriptError({ message: 'Script error.', filename: 'https://helmsportslabs.com/_next/x.js', error: null })).toBe(false);
+    expect(isOpaqueScriptError({ message: 'Script error.', filename: '', error: new Error('Script error.') })).toBe(false);
+    expect(isOpaqueScriptError({ message: 'TypeError: x is undefined', filename: '', error: null })).toBe(false);
+  });
+
+  it('lists script tags and fetched scripts from other origins, without query strings, and never this origin', async () => {
+    const { foreignScriptSources } = await import('@/lib/error-logging');
+    document.head.innerHTML = [
+      '<script src="/_next/static/chunks/main.js"></script>',
+      '<script src="https://cdn.example.com/lib.js?token=abc"></script>',
+      '<script src="safari-web-extension://ABC/content.js"></script>',
+      '<script>inline()</script>',
+    ].join('');
+    const getEntries = vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
+      { name: 'https://us-assets.i.posthog.com/static/recorder.js?v=1', initiatorType: 'script' },
+      { name: 'https://helm.test/_next/static/chunks/a.js', initiatorType: 'script' },
+      { name: 'https://fonts.example.com/a.woff2', initiatorType: 'css' },
+    ] as unknown as PerformanceEntryList);
+    try {
+      const out = foreignScriptSources(document, 'https://helm.test');
+      expect(out.tags).toEqual(['https://cdn.example.com/lib.js', 'safari-web-extension://ABC/content.js']);
+      expect(out.fetched).toEqual(['https://us-assets.i.posthog.com/static/recorder.js']);
+    } finally {
+      getEntries.mockRestore();
+      document.head.innerHTML = '';
+    }
+  });
+});

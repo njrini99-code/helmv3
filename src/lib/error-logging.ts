@@ -675,6 +675,51 @@ function classifyGlobalErrorKind(message: string): 'chunk-load' | 'hydration' | 
   return undefined;
 }
 
+/**
+ * What a browser hands the page for an error thrown by a script it may not see into: the bare message "Script error.",
+ * no file, line 0, no Error object. WebKit does this for a script from another origin loaded without CORS, and for
+ * scripts a Safari extension injects. Every script Helm ships is same-origin (Next's chunks, /_vercel), so the real
+ * cause is outside the bundle and cannot be recovered from the event (prod 2026-12-11, CH-1955: three on Home in iPhone
+ * Safari, no stack).
+ */
+export function isOpaqueScriptError(event: { message?: string; filename?: string; error?: unknown }): boolean {
+  return !event.error && !event.filename && /^Script error\.?$/.test((event.message ?? '').trim());
+}
+
+/**
+ * The page's scripts that are not this origin's, so the next opaque error names its candidates: `<script>` tags,
+ * including ones an extension added (its own scheme), and script resources fetched from elsewhere. Origin and path only,
+ * never a query string; ten of each at most. Never throws.
+ */
+export function foreignScriptSources(doc: Document = document, origin: string = window.location.origin): { tags: string[]; fetched: string[] } {
+  const strip = (src: string): string | null => {
+    try {
+      const u = new URL(src, origin);
+      return u.origin === origin ? null : `${u.protocol.startsWith('http') ? u.origin : `${u.protocol}//${u.host}`}${u.pathname}`;
+    } catch {
+      return null;
+    }
+  };
+  const tags: string[] = [];
+  const fetched: string[] = [];
+  try {
+    for (const el of Array.from(doc.scripts)) {
+      const src = el.getAttribute('src');
+      const s = src ? strip(src) : null;
+      if (s && !tags.includes(s) && tags.length < 10) tags.push(s);
+    }
+    const entries = typeof performance !== 'undefined' && typeof performance.getEntriesByType === 'function' ? performance.getEntriesByType('resource') : [];
+    for (const e of entries as PerformanceResourceTiming[]) {
+      if (e.initiatorType !== 'script') continue;
+      const s = strip(e.name);
+      if (s && !fetched.includes(s) && fetched.length < 10) fetched.push(s);
+    }
+  } catch {
+    // Diagnostics only.
+  }
+  return { tags, fetched };
+}
+
 let globalHandlersInstalled = false;
 
 /**
@@ -759,7 +804,8 @@ export function setupGlobalErrorHandlers(): void {
         softReloadForStaleServerAction(err.message || event.message);
         return;
       }
-      const errorKind = classifyGlobalErrorKind(err.message || event.message || '');
+      const opaque = isOpaqueScriptError(event);
+      const errorKind = opaque ? 'opaque-script' : classifyGlobalErrorKind(err.message || event.message || '');
       logUncaughtError(err, {
         component: 'GlobalErrorHandler',
         action: 'error',
@@ -767,6 +813,7 @@ export function setupGlobalErrorHandlers(): void {
         lineno: event.lineno,
         colno: event.colno,
         ...(errorKind ? { errorKind } : {}),
+        ...(opaque ? { foreignScripts: foreignScriptSources() } : {}),
       });
     });
   }
