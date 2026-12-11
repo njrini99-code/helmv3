@@ -38,7 +38,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import '@/app/golf/actions/insights-coachhelm';
 import { triggerPlayerInsightsAfterRound } from '@/lib/coachhelm/core/trigger-insights-bridge';
 import { isAnalysisOutcomeCode, kindForCode, type AnalysisOutcomeKind } from '@/lib/coachhelm/v3/engine/analysis-outcome';
-import { logServerError, logServerEvent } from '@/lib/server-error-logger';
+import { logServerError } from '@/lib/server-error-logger';
 import { requireCronAuth } from '@/lib/cron/auth';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
@@ -51,7 +51,6 @@ import {
   orderStaleRefreshCandidates,
   roundInsideEngineWindow,
   STALE_REFRESH_CAP,
-  STALE_REFRESH_DAYS,
   STALE_REFRESH_OWNER_CHECK_CAP,
   type StaleAnchorRow,
   type StaleRefreshPick,
@@ -260,29 +259,11 @@ async function handleRosterSweep(): Promise<NextResponse> {
     + freshnessCooldown
     + freshnessDeferred;
 
-  if (stalePass && (stalePicks.length > 0 || stalePass.ownerChecked > 0)) {
-    await logServerEvent(
-      `cron.rosterSweep.staleRefresh: ${staleRefreshed} of ${stalePicks.length} idle players refreshed`,
-      {
-        action: 'cron.coachhelm.rosterSweep.staleRefresh',
-        featureArea: 'coachhelm',
-        extra: {
-          candidates: staleCandidates.length,
-          picked: stalePicks.length,
-          refreshed: staleRefreshed,
-          deferred: staleDeferred,
-          unproductive: staleUnproductive,
-          stale: stalePass.stale,
-          ownerChecked: stalePass.ownerChecked,
-          ownerCheckStop: stalePass.ownerCheckStop,
-          cap: STALE_REFRESH_CAP,
-          staleDays: STALE_REFRESH_DAYS,
-          oldestDays: stalePicks[0]?.staleDays ?? null,
-        },
-      },
-      'info',
-    );
-  }
+  // The stale pass's numbers go out in the response body, which recordJobRun
+  // stores in background_job_logs.metadata (top-level scalars). They used to be
+  // a logServerEvent('info') into admin_events: a nightly success counter whose
+  // message carried the counts, so every new count opened a new fingerprint on
+  // the Bridge (5305e58b, 0d030295, 48606dfd, 8c4497fb) until the 07:30 sweep.
 
   return NextResponse.json({
     success: true,
@@ -298,6 +279,12 @@ async function handleRosterSweep(): Promise<NextResponse> {
     staleRefreshed,
     staleRefreshPicked: stalePicks.length,
     staleRefreshDeferred: staleDeferred,
+    staleRefreshCandidates: staleCandidates.length,
+    staleRefreshUnproductive: staleUnproductive,
+    staleRefreshStale: stalePass?.stale ?? 0,
+    staleRefreshOwnerChecked: stalePass?.ownerChecked ?? 0,
+    staleRefreshOwnerCheckStop: stalePass?.ownerCheckStop ?? null,
+    staleRefreshOldestDays: stalePicks[0]?.staleDays ?? null,
   });
 }
 

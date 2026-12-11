@@ -53,11 +53,6 @@ function pinNight(n: number, offset: number): number {
   vi.setSystemTime(at);
   return at;
 }
-/** The extra of the stale-refresh log event. */
-function staleEventExtra(): Record<string, unknown> | undefined {
-  const call = vi.mocked(logServerEvent).mock.calls.find((c) => String(c[0]).includes('staleRefresh'));
-  return (call?.[1] as { extra?: Record<string, unknown> } | undefined)?.extra;
-}
 const daysAgo = (d: number) => new Date(Date.now() - d * DAY).toISOString();
 const dayOnly = (d: number) => daysAgo(d).slice(0, 10);
 
@@ -151,10 +146,15 @@ describe('roster sweep — idle-player stale refresh', () => {
       staleRefreshed: 1,
       staleRefreshPicked: 1,
     });
-    expect(vi.mocked(logServerEvent)).toHaveBeenCalledWith(
+    // The pass's numbers ride the response body into background_job_logs.metadata
+    // (recordJobRun). A nightly success counter is not an error: written to
+    // admin_events it opened a new Bridge fingerprint whenever the counts changed
+    // (8c4497fb, 48606dfd, 0d030295, 5305e58b).
+    expect(body).toMatchObject({ staleRefreshCandidates: 2, staleRefreshStale: 1, staleRefreshUnproductive: 0 });
+    expect(vi.mocked(logServerEvent)).not.toHaveBeenCalledWith(
       expect.stringContaining('staleRefresh'),
-      expect.objectContaining({ action: 'cron.coachhelm.rosterSweep.staleRefresh' }),
-      'info',
+      expect.anything(),
+      expect.anything(),
     );
   });
 
@@ -180,7 +180,7 @@ describe('roster sweep — idle-player stale refresh', () => {
     const first = await callGet();
     const firstNight = ran().filter((id) => id !== 'player-new');
     expect(first).toMatchObject({ staleRefreshPicked: STALE_REFRESH_CAP, staleRefreshed: 0 });
-    expect(staleEventExtra()).toMatchObject({ unproductive: STALE_REFRESH_CAP });
+    expect(first).toMatchObject({ staleRefreshUnproductive: STALE_REFRESH_CAP });
     // The sweep writes no marker row of its own.
     expect(tables.golf_insight_generation_log).toEqual([]);
 
@@ -264,11 +264,11 @@ describe('roster sweep — idle-player stale refresh', () => {
     expect(ran()).toEqual(['player-new']);
     expect(ownerMock).toHaveBeenCalledTimes(STALE_REFRESH_OWNER_CHECK_CAP);
     expect(body).toMatchObject({ staleRefreshPicked: 0 });
-    expect(staleEventExtra()).toMatchObject({
-      stale: STALE_REFRESH_OWNER_CHECK_CAP + 2,
-      ownerChecked: STALE_REFRESH_OWNER_CHECK_CAP,
-      ownerCheckStop: 'check_cap',
-      picked: 0,
+    expect(body).toMatchObject({
+      staleRefreshStale: STALE_REFRESH_OWNER_CHECK_CAP + 2,
+      staleRefreshOwnerChecked: STALE_REFRESH_OWNER_CHECK_CAP,
+      staleRefreshOwnerCheckStop: 'check_cap',
+      staleRefreshPicked: 0,
     });
   });
 
@@ -289,7 +289,7 @@ describe('roster sweep — idle-player stale refresh', () => {
     // The unanalyzed round still runs; the one stale pick is deferred by the same budget.
     expect(ran()).toEqual(['player-new']);
     expect(body).toMatchObject({ staleRefreshPicked: 1, staleRefreshDeferred: 1, staleRefreshed: 0 });
-    expect(staleEventExtra()).toMatchObject({ ownerChecked: 1, ownerCheckStop: 'time_budget', picked: 1 });
+    expect(body).toMatchObject({ staleRefreshOwnerChecked: 1, staleRefreshOwnerCheckStop: 'time_budget', staleRefreshPicked: 1 });
   });
 
   describe('HELM_COACHHELM_TEAMS canary', () => {
