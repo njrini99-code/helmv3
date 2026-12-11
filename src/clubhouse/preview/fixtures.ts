@@ -31,6 +31,8 @@ export const PREVIEW_SHELL: ChShellData = {
   timezone: 'America/New_York',
   askAvailable: true,
   helmViews: { playerAsk: true, team: true },
+  // No backend behind the preview: the shell's own client reads stay off (ChShellData.fixture).
+  fixture: true,
   // Maya is the head coach (the boards' "Head coach · Varsity"); a player's line ignores it.
   viewerIsHeadCoach: true,
 };
