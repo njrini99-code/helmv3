@@ -739,3 +739,24 @@ items:
       - src/hooks/__tests__/use-presence.test.tsx
     queued_for_release: false
     first_seen: '2026-10-24T20:18:00Z'
+  - id: chreport-object-message-2026-12-11
+    feature_id: clubhouse
+    root_cause: >-
+      chReport (src/clubhouse/lib/track.ts) wrapped any non-Error in
+      new Error(String(error)), so a supabase-js error object from the player
+      class-day store reached the Bridge as "Client error: [object Object]"
+      (f7e01ba3, Sentry JAVASCRIPT-NEXTJS-1NH, 2026-12-11 16:45Z). Now
+      describeError keeps its code and message.
+    incident_id: null
+    no_incident_reason: >-
+      Instrumentation defect (TELEMETRY_DEFECT per memory/incidents/README.md):
+      the report lost its content; no product behaviour changed. The read it
+      describes is unknown until the next occurrence names itself.
+    status: verified
+    risk: R1
+    sha: null
+    pr: null
+    regression_tests:
+      - src/clubhouse/lib/__tests__/track-report-object.test.ts
+    queued_for_release: false
+    first_seen: '2026-12-11T16:45:09Z'
