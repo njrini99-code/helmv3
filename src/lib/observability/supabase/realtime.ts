@@ -125,11 +125,16 @@ export function observeRealtimeChannel<C extends RealtimeChannelLike>(
   let subscribedOnce = false;
   let reconnectCount = 0;
   let pendingCapture: ReturnType<typeof setTimeout> | null = null;
+  let pendingShow: (() => void) | null = null;
 
   const cancelPendingCapture = () => {
     if (pendingCapture !== null) {
       clearTimeout(pendingCapture);
       pendingCapture = null;
+    }
+    if (pendingShow !== null) {
+      document.removeEventListener('visibilitychange', pendingShow);
+      pendingShow = null;
     }
   };
 
@@ -141,6 +146,20 @@ export function observeRealtimeChannel<C extends RealtimeChannelLike>(
         const lateBy = Date.now() - scheduledAt - REALTIME_RECOVERY_GRACE_MS;
         if (lateBy > SUSPENDED_TIMER_SLACK_MS && restarts < MAX_GRACE_RESTARTS) {
           captureIfStillDown(status, severity, restarts + 1);
+          return;
+        }
+        // Hidden: iOS keeps a background tab's socket down, and nobody is looking at the page. The window starts again
+        // once it is shown, so only a channel still down in front of the user is reported (prod 2026-12-11: Messages
+        // reported CHANNEL_ERROR from a hidden iPhone Safari tab).
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+          const onShown = () => {
+            if (document.visibilityState !== 'visible') return;
+            document.removeEventListener('visibilitychange', onShown);
+            pendingShow = null;
+            captureIfStillDown(status, severity, restarts);
+          };
+          pendingShow = onShown;
+          document.addEventListener('visibilitychange', onShown);
           return;
         }
         if (CAPTURED_ONCE_PER_SESSION.has(options.channelClass)) return;
@@ -221,7 +240,7 @@ export function observeRealtimeChannel<C extends RealtimeChannelLike>(
           operation: 'subscribe',
         });
 
-        if (pendingCapture === null && !CAPTURED_ONCE_PER_SESSION.has(options.channelClass)) {
+        if (pendingCapture === null && pendingShow === null && !CAPTURED_ONCE_PER_SESSION.has(options.channelClass)) {
           captureIfStillDown(status, severity);
         }
       } catch {

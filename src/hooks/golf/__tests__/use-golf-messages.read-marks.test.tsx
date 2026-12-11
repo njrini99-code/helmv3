@@ -10,6 +10,7 @@ const mock = vi.hoisted(() => ({
   participants: [] as Row[],
   participantsError: null as unknown,
   participantReads: 0,
+  messageReads: 0,
   getUser: vi.fn(),
   handlers: [] as Array<{ table?: string; event?: string; fn: (p: { new: unknown }) => void }>,
   onStatus: null as null | ((s: string) => void),
@@ -26,6 +27,7 @@ vi.mock('@/lib/supabase/client', () => ({
           mock.participantReads++;
           return Promise.resolve(mock.participantsError ? { data: null, error: mock.participantsError } : { data: mock.participants, error: null }).then(resolve);
         }
+        if (table === 'golf_messages') mock.messageReads++;
         return Promise.resolve({ data: [], error: null, count: 0 }).then(resolve);
       };
       return chain;
@@ -74,6 +76,7 @@ beforeEach(() => {
   ];
   mock.participantsError = null;
   mock.participantReads = 0;
+  mock.messageReads = 0;
   mock.handlers = [];
   mock.onStatus = null;
   mock.getUser.mockReset().mockResolvedValue({ data: { user: { id: 'viewer' } } });
@@ -146,6 +149,40 @@ describe('useGolfMessages read marks (P-1 slice 2)', () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     await waitFor(() => expect(mock.participantReads).toBe(before + 2));
+  });
+
+  it('reads the thread again after a reconnect: a message sent while the socket was down never arrives as an event', async () => {
+    const { result } = renderHook(() => useGolfMessages('c1', 'viewer'));
+    await waitFor(() => expect(result.current.readMarks.status).toBe('ready'));
+    act(() => mock.onStatus?.('SUBSCRIBED'));
+    const before = mock.messageReads;
+    act(() => mock.onStatus?.('CHANNEL_ERROR'));
+    act(() => mock.onStatus?.('SUBSCRIBED'));
+    await waitFor(() => expect(mock.messageReads).toBeGreaterThan(before));
+  });
+
+  it('a reconnect in the background waits for the page to be shown before reading the thread (the read marks it read)', async () => {
+    const { result } = renderHook(() => useGolfMessages('c1', 'viewer'));
+    await waitFor(() => expect(result.current.readMarks.status).toBe('ready'));
+    act(() => mock.onStatus?.('SUBSCRIBED'));
+    const setVisibility = (state: 'visible' | 'hidden') =>
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
+    setVisibility('hidden');
+    try {
+      await new Promise((r) => setTimeout(r, 0));
+      const before = mock.messageReads;
+      act(() => mock.onStatus?.('CHANNEL_ERROR'));
+      act(() => mock.onStatus?.('SUBSCRIBED'));
+      await new Promise((r) => setTimeout(r, 20));
+      expect(mock.messageReads).toBe(before);
+      setVisibility('visible');
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await waitFor(() => expect(mock.messageReads).toBeGreaterThan(before));
+    } finally {
+      setVisibility('visible');
+    }
   });
 
   it('a group never sets isRead on a message (the "other" member is only for a direct thread)', async () => {
