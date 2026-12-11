@@ -1031,6 +1031,9 @@ export function useGolfMessages(
     fetchOtherParticipantReadStatus();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId, fetchOtherParticipantReadStatus]);
+  // The realtime effect below is keyed on the conversation only, so it reads the current fetch through a ref.
+  const fetchMessagesRef = useRef(fetchMessages);
+  fetchMessagesRef.current = fetchMessages;
 
   // Keep the warm copy current as realtime inserts/updates/edits land, so a
   // return visit paints the thread as it was last seen, not as last fetched.
@@ -1230,7 +1233,13 @@ export function useGolfMessages(
         }
       );
     // P-1: a channel that dropped and came back refetches the read map once (the first SUBSCRIBED does not).
+    // It reads the thread again too: a message sent while the socket was down never arrives as an INSERT, so it stayed
+    // missing until the thread was opened again (prod watch 2026-12-11, CHANNEL_ERROR on Messages in iOS Safari). The
+    // read marks the thread read, so a tab that re-joins in the background waits until it is shown.
     let sawDrop = false;
+    let catchUpWhenShown: (() => void) | null = null;
+    // Leaving the thread removes this channel (cleanup below), and fetchMessages guards its own writes.
+    const catchUp = () => void fetchMessagesRef.current();
     observeRealtimeChannel(channel, {
       feature: 'golf.messages',
       channelClass: 'golf_conversation',
@@ -1239,12 +1248,25 @@ export function useGolfMessages(
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') sawDrop = true;
         else if (status === 'SUBSCRIBED' && sawDrop) {
           sawDrop = false;
-          void fetchOtherParticipantReadStatusRef.current();
+          // The thread's read ends by reading the map again, so a shown page asks once.
+          if (document.visibilityState === 'visible') catchUp();
+          else void fetchOtherParticipantReadStatusRef.current();
+          if (document.visibilityState !== 'visible' && !catchUpWhenShown) {
+            const onShown = () => {
+              if (document.visibilityState !== 'visible') return;
+              document.removeEventListener('visibilitychange', onShown);
+              catchUpWhenShown = null;
+              catchUp();
+            };
+            catchUpWhenShown = onShown;
+            document.addEventListener('visibilitychange', onShown);
+          }
         }
       },
     });
 
     return () => {
+      if (catchUpWhenShown) document.removeEventListener('visibilitychange', catchUpWhenShown);
       supabase.removeChannel(channel);
       channelRef.current = null;
       if (typingTimeoutRef.current) {
@@ -2560,6 +2582,7 @@ export function useGolfConversations(
       }, 300);
     };
 
+    let listSawDrop = false;
     const channel = observeRealtimeChannel(
       supabase
       .channel(`golf-conversations:${userId}`)
@@ -2596,7 +2619,20 @@ export function useGolfConversations(
           debouncedFetch();
         }
       ),
-      { feature: 'golf.messages', channelClass: 'golf_conversations_list', subscriptionType: 'postgres_changes' },
+      {
+        feature: 'golf.messages',
+        channelClass: 'golf_conversations_list',
+        subscriptionType: 'postgres_changes',
+        // A change made while the socket was down never arrives as an event: a channel that dropped and came back
+        // reads the list again once (the first SUBSCRIBED does not; the list has just been read).
+        onStatus: (status) => {
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') listSawDrop = true;
+          else if (status === 'SUBSCRIBED' && listSawDrop) {
+            listSawDrop = false;
+            debouncedFetch();
+          }
+        },
+      },
     );
 
     return () => {
