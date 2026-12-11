@@ -2,6 +2,7 @@
 
 import * as Sentry from '@sentry/nextjs';
 import { logError } from '@/lib/error-logging';
+import { describeError } from '@/lib/utils/describe-error';
 import { currentReportSignal, noteSignalTrail } from './signal';
 
 /**
@@ -22,7 +23,8 @@ export function chReport(
   error: unknown,
   ctx: { surface: string; action?: string; severity?: ChSeverity; extra?: Record<string, unknown> },
 ): void {
-  const err = error instanceof Error ? error : new Error(String(error));
+  // A supabase-js `{ error }` is a plain object: String() of it is "[object Object]" (Bridge f7e01ba3), so keep its code and message.
+  const err = error instanceof Error ? error : new Error(describeError(error));
   // Inside reportingSignal, the row carries the signal it reports, so the Bridge stamps it rather than writing another.
   const signal = currentReportSignal();
   const context = { ui: 'clubhouse', surface: ctx.surface, component: `clubhouse.${ctx.surface}`, action: ctx.action, ...ctx.extra };
