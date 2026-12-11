@@ -655,6 +655,11 @@ entries are history. The tool list and the prompt are described where the tools 
     retired by `engine-recheck` or `engine-contradiction`.
   - `delivery-shape.ts` turns these into Cleared / Contradicted / Under review
     lines; no surface renders it yet.
+  - The run's counts (players, patches, cleared, conflicts, archived, lost
+    CAS, failed, truncated) go into the cron's body as `checkpoint_*`
+    top-level scalars, which `recordJobRun` stores in
+    `background_job_logs.metadata`. The job writes nothing to `admin_events`
+    on success; only a per-player failure is logged (as an error).
 - Honest-mode confidence (`factors_measured=false`) is `sample_adequacy × freshness` (`honest_v2`); it is a support score, never a probability, and can never rise as evidence ages.
 - Citations, evidence, and baseline comparisons are part of the trust contract. Do not emit fabricated comparisons or uncited claims.
 - Claim honesty (2026-09-12, repair plan Package 2): prose states what was

@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn(), logServerEvent: vi.fn() }));
 
+import { logServerEvent } from '@/lib/server-error-logger';
 import { runCheckpointLifecycle } from '../job';
 import { LIFECYCLE_META_KEY } from '../types';
 
@@ -171,6 +172,20 @@ describe('runCheckpointLifecycle', () => {
     const roundsCall = calls.find((c) => c.table === 'golf_rounds')!;
     expect(roundsCall.filters).toContainEqual(['eq', ['is_test', false]]);
     expect(roundsCall.filters).toContainEqual(['eq', ['status', 'completed']]);
+  });
+
+  it('the nightly summary is not written to admin_events: it rides the cron body into the job log (c7cbbb7a)', async () => {
+    vi.mocked(logServerEvent).mockClear();
+    const { client } = fakeClient({
+      golf_coachhelm_player_state: [],
+      golf_coach_insights: [],
+      golf_coachhelm_corrections: { error: { code: '42P01', message: 'relation does not exist' } },
+    });
+    const res = await runCheckpointLifecycle(client as never, { now: NOW });
+    expect(res.available).toBe(true);
+    // An info counter in admin_events lands on the Bridge as an open error and
+    // reopens a fingerprint every night (c7cbbb7a, 24 rows since 2026-11-15).
+    expect(logServerEvent).not.toHaveBeenCalled();
   });
 
   it('a patch that lost its compare-and-set leaves the checkpoint open: the counter does not move (audit sweep 2026-12-02)', async () => {

@@ -20,7 +20,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/types/database';
 import { fromUntyped } from '@/lib/supabase/untyped';
 import { fetchAllRowsResult } from '@/lib/supabase/fetch-all-rows';
-import { logServerError, logServerEvent } from '@/lib/server-error-logger';
+import { logServerError } from '@/lib/server-error-logger';
 import { describeError } from '@/lib/utils/describe-error';
 import { isCountableRound, type CountableRoundInput } from '@/lib/golf/round-countable';
 import {
@@ -120,7 +120,6 @@ export async function runCheckpointLifecycle(
   opts: { now?: Date; timeBudgetMs?: number; maxPlayers?: number } = {},
 ): Promise<LifecycleRunResult> {
   const now = opts.now ?? new Date();
-  const nowIso = now.toISOString();
   const started = Date.now();
   const budget = opts.timeBudgetMs ?? DEFAULT_TIME_BUDGET_MS;
 
@@ -167,15 +166,10 @@ export async function runCheckpointLifecycle(
     }
   }
 
-  await logServerEvent(
-    `coachhelm.lifecycle: players=${result.players} patches=${result.patches} cleared=${result.totals.cleared} ` +
-      `conflicts=${result.totals.conflicts} archived=${JSON.stringify(result.totals.archived)} failed=${result.failed}`,
-    {
-      action: 'coachhelm.lifecycle.run',
-      featureArea: 'coachhelm',
-      extra: { ...result.checkpoints, truncated: result.truncated, lost_cas: result.lost_cas, at: nowIso },
-    },
-  );
+  // The run's numbers go back to the cron, which flattens them into its body so
+  // recordJobRun stores them in background_job_logs.metadata. They used to be a
+  // logServerEvent into admin_events: a nightly success counter that the Bridge
+  // showed as an open error (c7cbbb7a, every night since 2026-11-15).
   return result;
 }
 

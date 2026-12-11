@@ -419,6 +419,16 @@ async function handleLifecycle(req: NextRequest): Promise<NextResponse> {
   return NextResponse.json({
     success: true,
     checkpoint_lifecycle: checkpointResult,
+    // Top-level scalars, because recordJobRun keeps only those in
+    // background_job_logs.metadata (the nested object above is dropped there).
+    checkpoint_players: checkpointResult?.players ?? 0,
+    checkpoint_patches: checkpointResult?.patches ?? 0,
+    checkpoint_cleared: checkpointResult?.totals.cleared ?? 0,
+    checkpoint_conflicts: checkpointResult?.totals.conflicts ?? 0,
+    checkpoint_archived: Object.values(checkpointResult?.totals.archived ?? {}).reduce((a, n) => a + n, 0),
+    checkpoint_lost_cas: checkpointResult?.lost_cas ?? 0,
+    checkpoint_failed: checkpointResult?.failed ?? 0,
+    checkpoint_truncated: checkpointResult?.truncated ?? false,
     total: scannedCount,
     stale_before: staleBeforeIso,
     max_rows_per_run: MAX_ROWS_PER_RUN,
