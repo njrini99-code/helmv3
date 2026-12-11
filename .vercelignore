@@ -115,18 +115,27 @@ coverage/
 #
 # This excludes docs from the UPLOAD only. They remain tracked in git, which is
 # where they are actually read.
+#
+# Re-include a directory WITHOUT a trailing slash (`!docs/generated`, not
+# `!docs/generated/`). Vercel's CLI tests each directory on its walk as a bare
+# path, so a slash-only negation never matches it and the whole directory is
+# dropped with everything carved back in below it. That is how bridge-graph.json
+# went missing: the 2026-12-11 production build failed on six tests importing
+# it, and the request-time readers had been getting no file. The
+# `vercel.must_upload` list in config/repo/manifest.yml holds these files, and
+# check-vercelignore-coverage.mjs walks them the way the CLI does.
 docs/*
-!docs/generated/
+!docs/generated
 docs/generated/*
 !docs/generated/WORLD_MODEL.json
-!docs/generated/contracts/
+!docs/generated/contracts
 !docs/generated/janitor-findings.json
 # The Clubhouse Bridge graph: POST /api/ch/signal reads it at request time to
 # resolve each signal to its Bridge ID (src/lib/admin/clubhouse/graph-server.ts),
 # with its next.config.mjs outputFileTracingIncludes counterpart. One file.
-!docs/clubhouse/
+!docs/clubhouse
 docs/clubhouse/*
-!docs/clubhouse/generated/
+!docs/clubhouse/generated
 docs/clubhouse/generated/*
 !docs/clubhouse/generated/bridge-graph.json
 

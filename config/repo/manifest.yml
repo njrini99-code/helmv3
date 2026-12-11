@@ -142,3 +142,17 @@ vercel:
     - coverage/
     - test-results/
     - playwright-report/
+  # Files the deployed app reads off disk at request time (next.config.mjs outputFileTracingIncludes) or the build
+  # compiles (`next build` type-checks the whole project with tsc, tests included), which .vercelignore must leave in
+  # the upload. check-vercelignore-coverage.mjs walks each the way Vercel's CLI does: it tests a directory as a bare
+  # path, so `!docs/generated/` re-includes nothing and `!docs/generated` is what works. Missed on 2026-12-11: the
+  # production build failed because bridge-graph.json was not uploaded.
+  must_upload:
+    - docs/clubhouse/generated/bridge-graph.json   # /api/ch/signal, Bridge screens; six tests import it
+    - docs/generated/WORLD_MODEL.json              # /admin/engineering, /admin/deploys
+    - docs/generated/contracts/coachhelm_ai.json   # representative of docs/generated/contracts/**
+    - supabase/migrations/HELD.md                  # /admin, /admin/database, Bridge spaces
+    - src/lib/types/database.ts                    # /admin/database drift diagnosis reads it as text
+    - config/mutation-gate.json                    # /admin/engineering
+    - memory/operations/release-queue.yml          # /admin/deploys
+    - memory/registry.yml                          # /admin/deploys

@@ -121,6 +121,38 @@ export function isCovered(required, rules) {
   return covered;
 }
 
+/**
+ * Does the file `path` reach the upload? Vercel's CLI walks the tree and tests each directory as a bare path, with no
+ * trailing slash, so a slash-only negation (`!docs/generated/`) never re-includes a directory an earlier pattern
+ * (`docs/*`) excluded, and everything below it is dropped (the 2026-12-11 production build lost bridge-graph.json this
+ * way). Git tests a directory WITH its slash. A file must survive both readings: each ancestor tested as a directory
+ * and as a bare path, and an excluded ancestor drops everything below it.
+ */
+export function isUploaded(path, rules) {
+  const clean = String(path).replace(/^\/+/, '');
+  const segs = clean.split('/');
+  const verdict = (p, isDir) => {
+    let v = null;
+    for (const rule of rules) if (ruleMatches(rule, p, isDir)) v = !rule.negate;
+    return v === true; // true: excluded
+  };
+  for (const ancestorIsDir of [true, false]) {
+    for (let i = 0; i < segs.length - 1; i++) {
+      if (verdict(segs.slice(0, i + 1).join('/'), ancestorIsDir)) return false;
+    }
+  }
+  return !verdict(clean, false);
+}
+
+/** @returns {{ uploaded: string[], missing: string[] }} */
+export function uploadCoverage(required, ignoreText) {
+  const rules = parseIgnore(ignoreText);
+  const uploaded = [];
+  const missing = [];
+  for (const r of required) (isUploaded(r, rules) ? uploaded : missing).push(r);
+  return { uploaded, missing };
+}
+
 /** @returns {{ covered: string[], uncovered: string[] }} */
 export function coverage(required, ignoreText) {
   const rules = parseIgnore(ignoreText);
@@ -130,8 +162,8 @@ export function coverage(required, ignoreText) {
   return { covered, uncovered };
 }
 
-/** Read `vercel.must_ignore` from the manifest without a YAML dependency for the CLI path. */
-export function requiredFromManifest(manifestText) {
+/** Read `vercel.must_ignore` (or `vercel.must_upload`) from the manifest without a YAML dependency for the CLI path. */
+export function requiredFromManifest(manifestText, key = 'must_ignore') {
   const lines = String(manifestText).split(/\r?\n/);
   const out = [];
   let inVercel = false;
@@ -140,7 +172,8 @@ export function requiredFromManifest(manifestText) {
     if (/^vercel:\s*$/.test(line)) { inVercel = true; inList = false; continue; }
     if (inVercel && /^\S/.test(line)) { inVercel = false; inList = false; }
     if (!inVercel) continue;
-    if (/^\s+must_ignore:\s*$/.test(line)) { inList = true; continue; }
+    if (new RegExp(`^\\s+${key}:\\s*$`).test(line)) { inList = true; continue; }
+    if (inList && /^\s{2}\S[^:]*:\s*$/.test(line)) { inList = false; continue; }
     if (inList) {
       const m = line.match(/^\s+-\s+(?:'([^']*)'|"([^"]*)"|(\S+))\s*(?:#.*)?$/);
       if (m) out.push(m[1] ?? m[2] ?? m[3]);
@@ -169,14 +202,22 @@ function main() {
     console.error('check-vercelignore-coverage: manifest has no vercel.must_ignore entries — nothing to check is not a pass.');
     process.exit(2);
   }
-  const result = coverage(required, readFileSync(ignorePath, 'utf-8'));
+  const ignoreText = readFileSync(ignorePath, 'utf-8');
+  const result = coverage(required, ignoreText);
+  // Files the deployed app reads at request time, or the build compiles, that .vercelignore must leave in the upload.
+  const mustUpload = requiredFromManifest(readFileSync(manifestPath, 'utf-8'), 'must_upload');
+  const absent = mustUpload.filter((p) => !existsSync(resolve(ROOT, p)));
+  const upload = uploadCoverage(mustUpload.filter((p) => !absent.includes(p)), ignoreText);
   if (json) {
-    console.log(JSON.stringify({ required: required.length, ...result }, null, 2));
+    console.log(JSON.stringify({ required: required.length, ...result, mustUpload: mustUpload.length, ...upload, absent }, null, 2));
   } else {
     console.log(`.vercelignore covers ${result.covered.length}/${required.length} required paths`);
     for (const u of result.uncovered) console.log(`  UNCOVERED  ${u}`);
+    console.log(`.vercelignore uploads ${upload.uploaded.length}/${mustUpload.length} must-upload files`);
+    for (const m of upload.missing) console.log(`  NOT UPLOADED  ${m}`);
+    for (const a of absent) console.log(`  NOT IN REPO   ${a} (vercel.must_upload names a file that does not exist)`);
   }
-  process.exit(result.uncovered.length ? 1 : 0);
+  process.exit(result.uncovered.length || upload.missing.length || absent.length ? 1 : 0);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main();
