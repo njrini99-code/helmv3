@@ -13215,6 +13215,17 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/shell/NewVersionPrompt.tsx",
+      "group": "shell",
+      "exports": [
+        "NEW_VERSION_HOLD_MS",
+        "NewVersionPrompt"
+      ],
+      "styles": [],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/shell/NotFound.tsx",
       "group": "shell",
       "exports": [

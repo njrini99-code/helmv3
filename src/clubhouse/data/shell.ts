@@ -25,6 +25,11 @@ export interface ChShellData {
   askAvailable?: boolean;
   /** Which of CoachHelm's views are on, for its strips (useHelmViews). */
   helmViews?: ChHelmViews;
+  /**
+   * Drawn from fixtures with no backend (/clubhouse-preview): the shell's own client reads (the Bell's class-hold row) stay
+   * off, since there is no Supabase to answer them. Never set by the live loader.
+   */
+  fixture?: boolean;
   /** The signed-in player's round in progress, touched in the last 12 hours (P001-C1): the Resume accessory. */
   roundInProgress?: ChRoundInProgress | null;
   /** The signed-in coach is this team's head coach: the identity line says "Head coach". False when unread (plain "Coach"). */
