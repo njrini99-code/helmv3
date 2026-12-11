@@ -704,3 +704,38 @@ items:
       - src/lib/crm/__tests__/gmail-read-token-retry.test.ts
     queued_for_release: false
     first_seen: '2026-12-07T13:20:00Z'
+  - id: schedule-vision-ledger-refused-2026-12-10
+    feature_id: coachhelm_ai
+    root_cause: >-
+      recordVisionSpend (src/lib/golf/schedule-vision.ts) wrote task
+      'schedule_vision', which golf_coachhelm_llm_calls_task_check refuses
+      (23514), and never read the insert error, so Opus image spend went
+      unmetered with no Bridge signal (Sentry JAVASCRIPT-NEXTJS-1NC,
+      2026-12-10). This item covers the visibility fix; the CHECK widening is
+      an R3 owner decision.
+    incident_id: memory/incidents/coachhelm_ai/INC-2026-12-10-schedule-vision-ledger-refused.md
+    status: verified
+    risk: R1
+    sha: null
+    pr: null
+    regression_tests:
+      - src/lib/golf/__tests__/schedule-vision-transport.test.ts
+    queued_for_release: false
+    first_seen: '2026-12-10T06:59:00Z'
+  - id: presence-transport-failure-2026-12-10
+    feature_id: auth_onboarding_join
+    root_cause: >-
+      usePresence (src/hooks/use-presence.ts) skipped only the request
+      deadline, so a heartbeat that never reached the server (Safari
+      "TypeError: Load failed") was logged as an error and reopened Bridge
+      a64ca4d5 (2026-12-10 22:28Z). Now skipped via the shared
+      isTransientNetworkErrorMessage.
+    incident_id: memory/incidents/auth_onboarding_join/INC-2026-12-10-presence-transport-failure.md
+    status: verified
+    risk: R1
+    sha: null
+    pr: null
+    regression_tests:
+      - src/hooks/__tests__/use-presence.test.tsx
+    queued_for_release: false
+    first_seen: '2026-10-24T20:18:00Z'

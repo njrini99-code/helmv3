@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { describeError } from '@/lib/utils/describe-error';
 import { logError } from '@/lib/error-logging';
+import { isTransientNetworkErrorMessage } from '@/lib/transient-network-error';
 
 /**
  * `public.heartbeat()` writes `users.last_seen` unconditionally, and the coach
@@ -172,6 +173,13 @@ export function usePresence() {
         // response. Do not turn a best-effort presence refresh into a Bridge
         // error: it carries no round mutation and the next interval retries.
         if (isPresenceHeartbeatTimeout(error)) return;
+
+        // The request never reached the server (Safari `TypeError: Load
+        // failed`, Chrome `Failed to fetch`): the user's connection, not the
+        // app. Same reasoning as the deadline above; the next tick retries,
+        // and the session is untouched so there is nothing to re-check
+        // (Bridge a64ca4d5, 2026-10-24 and 2026-12-10).
+        if (isTransientNetworkErrorMessage(describeError(error))) return;
 
         // PostgREST returns failures as VALUES, so nothing here ever threw and
         // nothing ever entered the Bridge pipeline: 15 Sentry events in 7d for

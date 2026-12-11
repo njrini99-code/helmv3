@@ -493,7 +493,7 @@ async function recordVisionSpend(
     // A call the provider did not measure still happened. Logging a zero-token
     // row keeps the COUNT honest while making it obvious the cost is unknown.
     const admin = createAdminClient();
-    await admin.from('golf_coachhelm_llm_calls').insert({
+    const { error } = await admin.from('golf_coachhelm_llm_calls').insert({
       task: 'schedule_vision',
       coach_id: null,
       player_id: playerId,
@@ -506,6 +506,15 @@ async function recordVisionSpend(
       verified: false,
       fallback_to_template: false,
     });
+    // A refused row is unmetered Opus spend. 2026-12-10: the task CHECK refused
+    // every row (23514) and nobody saw it, because this error was never read.
+    if (error) {
+      await logServerError(
+        `schedule-vision: ledger row refused (${error.code ?? 'unknown'}): ${error.message}`,
+        { action: 'golf.scheduleVision.ledger' },
+        'warning',
+      );
+    }
   } catch {
     // Never fail a schedule import because accounting hiccuped.
   }

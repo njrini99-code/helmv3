@@ -12,7 +12,8 @@ vi.mock('@/lib/supabase/admin', () => ({
     from: vi.fn(() => ({ insert })),
   })),
 }));
-vi.mock('@/lib/server-error-logger', () => ({ logServerError: vi.fn() }));
+const { logServerError } = vi.hoisted(() => ({ logServerError: vi.fn() }));
+vi.mock('@/lib/server-error-logger', () => ({ logServerError }));
 vi.mock('@/lib/admin/provider-fault', () => ({ classifyProviderFault: vi.fn(() => null) }));
 vi.mock('@/lib/observability/metrics', () => ({ recordAi }));
 
@@ -210,5 +211,45 @@ describe('schedule vision — the two reads run together', () => {
     const kept = await extractScheduleFromImage([{ base64: 'img', mediaType: 'image/png' }]);
     expect(kept.classes[0]!.days).toEqual(['MON', 'WED']);
     expect(recordAi).toHaveBeenCalledWith(expect.objectContaining({ action: 'golf.scheduleVision.verify', outcome: 'failure' }));
+  });
+});
+
+/**
+ * Production, 2026-12-10 06:59Z: every schedule-vision ledger row was refused by
+ * golf_coachhelm_llm_calls_task_check (23514) and nothing said so, because the
+ * insert's `{ error }` was never read. The import must still succeed, but the
+ * refusal has to reach the Bridge so unmetered Opus spend is visible.
+ */
+describe('schedule vision — a refused ledger row is reported, never silent', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    generateText.mockResolvedValue({
+      output: { is_class_schedule: false, document_kind: 'x', term: '', classes: [], warnings: [], image_quality: 'good' },
+      usage: { inputTokens: 10, outputTokens: 5 },
+    });
+  });
+
+  it('logs the refusal and still returns the import', async () => {
+    insert.mockResolvedValueOnce({
+      error: { code: '23514', message: 'new row for relation "golf_coachhelm_llm_calls" violates check constraint "golf_coachhelm_llm_calls_task_check"' },
+    } as never);
+
+    const out = await extractScheduleFromImage([{ base64: 'img', mediaType: 'image/png' }]);
+
+    expect(out.is_class_schedule).toBe(false);
+    expect(logServerError).toHaveBeenCalledWith(
+      expect.stringContaining('ledger row refused (23514)'),
+      expect.objectContaining({ action: 'golf.scheduleVision.ledger' }),
+      'warning',
+    );
+  });
+
+  it('logs nothing when the ledger row is written', async () => {
+    await extractScheduleFromImage([{ base64: 'img', mediaType: 'image/png' }]);
+    expect(logServerError).not.toHaveBeenCalledWith(
+      expect.stringContaining('ledger row refused'),
+      expect.anything(),
+      expect.anything(),
+    );
   });
 });
