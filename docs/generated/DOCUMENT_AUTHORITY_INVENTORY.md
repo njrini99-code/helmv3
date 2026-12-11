@@ -1110,6 +1110,7 @@ them would bury everything above.
 | `docs/clubhouse/changes/2026-12-10-readable-first-ink.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-10-translate-y-reader.md` | current | - | - | - | - |
 | `docs/clubhouse/changes/2026-12-10-ui-fix-pass.md` | current | - | - | - | - |
+| `docs/clubhouse/changes/2026-12-11-chreport-object-message.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/CAPABILITIES.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/LOOK.md` | current | - | - | - | - |
 | `docs/clubhouse/coachhelm-chat-v3/MOTION.md` | current | - | - | - | - |

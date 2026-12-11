@@ -358,7 +358,7 @@ is a second thing to keep true.
 - **Code:** `src/clubhouse/**`, `src/lib/golf/live-tables.ts`, `src/lib/golf/live-share-copy.ts`, `src/lib/golf/tournament-refusals.ts`, `src/lib/golf/tournaments-tables.ts`, `src/lib/golf/tournaments/**` … and 11 more in the registry
 - **Telemetry:** none. Clubhouse is the GolfHelm coach and player UI (Fairway retired 2026-11-14) over the golf features it renders. Telemetry attributes to those features, so a Clubhouse key would double-count.
 - **Incidents:** none recorded
-- **Repair units:** none in the queue
+- **Repair units:** `chreport-object-message-2026-12-11` (verified)
 - **History:** no ledger yet
 
 ---
