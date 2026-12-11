@@ -19,7 +19,9 @@ describe('chReport with a non-Error value', () => {
 
   function reported(): Error {
     expect(logError).toHaveBeenCalledTimes(1);
-    return vi.mocked(logError).mock.calls[0][0] as Error;
+    const call = vi.mocked(logError).mock.calls[0];
+    if (!call) throw new Error('logError was not called');
+    return call[0] as Error;
   }
 
   it('keeps the code and message of a Supabase error object', () => {
