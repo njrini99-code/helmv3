@@ -420,7 +420,7 @@ export function PuttingMore({ s, x, sixBands }: { s: GolfStats; x: ChProfileExtr
   };
   // The make rate is the figure; the putts behind it sit under it. A rate from fewer putts than a practice target needs is greyed.
   const breakCell = (p: number | null | undefined, n: number): Cell | string =>
-    n > 0 && p != null ? { v: `${Math.round(p)}%`, sub: `${n} ${n === 1 ? 'putt' : 'putts'}`, dim: n < TARGET_MIN } : NO_DATA;
+    n > 0 && p != null ? { v: `${Math.round(p)}%`, sub: plural(n, 'putt'), dim: n < TARGET_MIN } : NO_DATA;
   const breakRows = BANDS.map(([label, key, field]) => ({
     key,
     head: label,
