@@ -251,7 +251,7 @@
   top: 50%;
   width: 14px;
   height: 14px;
-  margin: -7px 0 0 -7px;
+  translate: -50% -50%;
   border-radius: 50%;
   background: var(--ch-hg-tone);
   box-shadow: 0 0 0 2px var(--ch-card-bg);

@@ -1307,8 +1307,10 @@
   .ch-hd-sk__dos,
   :is(.ch-hl.is-phone) .ch-hd-grp,
   .ch-hd-dos__h,
-  main[data-canopy] .ch-hd-rail,
-  main[data-canopy] .ch-hd-dos {
+  .ch-hd-rail,
+  .ch-hd-dos,
+  :is(.ch-hl.is-phone) .ch-hd-sk__grp,
+  .ch-hd-sec {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
