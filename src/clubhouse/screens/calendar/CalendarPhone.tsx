@@ -226,7 +226,7 @@ export function CalendarPhone({
                       body={coach ? 'Events you publish show here, with any overlaps and who has accepted.' : 'Events your coach invites you to will show up here.'}
                       action={
                         coach ? (
-                          <Button variant="primary" leftIcon={Plus} onClick={() => onNew(now.date)}>
+                          <Button data-ctl="CTL-P006-180" variant="primary" leftIcon={Plus} onClick={() => onNew(now.date)}>
                             New event
                           </Button>
                         ) : undefined

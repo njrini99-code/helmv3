@@ -285,7 +285,7 @@ export function Summary({ ctx }: { ctx: InspCtx }) {
         </button>
       )}
       {!next && today.length === 0 && role === 'coach' && ctx.onNew && (
-        <Button variant="secondary" size="sm" leftIcon={Plus} onClick={ctx.onNew}>
+        <Button data-ctl="CTL-P006-181" variant="secondary" size="sm" leftIcon={Plus} onClick={ctx.onNew}>
           New event
         </Button>
       )}

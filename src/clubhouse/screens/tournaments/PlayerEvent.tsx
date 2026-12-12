@@ -143,7 +143,7 @@ function ListPage({ data, phone }: { data: ChTourPlayerData; phone: boolean }) {
           title="No tournaments yet"
           body="When your coach adds a tournament, it shows here with the days, tee times and your scores."
           action={
-            <Button variant="secondary" leftIcon={CalendarDays} href="/golf/dashboard/calendar">
+            <Button data-ctl="CTL-P016-157" variant="secondary" leftIcon={CalendarDays} href="/golf/dashboard/calendar">
               Open the calendar
             </Button>
           }

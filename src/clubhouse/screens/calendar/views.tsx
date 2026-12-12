@@ -806,12 +806,11 @@ export function AgendaView({
   const away = (movedAway ?? []).filter((m) => !read(m.changeId).got);
   const days = [...new Set([...events.map((e) => e.date), ...away.map((m) => m.fromDate)])].sort();
   const past = days.filter((d) => d < now.date);
-  // #2854: with nothing on or after today the earlier days open on their own, newest first under the card, instead of
-  // the list being one "Show N earlier days" button.
+  // #2854: with nothing on or after today the earlier days open on their own under the card, in date order as every agenda
+  // reads, instead of the list being one "Show N earlier days" button.
   const allPast = past.length > 0 && past.length === days.length;
   const [early, setEarly] = useState(allPast);
-  const shown = early ? days : days.filter((d) => d >= now.date);
-  const list = allPast ? [...shown].reverse() : shown;
+  const list = early ? days : days.filter((d) => d >= now.date);
   const tomorrow = addDays(now.date, 1);
   const label = (d: string) => (d === now.date ? 'Today' : d === tomorrow ? 'Tomorrow' : `${dowOf(d)} ${dayNum(d)}`);
   const inDays = (d: string) => Math.round((Date.parse(`${d}T12:00:00Z`) - Date.parse(`${now.date}T12:00:00Z`)) / 86400000);

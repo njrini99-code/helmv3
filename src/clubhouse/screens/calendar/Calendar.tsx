@@ -1479,7 +1479,7 @@ function CalendarBody({
                             body={coach ? 'Events you publish show here, with any overlaps and who has accepted.' : 'Events your coach invites you to will show up here.'}
                             action={
                               coach ? (
-                                <Button variant="primary" leftIcon={Plus} onClick={() => setEditor({ event: null })}>
+                                <Button data-ctl="CTL-P006-179" variant="primary" leftIcon={Plus} onClick={() => setEditor({ event: null })}>
                                   New event
                                 </Button>
                               ) : undefined
