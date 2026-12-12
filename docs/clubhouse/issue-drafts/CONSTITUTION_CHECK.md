@@ -1,13 +1,25 @@
 # UI Constitution check: GolfHelm Clubhouse (2026-12-12)
 
-Scope: `src/clubhouse/**`, `src/clubhouse/styles/*.css`, `src/app/golf/(dashboard)/dashboard/**`, plus the shared files the Clubhouse depends on (`src/app/globals.css`, `src/app/layout.tsx`, `public/manifest.json`, `ios/App/App/Info.plist`, `src/lib/notifications/**`, the sign-out route). Read against `docs/design/UI_CONSTITUTION.md` Articles I-XXVI and Appendix A, with `design/refresh/DESIGN_LANGUAGE.md` and `docs/design/taste-memory.md`.
+Scope: `src/clubhouse/**`, `src/clubhouse/styles/*.css`,
+`src/app/golf/(dashboard)/dashboard/**`, plus the shared files the Clubhouse
+depends on (`src/app/globals.css`, `src/app/layout.tsx`, `public/manifest.json`,
+`ios/App/App/Info.plist`, `src/lib/notifications/**`, the sign-out route). Read
+against `docs/design/UI_CONSTITUTION.md` Articles I-XXVI and Appendix A, with
+`design/refresh/DESIGN_LANGUAGE.md` and `docs/design/taste-memory.md`.
 
-Method: static reading of `main` at `b0a82e274defeea7059767f9aac40fbdf34e756c` (no browser, no device, nothing run). Every Breach below was checked in code at the cited path:line and counted with `rg`. "Covered" means an existing draft in `/home/claude/issues/` or a row of ORIENTATION "Known issues by tab" / the contradictions table already holds it. "New" breaches have a `CONST_*` draft. "Not drafted" breaches are real but minor or an owner call; they are listed so they are not lost.
+Method: static reading of `main` at `b0a82e274defeea7059767f9aac40fbdf34e756c`
+(no browser, no device, nothing run). Every Breach below was checked in code at
+the cited path:line and counted with `rg`. "Covered" means an existing draft in
+`/home/claude/issues/` or a row of ORIENTATION "Known issues by tab" / the
+contradictions table already holds it. "New" breaches have a `CONST_*` draft.
+"Not drafted" breaches are real but minor or an owner call; they are listed so
+they are not lost.
 
-Verdicts: Pass, Breach, NC (not checkable statically; "needs device" where only a device can decide), n/a (process articles).
+Verdicts: Pass, Breach, NC (not checkable statically; "needs device" where only
+a device can decide), n/a (process articles).
 
 | Article | Rule (short) | Verdict | Evidence (b0a82e2) | Covered / New |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | I | Text and UI contrast thresholds | NC (partial Pass) | Dark glass over white computes about 7.5:1 for `#f1ecdf` text; full sweep needs rendered pages | Contradictions table "contrast"; DARK_KEY |
 | I | `prefers-contrast: more` | Pass | `tokens.css:1671` block; also `auth.css:408`, `hub.css:2248,2833`, `shell.css:3130`, `coachhelm-thread.css:110` | — |
 | I | `forced-colors` | Pass | 67 rules in 47 files | — |
@@ -85,20 +97,29 @@ Verdicts: Pass, Breach, NC (not checkable statically; "needs device" where only 
 | XXVI | Building UI with AI | n/a | Process | — |
 | App. A | Device rows (safe areas, keyboard, VoiceOver, Dynamic Type at AX sizes, 3x hairlines, glass in Safari, CWV) | NC (needs device) | — | — |
 
-### Needs device (not decidable from source)
+## Needs device (not decidable from source)
 
-Safe areas and the home indicator; keyboard covering inputs and sheets; Safari toolbar colour; scroll hitches; VoiceOver order and names; focus not obscured by sticky bars (2.4.11); reflow at 320 px and text spacing (1.4.10, 1.4.12, need a W-run); Dynamic Type at the largest sizes; hairlines at 3x; Core Web Vitals field data; haptic feel; glass legibility in Safari; the CONST_SELECT and CONST_DRAG behaviour in the native app; the CONST_IPAD layouts on a real iPad Air.
+Safe areas and the home indicator; keyboard covering inputs and sheets; Safari
+toolbar colour; scroll hitches; VoiceOver order and names; focus not obscured by
+sticky bars (2.4.11); reflow at 320 px and text spacing (1.4.10, 1.4.12, need a
+W-run); Dynamic Type at the largest sizes; hairlines at 3x; Core Web Vitals
+field data; haptic feel; glass legibility in Safari; the CONST_SELECT and
+CONST_DRAG behaviour in the native app; the CONST_IPAD layouts on a real iPad
+Air.
 
 ---
 
-## ORIENTATION section
+## Section copied into ORIENTATION.md
 
 ## UI Constitution compliance (2026-12-12)
 
-Static check of `main` at `b0a82e2` against `docs/design/UI_CONSTITUTION.md`, article by article (full table: `research/constitution-check.md`). Counts are rows in that table: Pass / Breach / Not checkable (NC). n/a = process article (4 rows, not counted).
+Static check of `main` at `b0a82e2` against `docs/design/UI_CONSTITUTION.md`,
+article by article (full table: `research/constitution-check.md`). Counts are
+rows in that table: Pass / Breach / Not checkable (NC). n/a = process article (4
+rows, not counted).
 
 | Article | Pass | Breach | NC | Breaches |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | I Contrast | 2 | 0 | 1 | (contrast sweep needs rendering; DARK_KEY covers dark keys) |
 | II Accessibility | 3 | 5 | 2 | ISSUE_CONST_IPAD (1.3.4), ISSUE_CONST_KEYS (2.1.4), ISSUE_CONST_LOOP (2.2.2), ISSUE_CONST_DRAG (2.5.7), ISSUE_TAP (2.5.8) |
 | III Typography | 4 | 1 | 0 | ISSUE_DOCS (type roles) |
@@ -128,4 +149,11 @@ Static check of `main` at `b0a82e2` against `docs/design/UI_CONSTITUTION.md`, ar
 | Appendix A device rows | 0 | 0 | 1 | needs device |
 | **Total** | **33** | **31** | **8** | |
 
-Breach rows count each article where a rule fails, so one issue can appear under two articles (for example ISSUE_CONST_KEYS under II and VIII). Distinct new issues from this check: 10 (ISSUE_CONST_PUSH, ISSUE_CONST_KEYS, ISSUE_CONST_DRAG, ISSUE_CONST_AI, ISSUE_CONST_TRUST, ISSUE_CONST_COPY, ISSUE_CONST_IPAD, ISSUE_CONST_LOOP, ISSUE_CONST_SELECT, ISSUE_CONST_SPARKLE). Known and not filed: Messages glass beyond navigation (owner call), gradient text in `.ch-znbig` and `.ch-rzpair`, five bare `:hover` rules in Calendar, and 94 empty states without an action that need per-screen judgement.
+Breach rows count each article where a rule fails, so one issue can appear under
+two articles (for example ISSUE_CONST_KEYS under II and VIII). Distinct new
+issues from this check: 10 (ISSUE_CONST_PUSH, ISSUE_CONST_KEYS,
+ISSUE_CONST_DRAG, ISSUE_CONST_AI, ISSUE_CONST_TRUST, ISSUE_CONST_COPY,
+ISSUE_CONST_IPAD, ISSUE_CONST_LOOP, ISSUE_CONST_SELECT, ISSUE_CONST_SPARKLE).
+Known and not filed: Messages glass beyond navigation (owner call), gradient
+text in `.ch-znbig` and `.ch-rzpair`, five bare `:hover` rules in Calendar, and
+94 empty states without an action that need per-screen judgement.

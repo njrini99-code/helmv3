@@ -171,7 +171,7 @@ Every step, including running it in the iOS app, is in `MOBILE.md`.
 Force every failure contract once (a loader that throws, an action that
 errors, offline, invalid input, permission denied, an optimistic rollback);
 a state never observed is not verified. Compare the page with the handoff
-side by side at 1280px (and the phone at 402px, iPhone 17 Pro), and record it in the page's
+side by side at 1280px (and the phone at 402px), and record it in the page's
 `VERIFY.md` and the `PROGRESS.md` verification log.
 
 ## 8. Update the truth in the same change

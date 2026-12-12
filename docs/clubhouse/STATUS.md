@@ -32,8 +32,9 @@ keeps the October build history.
   ORIENTATION.md "Design system".
 - **Rules** live in [DESIGN_RULES.md](DESIGN_RULES.md) (moved from
   `.claude/rules/clubhouse.md` on 2026-12-09, #2808).
-- **Open pull requests touching Clubhouse:** #2840 (chart open arrows), #2843 to #2849 (CoachHelm Ask;
-  #2844 and #2848 carry held migrations that Nick applies). The five Codex bug fixes merged in #2841 on 2026-12-12.
+- **Open pull requests touching Clubhouse:** #2840 (chart open arrows),
+  #2843 to #2849 (CoachHelm Ask; #2844 and #2848 carry held migrations that
+  Nick applies). The five Codex bug fixes merged in #2841 on 2026-12-12.
 - **Not built:** N-10 Documents, four Tournaments review screens (their engines
   are not written), Lift.
 - **Never checked on a real iPhone:** no audit since October has closed the

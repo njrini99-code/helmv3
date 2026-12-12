@@ -52,7 +52,8 @@ release state is in [STATUS.md](STATUS.md); this page is the map around it.
 
 ## Design system, and where the code breaks it
 
-The system is [`design/refresh/DESIGN_LANGUAGE.md`](../../design/refresh/DESIGN_LANGUAGE.md)
+The system is
+[`design/refresh/DESIGN_LANGUAGE.md`](../../design/refresh/DESIGN_LANGUAGE.md)
 (laws, surfaces, colour, type). The desk title is 40/46 px forest ink (owner,
 2026-11-24, #2614). The system comes with the rules in
 [DESIGN_RULES.md](DESIGN_RULES.md), the phone rules in [MOBILE.md](MOBILE.md)
@@ -83,7 +84,8 @@ run `node scripts/clubhouse/registry.mjs sync`). Today:
 
 - **2026-12-10 readable first** ([doc](CLUBHOUSE_AUDIT_2026-12-10.md)): done.
   Open items are filed as issues (below).
-- **2026-11-13 page by page** ([doc](CLUBHOUSE_AUDIT_2026-11-13.md)): done. F-0010
+- **2026-11-13 page by page** ([doc](CLUBHOUSE_AUDIT_2026-11-13.md)): done.
+  F-0010
   (frames over 50 ms at 4x CPU) and F-0013 (CoachHelm LCP 6 to 8 s) were
   mitigated and never re-measured on a device.
 - **October audits** (swap, smoothness, popups, all pages, performance,
@@ -125,15 +127,20 @@ tracking issue groups them: ISSUE_TRACKING.
 
 Held as owner product calls in the 12-10 audit and not filed as defects: Team
 Hub "No trips planned" (finding 10), Qualifiers section heads (11), Practice
-empty (26), Rounds tee slot (27). Fixed by #2841 (merged 2026-12-12) and not filed: the practice score entry overwrite and Clear, the nested picker height,
+empty (26), Rounds tee slot (27). Fixed by #2841 (merged 2026-12-12) and not
+filed: the practice score entry overwrite and Clear, the nested picker height,
 Sentry stack redaction and the Rounds library search.
 
 ## UI Constitution compliance (2026-12-12)
 
-Static check of `main` at `b0a82e2` against `docs/design/UI_CONSTITUTION.md`, article by article (full table: [issue-drafts/CONSTITUTION_CHECK.md](issue-drafts/CONSTITUTION_CHECK.md)). Counts are rows in that table: Pass / Breach / Not checkable (NC). n/a = process article (4 rows, not counted).
+Static check of `main` at `b0a82e2` against `docs/design/UI_CONSTITUTION.md`,
+article by article (full table:
+[issue-drafts/CONSTITUTION_CHECK.md](issue-drafts/CONSTITUTION_CHECK.md)).
+Counts are rows in that table: Pass / Breach / Not checkable (NC). n/a = process
+article (4 rows, not counted).
 
 | Article | Pass | Breach | NC | Breaches |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | I Contrast | 2 | 0 | 1 | (contrast sweep needs rendering; DARK_KEY covers dark keys) |
 | II Accessibility | 3 | 5 | 2 | ISSUE_CONST_IPAD (1.3.4), ISSUE_CONST_KEYS (2.1.4), ISSUE_CONST_LOOP (2.2.2), ISSUE_CONST_DRAG (2.5.7), ISSUE_TAP (2.5.8) |
 | III Typography | 4 | 1 | 0 | ISSUE_DOCS (type roles) |
@@ -163,10 +170,18 @@ Static check of `main` at `b0a82e2` against `docs/design/UI_CONSTITUTION.md`, ar
 | Appendix A device rows | 0 | 0 | 1 | needs device |
 | **Total** | **33** | **31** | **8** | |
 
-Breach rows count each article where a rule fails, so one issue can appear under two articles (for example ISSUE_CONST_KEYS under II and VIII). Distinct new issues from this check: 10 (ISSUE_CONST_PUSH, ISSUE_CONST_KEYS, ISSUE_CONST_DRAG, ISSUE_CONST_AI, ISSUE_CONST_TRUST, ISSUE_CONST_COPY, ISSUE_CONST_IPAD, ISSUE_CONST_LOOP, ISSUE_CONST_SELECT, ISSUE_CONST_SPARKLE). Known and not filed: Messages glass beyond navigation (owner call), gradient text in `.ch-znbig` and `.ch-rzpair`, five bare `:hover` rules in Calendar, and 94 empty states without an action that need per-screen judgement.
+Breach rows count each article where a rule fails, so one issue can appear under
+two articles (for example ISSUE_CONST_KEYS under II and VIII). Distinct new
+issues from this check: 10 (ISSUE_CONST_PUSH, ISSUE_CONST_KEYS,
+ISSUE_CONST_DRAG, ISSUE_CONST_AI, ISSUE_CONST_TRUST, ISSUE_CONST_COPY,
+ISSUE_CONST_IPAD, ISSUE_CONST_LOOP, ISSUE_CONST_SELECT, ISSUE_CONST_SPARKLE).
+Known and not filed: Messages glass beyond navigation (owner call), gradient
+text in `.ch-znbig` and `.ch-rzpair`, five bare `:hover` rules in Calendar, and
+94 empty states without an action that need per-screen judgement.
 
-The `ISSUE_*` keys in this doc point to drafts in [issue-drafts/](issue-drafts/) until they are filed on GitHub with screenshots; then the keys are replaced with issue numbers.
-
+The `ISSUE_*` keys in this doc point to drafts in [issue-drafts/](issue-drafts/)
+until they are filed on GitHub with screenshots; then the keys are replaced with
+issue numbers.
 
 ## Not built
 
