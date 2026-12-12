@@ -28,6 +28,10 @@ describe('one chart bar (#2900)', () => {
     expect(decls('coachhelm-team.css', ':where(.ch-htb .lv .t i)')).toEqual(FILL);
   });
   it('no stats bar paints a gradient', () => {
-    for (const f of ['coachhelm-standing.css', 'coachhelm-profile.css']) expect(readFileSync(join(dir, f), 'utf8')).not.toMatch(/linear-gradient/);
+    const BAR = /\.ch-(hs-tr|hg-sc__[tf]|hl-bars__t|htb \.lv \.t)\b/;
+    for (const f of ['coachhelm.css', 'coachhelm-standing.css', 'coachhelm-profile.css', 'coachhelm-team.css'])
+      postcss.parse(readFileSync(join(dir, f), 'utf8')).walkRules((r) => {
+        if (BAR.test(r.selector)) r.walkDecls((d) => expect(d.value, `${f} ${r.selector}`).not.toMatch(/gradient/));
+      });
   });
 });
