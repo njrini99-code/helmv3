@@ -88,7 +88,7 @@ It is made against branch `agent/clubhouse-issue-standard-docs` (on this branch 
 +++ b/docs/design/UI_CONSTITUTION.md
 @@ -116,7 +116,7 @@
  Calm neutrals, one accent with a job, and depth that comes from a single light source read as premium. Contrast rules all of it (Article I).
- 
+
  - **Colour built perceptually.** Define palettes in OKLCH so equal steps look equal ([Evil Martians](https://evilmartians.com/chronicles/oklch-in-css-why-quit-rgb-hsl)). Name colours by role (surface, content, border, accent, danger), not by hue.
 -- **One accent, used sparingly; tinted neutrals.** Greys with a trace of the brand hue feel considered; pure greys feel default.
 +- **One accent, used sparingly; tinted neutrals.** Greys with a trace of the brand hue feel considered; pure greys feel default. A category colour is not an accent: a fixed hue that names a kind of data (Health's categories, Fitness's rings, Calendar's calendars) follows that thing everywhere, on its label, key and marks, never on a surface, and always beside its name ([Apple color](https://developer.apple.com/design/human-interface-guidelines/color)). Keep it apart from the meaning colours (good, bad, error, attention), and give each category set an owner decision.

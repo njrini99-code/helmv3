@@ -79,9 +79,9 @@ index 878cee0..6a8ecd2 100644
 --- a/DESIGN.md
 +++ b/DESIGN.md
 @@ -53,11 +53,12 @@ and the ownership map in `docs/clubhouse/UI_OWNERSHIP.md`.
- 
+
  ## Elevation & Depth
- 
+
 -`design/handoff/depth.css` is the visual reference. Runtime sheet, well, raised
 -control and bubble tokens implement lit faces, contact shadows and restrained
 -ambient depth. The owner’s October 2 revision removes decorative green rails
@@ -101,17 +101,17 @@ index 75d8e6f..c223f42 100644
 --- a/design/refresh/DESIGN_LANGUAGE.md
 +++ b/design/refresh/DESIGN_LANGUAGE.md
 @@ -2,6 +2,8 @@
- 
+
  The one source for how Clubhouse (the GolfHelm coach and player UI) looks: the laws, the surfaces, the colour, the type, the toggle, the charts and what is banned. Every page follows this file. The values are not typed here: the tables in §3 are generated from `src/clubhouse/styles/tokens.css` by `scripts/clubhouse/design-language.mjs`, and `clubhouse:check` fails when they drift. Change a value in tokens.css, run the script, and say why in the same pull request.
- 
+
 +**Order of authority** (12 Dec 2026). For how Clubhouse looks and moves: (1) `src/clubhouse/styles/tokens.css`, the shared components in `src/clubhouse/ui` and the tests that pin them hold the values, and they win over any prose; (2) this file holds the laws, the generated tables and the visual rules, and is the only place a visual rule is written; (3) `docs/clubhouse/DESIGN_RULES.md` holds the owner decisions (D-numbers) and the motion and haptics doctrine, and §8 here must match it; (4) `docs/design/UI_CONSTITUTION.md` holds the cross-product standards and craft guidance; (5) `DESIGN.md` and component comments describe and point here, and never restate a law. A rule written in two places is a bug: keep it here, and link to it there.
 +
  Bar: Apple's own iOS apps. Smooth, accurate motion. Handcrafted, not basic.
- 
+
  Last change: 9 Dec 2026, Nick's "readable first" direction (law 1 held on every screen and both widths, the contrast floors and the 7:1 target below; the overnight polish of 10 Dec, `docs/clubhouse/CLUBHOUSE_AUDIT_2026-12-10.md`). Before that, 19 Nov 2026, Nick's desktop calls (premium plan batch 2: law 1 on desktop, the mist off the page head, the flat 30px desk title). Before that, 15 Nov 2026, the production audit (`clubhouse-handoff/prod-audit-2026-11-15/CLUBHOUSE-PROD-AUDIT-FINAL.md`, specs S1.1 to S2.8), Nick's calls of that day ("Bring the ivory gradient back", "Ivory cards, deeper page", "The Practice-style toggle everywhere") and the visual half of his motion and visual system (`clubhouse-handoff/launch-readiness-2026-11-15/MOTION-AND-VISUAL.md` §4.1 to §4.8: one bar material, the Practice style's three sizes, nine type roles, five radii, three elevations, and colour roles: red for errors only, under par in the gain). Where that file differs from the audit (the hero figure's weight, the bubble radius), it wins. It replaces the 31 Oct flat page (#2497, law 2 then read "The page is one flat color").
 @@ -24,8 +26,8 @@ The 31 Oct edition flattened the page to one #f2f0e9 and pushed cards to near-wh
  ## 2. The six laws
- 
+
  1. **Text lives on a surface.** On phone, the only text allowed directly on the page is the large title and its one context line. On desktop too (Nick, 19 Nov 2026, G1b): the only text on the canvas is the page head (the 40px desk title in the forest title ink, owner 24 Nov 2026; its one meta line and its actions); section titles, notes, KPIs, empty states and the calendar grid sit in cards with the title inside the card (§4 anatomy), and the calendar grid sits on `--ch-light-surface` over the card. Section titles, meta, notes, counts and captions go inside a card or a grouped list. No exceptions for "small" captions. Readable first (Nick, 9 Dec 2026): what stays on the paint (the title and its context line) passes at the paint's worst point at every time of day, light and dark: 4.5:1 for body, 3:1 for large text, and 7:1 is the aim for phone body text and figures. Grey secondary text that is hard to read on a card is the same bug and is fixed the same way. One agreed exception, Nick's call on 31 Oct ("Keep as drawn"): the Stats page as drawn (v7) has no large title and puts section names such as "Overview" on the page. Build it as drawn.
 -2. **The page is the ivory light over a deeper linen** (Nick, 15 Nov). One paint, `--ch-page-paint` (the time-of-day light, the paper tint, the linen `--ch-workspace`), serves the phone page, a pushed screen, a crash screen and every page copy that slides during a push, so one walk through the app crosses one page. The desktop canvas paints the same layers plus the sidebar bleed and the green mist in its top-left corner, scrolling with the page (the pre-11 Nov gradient, Nick 15 Nov); the mist ends before the page head (Nick, 19 Nov 2026, G1 option A): it fills only the margin left of the content, at most 240px, so at 1280 and 1440 it is no more than the bleed and no text ever sits on it. The desk page title is the 30px large title in `--ch-text-primary`, set flat (no letterpress edge). The desk top bar is clear at rest so that corner shows, solid once the canvas scrolls under it, and solid always under Reduce Transparency. Cards are ivory paper on it, tiles and wells inside a card are a step deeper, and **nothing is white**: no surface reaches #fcfcfc, and none is lighter than the elevated #fcfaf5. Every text spot holds 4.5:1 at the light's darkest point, light and dark. `src/clubhouse/styles/__tests__/page-colour.test.ts` holds this law.
 -3. **Depth comes from surfaces, not from colour.** Three elevations and no others (§4, MOTION-AND-VISUAL 4.6): flat (the page), card, and raised (sheets, menus, the palette, pins), plus the scrim under a sheet. Never a coloured border, a tinted fill or a gradient to separate a card.
@@ -128,7 +128,7 @@ index 75d8e6f..c223f42 100644
 +| Sheet | `--ch-sheet-bg` (the card) over `--ch-scrim` (`rgb(28 25 18 / 0.24)` by day) | `--ch-elevation-overlay`, the raised step today (`--ch-elevation-sheet` names it) | 20 (`--ch-radius-xl`) | Sheets and dialogs |
  | Feature card | `--ch-feature-bg`, flat deep green, text `--ch-on-green-ink` | `--ch-elevation-feature` | 16 | Once per view |
  | The bar material | `--ch-glass-bg`: `color-mix(in oklab, var(--ch-workspace) 78%, transparent)` under `blur(20px) saturate(140%)`, both themes | a hairline once content is under it | n/a | The one material, for the bar that appears on scroll and other chrome over scrolling content (the strip, the message composer, its date pill and jump key, the round bar). Never behind data, sheets or menus, and never on something nothing scrolls under (MOT-16): Home's today key and the course view's keys are opaque. Increase Contrast and Reduce Transparency make it the solid page |
- 
+
 @@ -272,14 +274,14 @@ Motion roles (dsx-07, 27 Nov 2026): a rule names what moves and reads one role,
  |---|---|---|---|
  | Press (buttons, cards that open) | 110ms down, 280ms release | `--ch-ease-out` | Scale 0.97 on buttons and tappable cards; rows wash instead |
@@ -144,12 +144,12 @@ index 75d8e6f..c223f42 100644
 +| Large title on scroll | scroll-linked | none | Title fades to 10% over the first 52px as it scrolls under and never scales (S4.3, MOT-06; `shell/large-title.tsx`); nothing moves into the green bar; the 14px shade fades in under the bar after 8px. Reduce Motion: the same fade, since the scroll drives it |
 +| Chart marks | 360ms, once per screen per session, bar charts only | the iOS curve | A bar chart's first view in a session grows its bars from the origin (`useFirstViewGrow`, `lib/motion-glide.ts`); never on a revisit, never for a line chart, never count-ups; a goal ring fills only for a new value; every other chart is drawn in place (`DESIGN_RULES.md` motion doctrine, Q-153). Marks inside the shared read sheet and other sheets are drawn at rest (completeness pass, 4 Nov) |
  | New message, new row | 260ms | spring | Height opens, then content fades and rises 6px |
- 
+
 -Reduce Motion: every duration above goes to 0 except crossfades, which become opacity only (no movement) over `CH_FADE_MS` (180ms today, owner decision of 24 Oct, pinned by `reduced-motion.test.tsx`). Any lane file that says 120ms for the Reduce Motion crossfade means `CH_FADE_MS`. Today's override block at `tokens.css` 1094–1108 already zeroes them; add the 120ms crossfade exception.
 +Reduce Motion: anything that travels becomes a fade, opacity only with no movement, over `CH_FADE_MS` (180ms, the quick beat, owner decision of 24 Oct, pinned by `reduced-motion.test.tsx`); a press keeps its beats, and Animations off swaps at once. There is no 120ms Reduce Motion crossfade: any lane file that says 120ms for it means `CH_FADE_MS`.
- 
+
  Frame budget: animate only transform and opacity. No animated blur, no animated box-shadow on scroll.
- 
+
 @@ -303,7 +305,7 @@ Frame budget: animate only transform and opacity. No animated blur, no animated
  - Accent left-border or coloured edge cards
  - Pale mint or tinted highlight rows
@@ -170,9 +170,9 @@ index 34c3af2..7e1ef6c 100644
 +For how Clubhouse looks, `design/refresh/DESIGN_LANGUAGE.md` is the source and
 +its order of authority decides; this file keeps the owner decisions and the
 +motion and haptics doctrine, which that file's §8 must match.
- 
+
  ## Clubhouse (the from-scratch GolfHelm UI)
- 
+
 diff --git a/docs/clubhouse/MOBILE.md b/docs/clubhouse/MOBILE.md
 index c519a45..a671046 100644
 --- a/docs/clubhouse/MOBILE.md
@@ -188,15 +188,15 @@ index c519a45..a671046 100644
 +     `--ch-motion-sheet-in`; pinned by `motion-durations-pinned.test.ts`).
     - Reduced motion swaps both for fades.
     - Haptics go only through `haptic()`.
- 
+
 diff --git a/docs/design/UI_CONSTITUTION.md b/docs/design/UI_CONSTITUTION.md
 index 1c12720..ef110dc 100644
 --- a/docs/design/UI_CONSTITUTION.md
 +++ b/docs/design/UI_CONSTITUTION.md
 @@ -97,7 +97,7 @@ Two lessons from applying this to a real product. First, make the standards bloc
- 
+
  Type is most of what a product UI paints, so a few well-tuned text styles do more for perceived quality than any other choice. Which typeface is yours to choose; how it is set is not arbitrary.
- 
+
 -- **A small scale.** About 5–7 text styles, each with its own size, line-height and tracking ([Material type scale](https://m3.material.io/styles/typography/type-scale-tokens), [Apple typography](https://developer.apple.com/design/human-interface-guidelines/typography)).
 +- **A small scale.** About 5–7 text styles on any one screen, each with its own size, line-height and tracking, drawn from the product's full set (Apple's iOS set has eleven) ([Material type scale](https://m3.material.io/styles/typography/type-scale-tokens), [Apple typography](https://developer.apple.com/design/human-interface-guidelines/typography)).
  - **Tracking from the font's own table, in em.** It does not simply tighten as size grows. Apple's system font is tightest around 17 pt and loosens again from about 22 pt; Inter tightens steadily ([Inter dynamic metrics](https://d.rsms.me/inter-website/v3/dynmetrics/)).
