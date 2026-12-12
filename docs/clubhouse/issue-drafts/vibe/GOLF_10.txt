@@ -32,8 +32,14 @@ What the screen looks like, in words, so the picture can be matched: on Practice
 - `.ch-prc-h` and `.ch-prc-tabs` get `background: var(--ch-frame)` (the bar green), the title `--ch-on-green-plate`, the tabs a `--ch-radius-xl` bottom lip.
 No other activity tab (Calendar, Rounds, Tournaments, Qualifiers, Live) applies this; they use `--ch-card-bg` (#faf7ef) on `--ch-elevation-card` with the large title on the paint.
 
+## Decision (design lead, Dec 12)
+- Decision: Practice goes back to the shared page head, the large title on the page paint with no green band, and its cards go back to `--ch-elevation-card`. The two parts of Nick's 5 Dec option C that solved his problem, the lighter card paper (`--ch-bg-elevated`) and the stronger row rule (`--ch-separator-strong`), move into `tokens.css` for every phone card in Clubhouse, so all six activity tabs get the separation he asked for.
+- Why: In Settings, Fitness and Health the large title sits on the page background and the bar's material appears behind it only once content scrolls under it; a tab that paints its head into the bar reads as a different app. Nick's reason for option C ("the ivory cards on a linen of almost their own lightness ... had nothing separating them", quoted at `styles/practice.css:3290-3291`) is true of every phone card, so the fix belongs in the one card, once.
+- Rejected: Rolling option C out whole (option A). The raised shadow (`--ch-elevation-raised`, `styles/tokens.css:761`) on every card would make cards look like sheets and erase the difference between a card and the sheet that rises over it, and a green band on every tab would put the bar's green behind every title. A plain revert (option B as drafted) was also rejected, because it would bring back the low contrast Nick objected to on 5 Dec.
+- Reversible: yes. Nick can overturn this in review; if he does, the Practice override at `practice.css:3286-3330` returns as it was, and the global paper and rule change is undone in one block of `tokens.css`.
+
 ## Expected
-The owner picked option C for Practice on 5 Dec because "the ivory cards on a linen of almost their own lightness, with hairline rules, had nothing separating them (iPhone, 5 Dec)". That reason applies to every tab's phone cards, not just Practice. DESIGN_LANGUAGE law 2 / §4 define one card (`--ch-card-bg`, `--ch-elevation-card`) and three elevations; "raised" is for sheets, menus, the palette and pins. Either the card material changes everywhere (tokens.css, one place) or Practice goes back to the shared card. The green head band is also unique to Practice among the activity tabs (Home has its own approved hero, §"Adopted from threads").
+On phone, every activity tab (Calendar, Rounds, Tournaments, Qualifiers, Live, Practice) draws its head the same way: the large title on the page paint, the Plans, Drills, Groups and Templates segmented control below it on the paint. Every phone card resolves to the same paper (`--ch-bg-elevated`, the lightest paper law 2 allows, never white, per the comment at `practice.css:3290`), the same row rule (`--ch-separator-strong`) and the same `--ch-elevation-card`. "Raised" stays reserved for sheets, menus, the palette and pins (DESIGN_LANGUAGE law 2, §4).
 
 ## Measurements
 Derived from code, not measured on screen.
@@ -46,15 +52,17 @@ Derived from code, not measured on screen.
 - `src/clubhouse/styles/tokens.css:196` and `:761` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/styles/tokens.css#L196 — `--ch-bg-elevated`, `--ch-elevation-raised`
 - Test that should catch it: `src/clubhouse/__tests__/elevation-roles.test.ts` (counts elevation reads per file; a page re-pointing `--ch-elevation-card` at raised should count) and `src/clubhouse/styles/__tests__/page-colour.test.ts`.
 
-## Proposed fix (proposal)
-Decision for the owner, two options:
-- A. Roll option C out: move the card's phone face into `tokens.css` (a phone media block setting `--ch-card-bg` and the card elevation for all of Clubhouse), run `node scripts/clubhouse/design-language.mjs`, delete the Practice override. Decide separately whether the green head band is Practice's identity or should go.
-- B. Revert Practice to the shared card and head; solve "nothing separating the cards" globally with the card ring token (`--ch-card-ring`) or the page paint depth.
+## Proposed fix
+1. In `styles/tokens.css`, add one phone media block (the same query as `practice.css:3294`) that sets `--ch-card-bg: var(--ch-bg-elevated)` and `--ch-separator: var(--ch-separator-strong)` for card surfaces, with the dark values following from the existing dark tokens. Run `node scripts/clubhouse/design-language.mjs`.
+2. Delete the Practice block at `practice.css:3286-3330`: the card re-token, the green head band, its `::before` overscroll band, the tab lip and the on green title colours.
+3. Check the measured contrast between card paper and page paint on phone in light and dark against the 5 Dec complaint, using the gate screenshots of Practice and Qualifiers side by side.
 
 ## Acceptance criteria and how to verify
-- [ ] A card on Practice phone and a card on Qualifiers phone resolve to the same `--ch-card-bg` and the same elevation token.
-- [ ] Page heads across the six activity tabs are drawn the same way on phone (or the difference is recorded in DESIGN_LANGUAGE as an adopted decision).
-- Verify: `npm run clubhouse:check`, the fixtures above at phone 402 in light and dark.
+- [ ] A card on Practice phone and a card on Qualifiers phone resolve to the same `--ch-card-bg`, `--ch-separator` and `--ch-elevation-card`.
+- [ ] No phone card resolves its shadow to `--ch-elevation-raised`.
+- [ ] Page heads on all six activity tabs are drawn the same way on phone, with no green band.
+- [ ] Phone cards on every tab are visibly separated from the page paint in light and dark (gate screenshots).
+- Verify: `npm run clubhouse:check`, `npm run test:file -- src/clubhouse/__tests__/elevation-roles.test.ts src/clubhouse/styles/__tests__/page-colour.test.ts`, the fixtures above at phone 402 in light and dark.
 
 ## Severity
 p3 — the difference is subtle per screen but visible when switching tabs; needs a call, not a quick patch.

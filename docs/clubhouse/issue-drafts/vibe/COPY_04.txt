@@ -33,8 +33,18 @@ What the screen looks like, in words, so the picture can be matched: a white-ish
 - Roster row menu: 9 of 9 rows iconed, including Bandage for "Mark injured" and Plane for "Mark away".
 - Team Hub new-item list: three of four rows use the same Plus, so the icon does not even distinguish them.
 
+## Decision (design lead, Dec 12)
+- Decision: Menus are words. The `icon` field leaves `MenuItem` (`ui/Menu.tsx:21`) and the peek's action list (`ui/Peek.tsx:391`), and the only glyph a menu draws is a checkmark that Menu itself puts beside the checked row; a destructive row is told apart by its red label alone.
+- Why: In Apple's Mac menus, in Settings and in the action lists of Contacts and Files, a row leads with its verb, the checkmark is the one glyph that carries state, and a destructive row is red text. Our popovers are desk menus, so that is the pattern to match, and a column of glyphs that repeat the label gives the eye a second thing to read on every row.
+- Rejected: The iOS context menu pattern, a symbol on every row. It works on iOS because each symbol is an SF Symbol drawn for that exact action. Our lucide set has to stretch (Lightbulb for "Send a suggestion", Sparkles for "What's new", and Plus three times in one list at `screens/hub/TeamHub.tsx:551-559`), so the icons would be guesses. Keeping icons "where useful" was also rejected, because a judgment per caller is what produced 110 of them.
+- Reversible: yes. Nick can overturn this in review; if he does, `icon` comes back as an opt in trailing slot limited to a short allow list of actions with an exact glyph, and the ratchet test counts that list instead of requiring zero.
+
 ## Expected
-Menus are words. Keep a leading glyph only where it carries meaning the label cannot (a checkmark for the selected option, a team crest in the team switcher, the destructive row's tone). UI Constitution line 461 ("an icon on every menu row" is dated) and Art. VI. Apple's own menus (macOS 27) dropped most icons; iOS context menus keep them right-aligned and only where SF Symbols has a precise one.
+Every menu row is a label, with its optional caption and shortcut, and nothing in front of it. A checked row shows a checkmark drawn by Menu in a fixed leading column; Menu reserves that column only in a menu where some row has `checked` set, so labels line up in every menu, as in a Mac menu. A destructive row keeps its red text and has no glyph. The account menu's team switcher rows show the team name, with the checkmark on the current team.
+
+Code facts the change must cover: today a checked row has no tick of its own. It is shown by its icon turning green and the label going to weight 600 (`styles/controls.css:359-361`, `:388-390`), and the team switcher rows pass `Users` as that icon (`shell/Sidebar.tsx:144`). Removing icons therefore needs the built in checkmark, or the selected team would lose its non colour cue (KEEP.txt: selected state always has a non colour cue).
+
+UI Constitution line 461 lists "an icon on every menu row" as dated. Swipe actions (`ui/SwipeRow.tsx:285`) are not menus and are out of scope.
 
 ## Measurements
 - 110 of 135 menu item literals carry an icon (81 %), derived by grep across src/clubhouse, tests excluded.
@@ -49,16 +59,22 @@ Menus are words. Keep a leading glyph only where it carries meaning the label ca
 - Other callers: `screens/calendar/{Calendar,inspector,peek}.tsx`, `screens/tournaments/{TournamentsHome,EventDesk,LiveRound,track-actions}.tsx`, `screens/messages/overlays/bubble-actions.tsx`, `screens/messages/inbox/ConvRow.tsx`, `screens/coachhelm/{read/ReadPage,chat/History,plan/PlanCard}.tsx`, `screens/rounds/{RoundsLibrary,track/RoundTracking}.tsx`, `screens/practice/builder/Builder.tsx`, `live/PlayerLane.tsx`
 - Test that should catch it: new case in `src/clubhouse/ui/__tests__/` (e.g. `menu-icons.test.ts`) that ratchets the count of `icon:` keys in MenuItem literals down
 
-## Proposed fix (proposal)
-Remove `icon` from MenuItem literals across the callers above; keep it only for (a) the team switcher's crest, (b) checked/selected rows, (c) rows in a phone action sheet where the design draws an icon column (if any). Consider making `icon` on `MenuItem` require a `reason` comment or deleting the prop and adding a narrower `lead` for the crest case.
+## Proposed fix
+1. In `ui/Menu.tsx`, delete `icon?: LucideIcon` from `MenuItem` (line 21) and the icon line at 300.
+2. In the same file, render a 15 px `Check` in a 16 px leading cell when `it.checked === true`, coloured by the existing rule at `styles/controls.css:359-361`. Render the empty cell on every row of a menu in which any row has `checked !== undefined`, and no cell otherwise.
+3. Remove the `icon:` key from every `MenuItem` literal in the callers listed under Code location, and from `PeekAction` and its literals (`ui/PlayerPeek.tsx:40-43`, `ui/Peek.tsx:391`). Once the field is gone, TypeScript lists every caller.
+4. Phone action sheets that reuse these items lose their icons with them.
+5. Add `src/clubhouse/ui/__tests__/menu-icons.test.ts`: an unchecked row renders no svg, a checked row renders exactly one, and a menu with no checkable row renders no leading cell.
 
 ## Acceptance criteria and how to verify
-- [ ] Account menu, Roster row menu and player peek render label-only rows
-- [ ] Menu icon count ratchet in place and passing
-- Verify: `npm run clubhouse:check`, `npm run test:file -- src/clubhouse/ui/__tests__/menu-icons.test.ts`, `/clubhouse-preview/roster` and `/clubhouse-preview/home` at 1440 × 900
+- [ ] `MenuItem` and `PeekAction` have no `icon` field, and no menu or peek literal under `src/clubhouse` sets one.
+- [ ] A menu row renders no svg unless it is checked; a checked row renders one checkmark.
+- [ ] In the account menu with a team switcher, the current team shows the checkmark and every label starts at the same x.
+- [ ] Account menu, Roster row menu, player peek and the Team Hub new item list render label only rows.
+- Verify: `npm run clubhouse:check`, `npm run test:file -- src/clubhouse/ui/__tests__/menu-icons.test.ts`, `/clubhouse-preview/roster` and `/clubhouse-preview/home` at 1440 x 900, light and dark.
 
 ## Severity
-p3 — seen in every menu, low risk to change, needs an owner yes because it is a look change.
+p3 — seen in every menu, low risk to change, decided by the design lead; Nick reviews because it is a look change.
 
 ## Related
 issue 01 (Sparkles, Lightbulb in the account menu); UI Constitution line 461.

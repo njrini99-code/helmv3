@@ -33,11 +33,16 @@ What the screen looks like, in words, so the picture can be matched: under the s
 - Under All: `.ch-rs-face__dot.is-active { background: var(--ch-green-fill-500); box-shadow: 0 0 0 3px rgb(31 107 69 / 0.15) }` beside the word "Active" / "Inactive".
 - Player view: the default is `useState<View>('faces')`; its layout toggle is a private two-button group `.ch-rs-vt`, while the coach's is `Segmented`.
 
+## Decision (design lead, Dec 12)
+- Decision: Retire Team view. Desk Roster has one layout, the list, for both roles, with no layout toggle; the player's desk default becomes the list. One person's face, larger, lives only in the peek and the profile, at the 64 px step chosen in TEAM_09.
+- Why: Contacts is a list on every Apple device, iPhone, iPad and Mac: a name, a small coin, and the detail one tap away, never a grid of cards. Eleven rows read in one glance, while eleven 210 px cards take two screen rows on desk to say the same thing.
+- Rejected: Keeping Team view as a coach opt in with the halo and the sparkline removed. It would keep two layouts and a toggle (one of them the private `.ch-rs-vt` group outside Segmented) for one list of the same people, and the cards would still be the stat card grid this issue is about.
+- Reversible: yes. Nick can overturn this in review; if he does, the faces branch comes back from git as an opt in only, toggled by Segmented, with the 64 px coin and no sparkline and no halo.
+
 ## Expected
-- DESIGN_LANGUAGE §7: people are rows (52/64pt, 32pt coin, value, chevron). The roster list already exists (`DataTable` for the coach, `.ch-rs-list--team` for the player) and should be the only desk view; taste-memory: "readable first".
-- §9 Charts: "none on a sparkline" decoration, one line chart style; a 150 × 30 line per card is decoration at that size.
-- §3 chips: status as text on a tint, not a coloured dot with a glow ring; the halo is a literal colour (§10).
-- §10: "A toggle, segment or tab family other than Segmented" (the player's `.ch-rs-vt`).
+- DESIGN_LANGUAGE §7: people are rows (52/64 pt, 32 pt coin, value, chevron). The list that already exists (`DataTable` for the coach, `.ch-rs-list--team` for the player) is the only desk view. taste-memory: "readable first".
+- Status is the word ("Active", "Inactive") or the Status filter, not a dot with a glow ring (§3; the halo is a literal colour, §10).
+- No sparkline decoration on a roster (§9), and no toggle family other than Segmented (§10), which the single layout settles by having no toggle.
 
 ## Measurements
 - Card min width 210px; at 1440 with the desk frame, about 5 cards per row (derived from the grid rule and the canvas width, not measured).
@@ -54,21 +59,22 @@ What the screen looks like, in words, so the picture can be matched: under the s
 - `src/clubhouse/styles/roster.css:285-297` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/styles/roster.css#L285-L297 — status dot and halo
 - Test that should catch it: `src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx` (update: no faces view); `src/clubhouse/ui/__tests__/segmented-weight-css.test.ts` should flag `.ch-rs-vt`.
 
-## Proposed fix (proposal)
-1. Retire Team view: delete the `faces` branch in Roster.tsx and TeamRoster.tsx, the layout toggles, `.ch-rs-faces`, `.ch-rs-face*`, `.ch-rs-vt` and the session key `view`.
-2. Player desk default becomes the list (`.ch-rs-list--team`), with 36px coins.
-3. If the owner wants a "faces" moment, it lives in the player peek / profile (one person), not as a grid.
+## Proposed fix
+1. Delete the `faces` branch in `screens/roster/Roster.tsx:907-982` and `screens/roster/TeamRoster.tsx:234-253`, both layout toggles (`Roster.tsx:635-644`, `TeamRoster.tsx:132-150`), the session key `view`, and the CSS `.ch-rs-faces`, `.ch-rs-face*` and `.ch-rs-vt` (`styles/roster.css:229-248`, `:285-297`).
+2. `TeamRoster.tsx:49`: the player renders the list (`.ch-rs-list--team`) with the md coin.
+3. `RosterPeek.tsx:135` uses the xl step (64) in place of 76.
+4. Update `src/clubhouse/screens/roster/__tests__/roster-picks.test.tsx` (no faces view) and let `src/clubhouse/ui/__tests__/segmented-weight-css.test.ts` confirm `.ch-rs-vt` is gone.
 
 ## Acceptance criteria and how to verify
-- [ ] Desk Roster has one layout (the list) for both roles; no layout toggle.
-- [ ] No status dot with a halo; status is the "Active/Inactive" word or the Status filter.
-- [ ] No `Avatar size={76}` left in screens/roster except the peek, if kept.
+- [ ] Desk Roster has one layout (the list) for both roles and no layout toggle.
+- [ ] No status dot with a halo; status is the word or the filter.
+- [ ] No `Avatar size={76}` left under screens/roster.
 - Verify: `npm run clubhouse:check`, `npm run test:file -- src/clubhouse/screens/roster`, `/clubhouse-preview/roster` and `/clubhouse-preview/roster-player` at 1440, light and dark, `?state=long` and `?state=empty`.
 
 ## Severity
 p2 — the player's default desk Roster, and the most template-looking surface in the slice.
 
 ## Related
-Issue 09 (coin sizes). CLUBHOUSE_AUDIT_2026-12-10 finding 4 (Handicap column, fixed). needs owner yes to retire a view.
+Issue 09 (coin sizes). CLUBHOUSE_AUDIT_2026-12-10 finding 4 (Handicap column, fixed). Retiring the view is decided above; Nick reviews.
 
 Verified against main 2908308 by reading code; not rendered, not checked on a real iPhone.

@@ -1,4 +1,4 @@
-TITLE: Clubhouse · Messages menus, previews and toasts (both, phone and desk): five surfaces use the bar glass that the design language says is "never behind data, sheets or menus"; owner to pick the rule or the code
+TITLE: Clubhouse · Messages menus, previews and toasts (both, phone and desk): five surfaces use the bar glass that the design language says is "never behind data, sheets or menus"; keep the glass as a named menu material and change the rule
 LABELS: clubhouse, kind:ui-ux, product:golfhelm, role:coach, role:player, severity:p3, source:claude, design-system, needs-partner-decision
 
 ## Screen
@@ -37,8 +37,14 @@ What it looks like, in words: the menu and sheets are ivory at about 78% with th
 - `.ch-toasts.is-pill .ch-toast` (`messages.css:4221`)
 The date pill and jump key (`messages-thread.css:85,110`) are allowed by name.
 
+## Decision (design lead, Dec 12)
+- Decision: Keep the glass on all five surfaces (the long-press menu, the link and file preview, the hover bar, the attach menu and the pill toasts), as a second named material, the "menu material", with its own near-opaque fill so text passes on the fill alone. Reduce Transparency and Increase Contrast make it solid. The rule changes to match the code, as design-rules/RULES_08 also decides.
+- Why: Apple draws context menus, popovers and transient overlays on a material (HIG Materials), and Messages' own long-press menu is the closest reference there is. A menu on material reads as a layer above the thread rather than as one more card.
+- Rejected: Opaque menus on the raised fill, because the menu would look like the paper under it and lose the sense of a layer. Reusing the bar recipe as it is was also rejected, because its 78% fill lets the bubbles behind decide the contrast, while the rule asks that text pass on the fill alone.
+- Reversible: yes. Nick can overturn this in review; if he does, the five rules switch to the opaque raised fill with `--ch-elevation-overlay`, and `DESIGN_LANGUAGE.md:207` stays as written.
+
 ## Expected
-One rule that the code follows. I recommend the code is right and the rule is too narrow: Apple draws context menus, popovers and sheets on a material (HIG Materials; Messages' own long-press menu and share sheet), so a menu on material is the Apple pattern. Change the rule to "bar material for chrome over scrolling content; menu material for menus, previews and toasts", name the second material as a token with its own fill (thicker, near-opaque so text passes on the fill alone), and keep Reduce Transparency and Increase Contrast turning both solid. If the owner prefers no glass on menus, the fix is opaque `--ch-sheet-bg` with `--ch-elevation-overlay` on the five rules above.
+One rule that the code follows. The rule reads "bar material for chrome over scrolling content; menu material for menus, previews, hover bars, the attach menu and toasts". The menu material is its own token with its own fill, thicker than the bar's 78% and near-opaque, so text passes 4.5:1 on the fill alone. Reduce Transparency and Increase Contrast turn both materials solid. The five rules above use the menu material, and nothing else in Messages uses the bar recipe except the date pill and jump key, which stay allowed by name.
 
 ## Measurements
 - 5 surfaces outside the allowed list; 1 shared recipe (`tokens.css:720`), guarded by `glass-recipe.test.ts`.
@@ -54,11 +60,13 @@ One rule that the code follows. I recommend the code is right and the rule is to
 - https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/design/refresh/DESIGN_LANGUAGE.md#L207
 
 ## Proposed fix
-1. Owner decides between "menu material" and "opaque menus" (see the design-rules draft on materials).
-2. If menu material: add `--ch-menu-material-bg` and `--ch-menu-material-filter`, use them on the five rules, extend `glass-recipe.test.ts` to allow exactly two named recipes, and rewrite `DESIGN_LANGUAGE.md:207` and the comment at `tokens.css:716`.
-3. If opaque: swap the five rules to the sheet fill and overlay elevation and leave the rule as written.
+1. Add `--ch-menu-material-bg` (the raised fill, near-opaque, set where every ink passes 4.5:1 on the fill alone in light and dark) and `--ch-menu-material-filter` to `tokens.css`, with solid values in the Reduce Transparency and Increase Contrast blocks.
+2. Use them on the five rules above in place of `--ch-glass-filter` and the bar fill.
+3. Extend `glass-recipe.test.ts` to allow exactly two named recipes and fail on any other.
+4. Rewrite `DESIGN_LANGUAGE.md:207` and the comment at `tokens.css:716` to name both materials (the wording is in design-rules/RULES_08).
 
 ## Acceptance
+- [ ] Nick confirms or overturns the decision above in review.
 - [ ] `DESIGN_LANGUAGE.md` and the token comments say the same thing as the CSS.
 - [ ] Every `backdrop-filter` in Clubhouse uses one of the named recipes, and the test fails on any other.
 - [ ] Menu text passes 4.5:1 on the material's fill with the blur turned off.
@@ -68,7 +76,7 @@ One rule that the code follows. I recommend the code is right and the rule is to
 p3: nothing is broken; the risk is a rule nobody follows.
 
 ## Related
-- design-rules/08 (one ivory, no materials): the rule this decision would change.
+- design-rules/RULES_08 (one ivory, no materials): the rule this decision changes; it names the same menu material.
 - vibe/DS_07 (page-local shadows): the quick chat panel uses the same glass under its own recipe comment.
 
 Verified against main 2908308 by reading code; not rendered, not checked on a real iPhone.

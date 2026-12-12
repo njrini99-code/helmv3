@@ -26,23 +26,32 @@ Shots to take:
 ## Why it limits the design (the Apple comparison)
 Apple's sports and health apps lead with one big, confident number: Fitness ring totals, Health's Steps and Heart Rate details, Apple Sports' scores, Weather's temperature (large and light, on the background). They are the loudest thing on screen, by design: HIG "Charts" and the Health app's "make the most important value prominent". The constitution says the same for sports apps (`docs/design/UI_CONSTITUTION.md` Article XII: "one to three hero scores that open into detail"; Article XIX: "one daily score with a plain-language verb"). The restraint Clubhouse needs is fewer big numbers, not quieter ones.
 
+## Decision (design lead, Dec 12)
+- Decision: The hero figure goes to 700 at its current sizes (44 phone, 56 desk), tabular and narrowed through `--ch-wdth-figure` (92). Each screen names one to three hero figures, and every other figure on it is 28px or smaller.
+- Why: Apple's sports and health apps lead with one confident number and keep the rest quiet: the Fitness ring totals, a Health Steps or Resting Heart Rate detail, the Stocks price over its regular caption. Those figures are bold, which in Instrument Sans is 700. The restraint the 9 Dec brief asked for ("one to three hero figures", `docs/design/taste-memory.md:16-18`) is about how many big numbers a screen has, not how quiet each one is; today's 600 hero (`src/clubhouse/styles/tokens.css:449`, phone `:1612`) reads as large text beside neighbours of 20 to 34px.
+- Rejected: 800. It is past the 700 ceiling RULES_03 keeps, and at 44 to 56px it adds mass without adding hierarchy once the other figures drop to 28 or less. Keeping 600 was also rejected, because the hero then cannot win against the figures around it.
+- Reversible: yes. Nick can overturn this in review; if he does, `--ch-type-figure-hero` stays at 600, the "should not shout" sentence stays in `DESIGN_LANGUAGE.md` §6, and only the "one to three hero figures, the rest 28 or less" limit is kept from this draft.
+
 ## Proposed replacement wording (proposal)
 For `DESIGN_LANGUAGE.md` §6, replacing the last sentence of "Numbers":
 
-> Each screen leads with one to three hero figures and only those are large: the hero role (Display Figures, 44 phone / 56 desk, 700 to 800, `wdth` 92, tabular), its unit in the body role beside it, its window as a caption. Every other figure on the screen is a row figure or a supporting figure (28 at most). The hero may sit open on the page (law 1) or lead its card. Loud is allowed for the one number; everything else stays quiet so it can be.
+> Each screen leads with one to three hero figures, and only those are large: the hero role (tabular, 700, 44 phone and 56 desk, narrowed through `--ch-wdth-figure`), its unit in the body role beside it and its window as a caption. Every other figure on the screen is a row figure or the display role (28 at most). The hero may sit open on the page (law 1) or lead its card. Loud is allowed for the one number; everything else stays quiet so it can be.
+
+The supporting size reuses the existing display role (`--ch-type-display`, 600, 28/34) instead of adding a new figure token, so the role table does not grow.
 
 ## What changes in code if adopted
-- `src/clubhouse/styles/tokens.css:449,1612`: hero to 700 (try 800) with `font-variation-settings` for width; add `--ch-type-figure-support` (28/600).
-- `design/refresh/DESIGN_LANGUAGE.md:252`, `:180` (regenerated) and `docs/clubhouse/DESIGN_RULES.md:33`.
-- Screens: Home (both roles: pick the one to three), Player season figures, Stats summary leads, round review score.
-- Tests: none pin 600 on the hero today; add one that each screen manifest names at most three hero figures.
+- `src/clubhouse/styles/tokens.css:449,1612`: the hero to 700, with `font-variation-settings` reading `--ch-wdth-figure` (added by RULES_03).
+- `design/refresh/DESIGN_LANGUAGE.md:252` (main 2908308) and the regenerated type table; `docs/clubhouse/DESIGN_RULES.md:33` stops restating the hero's weight (RULES_03's patch already removes it).
+- Screens: Home (both roles: pick the one to three), Player season figures, Stats summary leads, round review score; any other figure above 28px moves to the display role or the row figure.
+- Tests: none pin 600 on the hero today; add one that each screen manifest names at most three hero figures and that no other figure rule sets a size above 28px.
 
 ## Acceptance criteria
-- [ ] Owner picks the hero weight (600 today, 700 or 800 proposed) from side-by-side shots.
+- [ ] Nick reviews the decision (700 at 44 and 56px) from side-by-side shots of 600 and 700; he can keep 600.
 - [ ] Each of Home (coach, player), Player and Stats names its one to three hero figures in its page doc; no other figure exceeds 28px.
 - [ ] Hero figures pass 3:1 as large text on their surface in both themes; tabular figures kept.
+- [ ] A grayscale screenshot of each of those screens lands on a hero figure first.
 
 ## Severity
 p3: a single token and one sentence, but it decides whether the screens have a focal point.
 
-Read from main 2908308; a judgement on design rules, owner decides.
+Read from main 2908308; decided by the design lead on 12 Dec 2026 against the Apple first-party bar; Nick reviews.

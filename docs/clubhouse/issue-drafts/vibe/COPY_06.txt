@@ -34,8 +34,14 @@ What the screen looks like, in words, so the picture can be matched: centred in 
 - Title `--ch-type-28-strong`; body 15 px secondary, max 42ch.
 - Glyphs passed: Flag 11, Users 8, CalendarDays 8, Trophy 4, SearchX 4, MessageSquare 4, plus 20 others once or twice (across all EmptyState calls).
 
+## Decision (design lead, Dec 12)
+- Decision: A page empty state is a glyph, a title, one sentence and one action, with no tile, no rings and no gradient. The glyph is drawn alone at 40 px in `--ch-text-secondary` (`--ch-danger-600` for a failure), the title steps down from `--ch-type-28-strong` to `--ch-type-22-strong`, and the route error, Retry and NotRebuilt render through `EmptyState` instead of copying its markup.
+- Why: This is ContentUnavailableView, the one empty state Apple uses across Mail, Notes, Photos and Files: a plain symbol in secondary ink, a bold title, a line of description and an optional button. The title carries the hierarchy, so nothing needs to be drawn around the symbol, and one calm empty state on every tab is the "one of each" the tracking list asks for. Secondary ink rather than tertiary, because the glyph is a mark and must clear KEEP.txt's 3:1 floor.
+- Rejected: Option B, a flat 44 px tile. It removes the gradient and the rings but keeps a box around the glyph, which is the same template medallion at a smaller size and would still open about 45 screens. Dropping the glyph entirely was also rejected, because the glyph is the quickest cue to which tab's empty state you are looking at.
+- Reversible: yes. Nick can overturn this in review; if he does, the tile comes back as Option B (44 px, `--ch-radius-md`, flat `--ch-well-bg`, no shadow, no rings), still without the gradient and the literal hex, which KEEP.txt's colour rules forbid either way.
+
 ## Expected
-Empty states that say what fills the space and offer one action (UI Constitution line 229, 411) without an ornament. DESIGN_LANGUAGE §10 bans decoration such as "A gradient behind text" and "a lit inset rim"; the medallion carries an inset highlight (`inset 0 1px 0 rgb(255 255 255 / 0.1)`) and the danger one a gradient. The owner's "Apple level" bar: Apple's ContentUnavailableView is a plain SF Symbol (no tile, no rings), a title and a line. Proposal: drop the ring halo and the tile; draw the glyph alone at 32-40 px in `--ch-text-tertiary`, or replace it with the existing `ui/EmptyShape` (the ghost of the content to come), which the code already has for first runs.
+Empty states say what fills the space and offer one action (UI Constitution lines 229 and 411), with no ornament. The glyph stands alone above the title. Where a first run already draws `EmptyShape` (the ghost of the content to come, `ui/States.tsx:100` and its render after the copy block), it stays, because a preview of the real content is a better picture than any glyph. DESIGN_LANGUAGE §10 bans "a gradient behind text" and "a lit inset rim"; after this change no empty state draws either.
 
 ## Measurements
 - 63 `size="page"` call sites in 47 files (grep), plus 3 direct uses of `.ch-empty-page` (route error `ui/Notices.tsx:291`, `ui/Retry.tsx`, `shell/NotRebuilt.tsx:26`, `:58`).
@@ -51,17 +57,21 @@ Empty states that say what fills the space and offer one action (UI Constitution
 - `src/clubhouse/ui/Notices.tsx:291-299`, `src/clubhouse/shell/NotRebuilt.tsx:26-34` — direct copies of the medallion markup
 - Test that should catch it: `src/clubhouse/ui/__tests__/empty-state-b.test.tsx` (asserts the W19 B anatomy today; must be updated with the decision)
 
-## Proposed fix (proposal)
-Pending owner decision (this changes an approved W19 B look):
-- Option A (recommended): remove `.ch-es__glyph::before`/`.ch-empty-page__art::before` (rings) and the tile; render `<Icon size={36}>` in `--ch-text-tertiary`; title drops to `--ch-type-22` or the card title role; keep the one action.
-- Option B: keep a tile but 44 px, `--ch-radius-md`, flat `--ch-well-bg`, no shadow, no rings; danger flat `--ch-danger-*` token, no gradient.
-- Either way NotRebuilt and the route error render through EmptyState instead of copying its markup.
+## Proposed fix
+1. In `ui/States.tsx:110-124` and `:165-173`, drop the `.ch-es__tile` and `.ch-empty-page__ic` wrappers and render `<Icon icon={glyph} size={40} />` directly inside the glyph span.
+2. In `styles/shell.css:545-607`, delete the ring `::before` rules and the tile rules; the glyph span gets `color: var(--ch-text-secondary)` and a 12 px gap to the title. Delete the phone sizes at `:710-720` that only resize the halo and tile.
+3. Danger branch: glyph colour `--ch-danger-600`; delete `--ch-medallion-bg`, its literal hex gradient and ink (`shell.css:679-687`) and the medallion shadow token (`styles/tokens.css:747`).
+4. Title role `--ch-type-22-strong` for both page branches; body and action unchanged.
+5. `ui/Notices.tsx:291-299`, `ui/Retry.tsx` and `shell/NotRebuilt.tsx:26-34`, `:58` render `EmptyState` instead of copying the markup.
+6. Update `src/clubhouse/ui/__tests__/empty-state-b.test.tsx` to assert the new anatomy: one svg, no tile element, title role 22 strong.
 
 ## Acceptance criteria and how to verify
-- [ ] No `repeating-radial-gradient` and no inset highlight on empty-state glyphs
-- [ ] No literal hex in the danger medallion
-- [ ] Route error and NotRebuilt render via `EmptyState`
-- Verify: `npm run clubhouse:check`, `npm run test:file -- src/clubhouse/ui/__tests__/empty-state-b.test.tsx`, the fixtures above at both sizes, light and dark
+- [ ] No `repeating-radial-gradient`, no inset highlight and no tile behind any empty state glyph.
+- [ ] Page empty state glyph is 40 px in `--ch-text-secondary` (failure: `--ch-danger-600`); the title uses `--ch-type-22-strong`.
+- [ ] No literal hex in empty state CSS and no `--ch-medallion-*` tokens left.
+- [ ] The route error, Retry and NotRebuilt render via `EmptyState`.
+- [ ] First runs that drew `EmptyShape` still draw it.
+- Verify: `npm run clubhouse:check`, `npm run test:file -- src/clubhouse/ui/__tests__/empty-state-b.test.tsx`, the fixtures above at phone and desk, light and dark.
 
 ## Severity
 p2 — seen on every first-run and error screen; it is the single most repeated decorative motif in the app.

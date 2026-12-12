@@ -34,7 +34,13 @@ Shots to take:
 - The constitution itself only asks: no stagger "on a normal page load", a reason for every motion, Reduce Motion as a different design (`docs/design/UI_CONSTITUTION.md:209`, Article IX). A sub-second chart reveal that shows magnitude meets all three; a blanket ban does not follow from them.
 The concern behind Q-153 (motion that delays reading, repeats on every visit, or janks) is right; the rule over-corrects by banning the kind of motion Apple uses to make data feel alive.
 
-## Proposed replacement wording (proposal)
+## Decision (design lead, Dec 12)
+- Decision: Allow one data reveal per screen. The screen's lead chart or ring may draw in on its first view in a session (a ring sweeps to its value, bars grow, a line draws) in 360 ms, with the values readable as text from the first frame; everything else stays drawn in place.
+- Why: Fitness sweeps its rings to today's value when Summary opens, and Health and Stocks draw their lines in. In those apps the motion is the explanation: it shows how far round the ring is, or which way the line went. HIG Motion asks for motion that communicates change and stays optional, which the Reduce Motion fallback keeps. The concern behind Q-153 (motion that delays reading, repeats, or janks) is met by the limits: one graphic, once per session, values in the text from the start.
+- Rejected: Keeping "drawn in place" with its six one-off exceptions, because it leaves the data screens lifeless and makes every good reveal argue its way past the rule. I also rejected animating on every visit as Fitness does, because coaches switch sections many times a day and a repeated reveal becomes a wait.
+- Reversible: yes. Nick can overturn this in review; if he does, the six named exceptions and `no-first-paint-draw-ins.test.ts` stay as they are, and only the contradiction in the `DESIGN_LANGUAGE.md` motion table (line 278 on main) is fixed to say drawn in place.
+
+## Proposed replacement wording
 For `docs/clubhouse/DESIGN_RULES.md` motion doctrine and `DESIGN_LANGUAGE.md` §8, replacing the draw-in sentence:
 
 > **Data may arrive once, if the motion shows the data.** A screen's lead chart or ring may reveal on its first view in a session: a ring sweeps to its value, bars grow from their origin, a line draws along its path, over the marks beat (360 ms) on the iOS curve, starting no later than 100 ms after the content paints, with the final values readable in the text from the first frame. At most one revealing graphic per screen, never on a revisit or a back navigation, never on a table, never a count-up. Reduce Motion and Animations off show it drawn. Everything else on the page is drawn in place.
@@ -48,12 +54,12 @@ This replaces the six one-off exceptions with one principle; the named moments (
 - Screens: Home (scoring line or form), Player season ring, Stats leg bars (already), round review.
 
 ## Acceptance criteria
-- [ ] Owner picks: keep drawn-in-place, or allow one first-view data reveal per screen.
-- [ ] If adopted: one shared hook drives every reveal; each reveal runs 360 ms, starts within 100 ms of paint, never repeats on revisit; values are in the DOM text from the first frame (screen readers and the test read them).
+- [ ] Nick confirms or overturns the decision above in review.
+- [ ] One shared hook drives every reveal; each reveal runs 360 ms, starts within 100 ms of paint, never repeats on revisit; values are in the DOM text from the first frame (screen readers and the test read them).
 - [ ] Reduce Motion and Animations off: no reveal (Playwright WebKit with `reducedMotion: 'reduce'`).
 - [ ] Hitch check on a real iPhone (Instruments) under 5 ms/s during the reveal.
 
 ## Severity
 p3: a polish rule, but it is the difference between "correct" and "alive" on the data screens.
 
-Read from main 2908308; a judgement on design rules, owner decides.
+Read from main 2908308; decided by the design lead on 12 Dec 2026, Nick reviews.
