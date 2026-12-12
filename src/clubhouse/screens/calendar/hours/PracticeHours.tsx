@@ -421,7 +421,7 @@ export function PracticeHours({ data }: { data: ChHoursData }) {
           body="Each player’s practice hours show here once they join the roster."
           // #2922: the one way on from an empty roster is to invite, on Roster's invite sheet (it reads `?invite=1`).
           action={
-            <Button variant="primary" leftIcon={UserPlus} href="/golf/dashboard/roster?invite=1">
+            <Button data-ctl="CTL-P006-179" variant="primary" leftIcon={UserPlus} href="/golf/dashboard/roster?invite=1">
               Invite players
             </Button>
           }

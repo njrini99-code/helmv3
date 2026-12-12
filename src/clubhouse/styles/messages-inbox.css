@@ -731,7 +731,7 @@
 .ch-inb-sk__ctx,
 .ch-inb-sk__seg {
   display: block;
-  background: var(--ch-skel-base); /* the one paper skeleton fill (#2914) */
+  background: var(--ch-skel-base); /* the one paper skeleton fill, issue 2914 */
   animation: ch-busy-wait 0s var(--ch-dur-busy-delay) backwards;
 }
 .ch-inb-sk {

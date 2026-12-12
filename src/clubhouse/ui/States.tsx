@@ -48,10 +48,6 @@ const SHAPE_GLYPH: Record<EmptyShapeKind, LucideIcon> = { people: Users, time: C
  */
 export type EmptyNext = 'page' | 'none';
 type EmptySize =
-  | { size: 'page'; action: ReactNode; next?: undefined }
-  | { size: 'page'; action?: undefined; next: EmptyNext }
-  | { size: 'page'; tone: 'danger'; action?: ReactNode; next?: undefined }
-  | { size: 'page'; kind: 'restricted'; action?: ReactNode; next?: undefined }
   | {
       /**
        * `section` for a part of a page, compact: its glyph, title, sentence and action, in that order. `page` when the
@@ -60,11 +56,15 @@ type EmptySize =
        * `canvas` for a dead end that keeps the whole canvas (not found): the route error's medallion, without the
        * danger tone.
        */
-      size?: 'section' | 'canvas';
+      size?: 'section' | 'page' | 'canvas';
       /** The one primary action. */
-      action?: ReactNode;
+      action: ReactNode;
       next?: undefined;
-    };
+    }
+  | { size: 'page'; action?: undefined; next: EmptyNext }
+  | { size?: 'section' | 'page' | 'canvas'; tone: 'danger'; action?: undefined; next?: undefined }
+  | { size?: 'section' | 'page' | 'canvas'; kind: 'restricted'; action?: undefined; next?: undefined }
+  | { size?: 'section' | 'canvas'; action?: undefined; next?: undefined };
 
 export type EmptyStateProps = EmptySize & {
   icon?: LucideIcon;

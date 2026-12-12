@@ -80,7 +80,7 @@ describe('My stats failed', () => {
     await waitFor(() => expect(code('CH-5201')).not.toBeNull());
     expect(code('CH-5201')!.getAttribute('role')).toBe('alert');
     expect(code('CH-5201')!.textContent).toContain('Rounds didn’t load');
-    expect(code('CH-5201')!.textContent).toContain('Posted rounds are safe. Every figure that reads them would be incomplete, so they’re hidden. Try again.');
+    expect(code('CH-5201')!.textContent).toContain(FAILURE_COPY.page); // #2910: the house line, not how figures are built
   });
 
   it('keeps the switch live and Development, and no other card', async () => {

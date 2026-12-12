@@ -418,7 +418,7 @@ export function PartFailed({ title }: { title: string }) {
         <h4>{title}</h4>
       </div>
       <p className="card__n ch-hf-partfail" data-ch-code="CH-13761">
-        Couldn’t load this part
+        This part didn’t load
         <button data-ctl="CTL-P013-156" type="button" disabled={refreshing} onClick={refresh}>
           Try again
         </button>

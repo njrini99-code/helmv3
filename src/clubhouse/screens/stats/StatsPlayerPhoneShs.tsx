@@ -26,7 +26,7 @@ import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { LargeTitle } from '../../ui/LargeTitle';
-import { InlineNotice } from '../../ui/Notices';
+import { InlineNotice, FAILURE_COPY } from '../../ui/Notices';
 import { PhoneIconAction } from '../../ui/PhoneBar';
 import { SectionBoundary } from '../../ui/SectionBoundary';
 import { EmptyState } from '../../ui/States';
@@ -443,7 +443,7 @@ function FailedCard({ onRetry, seen }: { onRetry: () => void; /** The page's dat
         if (busy) return; // A second tap while it loads does nothing.
         setBusy(true);
         refresh();
-      }} body={<>Posted rounds are safe. Every figure that reads them would be incomplete, so they’re hidden. Try again.</>} />
+      }} body={FAILURE_COPY.page} />
     </section>
   );
 }

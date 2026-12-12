@@ -327,7 +327,7 @@
   --ch-file-shadow-7: none;
 }
 .ch-hf.is-phone .dmain { display: block; }
-/* The failed file (FileFailed): the shared notice (ui/Notices, #2908), inset as the card's own rows are. */
+/* The failed file (FileFailed): the shared notice (ui/Notices, issue 2908), inset as the card's own rows are. */
 .ch-hf .card > .ch-notice { padding: 20px; }
 .ch-hf .feat .ch-btn--ghost {
   color: var(--ch-on-green-ink);

@@ -75,12 +75,11 @@ describe('a busy page that is written out says Loading', () => {
  * still on their own are ratcheted here and may only fall. `.ch-ak-th .sk i` (Ask) is held by the Ask PR train (#2871).
  */
 const SKEL_SELECTOR = /skel|\.skl\b|\.sk\b|-sk\b/;
-const SKEL_FILL_OK = /^(var\(--ch-skel-base\)|none|transparent)|--ch-feature-(ink|bg)|--ch-on-green|--ch-ledger-rule|--ch-card-bg/;
+const SKEL_FILL_OK = /^(var\(--ch-skel-base\)|none|transparent)|--ch-feature-(ink|bg)|--ch-on-green|--ch-ledger-rule|--ch-card-bg|--ch-hf-a-skel\b/; // --ch-hf-a-skel is --ch-skel-base
 const ALLOW_SKEL_FILL: Record<string, number> = {
   'classes.css': 1, // a literal on-green ink on the term card
   'coachhelm-ask-v2.css': 1, // `.ch-ak-th .sk i` on --ch-ak-ak-track (#2871 owns this sheet)
   'home.css': 4, // literal on-green inks on the hero's bars
-  'rounds-setup.css': 2,
   'shell.css': 1, // the Bell's stacks
   'stats-redesign.css': 1, // the filter chip's face, on the well
 };
@@ -93,11 +92,11 @@ describe('skeleton fills in the stylesheets (#2914)', () => {
       const css = readFileSync(join(dir, name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
       for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
         // `:not(.is-skel)` names a loaded control, not a skeleton.
-        const selector = m[1].replace(/:not\([^)]*\)/g, '');
+        const selector = (m[1] ?? '').replace(/:not\([^)]*\)/g, '');
         if (!SKEL_SELECTOR.test(selector)) continue;
-        for (const fill of m[2].matchAll(/background(?:-color)?\s*:\s*([^;]+)/g)) {
-          const v = fill[1].trim();
-          if (!SKEL_FILL_OK.test(v)) (by[name] ??= []).push(`${m[1].trim().split('\n')[0]}: ${v}`);
+        for (const fill of (m[2] ?? '').matchAll(/background(?:-color)?\s*:\s*([^;]+)/g)) {
+          const v = (fill[1] ?? '').trim();
+          if (!SKEL_FILL_OK.test(v)) (by[name] ??= []).push(`${(m[1] ?? '').trim().split('\n')[0]}: ${v}`);
         }
       }
     }

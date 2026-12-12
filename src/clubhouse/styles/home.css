@@ -1110,7 +1110,7 @@
     font-weight: 600;
     color: var(--ch-on-fill-100);
   }
-  /* Up next with nothing in it: the shared EmptyState (ui/States, #2908) in the green card's own ink. */
+  /* Up next with nothing in it: the shared EmptyState (ui/States, issue 2908) in the green card's own ink. */
   .ch-hm-next .ch-es__copy {
     padding: 4px 0 0;
   }
