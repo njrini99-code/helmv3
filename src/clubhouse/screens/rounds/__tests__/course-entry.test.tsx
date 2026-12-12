@@ -22,6 +22,14 @@ describe('the course page entry points (P-7 E1 to E3)', () => {
     ]);
   });
 
+  it('finds a round by its library course name as well as the name typed on it', () => {
+    const linked = { ...lib('a', 'finley', 'c1'), courseLibrary: 'Finley Golf Club' };
+    const shown = (q: string) => groupRounds([linked, lib('b', 'Marsh')], 'month', q).flatMap((g) => g.rounds.map((r) => r.id));
+    expect(shown('golf club')).toEqual(['a']);
+    expect(shown('finley')).toEqual(['a']);
+    expect(shown('marsh')).toEqual(['b']);
+  });
+
   const review = (rounds: number, over: Partial<ChRoundReview> = {}) =>
     ({ id: 'r1', playerId: 'p1', playerName: 'Lena Park', history: { course: { key: 'n-finley%20gc', name: 'Finley', rounds }, records: [], usual: null, hereBefore: {}, ghosts: { average: null, best: null } }, ...over }) as ChRoundReview;
 

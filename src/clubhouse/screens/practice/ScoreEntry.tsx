@@ -92,8 +92,9 @@ export function useKeptScoreSender(userId: string | null | undefined, planId: st
   useEffect(() => {
     if (!key) return undefined;
     let gone = false;
-    const sendOne = async (k: { blockId: string; drillId: string; playerId: string; value: number }): Promise<KeptSend> => {
-      const r = await recordDrillScore({ planId, ...k });
+    // keptAt goes with it, so a score entered since (another coach, another phone) is never overwritten by this older one.
+    const sendOne = async (k: { blockId: string; drillId: string; playerId: string; value: number; keptAt: number }): Promise<KeptSend> => {
+      const r = await recordDrillScore({ planId, blockId: k.blockId, drillId: k.drillId, playerId: k.playerId, value: k.value, keptAt: k.keptAt });
       return r.success ? { status: 'sent', id: r.id } : { status: 'refused', error: r.error ?? 'Couldn’t save the score.' };
     };
     const drain = () => {
@@ -202,7 +203,16 @@ function RunDrill({ planId, drill, results, players, preview, endsAt, keptKey }:
   };
   const clear = async () => {
     const r = scoreOf(who);
-    if (!r || busy) return;
+    if (busy) return;
+    const entry = { blockId: drill.blockId, drillId: drill.drillId, playerId: who };
+    if (!r) {
+      // PRAC-5: only kept on this phone, never saved: clearing it forgets it here, and nothing goes to the server.
+      if (!keptOf(who)) return;
+      dropKept(keptKey, entry);
+      clearRefused(keptKey, entry);
+      setText('');
+      return;
+    }
     setBusy(true);
     const res = preview ? { success: true as const } : await clearDrillScore({ resultId: r.id }).catch((err: unknown) => {
       chReport(err, { surface: 'practice.scores', action: 'practice.clearScore', severity: 'medium' });

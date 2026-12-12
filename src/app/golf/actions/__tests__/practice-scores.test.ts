@@ -66,6 +66,28 @@ describe('recordDrillScore', () => {
     rpc.mockResolvedValueOnce({ data: null, error: { code: 'P0001', message: 'practice_score_value' } });
     await expect(recordDrillScore(score())).resolves.toMatchObject({ success: false, error: 'That score is outside the drill’s range.' });
   });
+  it('a score kept on a phone never overwrites one entered after it was kept (PRAC-5)', async () => {
+    const keptAt = Date.parse('2026-12-08T15:00:00Z');
+    tableAnswer = { data: [{ entered_at: '2026-12-08T15:05:00Z' }], error: null };
+    await expect(recordDrillScore({ ...score(), keptAt })).resolves.toMatchObject({ success: false, error: 'A newer score was saved for this player.', code: 'CH-17112' });
+    expect(rpc).not.toHaveBeenCalled();
+    expect(writes[0]).toMatchObject({ table: 'golf_practice_drill_results', eq: [['plan_id', PLAN], ['block_id', 'b-1'], ['drill_id', DRILL], ['player_id', PLAYER]] });
+  });
+  it('a kept score older than nothing saved, or newer than the saved one, is sent', async () => {
+    const keptAt = Date.parse('2026-12-08T15:00:00Z');
+    tableAnswer = { data: [], error: null };
+    await expect(recordDrillScore({ ...score(), keptAt })).resolves.toEqual({ success: true, id: 'r1' });
+    tableAnswer = { data: [{ entered_at: '2026-12-08T14:55:00Z' }], error: null };
+    await expect(recordDrillScore({ ...score(), keptAt })).resolves.toEqual({ success: true, id: 'r1' });
+    expect(rpc).toHaveBeenCalledTimes(2);
+    expect(rpc).toHaveBeenLastCalledWith('golf_practice_drill_result_record', { p_plan: PLAN, p_block: 'b-1', p_drill: DRILL, p_player: PLAYER, p_value: 7 });
+  });
+  it('a save typed now reads nothing first, and a keptAt that is not a time sends nothing', async () => {
+    await recordDrillScore(score());
+    expect(writes).toHaveLength(0);
+    await expect(recordDrillScore({ ...score(), keptAt: Number.NaN })).resolves.toMatchObject({ success: false });
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
   it('marks a database without scoring as unavailable', async () => {
     rpc.mockResolvedValueOnce({ data: null, error: { code: 'PGRST202', message: 'Could not find the function' } });
     await expect(recordDrillScore(score())).resolves.toMatchObject({ success: false, unavailable: true, code: 'CH-17006' });

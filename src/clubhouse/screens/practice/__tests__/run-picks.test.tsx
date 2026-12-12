@@ -99,9 +99,26 @@ describe('PRAC-5: a score saved with no signal is kept on this phone and sent wh
     });
     await waitFor(() => expect(record).toHaveBeenCalledTimes(2));
     expect(record.mock.calls.map((c) => (c[0] as { playerId: string }).playerId)).toEqual(['a', 'b']);
+    // Each carries when it was kept, so the server refuses one older than a score entered since.
+    expect(record.mock.calls.map((c) => (c[0] as { keptAt: number }).keptAt)).toEqual([now - 2000, now - 1000]);
     expect(readKept(key)).toEqual([]);
     expect(haptic.mock.calls.filter((c) => c[0] === 'success')).toHaveLength(1);
     onLine.mockRestore();
+  });
+});
+
+describe('PRAC-5: Clear on a score only kept on this phone', () => {
+  it('forgets it here and sends nothing', async () => {
+    const { keepScore } = await import('../../../lib/kept-scores');
+    keepScore(KEY, { blockId: 'b1', drillId: 'd1', playerId: 'p1', value: 3 });
+    render(<RunScores planId="plan" blockId="b1" drills={[MAKES]} results={[]} players={PLAYERS} keptKey={KEY} />);
+    const input = screen.getByRole('textbox', { name: /Score for Sofia/ }) as HTMLInputElement;
+    expect(input.value).toBe('3');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    await waitFor(() => expect(readKept(KEY)).toEqual([]));
+    expect(input.value).toBe('');
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
+    expect(record).not.toHaveBeenCalled();
   });
 });
 

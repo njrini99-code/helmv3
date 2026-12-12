@@ -26,11 +26,30 @@ async function who() {
   return { sb, userId: error ? null : (data.user?.id ?? null) };
 }
 
-async function recordDrillScoreImpl(input: { planId: string; blockId: string; drillId: string; playerId: string; value: number }): Promise<PracticeResult<{ id: string }>> {
+/** A score kept on a phone that reaches the server after someone entered a newer one for the same player and drill. */
+const NEWER_SCORE = 'A newer score was saved for this player.';
+
+/**
+ * A score kept on a phone (PRAC-5) carries `keptAt`, when it was kept. If the saved score for that player and drill was
+ * entered after it (another coach, or this coach on another phone), the kept one is older news and writes nothing. A
+ * read that fails leaves the save as it always was; the record function still decides who may write.
+ */
+async function newerScoreSaved(sb: Awaited<ReturnType<typeof createClient>>, input: { planId: string; blockId: string; drillId: string; playerId: string }, keptAt: number): Promise<boolean> {
+  const { data, error } = await practiceTables(sb).from('golf_practice_drill_results').select('entered_at').eq('plan_id', input.planId).eq('block_id', input.blockId).eq('drill_id', input.drillId).eq('player_id', input.playerId);
+  if (error || !Array.isArray(data)) return false;
+  return data.some((row: { entered_at?: string | null }) => {
+    const at = row.entered_at ? Date.parse(row.entered_at) : Number.NaN;
+    return Number.isFinite(at) && at > keptAt;
+  });
+}
+
+async function recordDrillScoreImpl(input: { planId: string; blockId: string; drillId: string; playerId: string; value: number; keptAt?: number }): Promise<PracticeResult<{ id: string }>> {
   if (!isUuid(input.planId) || !isUuid(input.drillId) || !isUuid(input.playerId) || !BLOCK_RE.test(input.blockId)) return { success: false, error: 'Couldn’t save the score.', code: 'CH-17112' };
   if (!Number.isInteger(input.value)) return { success: false, error: 'Enter a whole number.', code: 'CH-17112' };
+  if (input.keptAt !== undefined && !Number.isFinite(input.keptAt)) return { success: false, error: 'Couldn’t save the score.', code: 'CH-17112' };
   const { sb, userId } = await who();
   if (!userId) return { success: false, error: 'Not signed in.' };
+  if (input.keptAt !== undefined && (await newerScoreSaved(sb, input, input.keptAt))) return { success: false, error: NEWER_SCORE, code: 'CH-17112' };
   const { data, error } = await practiceRpc(sb, 'golf_practice_drill_result_record', { p_plan: input.planId, p_block: input.blockId, p_drill: input.drillId, p_player: input.playerId, p_value: input.value });
   if (error) {
     const known = /practice_score_/.test(error.message);
@@ -69,7 +88,7 @@ const observedRecord = withAdminObserved('recordDrillScore', { sport: 'golf', fe
 const observedClear = withAdminObserved('clearDrillScore', { sport: 'golf', feature: 'practice_plans' }, clearDrillScoreImpl);
 const observedFormat = withAdminObserved('setDrillScoreFormat', { sport: 'golf', feature: 'practice_plans' }, setDrillScoreFormatImpl);
 
-export async function recordDrillScore(input: { planId: string; blockId: string; drillId: string; playerId: string; value: number }) {
+export async function recordDrillScore(input: { planId: string; blockId: string; drillId: string; playerId: string; value: number; keptAt?: number }) {
   return observedRecord(input);
 }
 export async function clearDrillScore(input: { resultId: string }) {
