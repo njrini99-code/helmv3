@@ -6,6 +6,7 @@ import type { DigestEventFigures, DigestLine, DigestPlayer, DigestWindowFigures 
 import { DIGEST_TABLE, isDigestTableMissing } from '@/lib/coachhelm/v3/ask-digest/store';
 import type { PlayerFigures } from '@/lib/coachhelm/v3/chat/read-tools';
 import { isTourSchemaMissing } from '@/lib/golf/tournament-refusals';
+import { formatWith } from '../lib/dates';
 import { chLogServer } from '../lib/track-server';
 import { localDay, type ChAskDigest } from './coachhelm-chat-shape';
 import { figuresOfWindow, filterForFigureWindow, playerFiguresOver, playerWindow, teamFiguresOver } from './player-figures';
@@ -236,7 +237,7 @@ export function askDigestSources(sb: Supabase): DigestSources {
 
 /** "Sun, Dec 7" in the team's zone. */
 function finishedLabel(iso: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone }).format(new Date(iso));
+  return formatWith(new Date(iso), { weekday: 'short', month: 'short', day: 'numeric', timeZone });
 }
 
 /** How long a digest stays at the top of Ask. */
