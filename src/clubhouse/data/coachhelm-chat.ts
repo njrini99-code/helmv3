@@ -12,6 +12,7 @@ import { coverageLine, generalOpeners } from '@/lib/coachhelm/v3/chat/program-pu
 import { restoreUIMessages } from '@/lib/coachhelm/v3/chat/restore';
 import type { ChatMessage, ChatMessageStatus, ChatRole, ToolCallRecord, ToolResultRecord } from '@/lib/coachhelm/v3/chat/types';
 import { chLogServer } from '../lib/track-server';
+import { loadAskDigestCard } from './ask-digest';
 import { askLinkHref } from './coachhelm-chat-links';
 import { pulseItemsThatStand, pulseMissing } from './coachhelm-shape';
 import {
@@ -160,10 +161,12 @@ export async function loadAskCoachHelm({ conversationId }: { conversationId?: st
   const asked = conversationId?.trim() || null;
   const wanted = asked && UUID.test(asked) ? asked : null;
   const sb = await createClient();
-  const [pulse, conversations, thread] = await Promise.all([
+  const [pulse, conversations, thread, digest] = await Promise.all([
     getCoachProgramPulse(),
     readConversations(sb),
     wanted ? readThread(sb, wanted) : Promise.resolve(null),
+    // The newest post-event digest (held table: null until it is applied, and null on a failed read).
+    loadAskDigestCard(sb, ctx.coach_id, ctx.timezone),
   ]);
 
   // A pulse some of whose reads failed: an item made from a failed read is not drawn (no rounds read is "no player has a round"), the
@@ -199,6 +202,7 @@ export async function loadAskCoachHelm({ conversationId }: { conversationId?: st
     threadFailed: thread?.kind === 'failed',
     knows: await askKnows(sb, ctx, wanted),
     firstName: await coachFirstName(sb, ctx.coach_id),
+    digest,
   };
   return { status: 'ready', data };
 }
