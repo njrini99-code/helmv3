@@ -216,6 +216,21 @@ export interface ChAskData {
   /** The player's own focus lines on Ask's home. */
   /** `trend`: how it's going, when the focus area has an outcome. Left out, its dot says nothing. */
   focus?: Array<{ text: string; ask: string | null; trend?: 'up' | 'warn' }>;
+  /** The coach's newest post-event digest (finished in the last week). Absent or null: no card (none yet, the table not set up, or the read failed). */
+  digest?: ChAskDigest | null;
+}
+
+/**
+ * A post-event digest at the top of Ask's home (coach only): two to six lines computed after a tournament or qualifier finished. Each line
+ * puts its question in the message box; it never sends on its own.
+ */
+export interface ChAskDigest {
+  id: string;
+  eventKind: 'tournament' | 'qualifier';
+  eventName: string;
+  /** "Sun, Dec 7", in the team's zone. */
+  finishedLabel: string;
+  lines: Array<{ id: string; text: string; question: string }>;
 }
 
 export type ChAskLoad =

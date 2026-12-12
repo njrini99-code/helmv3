@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1901 controls in 413 files; 16 forward their caller's id.
+1902 controls in 414 files; 16 forward their caller's id.
 
 ## P001 Shell
 
@@ -1897,7 +1897,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P013 CoachHelm
 
-291 controls.
+292 controls.
 
 ### `src/clubhouse/screens/coachhelm/CoachHelmOffNotice.tsx`
 
@@ -1942,6 +1942,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P013-021 493 `button` "{pickLabel}" (button, onClick) CH-13821
 - CTL-P013-022 513 `button` "{command}…" (button, onClick, role=option) CH-13821
 
+### `src/clubhouse/screens/coachhelm/chat/DigestCard.tsx`
+
+- CTL-P013-308 30 `button` "{text} Ask: {question}" (button, onClick) CH-13901
+
 ### `src/clubhouse/screens/coachhelm/chat/EarlierMessages.tsx`
 
 - CTL-P013-305 51 `Button` "Try again" (button, onClick) CH-13947
@@ -1968,9 +1972,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/Home.tsx`
 
-- CTL-P013-032 61 `button` "{text}" (button, onClick)
-- CTL-P013-033 74 `button` "{headline}" (button, onClick)
-- CTL-P013-034 87 `button` "{text} {{TAG}|}" (button, onClick) CH-13721
+- CTL-P013-032 62 `button` "{text}" (button, onClick)
+- CTL-P013-033 75 `button` "{headline}" (button, onClick)
+- CTL-P013-034 88 `button` "{text} {{TAG}|}" (button, onClick) CH-13721
 
 ### `src/clubhouse/screens/coachhelm/chat/Prose.tsx`
 
