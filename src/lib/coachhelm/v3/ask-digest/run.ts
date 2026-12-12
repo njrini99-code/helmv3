@@ -9,10 +9,14 @@
  *      event by the route's sources (the screens' loaders), never by the model. The unique (event_kind, event_id, coach_id) key makes a
  *      re-run write nothing twice.
  *   3. Word: the day's new digests go to the model in one Message Batch, as many as the day's cap leaves room for (each reserved at
- *      `DIGEST_RESERVE_USD`). Over the cap, without a key, or if the batch is refused, they keep the template.
+ *      `DIGEST_RESERVE_USD`). Rows are claimed (pending, reserved) by a conditional update before the batch is created, and only the
+ *      rows this run claimed are sent. Over the cap, without a key, or if the batch is refused, they keep the template.
  *   4. Push: only where the team turned it on (`golf_team_coachhelm_settings.preferences.ask_digest_push === true`, off by default),
- *      through the app's push path, which applies the coach's own CoachHelm push setting and quiet mode. The push names the event and a
- *      count, never a player or a figure. Pushed once (`push_sent_at`), after the wording settles or two hours after it was asked for.
+ *      and only to a coach still on that team's staff, through the app's push path, which applies the coach's own CoachHelm push
+ *      setting and quiet mode. The push names the event and a count, never a player or a figure. Pushed once: `push_sent_at` is
+ *      claimed conditionally before sending, so overlapping runs cannot both send. After the wording settles or two hours after it
+ *      was asked for.
+ *   5. Tidy: claims left pending with no batch id for two hours settle on the template; digests older than 30 days are deleted.
  *
  * Nothing is sent to a player. Logs and the run summary carry counts and error codes only: no prompt, answer, name or figure.
  */
@@ -21,7 +25,24 @@ import type { Database } from '@/lib/types/database';
 import { chunkIds } from '@/lib/supabase/chunk-ids';
 import type { DigestBatchClient } from './batch';
 import { selectDigestLines } from './select';
-import { coachesWithDigest, digestsToPush, digestsToWord, insertDigests, pendingDigests, probeDigests, spentSince, updateDigest, type DigestRow, type NewDigest } from './store';
+import {
+  claimForWording,
+  claimPush,
+  coachesWithDigest,
+  digestsToPush,
+  digestsToWord,
+  insertDigests,
+  pendingDigests,
+  probeDigests,
+  pruneDigests,
+  releaseWording,
+  setWordingBatch,
+  spentSince,
+  sweepStaleClaims,
+  updateDigest,
+  type DigestRow,
+  type NewDigest,
+} from './store';
 import { DIGEST_LOOKBACK_HOURS, DIGEST_MIN_LINES, type DigestEventFigures, type DigestEventKind, type DigestLine } from './types';
 import { batchCostUsd, digestBatchRequest, DIGEST_RESERVE_USD, mergeWording, parseWording, type LineRefusal } from './wording';
 
@@ -99,6 +120,20 @@ class StepError extends Error {
 
 function emptySummary(): DigestRunSummary {
   return { set_up: true, teams: 0, events_finished: 0, digests_written: 0, skipped_thin: 0, figures_failed: 0, batches_collected: 0, lines_model: 0, lines_refused: {}, sent_to_model: 0, over_cap: 0, pushed: 0, errors: 0 };
+}
+
+/** The default day's ceiling for the model's wording, in dollars. */
+export const DEFAULT_DAILY_CAP_USD = 1;
+
+/**
+ * `COACHHELM_ASK_DIGEST_DAILY_USD` as a number. Unset, empty, blank, negative or not a number is the default ($1); `0` is honoured and
+ * turns the model's wording off (every digest keeps the template).
+ */
+export function parseDailyCapUsd(raw: string | undefined): number {
+  const text = raw?.trim();
+  if (!text) return DEFAULT_DAILY_CAP_USD;
+  const n = Number(text);
+  return Number.isFinite(n) && n >= 0 ? n : DEFAULT_DAILY_CAP_USD;
 }
 
 const dayStartUtc = (now: Date) => `${now.toISOString().slice(0, 10)}T00:00:00.000Z`;
@@ -227,6 +262,7 @@ async function write(d: DigestRunDeps, s: DigestRunSummary, teams: DigestTeam[])
           lines,
           figures: figures as unknown as Record<string, unknown>,
           wording: 'template',
+          wording_batch_id: null,
           wording_requested_at: null,
           push_sent_at: null,
           cost_usd: 0,
@@ -258,28 +294,61 @@ async function word(d: DigestRunDeps, s: DigestRunSummary): Promise<void> {
     return;
   }
   if (rows.value.length === 0) return;
+  // The cap is checked against what the day has spent or reserved, then the rows are claimed. Two runs that overlap can both read the
+  // same spend before either claims, so a day can go over its cap by at most one tick's room: bounded, at worst one extra day's reserve
+  // (cap / DIGEST_RESERVE_USD rows), and accepted rather than serialising the cron. Neither run can claim a row the other claimed.
   const room = Math.max(0, Math.floor((d.dailyCapUsd - spent.value) / DIGEST_RESERVE_USD));
-  const send = rows.value.slice(0, room);
-  s.over_cap += rows.value.length - send.length;
+  const wanted = rows.value.slice(0, room);
+  s.over_cap += rows.value.length - wanted.length;
+  if (wanted.length === 0) return;
+  const at = d.now.toISOString();
+  // Claimed first (pending, reserved), sent second: a digest goes to the model only from the run that claimed it.
+  const claimed = await claimForWording(d.sb, wanted.map((r) => r.id), at, DIGEST_RESERVE_USD);
+  if (!claimed.ok) {
+    s.errors += 1;
+    await d.fault('word.claim', claimed.code);
+    return;
+  }
+  const mine = new Set(claimed.value);
+  const send = wanted.filter((r) => mine.has(r.id));
   if (send.length === 0) return;
   let batchId: string;
   try {
     batchId = (await d.batch.create(send.map((r) => digestBatchRequest(r.id, { kind: r.event_kind, eventName: r.event_name }, r.lines as DigestLine[])))).id;
   } catch {
-    // Refused or unreachable: the rows stay as they are and the next tick asks again (within the day they were written).
+    // Refused or unreachable: the claimed rows go back to the template, unreserved, and a later tick asks again (within the day).
     s.errors += 1;
     await d.fault('word.create', 'batch_create_failed');
+    const released = await releaseWording(d.sb, send.map((r) => r.id));
+    if (!released.ok) await d.fault('word.release', released.code);
     return;
   }
-  const at = d.now.toISOString();
-  for (const r of send) {
-    const res = await updateDigest(d.sb, r.id, { wording: 'pending', wording_batch_id: batchId, wording_requested_at: at, cost_usd: DIGEST_RESERVE_USD });
-    if (!res.ok) {
-      s.errors += 1;
-      await d.fault('word.mark', res.code);
-    }
+  const marked = await setWordingBatch(d.sb, send.map((r) => r.id), batchId);
+  if (!marked.ok) {
+    // The batch exists but its id is not on the rows. They stay pending, so no later tick sends them again; the sweep settles them on
+    // the template once they are stale (sweepStaleClaims), and their reservation stays counted.
+    s.errors += 1;
+    await d.fault('word.mark', marked.code);
   }
   s.sent_to_model += send.length;
+}
+
+/** A claim older than this with no batch id is a run that stopped part way (a tick takes minutes). */
+const STALE_CLAIM_MS = 2 * 3600_000;
+/** Digests are kept this long; the card reads the last 7 days. */
+const KEEP_DAYS = 30;
+
+async function tidy(d: DigestRunDeps, s: DigestRunSummary): Promise<void> {
+  const swept = await sweepStaleClaims(d.sb, new Date(d.now.getTime() - STALE_CLAIM_MS).toISOString(), d.now.toISOString());
+  if (!swept.ok) {
+    s.errors += 1;
+    await d.fault('tidy.sweep', swept.code);
+  }
+  const pruned = await pruneDigests(d.sb, new Date(d.now.getTime() - KEEP_DAYS * 24 * 3600_000).toISOString());
+  if (!pruned.ok) {
+    s.errors += 1;
+    await d.fault('tidy.prune', pruned.code);
+  }
 }
 
 async function pushOut(d: DigestRunDeps, s: DigestRunSummary, pushTeams: Set<string>): Promise<void> {
@@ -291,7 +360,20 @@ async function pushOut(d: DigestRunDeps, s: DigestRunSummary, pushTeams: Set<str
     await d.fault('push.read', rows.code);
     return;
   }
-  const due = rows.value.filter((r) => pushTeams.has(r.team_id) && (r.wording !== 'pending' || d.now.getTime() - Date.parse(r.wording_requested_at ?? d.now.toISOString()) >= PUSH_WAIT_MS));
+  const waiting = rows.value.filter((r) => pushTeams.has(r.team_id) && (r.wording !== 'pending' || d.now.getTime() - Date.parse(r.wording_requested_at ?? d.now.toISOString()) >= PUSH_WAIT_MS));
+  if (waiting.length === 0) return;
+  // Only a coach still on that team's staff is pushed: one who left since the digest was written is not.
+  const onStaff = new Set<string>();
+  for (const teamId of new Set(waiting.map((r) => r.team_id))) {
+    const { data: staff, error: staffErr } = await d.sb.from('golf_team_coach_staff').select('coach_id').eq('team_id', teamId);
+    if (staffErr) {
+      s.errors += 1;
+      await d.fault('push.staff', staffErr.code ?? null);
+      return;
+    }
+    for (const r of staff ?? []) if (r.coach_id) onStaff.add(`${teamId}:${r.coach_id}`);
+  }
+  const due = waiting.filter((r) => onStaff.has(`${r.team_id}:${r.coach_id}`));
   if (due.length === 0) return;
   const coachIds = [...new Set(due.map((r) => r.coach_id))];
   const userOf = new Map<string, string | null>();
@@ -306,9 +388,15 @@ async function pushOut(d: DigestRunDeps, s: DigestRunSummary, pushTeams: Set<str
   }
   for (const r of due) {
     const userId = userOf.get(r.coach_id);
-    // Marked first: a push that fails is not retried every hour (the card in Ask is the record either way).
-    const marked = await updateDigest(d.sb, r.id, { push_sent_at: d.now.toISOString() });
-    if (!marked.ok || !userId) continue;
+    // Claimed first, and only if no run has (`push_sent_at is null`): two runs that overlap send one push, and a push that fails is
+    // not retried every hour (the card in Ask is the record either way).
+    const claimed = await claimPush(d.sb, r.id, d.now.toISOString());
+    if (!claimed.ok) {
+      s.errors += 1;
+      await d.fault('push.claim', claimed.code);
+      continue;
+    }
+    if (!claimed.value || !userId) continue;
     try {
       await d.push(userId, digestPushMessage(r.event_name, Array.isArray(r.lines) ? r.lines.length : 0));
       s.pushed += 1;
@@ -339,5 +427,6 @@ export async function runAskDigest(d: DigestRunDeps): Promise<DigestRunSummary> 
   if (!(await write(d, s, teams))) return { ...s, set_up: false };
   await word(d, s);
   await pushOut(d, s, new Set(teams.filter((t) => t.push).map((t) => t.id)));
+  await tidy(d, s);
   return s;
 }

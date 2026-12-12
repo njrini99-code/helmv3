@@ -67,7 +67,8 @@ async function eventFigures(
   if (playerIds.length === 0) return { players: [], team: { event: null, season: null, players: 0 } };
   const start = seasonStartDate(now, team.timezone);
   const since = eventStart < start ? eventStart : start;
-  const loaded = await loadSgRounds(sb, playerIds, { surface: SURFACE, since });
+  // Team-scoped: this read is the service role's, so RLS does not keep another team's rounds out.
+  const loaded = await loadSgRounds(sb, playerIds, { surface: SURFACE, since, teamId: team.id });
   if (loaded.error) return null;
   const byPlayer = groupByPlayer(loaded.rounds);
   const season = filterForFigureWindow('season');
@@ -245,12 +246,14 @@ const CARD_DAYS = 7;
  * The coach's newest digest, finished in the last week. Null when there is none, when the table is not set up yet (the held migration),
  * or when the read failed (logged; the rest of Ask is unaffected).
  */
-export async function loadAskDigestCard(sb: Supabase, coachId: string, timezone: string, now = new Date()): Promise<ChAskDigest | null> {
+export async function loadAskDigestCard(sb: Supabase, coachId: string, teamId: string, timezone: string, now = new Date()): Promise<ChAskDigest | null> {
   const since = new Date(now.getTime() - CARD_DAYS * 86_400_000).toISOString();
   const { data, error } = await (sb as unknown as SupabaseClient)
     .from(DIGEST_TABLE)
     .select('id, event_kind, event_name, finished_at, lines')
     .eq('coach_id', coachId)
+    // The team in view: a coach on two staffs sees the digest of the team they are looking at.
+    .eq('team_id', teamId)
     .gte('finished_at', since)
     .order('finished_at', { ascending: false })
     .limit(1)

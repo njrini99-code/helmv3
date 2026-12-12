@@ -11,7 +11,7 @@
  *
  * Until the held migration 20261211150000 is applied the run reads the table as not there and returns 200 having done nothing.
  *
- * Cost cap: `COACHHELM_ASK_DIGEST_DAILY_USD` (default $1.00) a day for the model's wording, all teams together; past it a digest keeps
+ * Cost cap: `COACHHELM_ASK_DIGEST_DAILY_USD` (default $1.00 when unset, empty or not a number; 0 turns the wording off) a day for the model's wording, all teams together; past it a digest keeps
  * the template's words. The summary and every log line carry counts and codes only: no prompt, answer, name or figure.
  *
  * Auth: Vercel Cron sends Authorization: Bearer ${CRON_SECRET}.
@@ -22,7 +22,7 @@ import { logServerError } from '@/lib/server-error-logger';
 import { requireCronAuth } from '@/lib/cron/auth';
 import { recordJobRun } from '@/lib/admin/job-log';
 import { sendPushNotification } from '@/lib/notifications/push';
-import { runAskDigest } from '@/lib/coachhelm/v3/ask-digest/run';
+import { parseDailyCapUsd, runAskDigest } from '@/lib/coachhelm/v3/ask-digest/run';
 import { anthropicDigestBatchClient } from '@/lib/coachhelm/v3/ask-digest/batch';
 import { askDigestSources } from '@/clubhouse/data/ask-digest';
 
@@ -32,11 +32,6 @@ export const dynamic = 'force-dynamic';
 
 const JOB = 'coachhelm-ask-digest';
 
-/** The day's ceiling for the model's wording, in dollars. A value that is not a positive number is the default. */
-function dailyCapUsd(): number {
-  const n = Number(process.env.COACHHELM_ASK_DIGEST_DAILY_USD);
-  return Number.isFinite(n) && n >= 0 ? n : 1;
-}
 
 export async function GET(req: NextRequest) {
   const unauthorized = requireCronAuth(req);
@@ -58,7 +53,7 @@ async function handle(): Promise<NextResponse> {
     now: new Date(),
     sources: askDigestSources(sb),
     batch: anthropicDigestBatchClient(),
-    dailyCapUsd: dailyCapUsd(),
+    dailyCapUsd: parseDailyCapUsd(process.env.COACHHELM_ASK_DIGEST_DAILY_USD),
     push: async (userId, message) => {
       await sendPushNotification('coachhelm_insight', userId, { ...message, audience: 'coach', category: 'ask_digest' });
     },

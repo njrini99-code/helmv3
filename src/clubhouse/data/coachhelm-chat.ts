@@ -166,7 +166,7 @@ export async function loadAskCoachHelm({ conversationId }: { conversationId?: st
     readConversations(sb),
     wanted ? readThread(sb, wanted) : Promise.resolve(null),
     // The newest post-event digest (held table: null until it is applied, and null on a failed read).
-    loadAskDigestCard(sb, ctx.coach_id, ctx.timezone),
+    loadAskDigestCard(sb, ctx.coach_id, ctx.team_id, ctx.timezone),
   ]);
 
   // A pulse some of whose reads failed: an item made from a failed read is not drawn (no rounds read is "no player has a round"), the

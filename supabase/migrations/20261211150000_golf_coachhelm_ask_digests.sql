@@ -10,7 +10,8 @@
 --   supabase/tests/rls/golf_coachhelm_ask_digests.sql).
 --
 -- Risk: LOW. Additive only: one new table, its indexes, one policy and
---   grants. No existing table, column, policy, grant or function changes.
+--   grants. lock_timeout 3s: the foreign keys take a brief lock on
+--   golf_teams and golf_coaches. No existing table, column, policy, grant or function changes.
 --
 -- What:
 --   golf_coachhelm_ask_digests: one short digest per finished tournament or
@@ -21,8 +22,11 @@
 --   it does not. The unique (event_kind, event_id, coach_id) key is what
 --   makes the cron safe to re-run.
 --
+-- Retention: the cron deletes digests created more than 30 days ago (the card
+--   shows the newest digest from the last 7 days; older rows serve nothing).
+--
 -- RLS: the coach the digest was written for reads it, while still on the
---   team's staff. No player policy, no insert, update or delete policy: only
+--   team's staff (public.is_golf_team_coach, as the other golf policies). No player policy, no insert, update or delete policy: only
 --   the service role writes. anon holds nothing; authenticated holds SELECT
 --   only.
 --
@@ -35,16 +39,13 @@
 --   (drop table if exists public.golf_coachhelm_ask_digests; nothing else
 --   depends on it).
 --
--- VERIFY: select 1 where to_regclass('public.golf_coachhelm_ask_digests') is
--- not null;
--- VERIFY: select 1 where (select relrowsecurity from pg_class where oid =
--- 'public.golf_coachhelm_ask_digests'::regclass);
--- VERIFY: select 1 where (select count(*) from pg_policies where schemaname =
--- 'public' and tablename = 'golf_coachhelm_ask_digests') = 1;
--- VERIFY: select 1 where not has_table_privilege('anon',
--- 'public.golf_coachhelm_ask_digests', 'SELECT');
--- VERIFY: select 1 where not has_table_privilege('authenticated',
--- 'public.golf_coachhelm_ask_digests', 'INSERT');
+-- VERIFY: select 1 where to_regclass('public.golf_coachhelm_ask_digests') is not null;
+-- VERIFY: select 1 where (select relrowsecurity from pg_class where oid = 'public.golf_coachhelm_ask_digests'::regclass);
+-- VERIFY: select 1 where (select count(*) from pg_policies where schemaname = 'public' and tablename = 'golf_coachhelm_ask_digests') = 1;
+-- VERIFY: select 1 where not has_table_privilege('anon', 'public.golf_coachhelm_ask_digests', 'SELECT');
+-- VERIFY: select 1 where not has_table_privilege('authenticated', 'public.golf_coachhelm_ask_digests', 'INSERT');
+
+set local lock_timeout = '3s';
 
 create table if not exists public.golf_coachhelm_ask_digests (
     id uuid primary key default gen_random_uuid(),
@@ -97,7 +98,7 @@ on public.golf_coachhelm_ask_digests
 for select to authenticated
 using (
     coach_id = (select public.current_coach_id())
-    and public.is_team_coach(team_id)
+    and public.is_golf_team_coach(team_id)
 );
 
 revoke all on public.golf_coachhelm_ask_digests from anon;

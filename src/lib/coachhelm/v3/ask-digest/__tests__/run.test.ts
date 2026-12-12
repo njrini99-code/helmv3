@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createFakeSupabase } from '@/test/fixtures/fake-supabase';
 import type { DigestBatchClient, DigestBatchRequest, DigestBatchResult } from '../batch';
-import { ASK_PATH, digestPushMessage, runAskDigest, type DigestRunDeps, type DigestSources } from '../run';
+import { ASK_PATH, DEFAULT_DAILY_CAP_USD, digestPushMessage, parseDailyCapUsd, runAskDigest, type DigestRunDeps, type DigestSources } from '../run';
 import { DIGEST_TABLE } from '../store';
 import { DIGEST_RESERVE_USD } from '../wording';
 import { tournament } from './fixtures';
@@ -232,6 +232,135 @@ describe('runAskDigest', () => {
     expect(d.faults).toEqual(['word.create:batch_create_failed']);
     // The rows stay unasked, for the next tick.
     expect(t[DIGEST_TABLE].every((r) => r.wording === 'template' && r.wording_requested_at === null)).toBe(true);
+  });
+});
+
+/** Two digests already written by an earlier tick (template words, not asked for, not pushed), and no event finishing now. */
+function written(over: { push?: boolean } = {}) {
+  const t = tables(over);
+  t[DIGEST_TABLE] = ['coach-head', 'coach-asst'].map((coach_id, i) => ({
+    id: `dg-${i + 1}`,
+    team_id: TEAM,
+    coach_id,
+    event_kind: 'tournament',
+    event_id: EVENT.id,
+    event_name: EVENT.name,
+    finished_at: EVENT.finishedAt,
+    lines: [{ id: 'above', kind: 'above', text: 'Ava: 71.5 a round here against a season average of 73.8 (2.3 better).', question: 'q', figures: ['71.5', '73.8', '2.3'], first: 'Ava' }],
+    figures: {},
+    wording: 'template',
+    wording_batch_id: null,
+    wording_requested_at: null,
+    wording_settled_at: null,
+    cost_usd: 0,
+    push_sent_at: null,
+    created_at: new Date(NOW.getTime() - 10 * 60_000).toISOString(),
+  }));
+  return t;
+}
+const noEvents = (): DigestSources => ({ finishedEvents: async () => ({ events: [], failed: false }), figures: async () => null });
+
+describe('runAskDigest, runs that overlap and runs that stop part way', () => {
+  it('two runs at once send each digest to the model once and push each coach once', async () => {
+    const t = written({ push: true });
+    const sb = createFakeSupabase({ tables: t });
+    const batch = fakeBatch(goodWording);
+    const a = deps(sb, { batch: batch.client, sources: noEvents(), now: new Date(NOW.getTime() + 3 * 3600_000) });
+    const b = deps(sb, { batch: batch.client, sources: noEvents(), now: new Date(NOW.getTime() + 3 * 3600_000) });
+    const [sa, sbb] = await Promise.all([runAskDigest(a), runAskDigest(b)]);
+    const requested = batch.sent.flat().map((r) => r.custom_id).sort();
+    expect(requested).toEqual(['dg-1', 'dg-2']);
+    expect(sa.sent_to_model + sbb.sent_to_model).toBe(2);
+    // The rows were claimed (pending) before either run got to the push step, so neither pushes yet; the wait then lets one run push.
+    const later = new Date(NOW.getTime() + 6 * 3600_000);
+    const [pa, pb] = await Promise.all([runAskDigest(deps(sb, { batch: batch.client, sources: noEvents(), now: later })), runAskDigest(deps(sb, { batch: batch.client, sources: noEvents(), now: later }))]);
+    expect(pa.pushed + pb.pushed).toBe(2);
+    expect(a.pushes.length + b.pushes.length).toBe(0);
+  });
+
+  it('two runs at once push a settled digest once', async () => {
+    const t = written({ push: true });
+    const sb = createFakeSupabase({ tables: t });
+    const a = deps(sb, { sources: noEvents() });
+    const b = deps(sb, { sources: noEvents() });
+    await Promise.all([runAskDigest(a), runAskDigest(b)]);
+    expect([...a.pushes, ...b.pushes].map((p) => p.userId).sort()).toEqual(['user-asst', 'user-head']);
+  });
+
+  it('a batch whose id cannot be written is not sent again, and the sweep settles it on the template', async () => {
+    const t = written();
+    const fake = createFakeSupabase({ tables: t }) as unknown as { from: (table: string) => Record<string, (...a: unknown[]) => unknown> };
+    const refused: Record<string, unknown> = {};
+    for (const k of ['in', 'eq', 'is']) refused[k] = () => refused;
+    refused.then = (ok: (v: unknown) => unknown) => Promise.resolve(ok({ data: null, error: { code: '57014', message: 'canceling statement' } }));
+    const sb = {
+      from(table: string) {
+        const q = fake.from(table);
+        if (table !== DIGEST_TABLE) return q;
+        return { ...q, update: (patch: Record<string, unknown>) => ('wording_batch_id' in patch ? refused : q.update!(patch)) };
+      },
+    };
+    const batch = fakeBatch(goodWording);
+    const first = deps(sb, { batch: batch.client, sources: noEvents() });
+    const s = await runAskDigest(first);
+    expect(s.sent_to_model).toBe(2);
+    expect(first.faults).toEqual(['word.mark:57014']);
+    expect(t[DIGEST_TABLE].every((r) => r.wording === 'pending' && r.wording_batch_id === null)).toBe(true);
+
+    // An hour on: not sent again (they are claimed), and not yet stale.
+    const hour = await runAskDigest(deps(sb, { batch: batch.client, sources: noEvents(), now: new Date(NOW.getTime() + 3600_000) }));
+    expect(hour.sent_to_model).toBe(0);
+    expect(batch.sent).toHaveLength(1);
+
+    // Past two hours the sweep settles them on the template, still marked as asked for, so no later tick sends them.
+    await runAskDigest(deps(sb, { batch: batch.client, sources: noEvents(), now: new Date(NOW.getTime() + 2 * 3600_000 + 60_000) }));
+    for (const r of t[DIGEST_TABLE]) expect(r).toMatchObject({ wording: 'template', wording_batch_id: null, cost_usd: DIGEST_RESERVE_USD });
+    expect(t[DIGEST_TABLE].every((r) => r.wording_requested_at !== null)).toBe(true);
+    await runAskDigest(deps(sb, { batch: batch.client, sources: noEvents(), now: new Date(NOW.getTime() + 3 * 3600_000) }));
+    expect(batch.sent).toHaveLength(1);
+  });
+
+  it('a refused batch puts the claimed digests back, unreserved, and a later tick asks again', async () => {
+    const t = written();
+    const sb = createFakeSupabase({ tables: t });
+    let calls = 0;
+    const flaky = fakeBatch(goodWording);
+    const client: DigestBatchClient = {
+      ...flaky.client,
+      create: async (reqs) => {
+        calls += 1;
+        if (calls === 1) throw new Error('overloaded');
+        return flaky.client.create(reqs);
+      },
+    };
+    await runAskDigest(deps(sb, { batch: client, sources: noEvents() }));
+    for (const r of t[DIGEST_TABLE]) expect(r).toMatchObject({ wording: 'template', wording_requested_at: null, cost_usd: 0 });
+    const again = await runAskDigest(deps(sb, { batch: client, sources: noEvents(), now: new Date(NOW.getTime() + 3600_000) }));
+    expect(again.sent_to_model).toBe(2);
+  });
+
+  it('pushes no coach who has left the team\'s staff', async () => {
+    const t = written({ push: true });
+    t.golf_team_coach_staff = t.golf_team_coach_staff.filter((r) => r.coach_id !== 'coach-asst');
+    const d = deps(createFakeSupabase({ tables: t }), { sources: noEvents() });
+    await runAskDigest(d);
+    expect(d.pushes.map((p) => p.userId)).toEqual(['user-head']);
+  });
+
+  it('deletes digests older than 30 days and keeps the rest', async () => {
+    const t = written();
+    t[DIGEST_TABLE][0]!.created_at = new Date(NOW.getTime() - 31 * 86_400_000).toISOString();
+    await runAskDigest(deps(createFakeSupabase({ tables: t }), { sources: noEvents() }));
+    expect(t[DIGEST_TABLE].map((r) => r.id)).toEqual(['dg-2']);
+  });
+});
+
+describe('parseDailyCapUsd', () => {
+  it('falls back to $1 when unset, empty, blank, negative or not a number; honours 0 and a real number', () => {
+    for (const raw of [undefined, '', '   ', '-2', 'abc']) expect(parseDailyCapUsd(raw)).toBe(DEFAULT_DAILY_CAP_USD);
+    expect(DEFAULT_DAILY_CAP_USD).toBe(1);
+    expect(parseDailyCapUsd('0')).toBe(0);
+    expect(parseDailyCapUsd(' 2.5 ')).toBe(2.5);
   });
 });
 
