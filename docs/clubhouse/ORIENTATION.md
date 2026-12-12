@@ -125,8 +125,7 @@ tracking issue groups them: ISSUE_TRACKING.
 
 Held as owner product calls in the 12-10 audit and not filed as defects: Team
 Hub "No trips planned" (finding 10), Qualifiers section heads (11), Practice
-empty (26), Rounds tee slot (27). Already fixed in open PR #2841 and not filed
-again: the practice score entry overwrite and Clear, the nested picker height,
+empty (26), Rounds tee slot (27). Fixed by #2841 (merged 2026-12-12) and not filed: the practice score entry overwrite and Clear, the nested picker height,
 Sentry stack redaction and the Rounds library search.
 
 ## UI Constitution compliance (2026-12-12)
