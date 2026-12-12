@@ -92,17 +92,23 @@ type ResultRow = { player_id: string; drill_id: string; format: string; value: n
 const scoreWords = (r: ResultRow) => (r.format === 'makes' && r.attempts ? `${r.value} of ${r.attempts}` : `${r.value} points`);
 /** How many players' before-and-after the read works out at most (each is a Stats page read). */
 const MAX_PLAYERS = 6;
+/** The most drill results one read takes (PostgREST's own row cap). */
+const RESULT_CAP = 1000;
 
 export async function getDrillOutcomes(sb: Sb, ctx: CoachChatContext, input: { player_id?: string; since_days: number }, loadStats: ((playerId: string) => Promise<PlayerStatsScreen | null>) | undefined): Promise<ToolEnvelope & { model_text: string }> {
   const since = new Date(Date.now() - input.since_days * 86_400_000).toISOString();
-  let q = practiceTables(sb).from('golf_practice_drill_results').select('player_id, drill_id, format, value, attempts, entered_at').eq('team_id', ctx.team_id).gte('entered_at', since).order('entered_at', { ascending: true }).limit(1000);
+  // Newest first and capped, so a cap drops the OLDEST results in the window, never the newest, and says so.
+  let q = practiceTables(sb).from('golf_practice_drill_results').select('player_id, drill_id, format, value, attempts, entered_at').eq('team_id', ctx.team_id).gte('entered_at', since).order('entered_at', { ascending: false }).limit(RESULT_CAP);
   if (input.player_id) q = q.eq('player_id', input.player_id);
   const res = await q;
   if (res.error) {
     const e = isPracticeMissing(res.error.code) ? unavailableEnvelope('Drill scores are not set up on this database.', 'No drill results table.') : unavailableEnvelope('Could not read the drill results.', 'The drill results read failed.');
     return { ...e, model_text: `${e.summary} ${e.coverage_note}` };
   }
-  const results = (res.data ?? []) as ResultRow[];
+  const fetched = (res.data ?? []) as ResultRow[];
+  // PostgREST answers at most 1,000 rows whatever the limit, so a full page means there may be more.
+  const capped = fetched.length >= RESULT_CAP;
+  const results = [...fetched].reverse();
   if (!results.length) {
     const summary = `No drill scored in the last ${input.since_days} days${input.player_id ? ' by this player' : ''}.`;
     return { summary, measurements: [], series: [], coverage: 'empty', coverage_note: null, as_of: nowIso(), model_text: summary };
@@ -121,6 +127,20 @@ export async function getDrillOutcomes(sb: Sb, ctx: CoachChatContext, input: { p
   const players = [...new Set(results.map((r) => r.player_id))].filter((id) => ctx.roster.some((p) => p.id === id));
   const read = players.slice(0, MAX_PLAYERS);
   const pages = new Map(await Promise.all(read.map(async (id) => [id, loadStats ? await loadStats(id).catch(() => null) : null] as const)));
+  // The day each player first scored each drill, ever: the split point. Results before the window are read for that alone (oldest first,
+  // so a cap still finds each pair's first). A pair with no earlier result started inside the window.
+  const firstEver = new Map<string, string>();
+  let firstUnread = false;
+  if (read.length) {
+    const early = await practiceTables(sb).from('golf_practice_drill_results').select('player_id, drill_id, entered_at').eq('team_id', ctx.team_id).lt('entered_at', since).in('player_id', read).in('drill_id', drillIds).order('entered_at', { ascending: true }).limit(RESULT_CAP);
+    if (early.error) firstUnread = true;
+    else {
+      const rows = (early.data ?? []) as Array<{ player_id: string; drill_id: string; entered_at: string }>;
+      for (const r of rows) if (!firstEver.has(`${r.player_id}|${r.drill_id}`)) firstEver.set(`${r.player_id}|${r.drill_id}`, r.entered_at);
+      // At the cap, a pair whose earlier results all lie past it would look as if it started in the window.
+      if (rows.length >= RESULT_CAP) firstUnread = true;
+    }
+  }
 
   const lines: string[] = [];
   const measurements: Measurement[] = [];
@@ -135,11 +155,11 @@ export async function getDrillOutcomes(sb: Sb, ctx: CoachChatContext, input: { p
     const tag = ++nth;
     const name = nameOf(playerId);
     const title = drill?.name ?? 'A drill no longer in the bank';
-    const started = rows[0]!.entered_at.slice(0, 10);
+    const started = (firstEver.get(key) ?? rows[0]!.entered_at).slice(0, 10);
     const first = rows[0]!;
     const latest = rows[rows.length - 1]!;
     const target = drillTarget(drill?.copied_from_drill_id ? (metricOf.get(drill.copied_from_drill_id) ?? null) : null, drill?.area ?? null);
-    let line = `${name}, ${title}: ${rows.length} scored ${rows.length === 1 ? 'session' : 'sessions'} since ${started}, first ${scoreWords(first)}, latest ${scoreWords(latest)}`;
+    let line = `${name}, ${title}: first scored ${started}; ${rows.length} scored ${rows.length === 1 ? 'session' : 'sessions'} in the last ${input.since_days} days, the earliest of them ${scoreWords(first)}, the latest ${scoreWords(latest)}`;
     const entry: Record<string, unknown> = { player_id: playerId, drill_id: drillId, drill: title, started, sessions: rows.length, first: { value: first.value, attempts: first.attempts }, latest: { value: latest.value, attempts: latest.attempts } };
     if (!target) line += '. It targets no stat the rounds measure.';
     else if (!read.includes(playerId)) line += `. Its stat before and after was not worked out (at most ${MAX_PLAYERS} players a read: ask for this player).`;
@@ -154,7 +174,7 @@ export async function getDrillOutcomes(sb: Sb, ctx: CoachChatContext, input: { p
         const b = statOver(after, target.stat);
         const signed = target.stat !== 'scoring_average';
         const said = (v: number | null) => (v === null ? 'no figure' : signed ? `${v > 0 ? '+' : ''}${round(v, 2).toFixed(2)}`.replace(/^-/, '−') : round(v, 1).toFixed(1));
-        line += `. It targets ${STAT_WORDS[target.stat]}: this season ${said(a.value)} over ${a.rounds} rounds before ${started}, ${said(b.value)} over ${b.rounds} rounds since`;
+        line += `. It targets ${STAT_WORDS[target.stat]}: this season ${said(a.value)} over ${a.rounds} ${a.rounds === 1 ? 'round' : 'rounds'} before ${started}, ${said(b.value)} over ${b.rounds} ${b.rounds === 1 ? 'round' : 'rounds'} from ${started} on (a round that day counts as after)`;
         const entity = { kind: 'player' as const, id: playerId, label: name };
         const fig = (side: 'before' | 'after', v: number | null, n: number, list: readonly StatsRoundRow[]) =>
           v === null ? [] : [readFigure({ metric_id: `${target.stat}_${side}_drill_${tag}`, metric_label: `${STAT_WORDS[target.stat]}, ${side} starting ${title}`, unit: signed ? 'strokes' : 'score', value: round(v, signed ? 2 : 1), entity, window_start: list.length ? day(list[list.length - 1]!) || null : null, window_end: list.length ? day(list[0]!) || null : null, sample_size: n, sample_unit: 'rounds', source: 'Stats page', method: 'drill_before_after', direction: target.stat === 'scoring_average' ? 'lower_better' : 'higher_better' })];
@@ -177,7 +197,11 @@ export async function getDrillOutcomes(sb: Sb, ctx: CoachChatContext, input: { p
     outcomes.push(entry);
   }
   const left = players.length - read.length;
-  const note = [drills.error ? 'The drill names could not be read.' : null, left > 0 ? `${left} more players scored drills; name one to see theirs.` : null].filter(Boolean).join(' ') || null;
+  const note = [
+    capped ? `The read holds at most ${RESULT_CAP} drill results, the newest: older ones in the window may be left out; ask for fewer days or one player.` : null,
+    firstUnread ? 'When some players first scored a drill could not all be read, so a split may start late.' : null,
+    drills.error ? 'The drill names could not be read.' : null,
+    left > 0 ? `${left} more players scored drills; name one to see theirs.` : null].filter(Boolean).join(' ') || null;
   const summary = `Drill results and the stat each targets, before and after the player started it (last ${input.since_days} days of results).`;
   const envelope: ToolEnvelope = { summary, measurements, series: [], detail: { kind: 'drill_outcomes', outcomes }, coverage: note ? 'partial' : 'complete', coverage_note: note, as_of: nowIso() };
   return withText(envelope, [...lines, 'A before and after is not a cause: rounds, courses and other practice change too. Rounds are this season only, as Stats counts them.'], { timeZone: ctx.timezone });

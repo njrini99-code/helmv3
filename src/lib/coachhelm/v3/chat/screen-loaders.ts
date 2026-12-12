@@ -160,7 +160,7 @@ export interface TeamStatsScreen {
   teamName: string;
   activeCount: number;
   roundCount: number;
-  figures: Array<{ key: string; label: string; value: number | null; unit: '' | '%'; digits: number; delta: number | null; lowerIsBetter: boolean; context: string; note?: string; sample?: { n: number; made: number; unit: 'holes' | 'attempts'; noun: string } }>;
+  figures: Array<{ key: string; label: string; value: number | null; unit: '' | '%'; digits: number; delta: number | null; lowerIsBetter: boolean; context: string; note?: string; sample?: { n: number; made: number; unit: 'holes' | 'attempts'; noun: string }; early?: string }>;
   team: { sgMean: number | null; scoreMean: number | null };
   grid: Array<{ id: string; name: string; rounds: number; legs: Array<number | null>; total: number | null; change: number | null; avg: number | null; last?: { score: number; toPar: number | null; label: string } | null }>;
   legTotals: Array<number | null>;

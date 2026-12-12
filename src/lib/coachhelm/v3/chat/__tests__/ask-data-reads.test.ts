@@ -107,6 +107,25 @@ describe('shot-tracked or estimated, always said', () => {
   });
 });
 
+describe('Team Stats rates under their floor', () => {
+  it('a rate with Team Stats\' early tag is partial and says the floor; the shared coverage line in `note` does not count', async () => {
+    const teamPage = {
+      teamName: 'Rini University', activeCount: 2, roundCount: 3, sgRounds: 0, sgMix: null,
+      figures: [
+        { key: 'gir', label: 'Greens in regulation', value: 55, unit: '%' as const, digits: 0, delta: null, lowerIsBetter: false, context: '', note: 'Early read · 3 rounds', early: 'Early read · 3 rounds', sample: { n: 54, made: 30, unit: 'holes' as const, noun: 'greens' } },
+        { key: 'scramble', label: 'Scrambling', value: 40, unit: '%' as const, digits: 0, delta: null, lowerIsBetter: false, context: '', note: '2 of 3 rounds have holes', sample: { n: 20, made: 8, unit: 'attempts' as const, noun: 'scramble chances' } },
+      ],
+      team: { sgMean: null, scoreMean: null }, grid: [], legTotals: [null, null, null, null], putting: null, bests: [], roundsError: false,
+    };
+    const out = await tool<{ window: string; rank_by?: string }>(coach, 'get_team_stats').run(ctxFor(coach, { teamStats: async () => teamPage as never }), { window: 'last10' });
+    const gir = out.measurements.find((m) => m.metric_id === 'gir_pct')!;
+    expect(gir).toMatchObject({ coverage: 'partial', denominator: 54, sample_unit: 'holes' });
+    expect(gir.coverage_note).toMatch(/Early read · 3 rounds: under the Team Stats page's floor/);
+    expect(out.measurements.find((m) => m.metric_id === 'scrambling_pct')).toMatchObject({ coverage: 'complete', denominator: 20 });
+    expect(textOf(out)).toContain("an early read under the Team Stats page's floor");
+  });
+});
+
 describe('splits the app holds', () => {
   it('groups by course, most rounds first, with greens as counts', () => {
     const rounds = [round(1), round(2), round(3), round(5)];
@@ -189,6 +208,18 @@ describe('explain_change', () => {
     expect(got.players.reduce((s, p) => s + p.strokes, 0)).toBeCloseTo(got.change, 10);
   });
 
+  it('the team\'s areas carry the rest as their own part, so they add up to the change', () => {
+    const sg = (approach: number, putting: number, rounds = 5) => sgWin({ approach, putting, rounds });
+    const players: TeamPlayerWindow[] = [
+      { id: 'a', name: 'A', last: 72, previous: 75, lastRounds: 5, previousRounds: 5, sg: { last: sg(0.5, 0.1), previous: sg(-0.5, 0.2) } },
+      { id: 'b', name: 'B', last: 76, previous: 75, lastRounds: 5, previousRounds: 5, sg: null },
+    ];
+    const got = teamChange(players)!;
+    expect(got.areas.find((a) => a.key === 'other')).toBeDefined();
+    expect(got.areas.reduce((s, a) => s + a.strokes, 0)).toBeCloseTo(got.change, 10);
+    expect(teamChange([{ ...players[1]!, id: 'c' }])!.areas).toEqual([]);
+  });
+
   it('a player\'s own read is always theirs, and the coach\'s team read names each part as a measurement', async () => {
     const compare = (last: number, previous: number) => ({ lastRounds: 5, previousRounds: 5, lastHoleRounds: 5, previousHoleRounds: 5, rows: [{ label: 'Scoring avg', last, previous, unit: '' as const, digits: 1, lowerIsBetter: true, se: null }] });
     const loads: string[] = [];
@@ -200,6 +231,23 @@ describe('explain_change', () => {
     const parts = team.measurements.filter((m) => m.metric_id === 'score_change_contribution');
     expect(parts.map((m) => m.entity.label)).toEqual(['Eli Brandt', 'Maya Ortiz']);
     expect(parts.map((m) => m.value)).toEqual([-1.5, 0.5]);
+    expect(textOf(team)).not.toMatch(/rounding/);
+  });
+
+  it('a team read that runs out of time answers with the players it has and names the rest as not read in time', async () => {
+    vi.useFakeTimers();
+    try {
+      const compare = { lastRounds: 5, previousRounds: 5, lastHoleRounds: 5, previousHoleRounds: 5, rows: [{ label: 'Scoring avg', last: 72, previous: 75, unit: '' as const, digits: 1, lowerIsBetter: true, se: null }] };
+      const playerStats = (id: string) => (id === ELI ? Promise.resolve(page({}, { compare })) : new Promise<PlayerStatsScreen>(() => {}));
+      const run = tool<{ player_id?: string; window: string }>(coach, 'explain_change').run(ctxFor(coach, { playerStats }), { window: 'last10' });
+      await vi.advanceTimersByTimeAsync(21_000);
+      const out = await run;
+      expect(out.coverage).toBe('partial');
+      expect(out.coverage_note).toMatch(/Not read in time: Maya Ortiz/);
+      expect(out.measurements.filter((m) => m.metric_id === 'score_change_contribution').map((m) => m.entity.label)).toEqual(['Eli Brandt']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -235,6 +283,39 @@ describe('drill results against outcomes', () => {
     expect(out.model_text).toContain('Eli Brandt, Wedge ladder');
     expect(out.model_text).toContain('6 of 18 greens');
     expect(out.model_text).toMatch(/not a cause/);
+    expect(out.model_text).toContain('a round that day counts as after');
+  });
+
+  it('splits on the day the player FIRST scored the drill, even when that was before the read\'s window', async () => {
+    const recent = new Date(Date.now() - 5 * 86_400_000).toISOString();
+    const before = round(1, { iso: '2026-01-01', sgLegs: [0, -1, 0, 0] });
+    const between = round(2, { iso: '2026-02-15', sgLegs: [0, 0.4, 0, 0] });
+    const { sb } = pgrst({
+      golf_practice_drill_results: { rows: [
+        { team_id: 'team-1', player_id: ELI, drill_id: 'd1', format: 'makes', value: 6, attempts: 10, entered_at: recent },
+        { team_id: 'team-1', player_id: ELI, drill_id: 'd1', format: 'makes', value: 3, attempts: 10, entered_at: '2026-02-01T15:00:00Z' },
+        { team_id: 'team-1', player_id: ELI, drill_id: 'd1', format: 'makes', value: 2, attempts: 10, entered_at: '2026-01-20T15:00:00Z' },
+      ] },
+      golf_team_drills: { rows: [{ team_id: 'team-1', id: 'd1', name: 'Wedge ladder', area: 'approach', copied_from_drill_id: null }] },
+    });
+    const out = await getDrillOutcomes(sb as never, coach, { since_days: 30 }, async () => page({ rounds: [between, before] }));
+    // First scored 20 Jan: the 15 Feb round is after, not before.
+    expect(out.measurements.find((m) => m.metric_id === 'sg_approach_before_drill_1')).toMatchObject({ value: -1, sample_size: 1 });
+    expect(out.measurements.find((m) => m.metric_id === 'sg_approach_after_drill_1')).toMatchObject({ value: 0.4, sample_size: 1 });
+    expect(out.model_text).toContain('first scored 20 January 2026');
+    expect(out.coverage).toBe('complete');
+  });
+
+  it('at the row cap keeps the newest results, drops the oldest, and says so', async () => {
+    const now = Date.now();
+    const rows = Array.from({ length: 1001 }, (_, i) => ({ team_id: 'team-1', player_id: ELI, drill_id: 'd1', format: 'points', value: i, attempts: null, entered_at: new Date(now - (i + 1) * 60_000).toISOString() }));
+    const { sb } = pgrst({ golf_practice_drill_results: { rows }, golf_team_drills: { rows: [{ team_id: 'team-1', id: 'd1', name: 'Ladder', area: 'mental', copied_from_drill_id: null }] } });
+    const out = await getDrillOutcomes(sb as never, coach, { since_days: 30 }, undefined);
+    expect(out.coverage).toBe('partial');
+    expect(out.coverage_note).toMatch(/at most 1000 drill results, the newest/);
+    // The newest (value 0, a minute ago) is the latest said; the oldest (value 1000) is the one left out.
+    expect(out.model_text).toContain('the latest 0 points');
+    expect(out.model_text).toContain('1000 scored sessions');
   });
 
   it('no results is empty, never an error', async () => {

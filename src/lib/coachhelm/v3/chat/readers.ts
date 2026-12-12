@@ -354,8 +354,10 @@ async function runTeamStats(ctx: ToolContext, input: TeamStatsInput): Promise<To
     const signed = f.key === 'sg';
     // A rate carries its attempts (greens, scramble chances) as Team Stats pooled them; strokes gained its rounds and its basis.
     const fs = f.unit === '%' ? f.sample : undefined;
-    measurements.push({ ...base, ...(signed ? sgCoverage : {}), metric_id: teamFigureIds[f.key] ?? slug(f.label), metric_label: f.label, unit: f.unit === '%' ? 'percent' : f.key === 'sg' ? 'strokes' : f.key === 'score' ? 'score' : 'count', value: round(f.value, Math.max(f.digits, signed ? 2 : 0)), entity: team, sample_size: fs ? fs.n : signed ? page.sgRounds : page.roundCount, sample_unit: fs ? fs.unit : 'rounds', denominator: fs ? fs.n : null, direction: f.lowerIsBetter ? 'lower_better' : 'higher_better' });
-    lines.push(`${who.team_name} team average, ${spoken(f.label)}, ${words}: ${say(f.value, f.unit, Math.max(f.digits, signed ? 2 : 0), signed)}${signed ? ` ${against}, ${sampleWords(page.sgRounds)}${tracked}` : fs ? `, ${fs.made} of ${fs.n} ${fs.noun}` : `, ${sampleWords(page.roundCount)}`}${f.delta === null ? '' : `, ${say(f.delta, f.unit, Math.max(f.digits, 1), true)} ${f.context}`}`);
+    // A rate under Team Stats' steady floor is an early read: partial, with the floor said.
+    const early = f.early ? { coverage: 'partial' as const, coverage_note: EARLY_NOTE(f.early).replace('Stats page', 'Team Stats page') } : {};
+    measurements.push({ ...base, ...(signed ? sgCoverage : {}), ...early, metric_id: teamFigureIds[f.key] ?? slug(f.label), metric_label: f.label, unit: f.unit === '%' ? 'percent' : f.key === 'sg' ? 'strokes' : f.key === 'score' ? 'score' : 'count', value: round(f.value, Math.max(f.digits, signed ? 2 : 0)), entity: team, sample_size: fs ? fs.n : signed ? page.sgRounds : page.roundCount, sample_unit: fs ? fs.unit : 'rounds', denominator: fs ? fs.n : null, direction: f.lowerIsBetter ? 'lower_better' : 'higher_better' });
+    lines.push(`${who.team_name} team average, ${spoken(f.label)}, ${words}: ${say(f.value, f.unit, Math.max(f.digits, signed ? 2 : 0), signed)}${signed ? ` ${against}, ${sampleWords(page.sgRounds)}${tracked}` : fs ? `, ${fs.made} of ${fs.n} ${fs.noun}` : `, ${sampleWords(page.roundCount)}`}${f.early ? `, ${f.early}, an early read under the Team Stats page's floor` : ''}${f.delta === null ? '' : `, ${say(f.delta, f.unit, Math.max(f.digits, 1), true)} ${f.context}`}`);
   }
   page.legTotals.forEach((v, i) => {
     const label = LEG_LABELS[i];

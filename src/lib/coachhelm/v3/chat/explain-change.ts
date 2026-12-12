@@ -100,15 +100,36 @@ export function teamChange(players: readonly TeamPlayerWindow[]): { change: numb
     const b = pool('previous');
     if (a !== null && b !== null) areas.push({ key: id, label: words, strokes: -(a - b) });
   }
+  // Each area is pooled over its own players and rounds, so the areas alone need not add up to the change: the rest is said as its own part.
+  if (areas.length) areas.push({ key: 'other', label: 'not in strokes gained (the courses played, players or rounds without strokes gained)', strokes: last - previous - areas.reduce((s, x) => s + x.strokes, 0) });
   return { change: last - previous, last, previous, players: ranked(parts), areas: ranked(areas) };
 }
 
-/** Runs `fn` over `items`, `n` at a time, keeping their order. */
-async function inBatches<T, R>(items: readonly T[], n: number, fn: (t: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = [];
-  for (let i = 0; i < items.length; i += n) out.push(...(await Promise.all(items.slice(i, i + n).map(fn))));
+/**
+ * Runs `fn` over `items`, `n` at a time, keeping their order, within `budgetMs`: once the budget is spent (or the turn is stopped) no
+ * new batch starts and a load still running is given up, so its item comes back as `late`. Each Stats page is about twenty reads.
+ */
+async function inBatches<T, R>(items: readonly T[], n: number, budgetMs: number, signal: AbortSignal | undefined, fn: (t: T) => Promise<R>): Promise<Array<{ item: T; value: R | null; late: boolean }>> {
+  const deadline = Date.now() + budgetMs;
+  const out: Array<{ item: T; value: R | null; late: boolean }> = [];
+  for (let i = 0; i < items.length; i += n) {
+    const batch = items.slice(i, i + n);
+    const left = deadline - Date.now();
+    if (left <= 0 || signal?.aborted) {
+      out.push(...batch.map((item) => ({ item, value: null, late: true })));
+      continue;
+    }
+    const LATE = Symbol('late');
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<typeof LATE>((resolve) => (timer = setTimeout(() => resolve(LATE), left)));
+    const got = await Promise.all(batch.map((item) => Promise.race([fn(item), late]).then((v) => (v === LATE ? { item, value: null, late: true } : { item, value: v as R, late: false }))));
+    clearTimeout(timer);
+    out.push(...got);
+  }
   return out;
 }
+/** How long the team read may spend on the players' Stats pages before it answers with the ones it has. */
+const TEAM_BUDGET_MS = 20_000;
 
 const partWords = (p: ChangePart): string => `${p.label} ${say(p.strokes, '', 2, true)}`;
 const changeFigure = (entity: Entity, id: string, label: string, strokes: number, n: number, method: string): Measurement =>
@@ -151,8 +172,11 @@ async function runExplain(ctx: ToolContext, input: Input): Promise<ToolResult> {
 
   // The team: every active player's Stats page for the window, read a few at a time.
   const roster = who.roster;
-  const pages = await inBatches(roster, AT_ONCE, async (p) => ({ p, page: await load(p.id, input.window).catch(() => null) }));
-  const unread = pages.filter((x) => !x.page).map((x) => x.p.name);
+  const loaded = await inBatches(roster, AT_ONCE, TEAM_BUDGET_MS, ctx.signal, (p) => load(p.id, input.window).catch(() => null));
+  const pages = loaded.map((x) => ({ p: x.item, page: x.value }));
+  const late = loaded.filter((x) => x.late).map((x) => x.item.name);
+  const unread = loaded.filter((x) => !x.value && !x.late).map((x) => x.item.name);
+  const missed = [unread.length ? `Could not read: ${unread.join(', ')}.` : null, late.length ? `Not read in time: ${late.join(', ')}.` : null].filter(Boolean).join(' ');
   const windows: TeamPlayerWindow[] = pages.flatMap(({ p, page }) => {
     const c = page?.extra.compare;
     const score = c?.rows.find((r) => r.label === 'Scoring avg');
@@ -162,7 +186,7 @@ async function runExplain(ctx: ToolContext, input: Input): Promise<ToolResult> {
   const got = teamChange(windows);
   const team: Entity = { kind: 'team', id: who.team_id, label: who.team_name };
   if (!got) {
-    const env: ToolEnvelope = { summary: `${who.team_name}: no player has ${words} and a window before it.`, measurements: [], series: [], coverage: unread.length ? 'partial' : 'empty', coverage_note: unread.length ? `Could not read: ${unread.join(', ')}.` : 'No change to explain.', as_of: nowIso(), window_label: words };
+    const env: ToolEnvelope = { summary: `${who.team_name}: no player has ${words} and a window before it.`, measurements: [], series: [], coverage: missed ? 'partial' : 'empty', coverage_note: missed || 'No change to explain.', as_of: nowIso(), window_label: words };
     return withText(env, [], wordsFor(ctx));
   }
   const teamPage = screenLoaders(ctx).teamStats ? await screenLoaders(ctx).teamStats!(input.window).catch(() => null) : null;
@@ -175,11 +199,11 @@ async function runExplain(ctx: ToolContext, input: Input): Promise<ToolResult> {
   ];
   const against = sgAgainst(ctx, teamPage?.sgBaseline);
   const lines = [
-    `${who.team_name}, scoring average, ${words} against each player's window before, ${windows.length} players with both, rounds pooled: ${say(got.last, '', 1)} against ${say(got.previous, '', 1)}, a change of ${say(got.change, '', 2, true)} strokes a round (positive is more strokes).${shown === null ? '' : ` Team Stats shows ${say(shown, '', 1, true)} for the same comparison; any difference is rounding and nine-hole rounds.`}`,
+    `${who.team_name}, scoring average, ${words} against each player's window before, ${windows.length} players with both, rounds pooled: ${say(got.last, '', 1)} against ${say(got.previous, '', 1)}, a change of ${say(got.change, '', 2, true)} strokes a round (positive is more strokes).${shown === null ? '' : ` Team Stats shows ${say(shown, '', 1, true)}; it may differ, because Team Stats pairs the rounds differently.`}`,
     `Each player's part, largest first (their share of the rounds times their average; the parts add up to the change): ${got.players.map(partWords).join('; ')}.`,
-    got.areas.length ? `By area of the game, strokes gained ${against} pooled over the players who have it in both windows, in strokes a round on the score: ${got.areas.map(partWords).join('; ')}.` : 'Strokes gained by area is not on both windows for enough players to split the change by area.',
+    got.areas.length ? `By area of the game, strokes gained ${against} pooled over the players who have it in both windows, in strokes a round on the score, with the rest as its own part so they add up to the change: ${got.areas.map(partWords).join('; ')}.` : 'Strokes gained by area is not on both windows for enough players to split the change by area.',
   ];
-  const env: ToolEnvelope = { summary: `${who.team_name}: why scoring changed, ${words} against the window before.`, measurements, series: [], detail: { kind: 'change_breakdown', change: round(got.change, 2), team_stats_change: shown, players: got.players.map((p) => ({ player_id: p.key, player: p.label, strokes: round(p.strokes, 2) })), areas: got.areas.map((a) => ({ ...a, strokes: round(a.strokes, 2) })) }, coverage: unread.length ? 'partial' : 'complete', coverage_note: unread.length ? `Could not read: ${unread.join(', ')}; they are left out.` : null, as_of: nowIso(), window_label: words };
+  const env: ToolEnvelope = { summary: `${who.team_name}: why scoring changed, ${words} against the window before.`, measurements, series: [], detail: { kind: 'change_breakdown', change: round(got.change, 2), team_stats_change: shown, players: got.players.map((p) => ({ player_id: p.key, player: p.label, strokes: round(p.strokes, 2) })), areas: got.areas.map((a) => ({ ...a, strokes: round(a.strokes, 2) })) }, coverage: missed ? 'partial' : 'complete', coverage_note: missed ? `${missed} They are left out.` : null, as_of: nowIso(), window_label: words };
   return withText(env, lines, wordsFor(ctx));
 }
 
