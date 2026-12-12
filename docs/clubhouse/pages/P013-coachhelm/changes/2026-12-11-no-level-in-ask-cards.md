@@ -28,4 +28,7 @@ Held items:     none
 ### Verification
 
 - `ask-read-previews.test.tsx` updated to the new rule (no level tick, column, sentence or words) and `coachhelm-composition.test.tsx` (no level line, no division verdict); `npm run check:changed` and
-  `npm run clubhouse:check`. Not checked in a browser: the app would have to run against the production database.
+  `npm run clubhouse:check`. Playwright WebKit at iPhone 17 Pro width (402 px) on the preview fixture
+  `/clubhouse-preview/coachhelm-ask?state=storedlevel` (a stored level reference and a Division III benchmark; dummy Supabase env, no
+  database): no level or division wording, Team and Tour only, no page overflow, no page errors. Evidence in
+  `~/helm-audit-runs/2026-12-11-ask-data/`.
