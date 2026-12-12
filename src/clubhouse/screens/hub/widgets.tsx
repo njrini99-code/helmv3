@@ -995,8 +995,13 @@ export function FilesTile({ data, opening, covered, onOpen, onOpenDocs }: {
           {files.slice(0, 4).map((f) => (
             <li key={f.id}>
               <button data-ctl="CTL-P010-075" type="button" onClick={() => onOpen(f)} aria-busy={opening === f.id}>
+                {/* #2857: one stroke round the whole sheet, the fold included (a clip path cut the inset border off it). */}
                 <span className="ch-hw-files__ty" aria-hidden="true">
-                  {f.type}
+                  <svg viewBox="0 0 36 44" focusable="false">
+                    <path className="ch-hw-files__sheet" d="M0.5 0.5H25.2L35.5 10.2V43.5H0.5Z" />
+                    <path className="ch-hw-files__fold" d="M25.2 0.5V10.2H35.5" />
+                  </svg>
+                  <span>{f.type}</span>
                 </span>
                 <span className="ch-hw-files__b">
                   <b>{f.title}</b>
