@@ -3009,10 +3009,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P017-159 51 `IconButton` "One less" (button, onClick)
 - CTL-P017-160 54 `IconButton` "One more" (button, onClick)
 - CTL-P017-161 59 `Button` "{label} {+|}{points}" (button, onClick)
-- CTL-P017-162 250 `button` "{chips}{· {scoreText}|{· {score…" (button, onClick)
-- CTL-P017-163 262 `Button` "Clear" (button, onClick)
-- CTL-P017-114 267 `Button` "{Update {whoChip}|Save {whoChip…" (button, onClick)
-- CTL-P017-115 327 `Button` "{Save|Update}" (button, onClick)
+- CTL-P017-162 251 `button` "{chips}{· {scoreText}|{· {score…" (button, onClick)
+- CTL-P017-163 263 `Button` "Clear" (button, onClick)
+- CTL-P017-114 268 `Button` "{Update {whoChip}|Save {whoChip…" (button, onClick)
+- CTL-P017-115 328 `Button` "{Save|Update}" (button, onClick)
 
 ### `src/clubhouse/screens/practice/ScoreFormatField.tsx`
 

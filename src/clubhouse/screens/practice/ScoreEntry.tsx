@@ -93,8 +93,9 @@ export function useKeptScoreSender(userId: string | null | undefined, planId: st
     if (!key) return undefined;
     let gone = false;
     // keptAt goes with it, so a score entered since (another coach, another phone) is never overwritten by this older one.
+    // sentAt is this phone's clock as it sends, which lets the server read keptAt on its own clock.
     const sendOne = async (k: { blockId: string; drillId: string; playerId: string; value: number; keptAt: number }): Promise<KeptSend> => {
-      const r = await recordDrillScore({ planId, blockId: k.blockId, drillId: k.drillId, playerId: k.playerId, value: k.value, keptAt: k.keptAt });
+      const r = await recordDrillScore({ planId, blockId: k.blockId, drillId: k.drillId, playerId: k.playerId, value: k.value, keptAt: k.keptAt, sentAt: Date.now() });
       return r.success ? { status: 'sent', id: r.id } : { status: 'refused', error: r.error ?? 'Couldn’t save the score.' };
     };
     const drain = () => {

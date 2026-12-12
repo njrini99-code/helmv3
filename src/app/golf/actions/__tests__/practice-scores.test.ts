@@ -82,6 +82,23 @@ describe('recordDrillScore', () => {
     expect(rpc).toHaveBeenCalledTimes(2);
     expect(rpc).toHaveBeenLastCalledWith('golf_practice_drill_result_record', { p_plan: PLAN, p_block: 'b-1', p_drill: DRILL, p_player: PLAYER, p_value: 7 });
   });
+  it('reads a kept time on the server clock, so a phone with a slow clock still sends a newer edit', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.parse('2026-12-08T15:10:00Z'));
+    try {
+      // Saved at 15:00 server time; edited offline at 15:01 on a phone five minutes slow (it read 14:56), sent at 15:10.
+      tableAnswer = { data: [{ entered_at: '2026-12-08T15:00:00Z' }], error: null };
+      const slow = 5 * 60_000;
+      const keptAt = Date.parse('2026-12-08T15:01:00Z') - slow;
+      await expect(recordDrillScore({ ...score(), keptAt, sentAt: Date.now() - slow })).resolves.toEqual({ success: true, id: 'r1' });
+      // The same phone's edit from before the save is still refused.
+      await expect(recordDrillScore({ ...score(), keptAt: Date.parse('2026-12-08T14:59:00Z') - slow, sentAt: Date.now() - slow })).resolves.toMatchObject({ success: false, error: 'A newer score was saved for this player.' });
+      await expect(recordDrillScore({ ...score(), keptAt, sentAt: Number.NaN })).resolves.toMatchObject({ success: false, code: 'CH-17112' });
+      expect(rpc).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it('a save typed now reads nothing first, and a keptAt that is not a time sends nothing', async () => {
     await recordDrillScore(score());
     expect(writes).toHaveLength(0);
