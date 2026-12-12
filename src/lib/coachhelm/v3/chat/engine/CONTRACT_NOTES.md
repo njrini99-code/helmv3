@@ -1539,3 +1539,20 @@ E39. **After the reruns at a863b56cc1 (11 Nov 2026).** Again outside the engine,
   the question: it now passes `groundingCheck` whole. Two were "18 holes". One answer's figures were what its code had
   printed: `ground()` in `turn.ts` adds `codeOutputsOf(state.messages)` to the reads the check sees. The check still
   only logs.
+
+## 2026-12-11 (ENGINE): tool search, so the coach's rarely used tasks cost the prefix nothing
+
+- **What.** A coach request now carries the BM25 tool search tool (`tool_search_tool_bm25_20251119`, stable, no beta) and
+  sends the tools in `DEFERRED_TOOLS` (`registry.ts`: every task and draft but the five a coach asks for most, plus quick
+  chat's Send) with `defer_loading: true`. Their definitions stay out of the cached prefix until the model searches for
+  one; the API appends what it finds, so the prefix is untouched. The prompt's Tasks rule 12 names what is searched for.
+- **Why.** Ask's own tools and rules stood at 12,719 of the 12,720 ceiling, so no task could be added. Measured the same
+  way (characters / 4), Ask's prefix went from 22,151 to 18,083 tokens, its own part from 12,700 to 10,414.
+- **Kept.** A read is never deferred, and a deferred tool is never callable from the model's code (`isProgrammatic`). A
+  player has nothing deferred and no search tool (`profileFor('player')`). The size test measures the loaded prefix and
+  holds each deferred definition under 600 tokens and the deferred set under 9,000.
+- **Fallback.** `tool_search` is the first feature group given up: a rejected request then loads every tool, which costs
+  tokens and never an answer. A stored conversation holding a search result, replayed without the search tool, may be
+  refused; the loop then goes on down the groups and the turn fails with a sentence, as for the model's code.
+- **Not measured live.** No request with tool search has been sent yet; the eval run decides whether the five loaded tasks
+  are the right five.

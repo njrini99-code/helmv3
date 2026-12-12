@@ -50,6 +50,24 @@ const SUMMARISE_COACH = summariseDataTool(false);
 const SUMMARISE_PLAYER = summariseDataTool(true);
 
 /**
+ * The coach's tools loaded only when the model finds them with tool search (`engine/model.ts`, `toolSearch`). Every task
+ * and draft but the few a coach asks for most (production, Jul to Dec 2026: focus areas, practices, announcements; plus
+ * events and tasks): their definitions stay out of the cached prefix until a turn needs one. A read is never deferred:
+ * the model's code calls reads, and a deferred tool is never callable from code. Adding a name here costs a search step
+ * on the turns that need it; removing one costs its definition on every turn.
+ */
+export const DEFERRED_TOOLS: ReadonlySet<string> = new Set([
+  // Drafts asked for rarely.
+  'write_artifact', 'draft_poll', 'draft_board',
+  // Tasks.
+  'create_trip', 'update_event', 'cancel_event', 'add_blocked_time', 'send_event_reminder', 'record_attendance',
+  'create_qualifier', 'set_qualifier_coach_pick', 'set_lineup', 'lock_lineup',
+  'create_goal', 'set_goal_state', 'set_focus_area_status', 'log_focus_progress', 'record_focus_outcome', 'mark_signal_handled', 'dismiss_signal',
+  'set_task_reminder', 'publish_artifact',
+  'add_round_note', 'set_availability_note', 'create_recruit', 'create_drill', 'publish_practice_plan', 'add_team_break', 'save_team_term',
+]);
+
+/**
  * A tool as it is registered: its input in the shape strict tool use takes (`strict-input.ts`). The tool's own schema
  * still does the validating behind it. Built once per tool.
  */
@@ -57,7 +75,7 @@ const registered = new WeakMap<ChatTool, ChatTool>();
 function strict(tool: ChatTool): ChatTool {
   let out = registered.get(tool);
   if (!out) {
-    out = { ...tool, input: strictInput(tool.input) } as ChatTool;
+    out = { ...tool, input: strictInput(tool.input), ...(DEFERRED_TOOLS.has(tool.name) ? { deferred: true } : {}) } as ChatTool;
     registered.set(tool, out);
   }
   return out;

@@ -62,13 +62,19 @@ describe('the registry’s tools as the model is given them', () => {
     expect(prefix(surface, who, plainFeatures(chatFeatures(surface))).cached).toBe(prefix(surface, who, plainFeatures(chatFeatures(surface))).cached);
   });
 
-  it.each(surfaces.filter(([surface]) => surface !== 'player'))('%s: with the model’s code on, every read may be called from code and is not strict, every task is direct-only, and the code tool is last', (surface, who) => {
+  it.each(surfaces.filter(([surface]) => surface !== 'player'))('%s: with the model’s code on, every loaded read may be called from code and is not strict, every task is direct-only, and the code and search tools are last', (surface, who) => {
     const registry = toolsFor(surface, who as never);
-    const tools = prefix(surface, who).request.tools as Array<{ name: string; type?: string; strict?: boolean; allowed_callers?: string[] }>;
-    expect(tools.at(-1)).toEqual({ type: 'code_execution_20260120', name: 'code_execution' });
-    expect(tools.slice(0, -1).map((t) => t.name)).toEqual(registry.map((t) => t.name));
+    const tools = prefix(surface, who).request.tools as Array<{ name: string; type?: string; strict?: boolean; allowed_callers?: string[]; defer_loading?: boolean }>;
+    expect(tools.slice(-2)).toEqual([{ type: 'code_execution_20260120', name: 'code_execution' }, { type: 'tool_search_tool_bm25_20251119', name: 'tool_search_tool_bm25' }]);
+    expect(tools.slice(0, -2).map((t) => t.name)).toEqual(registry.map((t) => t.name));
     for (const tool of registry) {
       const sent = tools.find((t) => t.name === tool.name)!;
+      // Deferred: loaded only when searched for, and never callable from code.
+      expect(sent.defer_loading).toBe(tool.deferred ? true : undefined);
+      if (tool.deferred) {
+        expect(sent).not.toHaveProperty('allowed_callers');
+        continue;
+      }
       // A read that writes (`direct_only`: the coach's two note tools, CONTRACT_NOTES E19) is sent as a task is: not callable from the model's code.
       if (tool.kind === 'read' && !tool.direct_only) {
         expect(sent.allowed_callers).toEqual(['direct', 'code_execution_20260120']);
@@ -90,7 +96,7 @@ describe('the registry’s tools as the model is given them', () => {
     expect([...STRICT_TOOLS]).toEqual([]);
     expect(tools.filter((t) => 'strict' in t)).toEqual([]);
     expect([...strictToolNames(registry, chatFeatures(surface))]).toEqual([]);
-    expect(tools.filter((t) => t.name !== 'code_execution').map((t) => t.name)).toEqual(registry.map((t) => t.name));
+    expect(tools.filter((t) => t.name !== 'code_execution' && t.name !== 'tool_search_tool_bm25').map((t) => t.name)).toEqual(registry.map((t) => t.name));
     // The engine is the gate on every input instead: each tool has its own zod schema to check against.
     for (const tool of registry) expect(typeof tool.input.safeParse).toBe('function');
   });
@@ -140,5 +146,21 @@ describe('the registry’s tools as the model is given them', () => {
     for (const [surface] of surfaces) expect(sizes[surface]!).toBeLessThan(surface === 'player' ? 9_500 : 23_000);
     const off = Math.round(prefix('ask', coach, { ...chatFeatures('ask'), programmaticReads: false }).cached.length / 4);
     expect(sizes.ask! - off).toBeLessThan(600);
+  });
+  it('tool search: the rarely used tasks and drafts are deferred, the common ones and every read stay loaded, and off it sends neither', () => {
+    const registry = toolsFor('ask', coach as never);
+    const deferred = registry.filter((t) => t.deferred).map((t) => t.name);
+    expect(deferred.length).toBeGreaterThan(20);
+    for (const name of ['create_event', 'create_recurring_practice', 'create_focus_area', 'create_team_announcement', 'create_task', 'draft_message', 'draft_practice_plan']) expect(deferred).not.toContain(name);
+    expect(registry.filter((t) => t.deferred && t.kind === 'read' && !['write_artifact', 'draft_poll', 'draft_board'].includes(t.name))).toEqual([]);
+    // Quick chat's own Send stays loaded: it is that surface's main action.
+    expect(toolsFor('quick_chat', coach as never).find((t) => t.name === 'send_message')?.deferred).toBeUndefined();
+    const off = buildModelRequest({ tools: registry, system: { stable: 'P', team: '' }, messages: [{ role: 'user', content: 'x' }], features: { ...chatFeatures('ask'), toolSearch: false } });
+    const sent = off.tools as Array<{ name: string; defer_loading?: boolean }>;
+    expect(sent.filter((t) => 'defer_loading' in t)).toEqual([]);
+    expect(sent.map((t) => t.name)).not.toContain('tool_search_tool_bm25');
+    // With nothing deferred in the list, no search tool is sent even with the feature on.
+    const loadedOnly = buildModelRequest({ tools: registry.filter((t) => !t.deferred), system: { stable: 'P', team: '' }, messages: [{ role: 'user', content: 'x' }] });
+    expect((loadedOnly.tools as Array<{ name: string }>).map((t) => t.name)).not.toContain('tool_search_tool_bm25');
   });
 });
