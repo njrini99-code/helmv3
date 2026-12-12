@@ -5,7 +5,7 @@ import { formatValue } from '../../../../data/coachhelm-chat-thread';
 import { ChartTable } from '../../../../ui/charts/ChartTable';
 import { linePath, lineY } from '../../../../ui/charts/Line';
 import { useChartWidth } from '../../../../ui/charts/use-chart-width';
-import { AskKey, type AskTarget } from './ask';
+import { AskKey, OpenKey, type AskTarget } from './ask';
 import type { ChartLayout, ChartLine, ChartPanel, ChartRow } from './chart-layout';
 import { ruledSpan } from './drawings';
 import type { StudioProps } from './types';
@@ -39,7 +39,7 @@ function Row({ row, panel, mark, groups, quiet, lit, shared, target, unitWords }
   const dots = mark === 'dot' || mark === 'line';
   const spread = dots && row.values.length > 1 ? [Math.min(...row.values.map((v) => at(panel.domain, v.value))), Math.max(...row.values.map((v) => at(panel.domain, v.value)))] : null;
   return (
-    <li className="ch-aks-gc__row" data-on={row.on ? '' : undefined} data-quiet={quiet && !row.on ? '' : undefined}>
+    <li className="ch-aks-gc__row" data-open={row.href ? '' : undefined} data-on={row.on ? '' : undefined} data-quiet={quiet && !row.on ? '' : undefined}>
       <AskKey target={target} id={row.key} className="ch-aks-gc__key" words={`Ask about this: ${row.label}, ${unitWords} ${said}`}>
         <span className="ch-aks-gc__label">
           {row.label}
@@ -66,6 +66,7 @@ function Row({ row, panel, mark, groups, quiet, lit, shared, target, unitWords }
           })}
         </span>
       </AskKey>
+      {row.href && <OpenKey data-ctl="CTL-P013-308" href={row.href} label={`Open ${row.label}’s stats`} />}
       {row.note && <p className="ch-aks-gc__note">{row.note}</p>}
     </li>
   );
@@ -234,6 +235,7 @@ export function Chart(p: StudioProps<'chart'>) {
                 <p className="ch-aks-gc__ptitle">
                   <span>{panel.title}</span>
                   {panel.reference && panel.rows && <small className="ch-num">{`Dashed: ${panel.reference.label} ${panel.reference.display}`}</small>}
+                  {panel.href && <OpenKey data-ctl="CTL-P013-309" href={panel.href} label={`Open ${panel.title}’s stats`} />}
                 </p>
               )}
               {panel.note && <p className="ch-aks-gc__note is-panel">{panel.note}</p>}

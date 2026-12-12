@@ -84,7 +84,7 @@ export type CompositionSpec = z.infer<typeof CompositionSpec>;
  */
 export const ChartMark = z.enum(['bar', 'dot', 'line', 'diverging']);
 export const ChartBy = z.enum(['player', 'metric', 'round', 'band']);
-export const ChartReference = z.enum(['none', 'zero', 'team', 'level', 'tour']);
+export const ChartReference = z.enum(['none', 'zero', 'team', 'tour']);
 export const ChartSpec = z.object({
   type: z.literal('chart'),
   refs: z.array(Ref).min(1).max(6),
@@ -96,7 +96,7 @@ export const ChartSpec = z.object({
   /** Small multiples: one panel per player or per measure. */
   split: z.enum(['none', 'player', 'metric']).default('none'),
   sort: z.enum(['best_first', 'worst_first', 'as_read']).default('as_read'),
-  /** The line the figures are read against, from the reads: zero, the team average, the player's level, or the Tour. */
+  /** The line the figures are read against, from the reads: zero, the team average or the Tour. Never a division or level average (owner, 11 Dec 2026). */
   reference: ChartReference.default('none'),
   /** Players (name or id), bands, measures or rounds to set in ink; the rest stay quiet. */
   highlight: z.array(z.string().trim().min(1).max(60)).max(3).default([]),

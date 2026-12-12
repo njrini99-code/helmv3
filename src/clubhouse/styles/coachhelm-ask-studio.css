@@ -1809,6 +1809,18 @@
 .ch-aks-gc__row + .ch-aks-gc__row {
   border-top: 1px solid var(--ch-separator);
 }
+/* A row that opens a player's Stats: the row (ask about it) and its arrow (open it) side by side; the note runs under both. */
+.ch-aks-gc__row[data-open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+}
+.ch-aks-gc__row[data-open] > .ch-aks-gc__note {
+  grid-column: 1 / -1;
+}
+.ch-aks-gc__ptitle > .ch-aks-open {
+  margin-block: calc(-1 * var(--ch-space-2));
+}
 /* What the answer is about: a gold tint behind its row, bled a little past the column so its bar keeps its place. */
 .ch-aks-gc__row[data-on] {
   margin-inline: calc(-1 * var(--ch-space-2));

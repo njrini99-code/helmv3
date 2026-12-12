@@ -444,7 +444,7 @@ const VisualBlock = z.object({
   by: z.enum(['player', 'metric', 'round', 'band']).optional(),
   split: z.enum(['player', 'metric']).optional(),
   sort: z.enum(['best_first', 'as_read']).optional(),
-  reference: z.enum(['none', 'average', 'benchmark', 'zero', 'team', 'level', 'tour']).optional(),
+  reference: z.enum(['none', 'average', 'benchmark', 'zero', 'team', 'tour']).optional(),
   highlight: z.array(z.string()).max(3).optional(),
   notes: z.array(z.object({ on: z.string(), text: z.string() })).max(3).optional(),
 });
@@ -490,12 +490,25 @@ export function toBlockSpecs(blocks: NonNullable<z.infer<typeof ShowVisualModelI
   });
 }
 
+/**
+ * Three designs the model is shown (`input_examples`): before them it drew one stock card per read (production, Sep to Dec
+ * 2026: two charts in 90 days). Each answers a question the way a coach would want it read: a ranking against the team with
+ * the asked-about player lit, strokes gained by area against zero for one player, and a trend over rounds with a note pinned
+ * to the round it is about. Refs are placeholders the way the model sees them; the words carry no digits.
+ */
+const SHOW_VISUAL_EXAMPLES = [
+  { kind: 'compose', title: 'Scoring average, starters', blocks: [{ type: 'chart', ref: 'e1', mark: 'dot', by: 'player', sort: 'best_first', reference: 'team', highlight: ['Eli Brandt'], notes: [{ on: 'Theo Marchetti', text: 'fewer rounds after the wrist' }] }] },
+  { kind: 'compose', title: 'Where Jonah gains and loses', blocks: [{ type: 'chart', ref: 'e2', mark: 'diverging', by: 'metric', reference: 'zero', highlight: ['sg_approach'] }] },
+  { kind: 'compose', title: 'Eli and Theo, round by round', blocks: [{ type: 'chart', refs: ['e3', 'e4'], mark: 'line', by: 'round', highlight: ['Eli Brandt'], notes: [{ on: 'Oct 6', text: 'swing change' }] }] },
+] as const;
+
 export const showVisual: ReadTool<z.infer<typeof ShowVisualModelInput>> = {
   kind: 'read',
   name: 'show_visual',
   description:
     'Draw one visual from reads; the server copies the figures in, so your words have no digits. kind "compose": title, blocks. A chart: refs, mark (bar sizes, diverging strokes gained, dot close figures or up to four players, line over rounds), by (player or metric from figures, round or band from series), split, highlight, notes. miss_pattern draws where misses go; sg_anatomy, strokes gained on a hole. A refusal says what to fix.',
   input: ShowVisualModelInput,
+  examples: SHOW_VISUAL_EXAMPLES,
   progress: () => 'Building the visual',
   run: async (ctx, raw) => {
     const input = withBareRefs(raw);

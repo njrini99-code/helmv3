@@ -130,7 +130,7 @@ function chartReferences(
       if (bench) refs[metric] = { kind: 'tour', label: bench.source, value: bench.value };
     }
   }
-  const why = Object.keys(refs).length === 0 ? `no ${kind === 'zero' ? 'zero line for figures that are not signed' : kind === 'team' ? 'team average' : kind === 'level' ? 'level figure' : 'Tour figure'} in those reads, so the chart has no reference line` : null;
+  const why = Object.keys(refs).length === 0 ? `no ${kind === 'zero' ? 'zero line for figures that are not signed' : kind === 'team' ? 'team average' : 'Tour figure'} in those reads, so the chart has no reference line` : null;
   return { refs, why };
 }
 

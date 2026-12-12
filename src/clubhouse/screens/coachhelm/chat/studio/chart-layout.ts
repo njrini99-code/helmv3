@@ -2,6 +2,10 @@ import type { Measurement, MeasurementSeries } from '@/lib/coachhelm/v3/chat/pro
 import type { ChartBlock } from '@/lib/coachhelm/v3/chat/visuals/composition';
 import { fmtDay, formatValue, isToPar, type AskTable } from '../../../../data/coachhelm-chat-thread';
 import type { StudioTone } from './types';
+import { rebuiltHref } from '../../../../shell/nav';
+
+/** A player's Stats: the same link the other answer cards open (`from.ts`). */
+const playerStatsHref = (id: string) => rebuiltHref(`/golf/dashboard/stats?player=${id}`);
 
 /**
  * A model-designed chart (`ChartBlock`, visuals/composition.ts), laid out for drawing: its panels, each panel's rows or lines,
@@ -27,6 +31,8 @@ export interface ChartValue {
 export interface ChartRow {
   key: string;
   label: string;
+  /** Where a tap on the row's arrow goes, without asking the model again: a player's Stats. Null for a row that is a measure. */
+  href: string | null;
   values: ChartValue[];
   on: boolean;
   note: string | null;
@@ -55,6 +61,8 @@ export interface ChartRefLine {
 export interface ChartPanel {
   key: string;
   title: string | null;
+  /** A panel that is one player's (small multiples split by player) opens that player's Stats. */
+  href: string | null;
   note: string | null;
   unit: Measurement['unit'];
   toPar: boolean;
@@ -177,6 +185,7 @@ function figurePanels(block: ChartBlock, on: Set<string>, pins: Pins): { panels:
       return {
         key: rid,
         label: block.by === 'player' ? head.entity.label : metricLabel(head),
+        href: block.by === 'player' && head.entity.kind === 'player' ? playerStatsHref(head.entity.id) : null,
         values: cells.map((m) => ({ key: several ? groupKey(m) : rid, label: block.by === 'player' ? metricLabel(m) : m.entity.label, value: m.value, display: formatValue(m.value, m.unit, m), sample: sampleOf(m), tone: toneOf(m.unit, m.value) })),
         on: on.has(rid),
         note: pins.take(rid),
@@ -188,6 +197,7 @@ function figurePanels(block: ChartBlock, on: Set<string>, pins: Pins): { panels:
     return {
       key: pid,
       title,
+      href: block.split === 'player' && first.entity.kind === 'player' ? playerStatsHref(first.entity.id) : null,
       note: pid === 'all' ? null : pins.take(pid),
       unit: first.unit,
       toPar,
@@ -229,6 +239,7 @@ function seriesPanels(block: ChartBlock, on: Set<string>, pins: Pins): { panels:
     const base = {
       key: pid,
       title: block.split === 'player' ? first.entity.label : block.split === 'metric' ? metricLabel(first) : null,
+      href: block.split === 'player' && first.entity.kind === 'player' ? playerStatsHref(first.entity.id) : null,
       note: pid === 'all' ? null : pins.take(pid),
       unit: first.unit,
       toPar: isToPar(first),
@@ -263,6 +274,7 @@ function seriesPanels(block: ChartBlock, on: Set<string>, pins: Pins): { panels:
     const rows = order.map((k): ChartRow => ({
       key: k,
       label: labels.get(k)!,
+      href: null,
       values: mine.flatMap((s) => s.points.filter((p) => pointKey(p) === k).map((p) => ({ key: several ? lineKey(s) : k, label: lineLabel(s), value: p.value, display: formatValue(p.value, s.unit, s), sample: p.sample_size > 0 && s.unit === 'percent' ? `${p.sample_size} ${p.sample_size === 1 ? 'attempt' : 'attempts'}` : null, tone: toneOf(s.unit, p.value) }))),
       on: on.has(k),
       note: pins.take(k),

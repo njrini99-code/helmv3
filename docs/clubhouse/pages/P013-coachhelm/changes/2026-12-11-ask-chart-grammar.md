@@ -42,3 +42,14 @@ Held items: none
 - Preview `/clubhouse-preview/coachhelm-ask-charts?chart=…`, seven questions,
   seen in Playwright WebKit at iPhone 17 Pro width. Not yet run against the
   model (the eval needs the owner's approval of the spend).
+
+### Follow-up (same day)
+
+- Colour and contrast: series colours from `--ch-chart-s1..s4`, a gold tint behind what the answer is about, thicker
+  marks, dark zero and reference rules (the reference painted, since WebKit drew a thin dashed border as a speck).
+- A player row, and a panel that is one player's, carries the open arrow (`OpenKey`) to that player's Stats: one tap
+  into the app with no new answer. The row itself still asks about the figure.
+- The chart grammar has no `level` reference any more: Ask never compares a player against a division or level average
+  (owner, 11 Dec 2026). Zero, team and Tour remain.
+- `show_visual` is sent three worked designs (`input_examples`): a ranking against the team with the asked-about player
+  lit, strokes gained by area against zero, and a trend with a note pinned to a round.

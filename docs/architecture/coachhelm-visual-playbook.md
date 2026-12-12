@@ -68,7 +68,7 @@ the compiler (`compile-composition.ts`, `resolveChart`) fills and checks it.
 | `mark` | bar, diverging, dot, line | line only over rounds or bands; diverging only for strokes |
 | `split` | none, player, metric | at most six panels; panels a player share one scale |
 | `sort` | best_first, as_read | by the measure's own direction, never a guess |
-| `reference` | zero, team, level, tour | drawn only where a read carried it; else said why |
+| `reference` | zero, team, tour | drawn only where a read carried it; else said why; never a division or level average |
 | `highlight` | up to three names | a name that is not on the chart is dropped and said |
 | `notes` | up to three, `{ on, text }` | no digits; pinned to a player, measure, band or round |
 
