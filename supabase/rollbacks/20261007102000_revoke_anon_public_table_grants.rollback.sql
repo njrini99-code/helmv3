@@ -10,15 +10,14 @@
 -- file's header used to suggest (that would also grant tables anon never had,
 -- e.g. TRUNCATE on the five golf_event* / golf_calendar* tables).
 --
--- Captured VERBATIM from the live production catalog (read-only transaction,
--- `begin read only; ... rollback;`, 2026-10-12 04:31 UTC):
+-- Captured VERBATIM from the live production catalog (read-only query,
+-- 2026-12-12 04:50 UTC, re-captured for the apply; first capture 2026-10-12):
 --   * relation ACLs: aclexplode(pg_class.relacl) for grantee anon in schema
---     public -> 119 relations (115 tables + 4 views). 115 tables carry SELECT,
---     110 carry TRUNCATE; every row grantor postgres, none WITH GRANT OPTION.
---     The 4 views carry SELECT; one of them (not the three public-profile
---     views) carries the full table set.
+--     public -> 106 relations (101 tables + 4 views + 1 sequence),
+--     817 grants. 101 tables carry SELECT, 96 carry TRUNCATE;
+--     every grantor postgres, none WITH GRANT OPTION. The sequence is
+--     golf_conversation_read_marks_id_seq (3 privileges).
 --   * column ACLs (pg_attribute.attacl) for anon in public: none.
---   * sequences: anon holds none.
 --   * default ACLs (pg_default_acl, schema public, grantee anon):
 --       postgres       r: SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN
 --       postgres       S: SELECT, UPDATE, USAGE
@@ -26,7 +25,7 @@
 --       supabase_admin r/S/f               (NOT touched by the forward file; left alone here)
 --   * function EXECUTE for anon in public: 124 grants (NOT touched by the
 --     forward file; left alone here).
--- Production server_version 17.6 (MAINTAIN exists from PG17).
+-- Production server_version 17.11 (MAINTAIN exists from PG17).
 --
 -- RE-CAPTURE IMMEDIATELY BEFORE APPLYING THE FORWARD FILE. A table created or
 -- dropped between 2026-10-12 and the apply is not reflected below: a new table
@@ -47,17 +46,12 @@
 --     relname, case when is_grantable then ' WITH GRANT OPTION' else '' end) stmt
 --   from grp order by relname, is_grantable;
 --
--- APPLY ORDER CAVEAT: files that sort before this one also revoke anon, and
--- this snapshot predates them: 20260929200000 (golf_qualifiers,
--- golf_qualifier_entries, golf_qualifier_selections) and 20261005120000
--- (golf_rounds, golf_holes, golf_shots, putt_details, approach_miss_details,
--- golf_player_stats_cache). Run as captured, this file would re-grant anon on
--- those nine tables too and undo part of those files. Re-capture right before
--- applying the forward file, after the earlier files are live; if that was
--- skipped, delete those nine GRANT lines before running this.
+-- The 2026-12-11 re-capture postdates 20260929200000, 20261005120000 and the
+-- graveyard move (20261023151000), so it neither re-grants the tables those
+-- files revoked nor names a table that left public.
 --
 -- WHAT THIS ROLLBACK COSTS: it re-opens full anon DML, including TRUNCATE (not
--- governed by RLS), on 115 public tables, and the 125
+-- governed by RLS), on 101 public tables, and the 125
 -- pg_graphql_anon_table_exposed advisor findings. RLS still returns no rows to
 -- anon except demo_requests INSERT. Use only if the forward revoke breaks a
 -- signed-out flow that cannot be fixed by a targeted grant instead.
@@ -74,10 +68,7 @@
 SET LOCAL lock_timeout = '3s';
 
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.admin_analytics_events TO anon;
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.admin_api_perf_log TO anon;
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.admin_client_errors TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.api_call_logs TO anon;
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.approach_miss_details TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.auth_metrics_hourly TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.auth_rate_limits TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.baseball_demo_sessions TO anon;
@@ -125,8 +116,7 @@ GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_coachhelm_llm_calls TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_coachhelm_settings TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_confidence_calibration TO anon;
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_conversation_participants TO anon;
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_conversations TO anon;
+GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.golf_conversation_read_marks_id_seq TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_course_holes TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_courses TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_demo_sessions TO anon;
@@ -139,7 +129,6 @@ GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, UPDATE ON TABLE pub
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_global_patterns TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_goal_suggestions TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_goals TO anon;
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_holes TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_ingest_connections TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_ingest_sync_log TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_insight_drill_attachments TO anon;
@@ -148,7 +137,6 @@ GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_insight_outcome_attribution TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_insight_player_feedback TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_learned_behavior TO anon;
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_messages TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_metrics TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_pga_standards TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_platform_metrics_daily TO anon;
@@ -158,21 +146,15 @@ GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_player_genome TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_player_notification_state TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_player_standing TO anon;
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_player_stats_cache TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_players TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_practice_sessions TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_prediction_model_performance TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_prediction_validations TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_predictions TO anon;
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_qualifier_entries TO anon;
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_qualifier_selections TO anon;
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_qualifiers TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_recruit_documents TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_recruits TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_review_events TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_round_stats_cache TO anon;
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_rounds TO anon;
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_shots TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_task_assignments TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_task_reminders TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.golf_task_templates TO anon;
@@ -190,7 +172,6 @@ GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.organizations TO anon;
 GRANT SELECT ON TABLE public.organizations_public_profile TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.push_subscriptions TO anon;
-GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.putt_details TO anon;
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.users TO anon;
 
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
@@ -200,19 +181,19 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
 GRANT SELECT, UPDATE, USAGE ON SEQUENCES TO anon;
 
 -- -- Verification (expect one row each) ---------------------------------------
--- Relation counts match the capture: 119 relations, 115 tables with SELECT,
--- 110 tables with TRUNCATE, 4 views with SELECT, no grant option.
+-- Relation counts match the capture: 106 relations, 101 tables with SELECT,
+-- 96 tables with TRUNCATE, 4 views with SELECT, no grant option.
 --   select 1 where (
 --     select count(distinct c.oid) from pg_class c
 --     cross join lateral aclexplode(c.relacl) a
 --     where c.relnamespace = 'public'::regnamespace
---       and a.grantee = 'anon'::regrole) = 119
+--       and a.grantee = 'anon'::regrole) = 106
 --   and (select count(*) from pg_class c cross join lateral aclexplode(c.relacl) a
 --     where c.relnamespace = 'public'::regnamespace and a.grantee = 'anon'::regrole
---       and c.relkind = 'r' and a.privilege_type = 'SELECT') = 115
+--       and c.relkind = 'r' and a.privilege_type = 'SELECT') = 101
 --   and (select count(*) from pg_class c cross join lateral aclexplode(c.relacl) a
 --     where c.relnamespace = 'public'::regnamespace and a.grantee = 'anon'::regrole
---       and c.relkind = 'r' and a.privilege_type = 'TRUNCATE') = 110
+--       and c.relkind = 'r' and a.privilege_type = 'TRUNCATE') = 96
 --   and (select count(*) from pg_class c cross join lateral aclexplode(c.relacl) a
 --     where c.relnamespace = 'public'::regnamespace and a.grantee = 'anon'::regrole
 --       and c.relkind = 'v' and a.privilege_type = 'SELECT') = 4

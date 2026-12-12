@@ -8,7 +8,11 @@ Clubhouse (`src/clubhouse/**`) is GolfHelm's only coach and player UI. This file
 ## Invariants
 - Never deploy, preview included, and never merge a PR unless Nick asks in that conversation.
   Open PRs from `agent/*` branches; pushing those is fine.
-- Production database changes: write the forward-only migration and stop. Nick applies it.
+- Production database changes: write a forward-only migration. Once it is
+  merged to main and reviewed, apply it yourself: run it plus its pgTAP checks
+  on staging (`ybmwektreyrwjscxlogv`) in one transaction ending in ROLLBACK,
+  then `node scripts/db/apply.mjs <file> --apply` from a clean main, and report
+  its VERIFY result. Never apply an unmerged or unreviewed migration.
 - One Supabase project is production for all three apps
   (`qmnssrrolpinvwjjnufo`); the other (`ybmwektreyrwjscxlogv`) is staging for
   local and preview: `.env.local` is staging (`npm run env:staging`),

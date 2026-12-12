@@ -1191,6 +1191,14 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         run: supabase db lint --schema public
 
+      # Supabase's own security and performance advisors, on the stack just
+      # rebuilt from this branch's migrations. The weekly job reads production,
+      # so it only reports a problem after it has been applied. Fails on a WARN
+      # or ERROR finding not in config/baselines/local-advisor-baseline.json.
+      - name: Supabase advisors (no new findings)
+        if: steps.gate.outputs.run == 'true'
+        run: node scripts/db/local-advisor-ratchet.mjs
+
       # Schema invariants, run against the stack this job just rebuilt FROM
       # MIGRATIONS. `db:drift:check` existed in package.json with no workflow
       # caller since it was written — a script nothing invokes is not a gate,
