@@ -85,18 +85,26 @@ echo "=== [6/6] Regenerate SwiftPM Package.resolved ==="
 # cap sync rewrote CapApp-SPM/Package.swift, so the committed resolved file's
 # originHash is stale. Xcode Cloud's build step runs with automatic dependency
 # resolution DISABLED, which hard-fails on both a stale AND a missing resolved
-# file — regenerate it here with the same Xcode that will build. Deterministic:
-# the only remote dependency (capacitor-swift-pm) is pinned `exact`.
+# file — regenerate it here with the same Xcode that will build. Since
+# Capacitor 9 there may be no remote dependency at all (see below).
 RESOLVED="ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
 rm -f "$RESOLVED"
 xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App \
   || xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj
 
-if [ ! -f "$RESOLVED" ]; then
-    echo "ERROR: Package.resolved was not regenerated at $RESOLVED" >&2
+# Capacitor 9 points every package at node_modules, including the core
+# Capacitor package (Capacitor 8 pulled capacitor-swift-pm from GitHub). With no
+# remote package there is nothing to pin, so Xcode writes no Package.resolved.
+# That is a success, not a failure: automatic resolution was turned back on in
+# phase 1b, and local packages never need a pin.
+if [ -f "$RESOLVED" ]; then
+    echo "=== Regenerated Package.resolved: ==="
+    cat "$RESOLVED"
+elif grep -q '\.package(url:' ios/App/CapApp-SPM/Package.swift; then
+    echo "ERROR: CapApp-SPM has a remote package but Package.resolved was not regenerated at $RESOLVED" >&2
     exit 1
+else
+    echo "=== No Package.resolved: every Swift package is local, nothing to pin ==="
 fi
-echo "=== Regenerated Package.resolved: ==="
-cat "$RESOLVED"
 
 echo "=== ci_post_clone complete ==="
