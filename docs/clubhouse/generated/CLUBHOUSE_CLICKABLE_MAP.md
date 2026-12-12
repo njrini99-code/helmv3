@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1901 controls in 413 files; 16 forward their caller's id.
+1902 controls in 413 files; 16 forward their caller's id.
 
 ## P001 Shell
 
@@ -1897,7 +1897,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P013 CoachHelm
 
-291 controls.
+292 controls.
 
 ### `src/clubhouse/screens/coachhelm/CoachHelmOffNotice.tsx`
 
@@ -2367,14 +2367,14 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/views/DeepDive.tsx`
 
-- CTL-P013-274 234 `Link` "Review the round on {date}{ at {course…" (link, href)
-- CTL-P013-275 311 `Link` "Review the round on {date}{ a…" (link, href) CH-13996
-- CTL-P013-276 412 `Link` "{body}" (link, href)
-- CTL-P013-277 431 `Button` "Open Development" (button, href) CH-13384
-- CTL-P013-278 502 `Link` "Message {first}" (link, href)
-- CTL-P013-279 546 `button` "{title} {Dismissed|{word}} {· {…" (button, onClick)
-- CTL-P013-280 620 `button` "{more} more cleared" (button, onClick) CH-13992
-- CTL-P013-281 760 `Button` "{label}" (button, href)
+- CTL-P013-274 235 `Link` "Review the round on {date}{ at {course…" (link, href)
+- CTL-P013-275 312 `Link` "Review the round on {date}{ a…" (link, href) CH-13996
+- CTL-P013-276 413 `Link` "{body}" (link, href)
+- CTL-P013-277 432 `Button` "Open Development" (button, href) CH-13384
+- CTL-P013-278 503 `Link` "Message {first}" (link, href)
+- CTL-P013-279 547 `button` "{title} {Dismissed|{word}} {· {…" (button, onClick)
+- CTL-P013-280 621 `button` "{more} more cleared" (button, onClick) CH-13992
+- CTL-P013-281 761 `Button` "{label}" (button, href)
 
 ### `src/clubhouse/screens/coachhelm/views/Frame.tsx`
 
@@ -2383,17 +2383,17 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/views/HowYouPlay.tsx`
 
-- CTL-P013-284 96 `summary` "How it is measured" (button)
+- CTL-P013-284 91 `summary` "About {label}" (button)
 
 ### `src/clubhouse/screens/coachhelm/views/KeepReading.tsx`
 
-- CTL-P013-285 14 `Link` "{title} {note}" (link, href)
+- CTL-P013-285 13 `Link` "{title} {note}" (link, href)
 
 ### `src/clubhouse/screens/coachhelm/views/MondayBrief.tsx`
 
-- CTL-P013-286 40 `BackLink` "CoachHelm" (link, href) CH-13932
-- CTL-P013-287 65 `Link` "{who} {title} {tag} {· {strokes}|} {Pra…" (link, href)
-- CTL-P013-288 104 `Button` "Open the pattern" (button, href) CH-13934
+- CTL-P013-286 41 `BackLink` "CoachHelm" (link, href) CH-13932
+- CTL-P013-287 66 `Link` "{who} {title} {tag} {· {strokes}|} {Pra…" (link, href)
+- CTL-P013-288 105 `Button` "Open the pattern" (button, href) CH-13934
 
 ### `src/clubhouse/screens/coachhelm/views/PlayerHelmTabs.tsx`
 
@@ -2402,15 +2402,16 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/views/Standing.tsx`
 
-- CTL-P013-292 56 `Link` "Open the read" (link, href)
-- CTL-P013-293 155 `OpenRead` "Open the read (ledger)" (href)
-- CTL-P013-294 261 `button` "Because {length} {pluralWord}" (button, onClick)
-- CTL-P013-295 273 `a` "{title}" (link, href)
-- CTL-P013-296 404 `Button` "{label}" (button, href) CH-13370
+- CTL-P013-292 57 `Link` "Open the read" (link, href)
+- CTL-P013-293 156 `OpenRead` "Open the read (ledger)" (href)
+- CTL-P013-294 262 `button` "Because {length} {pluralWord}" (button, onClick)
+- CTL-P013-295 274 `a` "{title}" (link, href)
+- CTL-P013-308 343 `summary` "About these numbers" (button)
+- CTL-P013-296 416 `Button` "{label}" (button, href) CH-13370
 
 ### `src/clubhouse/screens/coachhelm/views/TrackRecord.tsx`
 
-- CTL-P013-302 36 `BackLink` "CoachHelm" (link, href) CH-13960
+- CTL-P013-302 37 `BackLink` "CoachHelm" (link, href) CH-13960
 
 ## P014 Recruiting
 
