@@ -15,6 +15,7 @@ import {
   type AskEvidence,
   type AskTable,
 } from '../../../../data/coachhelm-chat-thread';
+import { chartLayout } from './chart-layout';
 import { formatClock, isoDay } from '../../../../lib/dates';
 import { changeTone, formatToPar } from '../../../../lib/format';
 import { plural } from '../../../../lib/plural';
@@ -136,6 +137,8 @@ export function fromBlock(block: ResolvedBlock, several = false): StudioPart {
       return { kind: 'round', data: { title: null, strip: block } };
     case 'note':
       return { kind: 'note', data: { form: 'visual', claim: block.kind, text: block.text } };
+    case 'chart':
+      return { kind: 'chart', data: { chart: chartLayout(block) } };
   }
 }
 
