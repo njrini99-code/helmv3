@@ -77,7 +77,9 @@ describe('get_player_stats: the figure in chat is the figure on the Stats page',
     expect(out.window_label).toBe('last 20 rounds');
     expect(textOf(out)).toContain('Eli Brandt, scoring average, last 20 rounds: 74.2, over 10 rounds | team average 75.1');
     expect(textOf(out)).toContain('Eli Brandt, greens in regulation, last 20 rounds: 61%, over 10 rounds | team average 58% | Tour 66%');
-    expect(textOf(out)).toContain('Eli Brandt, strokes gained approach, last 20 rounds: \u22120.31 against the Tour benchmark, over 9 rounds | team average +0.05');
+    // The page does not say how many rounds were shot-tracked: that is said, and the figure is partial (item 3, owner package 11 Dec).
+    expect(textOf(out)).toContain('Eli Brandt, strokes gained approach, last 20 rounds: \u22120.31 against the Tour benchmark, over 9 rounds, shot-tracked or estimated from the scorecard not known | team average +0.05');
+    expect(out.measurements.find((m) => m.metric_id === 'sg_approach')).toMatchObject({ coverage: 'partial' });
     // A figure with no value yet is said to be missing with its reason, never printed as zero.
     expect(out.measurements.some((m) => m.metric_id === 'sand_save_pct')).toBe(false);
     expect(textOf(out)).toContain('Eli Brandt, sand saves, last 20 rounds: no figure yet, needs 10 chances.');
@@ -176,9 +178,11 @@ describe('every strokes-gained line names what it is measured against', () => {
     for (const line of sgLines(textOf(await stats(womens, statsPage('Eli Brandt', { sgBaseline: 'pga_tour' }))))) expect(line).toContain('against the Tour benchmark');
   });
 
-  it('says how many rounds had shots logged only when the Stats page says', async () => {
+  it('always says how many rounds had shots logged, and says so when the Stats page cannot', async () => {
     const page = statsPage('Eli Brandt');
-    expect(textOf(await stats(coach, page))).not.toMatch(/shot-tracked/);
+    // Unknown is stated, never left out: an estimate and a shot-tracked figure read the same.
+    expect(textOf(await stats(coach, page))).toContain('over 9 rounds, shot-tracked or estimated from the scorecard not known');
+    expect(textOf(await stats(coach, { ...page, sgMix: { measured: 6, estimated: 3, estimatedCounted: true } }))).toContain('over 9 rounds, 6 of 9 shot-tracked, the rest estimated from the scorecard');
     const tracked = textOf(await stats(coach, { ...page, win: { ...page.win, sgShotRounds: 6 } }));
     expect(tracked).toContain('strokes gained approach, last 10 rounds: \u22120.31 against the Tour benchmark, over 9 rounds, 6 of 9 shot-tracked, the rest estimated from the scorecard');
     expect(textOf(await stats(coach, { ...page, win: { ...page.win, sgShotRounds: 9 } }))).toContain('over 9 rounds, all 9 shot-tracked');

@@ -19,6 +19,7 @@ import { getGolfReference } from './golf-reference';
 import { myReads, myUpcomingEvents, inSecondPerson, ownsRound } from './player-reads';
 import { BriefInput, PracticeDraftInput, practiceDraft } from './practice-draft';
 import { getClassTimes, getDrillBank, getPlanFormat } from './practice-reads';
+import { getDrillOutcomes } from './drill-outcomes';
 import { nowIso, type Measurement, type ToolEnvelope } from './provenance';
 import { getFocusAreas, getOpenTasks, getPlayerInsights, getTeamTravel } from './read-tools';
 import { findNotTracked } from './not-tracked';
@@ -291,13 +292,13 @@ export const getMyCoachHelm: ReadTool<{ what: Array<'reads' | 'focus_areas'> }> 
 // Practice, reference
 // ---------------------------------------------------------------------------------------------------------------------
 
-const PRACTICE_PARTS = ['activity', 'drill_bank', 'plan_format'] as const;
-type PracticeInput = { what: Array<(typeof PRACTICE_PARTS)[number]>; since_days: number; category?: string };
+const PRACTICE_PARTS = ['activity', 'drill_bank', 'plan_format', 'drill_outcomes'] as const;
+type PracticeInput = { what: Array<(typeof PRACTICE_PARTS)[number]>; since_days: number; category?: string; player_id?: string };
 export const getPracticeTool: ReadTool<PracticeInput> = {
   kind: 'read',
   name: 'get_practice',
-  description: 'Practice, by part: activity (practices held, plans draft or published, sessions players logged), drill_bank (team drills and the GolfHelm library, with the refs a plan must use), plan_format (the team\'s plan sections in order; read it before drafting a plan).',
-  input: z.object({ what: z.array(z.enum(PRACTICE_PARTS)).min(1).max(3).default(['activity']), since_days: z.number().int().min(1).max(180).default(30), category: z.string().max(40).optional().describe('Drill bank category.') }),
+  description: 'Practice, by part: activity (practices held, plans draft or published, sessions players logged), drill_bank (team drills and the GolfHelm library, with the refs a plan must use), plan_format (the team\'s plan sections in order; read it before drafting a plan), drill_outcomes (drill scores, and the stat each drill targets before and after the player started it).',
+  input: z.object({ what: z.array(z.enum(PRACTICE_PARTS)).min(1).max(4).default(['activity']), since_days: z.number().int().min(1).max(180).default(30), category: z.string().max(40).optional().describe('Drill bank category.'), player_id: PlayerId.optional() }),
   progress: () => 'Reading practice',
   run: async (ctx, input) => {
     const who = teamOf(ctx);
@@ -305,6 +306,11 @@ export const getPracticeTool: ReadTool<PracticeInput> = {
     for (const what of [...new Set(input.what)]) {
       if (what === 'activity') parts.push(await part('practice', () => getPractice(ctx.sb, who, { since_days: input.since_days })));
       else if (what === 'drill_bank') parts.push(await part('drill bank', () => getDrillBank(ctx.sb, who, { category: input.category })));
+      else if (what === 'drill_outcomes') {
+        const load = screenLoaders(ctx).playerStats;
+        const player_id = ownOrOne(ctx, input.player_id);
+        parts.push(await part('drill outcomes', () => getDrillOutcomes(ctx.sb, who, { player_id, since_days: input.since_days }, load ? (id) => load(id, 'season') : undefined)));
+      }
       else parts.push(await part('plan format', () => getPlanFormat(ctx.sb, who)));
     }
     return together('', parts, wordsFor(ctx));
