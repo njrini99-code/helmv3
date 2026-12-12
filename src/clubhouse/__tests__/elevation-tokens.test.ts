@@ -137,7 +137,7 @@ const RAW_SHADOW: Record<string, number> = {
   'styles/roster.css': 6,
   'styles/rounds-setup.css': 17,
   'styles/rounds-track.css': 15,
-  'styles/rounds.css': 19,
+  'styles/rounds.css': 18,
   'styles/settings.css': 3,
   'styles/shell.css': 14,
   'styles/stats.css': 30,

@@ -545,11 +545,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P005-035 394 `Button` "CoachHelm" (button, href)
 - CTL-P005-036 399 `Button` "Add focus area" (button, onClick)
 - CTL-P005-037 423 `button` "{l}{{n}|}" (button, onClick, role=tab)
-- CTL-P005-038 597 `Link` "{course}, {date}: open the round" (link, href)
-- CTL-P005-039 682 `Button` "Add focus area" (button, onClick)
-- CTL-P005-040 723 `GoalSetButton` "Set a goal (ledger)" (button)
-- CTL-P005-041 823 `Button` "Cancel" (button, onClick)
-- CTL-P005-042 826 `Button` "{Adding…|Propose focus area}" (button, onClick)
+- CTL-P005-038 596 `Link` "{course}, {date}: open the round" (link, href)
+- CTL-P005-039 680 `Button` "Add focus area" (button, onClick)
+- CTL-P005-040 719 `GoalSetButton` "Set a goal (ledger)" (button)
+- CTL-P005-041 819 `Button` "Cancel" (button, onClick)
+- CTL-P005-042 822 `Button` "{Adding…|Propose focus area}" (button, onClick)
 
 ### `src/clubhouse/screens/stats/StatsPlayerPhoneShs.tsx`
 
@@ -1540,16 +1540,16 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/rounds/RoundReview.tsx`
 
-- CTL-P011-033 173 `button` "Hole {n}" (button, onClick)
-- CTL-P011-034 194 `td` "(no label)" (onClick)
-- CTL-P011-035 273 `button` "Previous hole" (button, onClick)
-- CTL-P011-036 279 `button` "Next hole" (button, onClick)
-- CTL-P011-037 291 `Link` "Hole {n} at {course}" (link, href)
-- CTL-P011-038 372 `Button` "Change round type" (button, onClick) CH-11522
-- CTL-P011-039 447 `Link` "Why?" (link, href)
-- CTL-P011-040 614 `Link` "{label}" (link, onClick, href)
-- CTL-P011-041 640 `CourseLink` "(no label)" (link)
-- CTL-P011-042 816 `button` "{n} Hole {n} · Par {par} {{scor…" (button, onClick)
+- CTL-P011-033 174 `button` "Hole {n}" (button, onClick)
+- CTL-P011-034 195 `td` "(no label)" (onClick)
+- CTL-P011-035 274 `button` "Previous hole" (button, onClick)
+- CTL-P011-036 280 `button` "Next hole" (button, onClick)
+- CTL-P011-037 292 `Link` "Hole {n} at {course}" (link, href)
+- CTL-P011-038 373 `Button` "Change round type" (button, onClick) CH-11522
+- CTL-P011-039 448 `Link` "Why?" (link, href)
+- CTL-P011-040 615 `Link` "{label}" (link, onClick, href)
+- CTL-P011-041 641 `CourseLink` "(no label)" (link)
+- CTL-P011-042 795 `button` "{n} Hole {n} · Par {par} {{scor…" (button, onClick)
 
 ### `src/clubhouse/screens/rounds/RoundSays.tsx`
 
