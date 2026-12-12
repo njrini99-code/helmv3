@@ -17031,12 +17031,12 @@
         {
           "name": "--ch-modal-max-h",
           "value": "calc(100dvh - env(safe-area-inset-top, 0px))",
-          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → .ch-root .ch-modal.ch-ed-sheet .ch-modal__panel"
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → .ch-root .ch-modal.ch-ed-sheet > .ch-modal__panel"
         },
         {
           "name": "--ch-modal-max-h",
           "value": "calc(100dvh - var(--keyboard-height, 0px) - env(safe-area-inset-top, 0px) - var(--ch-space-2))",
-          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → body.keyboard-open .ch-root .ch-modal.ch-ed-sheet .ch-modal__panel"
+          "scope": "@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) → body.keyboard-open .ch-root .ch-modal.ch-ed-sheet > .ch-modal__panel"
         }
       ]
     },

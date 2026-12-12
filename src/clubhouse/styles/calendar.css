@@ -2565,7 +2565,7 @@ html[data-fw-theme='dark'] .ch-in__plate[data-tone='amber'] {
   .ch-root .ch-modal.ch-ed-sheet {
     --ch-modal-max-h: calc(100dvh - env(safe-area-inset-top, 0px));
   }
-  .ch-root .ch-modal.ch-ed-sheet .ch-modal__panel {
+  .ch-root .ch-modal.ch-ed-sheet > .ch-modal__panel {
     --ch-modal-max-h: calc(100dvh - env(safe-area-inset-top, 0px));
     height: var(--ch-modal-max-h);
   }
@@ -2655,7 +2655,7 @@ html[data-fw-theme='dark'] .ch-in__plate[data-tone='amber'] {
   }
   /* Above the keys, as every sheet: this sheet's height reads the same variable the keyboard rules set, and these two
      out-rank the rule above, as `body.keyboard-open .ch-modal__panel` does the shared one (controls.css). */
-  body.keyboard-open .ch-root .ch-modal.ch-ed-sheet .ch-modal__panel {
+  body.keyboard-open .ch-root .ch-modal.ch-ed-sheet > .ch-modal__panel {
     --ch-modal-max-h: calc(100dvh - var(--keyboard-height, 0px) - env(safe-area-inset-top, 0px) - var(--ch-space-2));
   }
 }
