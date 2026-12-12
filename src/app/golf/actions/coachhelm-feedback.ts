@@ -5,11 +5,15 @@ import { fromUntyped } from '@/lib/supabase/untyped';
 import { withAdminObserved } from '@/lib/admin/observed-action';
 import { feedbackTableMissing, isFeedbackRating, isFeedbackReason, reasonFits, type FeedbackRating, type FeedbackReason, type RateOutcome } from '@/lib/coachhelm/v3/chat/feedback';
 import { logServerError, logServerEvent } from '@/lib/server-error-logger';
+import { checkRateLimit } from '@/lib/auth/rate-limit';
 
 // No `export type` here: a type exported from a 'use server' module is registered as a server action and throws at runtime.
 // The shared types live in `src/lib/coachhelm/v3/chat/feedback.ts`.
 
 const TABLE = 'golf_coachhelm_chat_feedback';
+// A player's rating names no stored row (their Ask keeps no history), so nothing but this bounds how many they write.
+// 120 an hour per user is far above a real thread's thumbs (security review, 12 Dec 2026).
+const PLAYER_RATINGS = { maxAttempts: 120, windowMs: 60 * 60 * 1000 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -46,6 +50,7 @@ async function rateAnswerImpl(input: { messageId: string; rating: FeedbackRating
   } else {
     const player = await sb.from('golf_players').select('id').eq('user_id', user.id).maybeSingle();
     if (player.error || !player.data) return 'failed';
+    if (!(await checkRateLimit(`coachhelm-rating:player:${user.id}`, PLAYER_RATINGS)).allowed) return 'failed';
     owner = { coach_id: null, player_id: player.data.id, conversation_id: null };
   }
 

@@ -165,7 +165,7 @@ export function playerDecisionResponse(deps: PlayerDecisionDeps, input: PlayerDe
   // After the stream exists: its `start` has run, so the first event has somewhere to go.
   const work = run()
     .catch((err: unknown) => {
-      void logServerError(`player ask: a decision failed: ${err instanceof Error ? err.message : 'unknown'}`, { action: 'coachhelm.ask.player.decision', feature: 'coachhelm_chat', handled: true });
+      void logServerError(`player ask: a decision failed: ${err instanceof Error ? err.name : 'unknown'}`, { action: 'coachhelm.ask.player.decision', feature: 'coachhelm_chat', handled: true });
       send({ type: 'error', message: 'That could not be confirmed just now. Try again in a moment.', action: 'retry' });
       send({ type: 'done', status: 'failed' });
     })
