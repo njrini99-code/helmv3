@@ -2807,3 +2807,31 @@ END, false))
 );
 
 ALTER TABLE "public"."golf_practice_drill_results" OWNER TO "postgres";
+
+-- CoachHelm Ask measure (HELD 20261211120000): the model-call ledger's five chat-turn measures, and thumbs on an Ask answer.
+ALTER TABLE ONLY "public"."golf_coachhelm_llm_calls"
+    ADD COLUMN IF NOT EXISTS "cache_read_tokens" integer,
+    ADD COLUMN IF NOT EXISTS "cache_write_tokens" integer,
+    ADD COLUMN IF NOT EXISTS "first_text_ms" integer,
+    ADD COLUMN IF NOT EXISTS "surface" "text",
+    ADD COLUMN IF NOT EXISTS "stop_reason" "text";
+
+CREATE TABLE "public"."golf_coachhelm_chat_feedback" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "rater_user_id" "uuid" DEFAULT "auth"."uid"() NOT NULL,
+    "coach_id" "uuid",
+    "player_id" "uuid",
+    "conversation_id" "uuid",
+    "message_id" "uuid" NOT NULL,
+    "rating" "text" NOT NULL,
+    "reason" "text",
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "golf_coachhelm_chat_feedback_coach_conversation" CHECK ((("coach_id" IS NULL) OR ("conversation_id" IS NOT NULL))),
+    CONSTRAINT "golf_coachhelm_chat_feedback_one_owner" CHECK ((("coach_id" IS NULL) <> ("player_id" IS NULL))),
+    CONSTRAINT "golf_coachhelm_chat_feedback_rating_check" CHECK (("rating" = ANY (ARRAY['up'::"text", 'down'::"text"]))),
+    CONSTRAINT "golf_coachhelm_chat_feedback_reason_check" CHECK ((("reason" IS NULL) OR ("reason" = ANY (ARRAY['wrong_numbers'::"text", 'didnt_answer'::"text", 'too_long'::"text", 'chart_unclear'::"text", 'great'::"text"])))),
+    CONSTRAINT "golf_coachhelm_chat_feedback_reason_fits" CHECK ((("reason" IS NULL) OR (("reason" = 'great'::"text") = ("rating" = 'up'::"text"))))
+);
+
+ALTER TABLE "public"."golf_coachhelm_chat_feedback" OWNER TO "postgres";

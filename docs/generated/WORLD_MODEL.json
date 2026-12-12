@@ -3380,6 +3380,12 @@
         ]
       },
       {
+        "id": "golf_coachhelm_chat_feedback",
+        "definedIn": [
+          "supabase/migrations/20261211120000_coachhelm_ask_measure.sql"
+        ]
+      },
+      {
         "id": "golf_coachhelm_coach_facts",
         "definedIn": [
           "supabase/migrations/20261101090100_coachhelm_ask_tone_and_facts.sql"
@@ -15809,6 +15815,11 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/app/golf/actions/coachhelm-feedback.ts",
+          "anchor": "src/lib/admin/observed-action"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-plan-format.ts",
           "anchor": "src/lib/admin/observed-action"
         },
@@ -16064,6 +16075,16 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-data.ts",
           "anchor": "src/lib/auth/verify-player-access"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/app/golf/actions/coachhelm-feedback.ts",
+          "anchor": "src/lib/supabase/server"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/app/golf/actions/coachhelm-feedback.ts",
+          "anchor": "src/lib/supabase/untyped"
         },
         {
           "kind": "import_graph",
@@ -16544,6 +16565,17 @@
     },
     {
       "source": "coachhelm_ai",
+      "target": "golf_coachhelm_chat_feedback",
+      "kind": "feature_table",
+      "evidence": [
+        {
+          "kind": "migration_schema",
+          "path": "supabase/migrations/20261211120000_coachhelm_ask_measure.sql"
+        }
+      ]
+    },
+    {
+      "source": "coachhelm_ai",
       "target": "golf_coachhelm_coach_facts",
       "kind": "feature_table",
       "evidence": [
@@ -16787,6 +16819,11 @@
           "kind": "import_graph",
           "path": "src/app/golf/actions/coachhelm-corrections.ts",
           "anchor": "src/lib/coachhelm/v3/corrections/types"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/app/golf/actions/coachhelm-feedback.ts",
+          "anchor": "src/lib/coachhelm/v3/chat/feedback"
         },
         {
           "kind": "import_graph",

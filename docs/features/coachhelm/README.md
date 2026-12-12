@@ -50,3 +50,17 @@ Older plans and audits stay where they are; link them here when they matter.
   and the orchestrator's threshold helpers, the old warmup-hole and tee-strategy
   generators, `convertV2ToInsightRecord` / `weightInsightsByPhilosophy`, and
   seven unreachable modules. Layout: `src/lib/coachhelm/README.md`.
+- 2026-12-11: Ask is measured (branch `agent/ask-measure`). Each chat turn
+  stores a `data-turn-measure` part with its row (never sent or drawn): surface,
+  attempt, chip, how it ended, the API's stop reason, cost, cache read/write
+  tokens, ms to first word and in all, steps, dropped features, fallback model,
+  and each tool call's name and outcome kind (no input, no figure). The row's
+  `cost_usd` is filled, and the browser's message id is the stored row's id. A
+  question from a follow-up chip carries a `data-ask-source` part on its user
+  row. Coaches and players rate an answer (thumbs and an optional reason,
+  `rateAnswer` in `src/app/golf/actions/coachhelm-feedback.ts`, RLS client). The
+  held migration `supabase/migrations/20261211120000_coachhelm_ask_measure.sql`
+  adds `golf_coachhelm_chat_feedback` and five ledger columns; until it is
+  applied a rating is `unavailable` (kept on screen) and the ledger row is
+  written without the columns. Weekly report, SELECT-only:
+  `node scripts/coachhelm/ask-usage-report.mjs`.

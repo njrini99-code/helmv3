@@ -3531,6 +3531,19 @@
       "fixture": "Contextual module"
     },
     {
+      "file": "src/clubhouse/screens/coachhelm/chat/parts/Rating.tsx",
+      "group": "screens",
+      "exports": [
+        "RatingKeys",
+        "RatingReasons"
+      ],
+      "styles": [
+        "src/clubhouse/styles/coachhelm-ask-v2.css"
+      ],
+      "examples": [],
+      "fixture": "Contextual module"
+    },
+    {
       "file": "src/clubhouse/screens/coachhelm/chat/parts/ReadChip.tsx",
       "group": "screens",
       "exports": [
@@ -17909,6 +17922,8 @@
         "ch-ak-pollp",
         "ch-ak-push",
         "ch-ak-qual",
+        "ch-ak-rate",
+        "ch-ak-rate__why",
         "ch-ak-rec",
         "ch-ak-root",
         "ch-ak-route",

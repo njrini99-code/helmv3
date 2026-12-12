@@ -1461,3 +1461,25 @@ CREATE POLICY "golf_practice_drill_results_select" ON "public"."golf_practice_dr
   WHERE (("gp"."id" = "golf_practice_drill_results"."player_id") AND ("gp"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))))));
 
 CREATE POLICY "golf_practice_drill_results_delete" ON "public"."golf_practice_drill_results" FOR DELETE TO "authenticated" USING ("public"."is_golf_team_coach"("team_id"));
+
+-- CoachHelm Ask measure (HELD 20261211120000). A rater's own rows; a coach writes only for an assistant answer in their own
+-- conversation, a player only as themselves (a named conversation must be theirs and hold the answer).
+CREATE POLICY "golf_coachhelm_chat_feedback_select" ON "public"."golf_coachhelm_chat_feedback" FOR SELECT TO "authenticated" USING (("rater_user_id" = ( SELECT "auth"."uid"() AS "uid")));
+
+CREATE POLICY "golf_coachhelm_chat_feedback_insert" ON "public"."golf_coachhelm_chat_feedback" FOR INSERT TO "authenticated" WITH CHECK (((("rater_user_id" = ( SELECT "auth"."uid"() AS "uid"))) AND ((("player_id" IS NULL) AND ("coach_id" = ( SELECT "public"."current_coach_id"() AS "current_coach_id")) AND (EXISTS ( SELECT 1
+   FROM ("public"."golf_coachhelm_chat_messages" "m"
+     JOIN "public"."golf_coachhelm_chat_conversations" "c" ON (("m"."conversation_id" = "c"."id")))
+  WHERE (("m"."id" = "golf_coachhelm_chat_feedback"."message_id") AND ("m"."conversation_id" = "golf_coachhelm_chat_feedback"."conversation_id") AND ("m"."role" = 'assistant'::"text") AND ("c"."coach_id" = ( SELECT "public"."current_coach_id"() AS "current_coach_id")))))) OR (("coach_id" IS NULL) AND ("player_id" = ( SELECT "public"."current_player_id"() AS "current_player_id")) AND (("conversation_id" IS NULL) OR (EXISTS ( SELECT 1
+   FROM ("public"."golf_coachhelm_chat_messages" "m"
+     JOIN "public"."golf_coachhelm_chat_conversations" "c" ON (("m"."conversation_id" = "c"."id")))
+  WHERE (("m"."id" = "golf_coachhelm_chat_feedback"."message_id") AND ("m"."conversation_id" = "golf_coachhelm_chat_feedback"."conversation_id") AND ("m"."role" = 'assistant'::"text") AND ("c"."coach_id" IS NULL) AND ("c"."player_id" = ( SELECT "public"."current_player_id"() AS "current_player_id"))))))))));
+
+CREATE POLICY "golf_coachhelm_chat_feedback_update" ON "public"."golf_coachhelm_chat_feedback" FOR UPDATE TO "authenticated" USING (("rater_user_id" = ( SELECT "auth"."uid"() AS "uid"))) WITH CHECK (((("rater_user_id" = ( SELECT "auth"."uid"() AS "uid"))) AND ((("player_id" IS NULL) AND ("coach_id" = ( SELECT "public"."current_coach_id"() AS "current_coach_id")) AND (EXISTS ( SELECT 1
+   FROM ("public"."golf_coachhelm_chat_messages" "m"
+     JOIN "public"."golf_coachhelm_chat_conversations" "c" ON (("m"."conversation_id" = "c"."id")))
+  WHERE (("m"."id" = "golf_coachhelm_chat_feedback"."message_id") AND ("m"."conversation_id" = "golf_coachhelm_chat_feedback"."conversation_id") AND ("m"."role" = 'assistant'::"text") AND ("c"."coach_id" = ( SELECT "public"."current_coach_id"() AS "current_coach_id")))))) OR (("coach_id" IS NULL) AND ("player_id" = ( SELECT "public"."current_player_id"() AS "current_player_id")) AND (("conversation_id" IS NULL) OR (EXISTS ( SELECT 1
+   FROM ("public"."golf_coachhelm_chat_messages" "m"
+     JOIN "public"."golf_coachhelm_chat_conversations" "c" ON (("m"."conversation_id" = "c"."id")))
+  WHERE (("m"."id" = "golf_coachhelm_chat_feedback"."message_id") AND ("m"."conversation_id" = "golf_coachhelm_chat_feedback"."conversation_id") AND ("m"."role" = 'assistant'::"text") AND ("c"."coach_id" IS NULL) AND ("c"."player_id" = ( SELECT "public"."current_player_id"() AS "current_player_id"))))))))));
+
+CREATE POLICY "golf_coachhelm_chat_feedback_delete" ON "public"."golf_coachhelm_chat_feedback" FOR DELETE TO "authenticated" USING (("rater_user_id" = ( SELECT "auth"."uid"() AS "uid")));

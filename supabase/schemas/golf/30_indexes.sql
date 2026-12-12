@@ -838,3 +838,12 @@ CREATE INDEX "golf_practice_drill_results_drill_idx" ON "public"."golf_practice_
 CREATE INDEX "golf_practice_drill_results_player_idx" ON "public"."golf_practice_drill_results" USING "btree" ("player_id", "entered_at" DESC);
 
 CREATE INDEX "golf_practice_drill_results_team_idx" ON "public"."golf_practice_drill_results" USING "btree" ("team_id");
+
+-- CoachHelm Ask measure (HELD 20261211120000).
+CREATE INDEX "golf_coachhelm_chat_feedback_conversation_idx" ON "public"."golf_coachhelm_chat_feedback" USING "btree" ("conversation_id") WHERE ("conversation_id" IS NOT NULL);
+
+CREATE INDEX "golf_coachhelm_chat_feedback_coach_idx" ON "public"."golf_coachhelm_chat_feedback" USING "btree" ("coach_id") WHERE ("coach_id" IS NOT NULL);
+
+CREATE INDEX "golf_coachhelm_chat_feedback_player_idx" ON "public"."golf_coachhelm_chat_feedback" USING "btree" ("player_id") WHERE ("player_id" IS NOT NULL);
+
+CREATE INDEX "golf_coachhelm_chat_feedback_created_idx" ON "public"."golf_coachhelm_chat_feedback" USING "btree" ("created_at");
