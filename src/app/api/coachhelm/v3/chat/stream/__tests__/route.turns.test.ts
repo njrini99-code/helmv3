@@ -3006,18 +3006,52 @@ describe('a player’s turn', () => {
     resetPlayerLedgerFault();
   });
 
-  it('cannot make a change: a task call is refused before it is planned, and no ledger row is written', async () => {
-    const model = script({ content: [toolUse('tu_1', 'create_focus_area', { title: 'Mine' })] }, { content: [text('I can’t do that here.')] });
+  // Changed on purpose (owner, 11 Dec 2026: a player's Ask may act, behind the player's own Confirm). These two tests asserted that a
+  // player's task call was refused before it was planned and that a decision from a player was a 400; a player's task now makes a
+  // card in their OWN ledger row, and their Confirm runs it, with no model call. What a player may do is still decided by the
+  // registry (their two tasks) and by each task (`tasks/player-tasks.ts`), never by the model.
+  it('a player\'s task makes a card in their own ledger row, and the turn waits for their Confirm', async () => {
+    const model = script({ content: [toolUse('tu_1', 'create_focus_area', { title: 'Mine' })] });
     const { events } = await ask('Make me a focus area');
-    expect(log.plans).toHaveLength(0);
-    expect(runs()).toHaveLength(0);
-    expect(events.some((e) => e.type === 'proposal' || e.type === 'decision_needed')).toBe(false);
-    const [result] = lastRequestMessages(model)[3]!.content as Array<{ is_error?: boolean; content: string }>;
-    expect(result).toMatchObject({ is_error: true, content: 'Changes cannot be made from here. Nothing was written.' });
+    expect(log.plans).toEqual([{ title: 'Mine' }]);
+    expect(log.commits).toHaveLength(0);
+    expect(runs()).toHaveLength(1);
+    expect(runs()[0]).toMatchObject({ player_id: 'player-me', team_id: 'team-1', conversation_id: null, tool_name: 'create_focus_area', status: 'proposed' });
+    expect(runs()[0]).not.toHaveProperty('coach_id');
+    expect(events.some((e) => e.type === 'decision_needed')).toBe(true);
+    expect(done(events)?.status).toBe('awaiting_decision');
+    expect(model.requests).toHaveLength(1);
   });
 
-  it('a decision is not accepted from a player', async () => {
-    const { response } = await post({ conversation_id: '7b0c8c5e-5d0e-4d58-9d0b-0d2d1f1f4a11', decision: { key: 'k', approved: true } });
-    expect(response.status).toBe(400);
+  it('the player\'s Confirm, sent with the thread id their Ask gave them, holds for Undo and then writes, with no model call', async () => {
+    const model = script({ content: [toolUse('tu_1', 'create_focus_area', { title: 'Mine' })] });
+    const asked = await ask('Make me a focus area');
+    expect(conversationOf(asked.events)).toBe('player-player-me');
+    const { response, events } = await decide(conversationOf(asked.events), keyOf(asked.events), true);
+    expect(response.status).toBe(200);
+    expect(receiptStates(events)).toEqual(['held', 'completed']);
+    expect(log.commits).toHaveLength(1);
+    expect(runs()[0]).toMatchObject({ status: 'completed' });
+    expect(model.requests).toHaveLength(1);
+  });
+
+  it('a player\'s Cancel writes nothing, and a key that is not their own row is refused with nothing written', async () => {
+    script({ content: [toolUse('tu_1', 'create_focus_area', { title: 'Mine' })] });
+    const asked = await ask('Make me a focus area');
+    const stranger = await decide('player-player-me', 'someone-elses-key', true);
+    expect(receiptStates(stranger.events)).toEqual(['failed']);
+    const cancelled = await decide('player-player-me', keyOf(asked.events), false);
+    expect(cancelled.events.find((e) => e.type === 'decision')).toMatchObject({ approved: false });
+    expect(runs()[0]).toMatchObject({ status: 'denied' });
+    expect(log.commits).toHaveLength(0);
+  });
+
+  it('a follow-up question sent with the thread id their Ask gave them is answered, not refused', async () => {
+    script({ content: [text('You are averaging 73.1.')] });
+    const first = await ask('How am I scoring?');
+    script({ content: [text('Your putting is steady.')] });
+    const { response, events } = await ask('And my putting?', conversationOf(first.events));
+    expect(response.status).toBe(200);
+    expect(done(events)?.status).toBe('complete');
   });
 });

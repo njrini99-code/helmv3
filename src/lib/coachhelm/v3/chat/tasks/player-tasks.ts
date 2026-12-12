@@ -143,7 +143,7 @@ export const rsvpEventTool: TaskTool<RsvpInput, StoredProposal> = {
 // ---------------------------------------------------------------------------------------------------------------------
 
 const AckInput = z.strictObject({
-  title: z.string().trim().min(1).max(200).optional().describe('Words from its title, as the player said them. Leave out when they did not say which.'),
+  title: z.string().trim().min(1).max(200).optional().describe('Words from its title, as they said them. Leave out when they did not say which.'),
 });
 type AckInput = z.infer<typeof AckInput>;
 const AckStored = z.object({ announcement_id: z.string().uuid(), player_id: z.string().min(1), title: z.string() });

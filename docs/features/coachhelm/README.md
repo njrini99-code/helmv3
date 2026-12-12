@@ -26,10 +26,18 @@ Tests beside the code in `src/lib/coachhelm/**/__tests__/`; `npm run test:file -
 ## Gaps and history
 Older plans and audits stay where they are; link them here when they matter.
 
+- 2026-12-11: the player's Ask can act (owner, 11 Dec 2026). Two tasks, each behind the player's own Confirm and
+  the 8 s Undo: `rsvp_event` (going, maybe, not going, through `respondToEvent`) and `acknowledge_announcement`
+  (`acknowledgeAnnouncement`), in `src/lib/coachhelm/v3/chat/tasks/player-tasks.ts`. The player id is the session's,
+  never the model's. A card is a ledger row the player owns (`golf_coachhelm_action_runs.player_id`, migration
+  20261211120000, HELD until the owner applies it; until then the player is told actions are not available yet and
+  nothing is offered). The player's Confirm runs with no model call (`player-actions.ts`): the receipt card is the
+  record. Not built: a note on an RSVP (the app has none for a player and clears `notes` on a player's write) and
+  answering a poll (the app writes votes from the browser only, no server action to wrap).
 - 2026-12-11: Ask actions. New tasks (deferred, found by tool search): update_qualifier,
   confirm_qualifier_selection, publish_lineup, close_poll, unpublish_practice_plan, update_recruit_stage;
-  create_trip can link its event and announce. New reads: get_messages, get_recruits. Player RSVP is not
-  built (the action ledger is coach-only; needs a schema change). Details:
+  create_trip can link its event and announce. New reads: get_messages, get_recruits. Player RSVP: see the
+  entry above. Details:
   `src/lib/coachhelm/v3/chat/engine/CONTRACT_NOTES.md`, "2026-12-11 (ACTIONS)".
 - 2026-12-10: the hidden v2 writer is retired. The after-round run
   (`triggerPlayerInsightsAfterRoundImpl`, `src/app/golf/actions/insights-coachhelm.ts`) writes no
