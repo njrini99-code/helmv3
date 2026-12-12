@@ -42,13 +42,13 @@ import { CHAT_MAX_STEPS, MissingModelKeyError, anthropicModelClient, callPromptT
 import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, eventsForStoredParts, pendingDecisionKeys, type ChatErrorKind, type ChatEvent, type ChatScreenEcho } from '@/lib/coachhelm/v3/chat/engine/protocol';
 import { loadConversation, type LoadedConversation, type TurnRow } from '@/lib/coachhelm/v3/chat/engine/store';
 import { chatTurnResponse, type TurnInput, type TurnSummary } from '@/lib/coachhelm/v3/chat/engine/turn';
-import type { ChatSurface, ScreenLoaders } from '@/lib/coachhelm/v3/chat/engine/tool';
+import type { ChatSurface, PlayerChatContext, ScreenLoaders } from '@/lib/coachhelm/v3/chat/engine/tool';
 import { groundingCheck } from '@/lib/coachhelm/v3/chat/grounding';
 import { heldCommitFor } from '@/lib/coachhelm/v3/chat/held-runner';
 import { instructionBlocks } from '@/lib/coachhelm/v3/chat/instructions';
 import { titleFromAnswer, titleFromQuestion } from '@/lib/coachhelm/v3/chat/conversation-title';
 import { claimUserTurn, conversationIdForTurn, createConversation, isUniqueViolation, discardEmptyConversation, getConversation, retitleConversation, touchConversation } from '@/lib/coachhelm/v3/chat/persistence';
-import { runPlayerTurn } from '@/lib/coachhelm/v3/chat/player-turn';
+import { runPlayerDecision, runPlayerTurn } from '@/lib/coachhelm/v3/chat/player-turn';
 import { toolsFor } from '@/lib/coachhelm/v3/chat/registry';
 import { describeTurnError } from '@/lib/coachhelm/v3/chat/turn-error';
 import { sweepHeld } from '@/lib/coachhelm/v3/chat/undo-hold';
@@ -191,6 +191,17 @@ const Body = z
   });
 
 /** The last user message of a previous-client thread, if that is what the thread ends in. A thread ending in the assistant was that client's approval resubmit, which this server no longer takes. */
+/**
+ * A player's request with the thread id their Ask gave them (`player-<id>`, minted by `player-turn.ts`) read as no conversation:
+ * a player's Ask stores none, and that id is not a conversation row's uuid, so the body check refused every follow-up question
+ * and every Confirm with a 400 (found 11 Dec 2026 building player actions). Anything else is passed on untouched.
+ */
+function withoutPlayerThread(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw;
+  const id = (raw as { conversation_id?: unknown }).conversation_id;
+  return typeof id === 'string' && id.startsWith('player-') ? { ...(raw as object), conversation_id: null } : raw;
+}
+
 function lastUserText(messages: unknown[] | undefined): string | null {
   const last = messages?.[messages.length - 1] as { role?: unknown; parts?: unknown } | undefined;
   if (!last || last.role !== 'user' || !Array.isArray(last.parts)) return null;
@@ -278,9 +289,12 @@ export async function POST(req: NextRequest) {
     // A player has no coach row: their own read-only Ask, on this route, with the role from the session. Only that denial comes here,
     // and the player turn confirms a player row and runs the team gate itself.
     if (err instanceof CoachContextError && err.reason === 'not_a_coach') {
-      const body = Body.safeParse(await req.json().catch(() => null));
-      if (!body.success || body.data.input.kind !== 'message') return refuse(400, 'Bad request', null);
-      return runPlayerTurn(supabase, { text: body.data.input.text, clientTurnId: body.data.client_turn_id, screen: body.data.screen }, req.signal, (who) => playerScreenLoaders(supabase, who));
+      const body = Body.safeParse(withoutPlayerThread(await req.json().catch(() => null)));
+      if (!body.success) return refuse(400, 'Bad request', null);
+      const loaders = (who: PlayerChatContext) => playerScreenLoaders(supabase, who);
+      // The player's answer to one of their own cards (owner, 11 Dec 2026): no model, their own ledger row, their own Confirm.
+      if (body.data.input.kind !== 'message') return runPlayerDecision(supabase, body.data.input, loaders);
+      return runPlayerTurn(supabase, { text: body.data.input.text, clientTurnId: body.data.client_turn_id, screen: body.data.screen }, req.signal, loaders);
     }
     if (err instanceof CoachContextError) return refuse(err.status, err.message, kindForStatus(err.status));
     await logServerError('chat/stream: context resolution failed', { action: 'v3.chat.stream.ctx' });

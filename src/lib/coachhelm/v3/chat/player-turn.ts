@@ -16,6 +16,7 @@ import type { PlayerChatContext, ScreenLoaders } from './engine/tool';
 import { groundingCheck } from './grounding';
 import { instructionBlocks } from './instructions';
 import { buildChatLlmCallRow } from '@/lib/coachhelm/v3/llm/chat-call-row';
+import { playerDecisionResponse, playerTaskDeps, type PlayerDecision } from './player-actions';
 import { PLAYER_CHAT_TASK } from '@/lib/coachhelm/v3/llm/types';
 import { writeChatLedgerRow } from './ledger';
 import { reservePlayerAllowance, settlePlayerSpend } from './player-allowance';
@@ -30,11 +31,21 @@ export const resetPlayerLedgerFault = (): void => {
   ledgerFaultSaid = false;
 };
 
+/** Work after the response is sent: `after()` inside a request, or at once where there is no request scope (a test). */
+function later(work: () => Promise<unknown>): void {
+  try {
+    after(work);
+  } catch {
+    void work();
+  }
+}
+
 /**
- * A player's turn, on the same runner as a coach's (the role comes from the session, never the request). Reads only:
- * the registry gives a player no task, and the runner is given no ledger, so a task call could not be planned even if
- * one were offered. The week's allowance is claimed before the model runs (a week with too little left answers "out"
- * and calls nothing) and settled for the real cost when the turn ends.
+ * A player's turn, on the same runner as a coach's (the role comes from the session, never the request). Reads, and the
+ * player's own tasks (owner, 11 Dec 2026: reply to an event, acknowledge an announcement): a task call plans a card in the
+ * player's own ledger row and the turn ends waiting for their Confirm, which `runPlayerDecision` answers. The week's
+ * allowance is claimed before the model runs (a week with too little left answers "out" and calls nothing) and settled for
+ * the real cost when the turn ends.
  *
  * Nothing is stored: `store` is null, so each question is answered on its own and the browser's copy of the thread is
  * never replayed to the model. (Migration 20261101090200 is applied; the player-conversation table exists, but Ask does
@@ -92,7 +103,7 @@ export async function runPlayerTurn(
   }
 
   async function startPlayerTurn(): Promise<Response> {
-    // The player's read-only Ask runs on its own model profile.
+    // The player's Ask runs on its own model profile.
     const blocks = instructionBlocks('player', ctx);
     // Today's date and the screen the player is on: a system message after their own, never in the prompt.
     const context = await turnContext(sb, ctx, body.screen ?? null);
@@ -141,7 +152,7 @@ export async function runPlayerTurn(
         tools: toolsFor('player', ctx),
         system: { stable: blocks.policy, team: blocks.team },
         toolContext: { sb, who: ctx, conversationId, surface: 'player', loaders: loadersFor(ctx) },
-        tasks: null,
+        tasks: playerTaskDeps(ctx, later),
         maxSteps: PLAYER_MAX_STEPS,
         profile,
         features: chatFeatures('player'),
@@ -157,4 +168,23 @@ export async function runPlayerTurn(
       { kind: 'message', text: body.text },
     );
   }
+}
+
+/**
+ * A player's Confirm, Cancel or edit on one of their own cards. No model is called and no allowance is claimed: the card was
+ * offered inside the turn that paid for it. The CoachHelm switch and the rate limit still apply, as to a question.
+ */
+export async function runPlayerDecision(sb: SupabaseClient<Database>, input: PlayerDecision, loadersFor: (who: PlayerChatContext) => ScreenLoaders): Promise<Response> {
+  let ctx: PlayerChatContext;
+  try {
+    ctx = await resolvePlayerChatContext(sb);
+  } catch (err) {
+    const status = err instanceof CoachContextError ? err.status : 500;
+    return NextResponse.json({ error: 'Ask could not load.', ...(status === 401 ? { kind: 'signed_out' } : status === 403 || status === 404 ? { kind: 'off' } : {}) }, { status });
+  }
+  const helmGate = await isCoachHelmEnabledForPlayer(ctx.player_id);
+  if (!helmGate.effectivelyEnabled) return NextResponse.json({ error: 'CoachHelm is off for your team.', kind: 'off' }, { status: 403 });
+  const rl = await checkRateLimit(`coachhelm:chat:player:${ctx.player_id}`, RATE_LIMITS.COACHHELM_CHAT);
+  if (!rl.allowed) return NextResponse.json({ error: 'Too many requests. Please slow down.', kind: 'rate' }, { status: 429 });
+  return playerDecisionResponse({ sb, who: ctx, tools: toolsFor('player', ctx), loaders: loadersFor(ctx), defer: later }, input);
 }

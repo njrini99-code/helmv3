@@ -1,0 +1,157 @@
+-- STATUS: WRITTEN, NOT APPLIED (HOLD, see HELD.md).
+-- Written 11 Dec 2026 for CoachHelm Ask player actions (owner, 11 Dec 2026:
+--   a player's Ask may act, starting with RSVP to an event and acknowledging
+--   an announcement, each behind the player's own Confirm on a card).
+--
+-- Apply: npm run db:apply --
+--   supabase/migrations/20261211120000_coachhelm_action_runs_player_owner.sql
+--   after npm run test:rls passes (the pgTAP file is
+--   supabase/tests/rls/coachhelm_action_runs_player_owner.sql), then
+--   npm run db:types.
+--
+-- Why: golf_coachhelm_action_runs is the ledger every CoachHelm action goes
+--   through (proposal, Confirm claim, Undo hold, receipt). It is coach-only
+--   today: coach_id NOT NULL and one policy, coach_id = current_coach_id().
+--   A player has no coach id, so a player's card could never be recorded,
+--   and an action that is not recorded is never offered (engine/tasks.ts).
+--   Same shape as 20261101090200 (HM3), which gave the chat conversations a
+--   player owner.
+--
+-- What:
+--   player_id uuid NULL, FK golf_players(id) ON DELETE CASCADE.
+--   coach_id loses NOT NULL; CHECK golf_coachhelm_action_runs_one_owner:
+--     exactly one of coach_id, player_id is set. Every existing row has
+--     coach_id set and player_id null, so it validates as it is added.
+--   UNIQUE INDEX (player_id, idempotency_key): a player's idempotency key,
+--     as (coach_id, idempotency_key) is a coach's. Not partial, because
+--     PostgREST's on_conflict needs a plain unique index to infer against;
+--     coach rows carry player_id NULL and NULLs never collide. It also
+--     serves the player_id foreign key.
+--   Three player policies, TO authenticated, on rows with coach_id IS NULL
+--     and player_id = the caller's own player id:
+--       select  read their own rows;
+--       insert  write their own row, for a team they are an ACTIVE player
+--               on (is_team_player), never with a coach id;
+--       update  change their own row and keep it theirs (no coach id, no
+--               other player).
+--     No delete policy: authenticated has no DELETE grant on this table
+--     (20260725170000), and that is unchanged.
+--
+-- RLS: the coach policy coachhelm_action_runs_coach_only is unchanged. Its
+--   USING and WITH CHECK are coach_id = current_coach_id(), which is never
+--   true for a player row (coach_id NULL), so a coach cannot read or write a
+--   player's run, and a coach cannot write a row without their own coach id.
+--   anon keeps no grant (revoked in 20260725170000 and 20260725210000).
+--   Grants unchanged.
+--
+-- Risk: LOW. One nullable column, one DROP NOT NULL, one CHECK, one unique
+--   index and three policies on a small append-mostly ledger (a few thousand
+--   rows): the CHECK and the index scan it under their locks in
+--   milliseconds; lock_timeout bounds the wait for the lock at 5s. Nothing
+--   is rewritten or backfilled.
+--
+-- Code: src/lib/coachhelm/v3/chat/action-runs.ts and engine/tasks.ts write a
+--   player's rows; src/lib/coachhelm/v3/chat/player-actions.ts runs a
+--   player's Confirm. The app runs WITHOUT this migration: a player's card
+--   is refused when it is recorded (Postgres 42703 / PostgREST PGRST204 on
+--   player_id, or 23502 on coach_id), and the player is told plainly that
+--   actions are not available in Ask yet. Nothing is written. After
+--   applying, the next player turn records its card; no deploy is needed
+--   beyond the code this ships with.
+--
+-- ORDER: after 20261101090000 (run_at, the held status) and 20261007105000
+--   (the ledger's foreign-key indexes).
+--
+-- VERIFY: select 1 where exists (select 1 from information_schema.columns
+-- VERIFY:   where table_schema = 'public'
+-- VERIFY:   and table_name = 'golf_coachhelm_action_runs'
+-- VERIFY:   and column_name = 'player_id');
+-- VERIFY: select 1 where exists (select 1 from information_schema.columns
+-- VERIFY:   where table_schema = 'public'
+-- VERIFY:   and table_name = 'golf_coachhelm_action_runs'
+-- VERIFY:   and column_name = 'coach_id' and is_nullable = 'YES');
+-- VERIFY: select 1 where exists (select 1 from pg_catalog.pg_constraint
+-- VERIFY:   where conrelid = 'public.golf_coachhelm_action_runs'::regclass
+-- VERIFY:   and conname = 'golf_coachhelm_action_runs_one_owner'
+-- VERIFY:   and convalidated);
+-- VERIFY: select 1 where (select count(*) from pg_catalog.pg_policies
+-- VERIFY:   where schemaname = 'public'
+-- VERIFY:   and tablename = 'golf_coachhelm_action_runs'
+-- VERIFY:   and policyname like 'coachhelm_action_runs_player_%') = 3;
+--
+-- ROLLBACK (one transaction; supabase/rollbacks/
+--   20261211120000_coachhelm_action_runs_player_owner.rollback.sql):
+--   delete the player rows, drop the three policies, the index and the
+--   CHECK, set coach_id NOT NULL again and drop player_id.
+--   Cost of rolling back: every player's ledger row is deleted (their
+--   RSVPs and acknowledgements themselves stay: those live in their own
+--   tables). A held player row deleted inside its 8 s window is not
+--   written; the player's card then fails when it looks for its receipt.
+
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+
+ALTER TABLE public.golf_coachhelm_action_runs
+ADD COLUMN IF NOT EXISTS player_id uuid NULL REFERENCES public.golf_players (
+    id
+) ON DELETE CASCADE;
+
+COMMENT ON COLUMN public.golf_coachhelm_action_runs.player_id IS
+'The player whose own Ask proposed this run (11 Dec 2026). Exactly one of coach_id, player_id is set (golf_coachhelm_action_runs_one_owner).'; -- noqa: LT05
+
+ALTER TABLE public.golf_coachhelm_action_runs
+ALTER COLUMN coach_id DROP NOT NULL;
+
+DO $player_owner$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_constraint
+    WHERE conrelid = 'public.golf_coachhelm_action_runs'::regclass
+      AND conname = 'golf_coachhelm_action_runs_one_owner'
+  ) THEN
+    ALTER TABLE public.golf_coachhelm_action_runs
+        ADD CONSTRAINT golf_coachhelm_action_runs_one_owner
+      CHECK ((coach_id IS NULL) <> (player_id IS NULL));
+  END IF;
+END
+$player_owner$;
+
+CREATE UNIQUE INDEX IF NOT EXISTS golf_coachhelm_action_runs_player_idem_unique
+ON public.golf_coachhelm_action_runs (player_id, idempotency_key);
+
+DROP POLICY IF EXISTS coachhelm_action_runs_player_select
+ON public.golf_coachhelm_action_runs;
+CREATE POLICY coachhelm_action_runs_player_select
+ON public.golf_coachhelm_action_runs
+FOR SELECT TO authenticated
+USING (
+    coach_id IS NULL
+    AND player_id = (SELECT public.current_player_id())
+);
+
+DROP POLICY IF EXISTS coachhelm_action_runs_player_insert
+ON public.golf_coachhelm_action_runs;
+CREATE POLICY coachhelm_action_runs_player_insert
+ON public.golf_coachhelm_action_runs
+FOR INSERT TO authenticated
+WITH CHECK (
+    coach_id IS NULL
+    AND player_id = (SELECT public.current_player_id())
+    AND public.is_team_player(team_id)
+);
+
+DROP POLICY IF EXISTS coachhelm_action_runs_player_update
+ON public.golf_coachhelm_action_runs;
+CREATE POLICY coachhelm_action_runs_player_update
+ON public.golf_coachhelm_action_runs
+FOR UPDATE TO authenticated
+USING (
+    coach_id IS NULL
+    AND player_id = (SELECT public.current_player_id())
+)
+WITH CHECK (
+    coach_id IS NULL
+    AND player_id = (SELECT public.current_player_id())
+);
+
+COMMIT;
