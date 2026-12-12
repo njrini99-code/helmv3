@@ -1656,3 +1656,64 @@ button.ch-ak-src__row[data-ch-pressed] {
     outline-offset: -1px;
   }
 }
+
+/* CoachHelm Ask digests: the post-event card at the top of the home. Rows are 44px targets (ASK-10); a row fills the box, never sends. */
+.ch-ak-digest {
+  display: grid;
+  gap: var(--ch-space-1);
+  padding: var(--ch-space-4);
+  border-radius: var(--ch-radius-xl);
+  background: var(--ch-card-bg);
+  box-shadow: 0 0 0 var(--ch-hairline-w) var(--ch-border-hairline);
+  text-align: left;
+}
+.ch-ak-digest header {
+  display: grid;
+  gap: 2px;
+  margin-bottom: var(--ch-space-1);
+}
+.ch-ak-digest header b {
+  font: var(--ch-type-headline);
+  color: var(--ch-text-primary);
+}
+.ch-ak-digest header small,
+.ch-ak-digest .ch-ak-digest__foot {
+  font: var(--ch-type-footnote);
+  color: var(--ch-text-secondary);
+}
+.ch-ak-digest ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ch-ak-digest li + li {
+  box-shadow: 0 calc(-1 * var(--ch-hairline-w)) 0 var(--ch-border-hairline);
+}
+.ch-ak-digest button {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--ch-space-2) 0;
+  border: 0;
+  background: none;
+  color: var(--ch-text-primary);
+  text-align: left;
+  font: var(--ch-type-subhead);
+  letter-spacing: var(--ch-track-15);
+  cursor: pointer;
+}
+.ch-ak-digest button span {
+  flex: 1;
+  min-width: 0;
+}
+.ch-ak-digest button svg {
+  flex: none;
+  color: var(--ch-text-tertiary);
+}
+.ch-ak-digest button:focus-visible {
+  outline: 2px solid var(--ch-accent);
+  outline-offset: 2px;
+  border-radius: var(--ch-radius-sm);
+}
