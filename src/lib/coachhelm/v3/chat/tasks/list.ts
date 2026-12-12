@@ -9,9 +9,27 @@ import type { ChatTool } from '../engine/tool';
 import { developmentTools, dismissSignal, logFocusProgress, recordFocusOutcome } from './development-tasks';
 import { eventEditTools } from './event-edit-tasks';
 import { eventTaskTools } from './event-tasks';
+import { editTaskTools } from './edit-tasks';
+import { lineupTools } from './lineup-tasks';
+import { messageTaskTools } from './message-tasks';
+import { qualifierFlowTools } from './qualifier-flow-tasks';
 import { qualifierTools } from './qualifier-tasks';
 import { taskTaskTools } from './task-tasks';
 
 export function contextTaskTools(): ChatTool[] {
-  return [...eventTaskTools(), ...eventEditTools(), ...developmentTools(), ...qualifierTools(), ...taskTaskTools(), dismissSignal, logFocusProgress, recordFocusOutcome] as ChatTool[];
+  return [
+    ...eventTaskTools(),
+    ...eventEditTools(),
+    ...developmentTools(),
+    ...qualifierTools(),
+    ...taskTaskTools(),
+    dismissSignal,
+    logFocusProgress,
+    recordFocusOutcome,
+    // 11 Dec 2026, actions: the qualifier-to-lineup flow, then polls, take-downs and recruits. Every one deferred (registry.ts).
+    ...qualifierFlowTools(),
+    ...lineupTools(),
+    ...messageTaskTools(),
+    ...editTaskTools(),
+  ] as ChatTool[];
 }

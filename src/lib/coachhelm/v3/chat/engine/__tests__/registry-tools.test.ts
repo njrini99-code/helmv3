@@ -142,9 +142,21 @@ describe('the registry’s tools as the model is given them', () => {
     // Measured 10 Nov 2026, tournaments flag off: Ask and the practice helper 21,251, quick chat 20,739, player 8,118. With the code
     // tool off the coach surfaces are about 380 smaller (no `allowed_callers` on each read, no code tool). Anthropic adds the code
     // tool's own instructions on its side; they are not in this count.
-    const sizes = Object.fromEntries(surfaces.map(([surface, who]) => [surface, Math.round(prefix(surface, who).cached.length / 4)]));
+    // Changed 11 Dec 2026 (actions), on purpose: a tool sent with `defer_loading` is not in the cached prefix (model.ts: its
+    // definition stays out until the model searches for it), so it is no longer counted here. The ceiling is unchanged. What
+    // the deferred definitions cost is held on its own below, and in registry-size.test.ts (each < 600, all < 9,000).
+    const loaded = (surface: ChatSurface, who: unknown, features = chatFeatures(surface)) => {
+      const { request } = prefix(surface, who, features);
+      const tools = (request.tools as Array<{ defer_loading?: boolean }>).filter((t) => t.defer_loading !== true);
+      return { size: Math.round((JSON.stringify(tools) + JSON.stringify(request.system)).length / 4), deferred: Math.round(JSON.stringify((request.tools as Array<{ defer_loading?: boolean }>).filter((t) => t.defer_loading === true)).length / 4) };
+    };
+    const sizes = Object.fromEntries(surfaces.map(([surface, who]) => [surface, loaded(surface, who).size]));
     for (const [surface] of surfaces) expect(sizes[surface]!).toBeLessThan(surface === 'player' ? 9_500 : 23_000);
-    const off = Math.round(prefix('ask', coach, { ...chatFeatures('ask'), programmaticReads: false }).cached.length / 4);
+    for (const [surface, who] of surfaces) expect(loaded(surface, who).deferred).toBeLessThan(9_000);
+    // Both sides measured the same way (deferred tools left out), so the difference is the code tool and `allowed_callers`
+    // alone: above zero, or the comparison measures nothing, and under 600.
+    const off = loaded('ask', coach, { ...chatFeatures('ask'), programmaticReads: false }).size;
+    expect(sizes.ask! - off).toBeGreaterThan(0);
     expect(sizes.ask! - off).toBeLessThan(600);
   });
   it('tool search: the rarely used tasks and drafts are deferred, the common ones and every read stay loaded, and off it sends neither', () => {

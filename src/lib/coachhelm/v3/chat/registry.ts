@@ -16,6 +16,8 @@ import { noteTools } from './context/notes';
 import { isPlayerContext, type ChatSurface, type ChatTool, type ToolContext, type ToolsFor } from './engine/tool';
 import { getMyStats, getMySeason, getPlayerStats, getQualifiers, getRounds, getSeason, getTeamStats } from './readers';
 import { getMyRounds } from './my-rounds';
+import { getMessages } from './message-reads';
+import { getRecruits } from './recruit-reads';
 import {
   askPracticeBrief,
   draftBoard,
@@ -65,6 +67,8 @@ export const DEFERRED_TOOLS: ReadonlySet<string> = new Set([
   'create_goal', 'set_goal_state', 'set_focus_area_status', 'log_focus_progress', 'record_focus_outcome', 'mark_signal_handled', 'dismiss_signal',
   'set_task_reminder', 'publish_artifact',
   'add_round_note', 'set_availability_note', 'create_recruit', 'create_drill', 'publish_practice_plan', 'add_team_break', 'save_team_term',
+  // Actions added 11 Dec 2026 (tasks/list.ts): the qualifier-to-lineup flow, polls, take-downs and recruits.
+  'update_qualifier', 'confirm_qualifier_selection', 'publish_lineup', 'close_poll', 'unpublish_practice_plan', 'update_recruit_stage',
 ]);
 
 /**
@@ -113,8 +117,10 @@ function coachTools(surface: Exclude<ChatSurface, 'player'>, who: ToolContext['w
   ];
   // Quick chat's card is the coach's Send, so it sends and does not hand a draft to Messages or keep a document.
   const drafts: ChatTool[] = quickChat ? [askPracticeBrief, draftPracticePlan, draftBoard] : [writeArtifact, askPracticeBrief, draftPracticePlan, draftMessage, draftPoll, draftBoard];
-  // CONTEXT's tasks (`tasks/list.ts`, in its own fixed order) come last, so every earlier definition keeps its bytes.
-  return [...reads, ...drafts, ...taskTools({ quickChat }), ...contextTaskTools()];
+  // CONTEXT's tasks (`tasks/list.ts`, in its own fixed order) come next, so every earlier definition keeps its bytes. The reads
+  // added for actions (11 Dec 2026: Messages back, and recruits for update_recruit_stage) are last, for the same reason. Loaded,
+  // like every read.
+  return [...reads, ...drafts, ...taskTools({ quickChat }), ...contextTaskTools(), getMessages, getRecruits];
 }
 
 export const toolsFor: ToolsFor = (surface: ChatSurface, who: ToolContext['who']): ChatTool[] => {

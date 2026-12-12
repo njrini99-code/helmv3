@@ -113,6 +113,12 @@ helper), send_message (quick chat), set_lineup and lock_lineup (flag).
 Drafts (write nothing; return a card): write_artifact, draft_practice_plan, ask_practice_brief, draft_message,
 draft_poll, draft_board. Quick chat has no write_artifact, draft_message or draft_poll, as today.
 
+Added 11 Dec 2026 (actions), after every tool above so no definition moves: the tasks update_qualifier,
+confirm_qualifier_selection, publish_lineup, close_poll, unpublish_practice_plan and update_recruit_stage (all deferred:
+found with tool search), and the reads get_messages (threads, a thread's recent messages and polls, announcement
+acknowledgements) and get_recruits (coach only), both loaded. create_trip takes `event_id` and `announce`. Details and
+sizes: `engine/CONTRACT_NOTES.md`, "2026-12-11 (ACTIONS)"; what each wraps: `tasks/INVENTORY.md`.
+
 ### Surfaces
 
 | Surface | Tools |
