@@ -16,9 +16,10 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     // MARK: - UIScene Session Lifecycle
 
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        let config = UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+        // Capacitor 9: the scene is configured in code. No storyboard: Main.storyboard was deleted in the
+        // migration, and naming it here would throw at launch. SwiftUI's WindowGroup (App.swift) owns the window.
+        let config = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
         config.delegateClass = SceneDelegate.self
-        config.storyboard = UIStoryboard(name: "Main", bundle: nil)
         return config
     }
 

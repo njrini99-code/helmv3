@@ -41,8 +41,10 @@ executors:
     resource_class: small
   ios:
     macos:
-      # Capacitor 8 SwiftPM binaries require Swift 6.2, shipped with Xcode 26+.
-      xcode: "26.4.1"
+      # Capacitor 9 requires Xcode 27 or newer (capacitorjs.com/docs/updating/9-0).
+      # 27.2 is the version #2817 was verified with locally; 26.4.1 failed every
+      # main build from that merge on.
+      xcode: "27.2"
     resource_class: m4pro.medium
   # Linux + Android SDK. Far cheaper than the macOS class the iOS job needs,
   # which is why the Android check can afford wider BRANCH-NAME coverage
