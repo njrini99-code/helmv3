@@ -53,7 +53,8 @@ release state is in [STATUS.md](STATUS.md); this page is the map around it.
 ## Design system, and where the code breaks it
 
 The system is [`design/refresh/DESIGN_LANGUAGE.md`](../../design/refresh/DESIGN_LANGUAGE.md)
-(laws, surfaces, colour, type), with the rules in
+(laws, surfaces, colour, type). The desk title is 40/46 px forest ink (owner,
+2026-11-24, #2614). The system comes with the rules in
 [DESIGN_RULES.md](DESIGN_RULES.md), the phone rules in [MOBILE.md](MOBILE.md)
 and the cross-product [UI Constitution](../design/UI_CONSTITUTION.md). The
 owner's latest direction (2026-12-09) is in
@@ -66,9 +67,8 @@ these, the newest owner decision wins:
 | Topic | What the docs say | What the code does |
 | --- | --- | --- |
 | Green card heads | Law 5: everything but the hero is ivory paper (DESIGN_LANGUAGE.md:29). | Option F (owner, 2026-11-21): CoachHelm card heads are green bands (`coachhelm-team.css:2431-2437`). |
-| Desk title | Law 2: 30 px title (L26). Law 1 and the type table: 40/46 forest (L25). | 40 px (#2614). |
 | Elevations | "Three elevations" (L27); "four" (L208, table L134). | Four. |
-| Contrast | Target 4.9:1 (L42); law 1 and the Constitution: 7:1. | Body text 7:1 on phone; dark primary key 4.98:1 (`tokens.css:1344,1428`). |
+| Contrast | Target 4.9:1 (L42); law 1 and the Constitution: 7:1. | Body text 7:1 on phone; dark primary key 4.98:1 (`tokens.css:1345,1429`). |
 | Type roles | "Nine roles" (L248, DESIGN_RULES.md:33). | Thirteen in the table (L169-187). |
 | Push timing | 462 ms (L274), 260 ms (MOBILE.md:88), 520/312 ms (DESIGN_RULES.md:35). | Tokens: 520/312 ms. |
 | Tab bar | No tab bar, a section strip (L242); MOBILE.md:42,83,86 still say tab bar. | Section strip. |
@@ -128,6 +128,46 @@ Hub "No trips planned" (finding 10), Qualifiers section heads (11), Practice
 empty (26), Rounds tee slot (27). Already fixed in open PR #2841 and not filed
 again: the practice score entry overwrite and Clear, the nested picker height,
 Sentry stack redaction and the Rounds library search.
+
+## UI Constitution compliance (2026-12-12)
+
+Static check of `main` at `b0a82e2` against `docs/design/UI_CONSTITUTION.md`, article by article (full table: [issue-drafts/CONSTITUTION_CHECK.md](issue-drafts/CONSTITUTION_CHECK.md)). Counts are rows in that table: Pass / Breach / Not checkable (NC). n/a = process article (4 rows, not counted).
+
+| Article | Pass | Breach | NC | Breaches |
+|---|---|---|---|---|
+| I Contrast | 2 | 0 | 1 | (contrast sweep needs rendering; DARK_KEY covers dark keys) |
+| II Accessibility | 3 | 5 | 2 | ISSUE_CONST_IPAD (1.3.4), ISSUE_CONST_KEYS (2.1.4), ISSUE_CONST_LOOP (2.2.2), ISSUE_CONST_DRAG (2.5.7), ISSUE_TAP (2.5.8) |
+| III Typography | 4 | 1 | 0 | ISSUE_DOCS (type roles) |
+| IV Colour, depth, materials | 1 | 2 | 0 | ISSUE_DARK_KEY; glass beyond navigation (owner call, no issue) |
+| V Space, layout, shape | 4 | 0 | 0 | — |
+| VI Icons, imagery, data | 2 | 1 | 0 | ISSUE_CH_CHARTS |
+| VII Native feel, phone | 2 | 2 | 0 | ISSUE_CONST_SELECT; tab bar (contradictions table) |
+| VIII Native feel, desktop | 2 | 1 | 0 | ISSUE_CONST_KEYS |
+| IX Motion | 2 | 1 | 0 | ISSUE_CONST_LOOP |
+| X States, content, forms | 2 | 2 | 0 | ISSUE_TOURN_EMPTY, ISSUE_CAL_LIST, ISSUE_HUB_LATEST (empty states, rest not filed); ISSUE_PLACEHOLDER |
+| XI Speed | 0 | 1 | 1 | ISSUE_HOME_PERF |
+| XII Modern trends | 1 | 1 | 0 | ISSUE_CONST_SPARKLE |
+| XIII Vibe-coded tells | 0 | 2 | 1 | ISSUE_CONST_SPARKLE; gradient text in two places (minor, no issue) |
+| XIV Critique | — | — | — | n/a |
+| XV Feel nobody audits | 1 | 0 | 1 | — |
+| XVI Building with Claude | — | — | — | n/a |
+| XVII Benchmark behaviour | 1 | 0 | 0 | — |
+| XVIII Words and voice | 2 | 2 | 0 | ISSUE_CONST_COPY, ISSUE_CONST_PUSH |
+| XIX Hot and fading | 0 | 2 | 0 | ISSUE_CONST_SPARKLE; glass (owner call) |
+| XX Haptics and sound | 1 | 0 | 0 | — |
+| XXI AI features | 1 | 1 | 0 | ISSUE_CONST_AI |
+| XXII Tablets and landscape | 0 | 2 | 0 | ISSUE_CONST_IPAD |
+| XXIII First minute and trust | 1 | 2 | 1 | ISSUE_CONST_TRUST; push timing (contradictions table) |
+| XXIV Outside the app | 0 | 1 | 0 | ISSUE_CONST_PUSH (process row n/a) |
+| XXV Numbers and stats | 1 | 2 | 0 | ISSUE_SG, ISSUE_SEASON, ISSUE_CH_CHARTS, ISSUE_CH_HEAD, ISSUE_CH_OPTIONF |
+| XXVI Building with AI | — | — | — | n/a |
+| Appendix A device rows | 0 | 0 | 1 | needs device |
+| **Total** | **33** | **31** | **8** | |
+
+Breach rows count each article where a rule fails, so one issue can appear under two articles (for example ISSUE_CONST_KEYS under II and VIII). Distinct new issues from this check: 10 (ISSUE_CONST_PUSH, ISSUE_CONST_KEYS, ISSUE_CONST_DRAG, ISSUE_CONST_AI, ISSUE_CONST_TRUST, ISSUE_CONST_COPY, ISSUE_CONST_IPAD, ISSUE_CONST_LOOP, ISSUE_CONST_SELECT, ISSUE_CONST_SPARKLE). Known and not filed: Messages glass beyond navigation (owner call), gradient text in `.ch-znbig` and `.ch-rzpair`, five bare `:hover` rules in Calendar, and 94 empty states without an action that need per-screen judgement.
+
+The `ISSUE_*` keys in this doc point to drafts in [issue-drafts/](issue-drafts/) until they are filed on GitHub with screenshots; then the keys are replaced with issue numbers.
+
 
 ## Not built
 

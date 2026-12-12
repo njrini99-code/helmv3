@@ -51,7 +51,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `.claude/rules/shipping.md` | current | - | - | - | - |
 | `AGENTS.md` | current | yes | - | - | - |
 | `CLAUDE.md` | current | yes | - | - | - |
-| `CONTRIBUTING.md` | current | - | - | yes | 1 |
+| `CONTRIBUTING.md` | current | - | - | yes | - |
 | `README.md` | current | - | - | - | - |
 | `SECURITY.md` | current | - | - | - | - |
 
@@ -858,6 +858,7 @@ them would bury everything above.
 | `docs/clubhouse/DESIGN_RULES.md` | current | - | - | - | - |
 | `docs/clubhouse/GO-LIVE-RUNBOOK.md` | current | - | - | - | - |
 | `docs/clubhouse/MOBILE.md` | current | - | - | - | - |
+| `docs/clubhouse/ORIENTATION.md` | current | - | - | yes | - |
 | `docs/clubhouse/PAGE_PERFORMANCE.md` | current | - | - | - | - |
 | `docs/clubhouse/PROGRESS.md` | current | - | - | - | 1 |
 | `docs/clubhouse/PROJECT_INSTRUCTIONS.md` | current | - | - | - | - |
@@ -865,7 +866,7 @@ them would bury everything above.
 | `docs/clubhouse/QUEUE.md` | current | - | - | - | - |
 | `docs/clubhouse/RELEASE_CANDIDATE.md` | current | - | - | yes | - |
 | `docs/clubhouse/SCREENS.md` | current | - | - | - | - |
-| `docs/clubhouse/STATUS.md` | current | - | - | yes | 1 |
+| `docs/clubhouse/STATUS.md` | current | - | - | yes | - |
 | `docs/clubhouse/UI_OWNERSHIP.md` | current | - | - | yes | - |
 | `docs/clubhouse/ask-v2/GAP.md` | current | - | - | - | 2 |
 | `docs/clubhouse/catalog/auth.md` | current | - | - | - | - |
@@ -2721,6 +2722,7 @@ them would bury everything above.
 | `docs/operations/HELM_MISSION_CONTROL_OS.md` | current | - | - | yes | 1 |
 | `docs/operations/HULY_WORKSPACE_SETUP.md` | current | - | - | yes | - |
 | `docs/operations/IOS_SIMULATOR_QA_HARNESS.md` | current | - | - | - | - |
+| `docs/operations/ISSUE_STANDARD.md` | current | - | - | - | - |
 | `docs/operations/JOBS_QUEUE.md` | current | - | - | - | 1 |
 | `docs/operations/LOCAL_DATABASE.md` | current | - | - | - | - |
 | `docs/operations/MISSION_CONTROL_NEXT_STEPS.md` | current | - | - | - | - |
