@@ -29,11 +29,14 @@ describe('ask-usage-report (read-only, aggregates only)', () => {
   it('after it, reads thumbs and the ledger measures', () => {
     const q = buildQueries(8, AFTER) as Record<string, string>;
     expect(q.thumbs).toContain('golf_coachhelm_chat_feedback');
+    // Distinct raters beside rows, so one player rating many answers does not read as many players.
+    expect(q.thumbs).toContain('count(distinct rater_user_id)');
     expect(q.ledger).toContain('cache_read_tokens');
   });
 
   it('returns no name, id or text column: only weeks, categories and numbers', () => {
-    const sql = all(buildQueries(8, AFTER));
+    // A count of distinct raters is a number, not an id: take it out before looking for id columns.
+    const sql = all(buildQueries(8, AFTER)).replaceAll('count(distinct rater_user_id)', 'count(*)');
     for (const column of ['content', 'title', 'first_name', 'last_name', 'full_name', 'email', 'message_id', 'rater_user_id', 'proposed_input']) expect(sql).not.toMatch(new RegExp(`\\b${column}\\b`));
   });
 

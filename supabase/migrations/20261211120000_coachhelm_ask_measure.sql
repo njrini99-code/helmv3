@@ -1,13 +1,28 @@
 -- STATUS: WRITTEN, NOT APPLIED (HOLD, see HELD.md).
--- Written 11 Dec 2026 (Ask measurement package, branch agent/ask-measure).
+-- Written 11 Dec 2026 (Ask measurement package, branch agent/ask-measure, PR
+--   #2844); revised the same day after a db-migration-reviewer read.
 --   Production read the same day: about 66 Ask answers in 90 days and nothing
 --   that says whether an answer helped; the model-call ledger had no cache
 --   tokens, no time to first word, no surface and no stop reason.
 --
--- Apply: npm run db:apply --
---   supabase/migrations/20261211120000_coachhelm_ask_measure.sql
---   after npm run test:rls passes (the pgTAP file is
---   supabase/tests/rls/coachhelm_ask_measure.sql).
+-- Pre-checks (each must return one row before applying):
+--   select 1 from information_schema.columns where table_schema = 'public'
+--     and table_name = 'golf_coachhelm_chat_conversations'
+--     and column_name = 'player_id';
+--   select 1 where to_regclass('public.golf_coachhelm_chat_feedback') is null;
+--
+-- Apply at a quiet hour (the last statement takes a short ACCESS EXCLUSIVE
+--   lock on the model-call ledger, which every chat turn writes):
+--   npm run test:rls (the pgTAP file is
+--   supabase/tests/rls/coachhelm_ask_measure.sql), then, from a clean main
+--   after this file has merged (apply.mjs refuses anything else):
+--   node scripts/db/apply.mjs
+--     supabase/migrations/20261211120000_coachhelm_ask_measure.sql --apply
+--     --held-override 20261211120000_coachhelm_ask_measure.sql
+--     --reason "<who approved it, and when>"
+--   (or discharge the HOLD row in HELD.md first and run npm run db:apply --
+--   <file> without the override), then npm run db:types. No deploy is
+--   needed or implied.
 --
 -- What:
 -- 1. public.golf_coachhelm_chat_feedback: a coach's or player's thumbs on one
@@ -15,9 +30,16 @@
 --   didnt_answer, too_long, chart_unclear (with down) or great (with up).
 --   One row per rater and message (a second tap changes it; Undo deletes it).
 --   Exactly one owner: coach_id (with the conversation the answer is in) or
---   player_id (a player's Ask keeps no conversation yet, so conversation_id
---   may be null for a player). message_id has no foreign key: a player's
---   answer is not a stored row, and a coach's is checked by the insert policy.
+--   player_id. message_id has no foreign key: a player's answer is not a
+--   stored row today. When a row names a conversation, the policies require
+--   message_id to be an assistant message in that conversation, and the
+--   conversation to be the rater's own (coach: always; player: when named).
+--   A player's row with no conversation is METRICS ONLY: its message_id is
+--   the id the player's answer stream was given and cannot be checked
+--   against anything, so it proves nothing about which answer was rated. A
+--   player can write such a row only as themselves (their own player_id and
+--   auth.uid()), and it only moves their own count; the usage report counts
+--   distinct raters beside rows so one player cannot read as many.
 -- 2. public.golf_coachhelm_llm_calls gains five nullable columns, written
 --   with each chat turn: cache_read_tokens, cache_write_tokens,
 --   first_text_ms, surface, stop_reason. No CHECK on them: a value the code
@@ -27,13 +49,16 @@
 --   and deletes only their own rows (rater_user_id = auth.uid()). A coach
 --   may write a row only for an assistant message in a conversation they own
 --   (current_coach_id()); a player only as themselves (current_player_id()),
---   and when a conversation is named it must be theirs. anon revoked;
---   authenticated gets SELECT, INSERT, UPDATE, DELETE. The ledger's RLS is
---   unchanged (llm_calls_coach_read; rows are written with the service role).
+--   and when a conversation is named it must be theirs and hold the answer.
+--   anon revoked; authenticated gets SELECT, INSERT, UPDATE, DELETE. The
+--   ledger's RLS is unchanged (llm_calls_coach_read; rows are written with
+--   the service role).
 --
 -- Risk: LOW. One new table and five nullable columns with no default (a
---   catalog-only change; no rewrite, no scan). lock_timeout bounds the wait
---   for the ledger's lock at 3s. No existing row, policy or grant changes.
+--   catalog-only change; no rewrite, no scan). The ledger ALTER is the last
+--   statement, so its lock is held only for the commit, and lock_timeout
+--   (SET LOCAL, 3s) gives up rather than queue chat turns behind it. No
+--   existing row, policy or grant changes.
 --
 -- Code that writes it, and runs WITHOUT it:
 --   src/app/golf/actions/coachhelm-feedback.ts (rateAnswer): on 42P01 or
@@ -42,7 +67,7 @@
 --   src/lib/coachhelm/v3/chat/ledger.ts: on 42703 or PGRST204 the ledger row
 --   is written again without the five columns; every chat turn also stores
 --   the same measures in its own row (ui_parts, `data-turn-measure`).
---   After applying, run npm run db:types; no deploy is needed or implied.
+--   Declared in supabase/schemas/golf/*.sql and supabase/schemas/policies/.
 --
 -- ORDER: after 20261110120000 and 20261101090200 (both applied).
 --
@@ -59,7 +84,7 @@
 -- VERIFY:   'first_text_ms', 'surface', 'stop_reason')) = 5;
 --
 -- ROLLBACK (one transaction; supabase/rollbacks/
---   20261211120000_coachhelm_ask_measure.rollback.sql):
+--   20261211120000_coachhelm_ask_measure.rollback.sql, then npm run db:types):
 -- ROLLBACK: drop table if exists public.golf_coachhelm_chat_feedback;
 -- ROLLBACK: alter table public.golf_coachhelm_llm_calls drop column if exists
 --   cache_read_tokens, drop column if exists cache_write_tokens, drop column
@@ -70,29 +95,10 @@
 
 -- No BEGIN or COMMIT in this file: db:apply runs the whole file and its ledger
 -- row in one transaction, and a COMMIT here would close that transaction
--- before the ledger row is written.
-SET lock_timeout = '3s';
+-- before the ledger row is written. SET LOCAL ends with that transaction.
+SET LOCAL lock_timeout = '3s';
 
--- 1. The ledger's measurement columns. Nullable, no default: catalog only.
-ALTER TABLE public.golf_coachhelm_llm_calls
-ADD COLUMN IF NOT EXISTS cache_read_tokens integer NULL,
-ADD COLUMN IF NOT EXISTS cache_write_tokens integer NULL,
-ADD COLUMN IF NOT EXISTS first_text_ms integer NULL,
-ADD COLUMN IF NOT EXISTS surface text NULL,
-ADD COLUMN IF NOT EXISTS stop_reason text NULL;
-
-COMMENT ON COLUMN public.golf_coachhelm_llm_calls.cache_read_tokens IS
-'Chat turns: input tokens read from the prompt cache (sum over the turn''s calls).';
-COMMENT ON COLUMN public.golf_coachhelm_llm_calls.cache_write_tokens IS
-'Chat turns: input tokens written to the prompt cache (sum over the turn''s calls).';
-COMMENT ON COLUMN public.golf_coachhelm_llm_calls.first_text_ms IS
-'Chat turns: milliseconds from the request to the first word of the answer; null when it had none.';
-COMMENT ON COLUMN public.golf_coachhelm_llm_calls.surface IS
-'Chat turns: ask, quick_chat, practice_helper or player.';
-COMMENT ON COLUMN public.golf_coachhelm_llm_calls.stop_reason IS
-'Chat turns: how the turn ended (complete, awaiting_decision, refusal, truncated, aborted, error, none).';
-
--- 2. Thumbs on an answer.
+-- 1. Thumbs on an answer.
 CREATE TABLE IF NOT EXISTS public.golf_coachhelm_chat_feedback (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     rater_user_id uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users (
@@ -134,6 +140,7 @@ CREATE TABLE IF NOT EXISTS public.golf_coachhelm_chat_feedback (
 );
 
 -- The foreign keys' own indexes (cascades and the advisor), and the report's week scan.
+-- A new, empty table: nothing to lock out, so CONCURRENTLY buys nothing (and cannot run in db:apply's transaction).
 -- squawk-ignore require-concurrent-index-creation
 CREATE INDEX IF NOT EXISTS golf_coachhelm_chat_feedback_conversation_idx
 ON public.golf_coachhelm_chat_feedback (conversation_id)
@@ -151,7 +158,7 @@ CREATE INDEX IF NOT EXISTS golf_coachhelm_chat_feedback_created_idx
 ON public.golf_coachhelm_chat_feedback (created_at);
 
 COMMENT ON TABLE public.golf_coachhelm_chat_feedback IS
-'Thumbs on a CoachHelm Ask answer: up or down and an optional reason from a fixed set. Written only by the rater through rateAnswer (session client, RLS).'; -- noqa: LT05
+'Thumbs on a CoachHelm Ask answer: up or down and an optional reason from a fixed set. Written only by the rater through rateAnswer (session client, RLS). A player row with no conversation is metrics only (its message_id cannot be checked).'; -- noqa: LT05
 
 ALTER TABLE public.golf_coachhelm_chat_feedback ENABLE ROW LEVEL SECURITY;
 
@@ -162,7 +169,8 @@ ON public.golf_coachhelm_chat_feedback
 FOR SELECT TO authenticated
 USING (rater_user_id = (SELECT auth.uid()));
 
--- Who may write a row: the rater as themselves, as the coach whose conversation holds the answer, or as the player.
+-- Who may write a row: the rater as themselves, as the coach whose conversation holds the answer, or as the player
+-- (with a named conversation: their own, holding the answer; without one: metrics only, see the header).
 DROP POLICY IF EXISTS golf_coachhelm_chat_feedback_insert
 ON public.golf_coachhelm_chat_feedback;
 CREATE POLICY golf_coachhelm_chat_feedback_insert
@@ -193,9 +201,13 @@ WITH CHECK (
                 conversation_id IS NULL
                 OR EXISTS (
                     SELECT 1
-                    FROM public.golf_coachhelm_chat_conversations AS c
+                    FROM public.golf_coachhelm_chat_messages AS m
+                    INNER JOIN public.golf_coachhelm_chat_conversations AS c
+                        ON m.conversation_id = c.id
                     WHERE
-                        c.id = golf_coachhelm_chat_feedback.conversation_id
+                        m.id = golf_coachhelm_chat_feedback.message_id
+                        AND m.conversation_id = golf_coachhelm_chat_feedback.conversation_id
+                        AND m.role = 'assistant'
                         AND c.coach_id IS NULL
                         AND c.player_id = (SELECT public.current_player_id())
                 )
@@ -235,9 +247,13 @@ WITH CHECK (
                 conversation_id IS NULL
                 OR EXISTS (
                     SELECT 1
-                    FROM public.golf_coachhelm_chat_conversations AS c
+                    FROM public.golf_coachhelm_chat_messages AS m
+                    INNER JOIN public.golf_coachhelm_chat_conversations AS c
+                        ON m.conversation_id = c.id
                     WHERE
-                        c.id = golf_coachhelm_chat_feedback.conversation_id
+                        m.id = golf_coachhelm_chat_feedback.message_id
+                        AND m.conversation_id = golf_coachhelm_chat_feedback.conversation_id
+                        AND m.role = 'assistant'
                         AND c.coach_id IS NULL
                         AND c.player_id = (SELECT public.current_player_id())
                 )
@@ -261,3 +277,27 @@ GRANT SELECT,
 INSERT,
 UPDATE,
 DELETE ON public.golf_coachhelm_chat_feedback TO authenticated;
+
+-- 2. The ledger's measurement columns, last: its ACCESS EXCLUSIVE lock is then held only until the commit.
+-- Nullable, no default: catalog only. The three counts are token totals and milliseconds for one chat turn
+-- (tens of thousands at most), and int4 matches the ledger's own prompt_tokens and completion_tokens.
+ALTER TABLE public.golf_coachhelm_llm_calls
+-- squawk-ignore prefer-bigint-over-int
+ADD COLUMN IF NOT EXISTS cache_read_tokens integer NULL,
+-- squawk-ignore prefer-bigint-over-int
+ADD COLUMN IF NOT EXISTS cache_write_tokens integer NULL,
+-- squawk-ignore prefer-bigint-over-int
+ADD COLUMN IF NOT EXISTS first_text_ms integer NULL,
+ADD COLUMN IF NOT EXISTS surface text NULL,
+ADD COLUMN IF NOT EXISTS stop_reason text NULL;
+
+COMMENT ON COLUMN public.golf_coachhelm_llm_calls.cache_read_tokens IS
+'Chat turns: input tokens read from the prompt cache (sum over the turn''s calls).';
+COMMENT ON COLUMN public.golf_coachhelm_llm_calls.cache_write_tokens IS
+'Chat turns: input tokens written to the prompt cache (sum over the turn''s calls).';
+COMMENT ON COLUMN public.golf_coachhelm_llm_calls.first_text_ms IS
+'Chat turns: milliseconds from the request to the first word of the answer; null when it had none.';
+COMMENT ON COLUMN public.golf_coachhelm_llm_calls.surface IS
+'Chat turns: ask, quick_chat, practice_helper or player.';
+COMMENT ON COLUMN public.golf_coachhelm_llm_calls.stop_reason IS
+'Chat turns: how the turn ended (complete, awaiting_decision, refusal, truncated, aborted, error, none).';

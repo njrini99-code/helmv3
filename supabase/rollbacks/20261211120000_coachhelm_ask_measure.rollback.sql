@@ -9,6 +9,8 @@
 --   select count(*) from public.golf_coachhelm_llm_calls where first_text_ms is not null or surface is not null;
 -- The app keeps working afterwards: rateAnswer answers `unavailable` (42P01) and the ledger writes its rows without the
 -- columns (42703 / PGRST204), as before the migration. Each chat turn's own stored measure (ui_parts) is untouched.
+-- After rolling back, run `npm run db:types` again so src/lib/types/database.ts no longer lists the table or the columns,
+-- and take the declarations back out of supabase/schemas/ (golf/10,20,30,90,95 and policies/golf.sql, rls_enable.sql).
 
 BEGIN;
 SET LOCAL lock_timeout = '3s';

@@ -62,7 +62,9 @@ export function buildQueries(weeks, has) {
     tasks: `select ${week('proposed_at')} as week, count(*)::int as cards, count(*) filter (where status in ('approved', 'completed', 'held', 'failed'))::int as confirmed, count(*) filter (where status in ('denied', 'cancelled'))::int as cancelled, count(*) filter (where status = 'proposed' and proposed_at < now() - interval '1 hour')::int as ignored, count(*) filter (where status = 'proposed' and proposed_at >= now() - interval '1 hour')::int as open, count(*) filter (where status = 'failed')::int as failed from public.golf_coachhelm_action_runs where proposed_at >= ${from} group by 1 order by 1`,
   };
   if (has.feedbackTable) {
-    q.thumbs = `select ${week('created_at')} as week, case when coach_id is not null then 'coach' else 'player' end as rater, rating, coalesce(reason, 'none') as reason, count(*)::int as ratings from public.golf_coachhelm_chat_feedback where created_at >= ${from} group by 1, 2, 3, 4 order by 1, 2, 3, 4`;
+    // Rows and distinct raters side by side: a player's row with no conversation is metrics only (its answer cannot be checked),
+    // so one player rating many times must not read as many players. `checked`: rows tied to a stored answer.
+    q.thumbs = `select ${week('created_at')} as week, case when coach_id is not null then 'coach' else 'player' end as rater, rating, coalesce(reason, 'none') as reason, count(*)::int as ratings, count(distinct rater_user_id)::int as raters, count(*) filter (where conversation_id is not null)::int as checked from public.golf_coachhelm_chat_feedback where created_at >= ${from} group by 1, 2, 3, 4 order by 1, 2, 3, 4`;
   }
   return q;
 }

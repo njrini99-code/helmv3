@@ -339,3 +339,16 @@ COMMENT ON COLUMN "public"."golf_messages"."is_test" IS 'QA row: hidden from tea
 COMMENT ON COLUMN "public"."golf_events"."is_test" IS 'QA row: hidden from team reads once the reads filter on it (DD-13).';
 
 COMMENT ON COLUMN "public"."golf_team_drills"."score_format" IS 'Practice F5: NULL = unscored; {"type":"makes","attempts":N} (N 1..100) or {"type":"points"}, each with an optional "best" note. Practice only: never round stats or strokes gained.';
+
+-- CoachHelm Ask measure (HELD 20261211120000).
+COMMENT ON TABLE "public"."golf_coachhelm_chat_feedback" IS 'Thumbs on a CoachHelm Ask answer: up or down and an optional reason from a fixed set. Written only by the rater through rateAnswer (session client, RLS). A player row with no conversation is metrics only (its message_id cannot be checked).';
+
+COMMENT ON COLUMN "public"."golf_coachhelm_llm_calls"."cache_read_tokens" IS 'Chat turns: input tokens read from the prompt cache (sum over the turn''s calls).';
+
+COMMENT ON COLUMN "public"."golf_coachhelm_llm_calls"."cache_write_tokens" IS 'Chat turns: input tokens written to the prompt cache (sum over the turn''s calls).';
+
+COMMENT ON COLUMN "public"."golf_coachhelm_llm_calls"."first_text_ms" IS 'Chat turns: milliseconds from the request to the first word of the answer; null when it had none.';
+
+COMMENT ON COLUMN "public"."golf_coachhelm_llm_calls"."surface" IS 'Chat turns: ask, quick_chat, practice_helper or player.';
+
+COMMENT ON COLUMN "public"."golf_coachhelm_llm_calls"."stop_reason" IS 'Chat turns: how the turn ended (complete, awaiting_decision, refusal, truncated, aborted, error, none).';

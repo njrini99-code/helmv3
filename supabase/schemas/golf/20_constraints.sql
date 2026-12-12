@@ -1554,3 +1554,22 @@ ALTER TABLE ONLY "public"."golf_practice_drill_results"
 
 ALTER TABLE ONLY "public"."golf_practice_drill_results"
     ADD CONSTRAINT "golf_practice_drill_results_version_fk" FOREIGN KEY ("plan_id", "version") REFERENCES "public"."golf_practice_plan_versions"("plan_id", "version") ON DELETE CASCADE;
+
+-- CoachHelm Ask measure (HELD 20261211120000).
+ALTER TABLE ONLY "public"."golf_coachhelm_chat_feedback"
+    ADD CONSTRAINT "golf_coachhelm_chat_feedback_pkey" PRIMARY KEY ("id");
+
+ALTER TABLE ONLY "public"."golf_coachhelm_chat_feedback"
+    ADD CONSTRAINT "golf_coachhelm_chat_feedback_one_per_rater" UNIQUE ("rater_user_id", "message_id");
+
+ALTER TABLE ONLY "public"."golf_coachhelm_chat_feedback"
+    ADD CONSTRAINT "golf_coachhelm_chat_feedback_rater_user_id_fkey" FOREIGN KEY ("rater_user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_coachhelm_chat_feedback"
+    ADD CONSTRAINT "golf_coachhelm_chat_feedback_coach_id_fkey" FOREIGN KEY ("coach_id") REFERENCES "public"."golf_coaches"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_coachhelm_chat_feedback"
+    ADD CONSTRAINT "golf_coachhelm_chat_feedback_player_id_fkey" FOREIGN KEY ("player_id") REFERENCES "public"."golf_players"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_coachhelm_chat_feedback"
+    ADD CONSTRAINT "golf_coachhelm_chat_feedback_conversation_id_fkey" FOREIGN KEY ("conversation_id") REFERENCES "public"."golf_coachhelm_chat_conversations"("id") ON DELETE CASCADE;
