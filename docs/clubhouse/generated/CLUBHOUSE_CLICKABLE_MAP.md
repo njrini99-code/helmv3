@@ -191,10 +191,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/home/HomeActions.tsx`
 
-- CTL-P002-019 39 `Button` "Message team" (button, href)
-- CTL-P002-020 42 `Button` "New event" (button, href)
-- CTL-P002-021 49 `Button` "Message team" (button, href)
-- CTL-P002-022 52 `Button` "New event" (button, href)
+- CTL-P002-019 33 `Button` "Message team" (button, href)
+- CTL-P002-020 36 `Button` "New event" (button, href)
+- CTL-P002-021 43 `Button` "Message team" (button, href)
+- CTL-P002-022 46 `Button` "New event" (button, href)
 
 ### `src/clubhouse/screens/home/HomeDeskCrh.tsx`
 
@@ -584,13 +584,13 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P006-007 502 `button` "Everyone Whole team schedule" (button, onClick)
 - CTL-P006-008 517 `button` "{name} {year}" (button, onClick)
 - CTL-P006-009 531 `Button` "Done" (button, onClick)
-- CTL-P006-010 1347 `button` "{main}{ {year}|}. Jump to a da…" (button, onClick)
-- CTL-P006-011 1381 `Button` "Today" (button, onClick)
-- CTL-P006-012 1388 `IconButton` "More" (button)
-- CTL-P006-013 1391 `Button` "New event" (button, onClick)
-- CTL-P006-014 1402 `IconButton` "Previous {month|view}" (button, onClick)
-- CTL-P006-015 1403 `IconButton` "Next {month|view}" (button, onClick)
-- CTL-P006-016 1420 `Button` "{heading} · {count}" (button, onClick)
+- CTL-P006-010 1358 `button` "{main}{ {year}|}. Jump to a da…" (button, onClick)
+- CTL-P006-011 1392 `Button` "Today" (button, onClick)
+- CTL-P006-012 1399 `IconButton` "More" (button)
+- CTL-P006-013 1402 `Button` "New event" (button, onClick)
+- CTL-P006-014 1413 `IconButton` "Previous {month|view}" (button, onClick)
+- CTL-P006-015 1414 `IconButton` "Next {month|view}" (button, onClick)
+- CTL-P006-016 1431 `Button` "{heading} · {count}" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/CalendarFirstRun.tsx`
 
@@ -1122,7 +1122,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/settings/Preferences.tsx`
 
-- CTL-P008-025 51 `Button` "Feel it" (button, onClick)
+- CTL-P008-025 60 `Button` "Feel it" (button, onClick)
 
 ### `src/clubhouse/screens/settings/SettingsView.tsx`
 
@@ -1483,7 +1483,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/live/LiveView.tsx`
 
-- CTL-P011-006 52 `Button` "Back to Home" (button, href) CH-16609
+- CTL-P011-006 56 `Button` "Back to Home" (button, href) CH-16609
 
 ### `src/clubhouse/screens/live/PlayerLiveSheet.tsx`
 
@@ -2273,11 +2273,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/read/ReadPage.tsx`
 
-- CTL-P013-221 151 `button` "More" (button)
-- CTL-P013-222 181 `Button` "{Open {first}’s reads|Ope…" (button, href) CH-13861
-- CTL-P013-223 269 `Link` "CoachHelm" (link, href)
-- CTL-P013-224 278 `IconButton` "Previous read" (button, onClick)
-- CTL-P013-225 279 `IconButton` "Next read" (button, onClick)
+- CTL-P013-221 146 `button` "More" (button)
+- CTL-P013-222 176 `Button` "{Open {first}’s reads|Ope…" (button, href) CH-13861
+- CTL-P013-223 264 `Link` "CoachHelm" (link, href)
+- CTL-P013-224 273 `IconButton` "Previous read" (button, onClick)
+- CTL-P013-225 274 `IconButton` "Next read" (button, onClick)
 
 ### `src/clubhouse/screens/coachhelm/read/actions.tsx`
 
