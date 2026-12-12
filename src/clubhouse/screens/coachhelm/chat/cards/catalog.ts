@@ -9,6 +9,7 @@ import {
   CheckCheck,
   ClipboardCheck,
   ClipboardList,
+  ClipboardX,
   Dumbbell,
   EyeOff,
   FileText,
@@ -21,12 +22,15 @@ import {
   NotebookPen,
   Repeat,
   Route,
+  Send,
   StickyNote,
   Target,
   Trophy,
   UserCheck,
+  UserCog,
   UserPlus,
   Users,
+  Vote,
   type LucideIcon,
 } from 'lucide-react';
 import type { ActionProposal } from '@/lib/coachhelm/v3/chat/action-types';
@@ -95,7 +99,7 @@ const ROWS: Record<string, Row> = {
   add_blocked_time: { head: 'Block your time', icon: CalendarOff, primary: 'Block time', busy: 'Blocking…', badge: 'Blocked', reach: 'private', mark: 'Only you', home: 'Calendar' },
   add_team_break: { head: 'New break', icon: CalendarRange, primary: 'Add break', busy: 'Adding…', badge: 'Added', reach: 'private', mark: 'Nobody is told', home: null },
   save_team_term: { head: 'School term', icon: GraduationCap, primary: 'Save term', busy: 'Saving…', badge: 'Saved', reach: 'private', mark: 'Nobody is told', home: null },
-  create_trip: { head: 'New trip', icon: Route, primary: 'Add the trip', busy: 'Adding…', badge: 'Added', reach: 'visible', undone: 'Undone. The trip was not added.', home: 'Travel' },
+  create_trip: { head: 'New trip', icon: Route, primary: (_p, told) => (told ? 'Add and announce' : 'Add the trip'), busy: 'Adding…', badge: 'Added', reach: sendsWhenTold, told: toldInLine, undone: 'Undone. The trip was not added, and nobody was told.', home: 'Travel' },
   create_qualifier: { head: 'New qualifier', icon: Trophy, primary: 'Set qualifier', busy: 'Setting…', badge: 'Set', reach: 'sends', told: (p) => toldInLine(p) || namesIn(valueOf(p, 'Players')).length, undone: 'Undone. The qualifier was not set, and nobody was told.', home: 'Qualifiers' },
   create_goal: { head: 'New goal', icon: Target, primary: 'Set goal', busy: 'Setting…', badge: 'Set', reach: 'sends', told: () => 1, undone: 'Undone. The goal was not set, and nobody was told.', home: null },
   create_focus_area: { head: 'New focus', icon: Flag, primary: 'Assign focus', busy: 'Assigning…', badge: 'Proposed', reach: 'sends', told: () => 1, undone: 'Undone. The focus area was not created, and nobody was told.', home: 'Focus areas' },
@@ -122,6 +126,13 @@ const ROWS: Record<string, Row> = {
   set_task_reminder: { head: 'Task reminder', icon: AlarmClock, primary: 'Set the reminder', busy: 'Setting…', badge: 'Set', reach: 'sends', told: (p) => countedFact(p, 'To')?.count ?? players(p), undone: 'Undone. No reminder was set.', home: 'the task' },
   log_focus_progress: { head: 'Focus area progress', icon: Flag, primary: 'Log progress', busy: 'Saving…', badge: 'Logged', reach: 'visible', undone: 'Undone. The focus area is as it was.', home: null },
   record_focus_outcome: { head: 'Focus area outcome', icon: Flag, primary: 'Record the outcome', busy: 'Saving…', badge: 'Recorded', reach: 'visible', undone: 'Undone. No outcome was recorded.', home: null },
+  // Actions, 11 Dec 2026 (tasks/qualifier-flow-tasks.ts, lineup-tasks.ts, message-tasks.ts, edit-tasks.ts).
+  update_qualifier: { head: 'Change the qualifier', icon: Trophy, primary: 'Save changes', busy: 'Saving…', badge: 'Saved', reach: 'visible', undone: 'Undone. The qualifier is as it was.', home: 'Qualifiers' },
+  confirm_qualifier_selection: { head: 'Confirm the squad', icon: UserCheck, primary: (_p, told) => (told ? `Confirm and tell ${plural(told, 'player')}` : 'Confirm the squad'), busy: 'Confirming…', badge: 'Confirmed', reach: 'sends', told: (p) => p.recipients?.length ?? 0, verb: 'sent', undone: 'Undone. The squad is not confirmed, and nobody was told.', home: 'the selection' },
+  publish_lineup: { head: 'Post the lineup', icon: Send, primary: (_p, told) => (told ? `Post to ${plural(told, 'player')}` : 'Post the lineup'), busy: 'Posting…', badge: 'Posted', reach: 'sends', told: (p) => p.recipients?.length ?? 0, verb: 'posted', undone: 'Undone. The lineup was not posted, and nobody was told.', home: 'the tournament' },
+  close_poll: { head: 'Close the poll', icon: Vote, primary: 'Close the poll', busy: 'Closing…', badge: 'Closed', reach: 'visible', undone: 'Undone. The poll is still open.', home: 'the thread', dismiss: 'Keep it open' },
+  unpublish_practice_plan: { head: 'Take the plan down', icon: ClipboardX, primary: 'Take it down', busy: 'Taking down…', badge: 'Taken down', reach: sendsWhenTold, told: (p) => p.recipients?.length ?? 0, undone: 'Undone. The plan is still published, and nobody was told.', home: 'the plan', dismiss: 'Keep it up' },
+  update_recruit_stage: { head: 'Recruit', icon: UserCog, primary: 'Save', busy: 'Saving…', badge: 'Saved', reach: 'private', mark: 'Coaches only', undone: 'Undone. The recruit is as it was.', home: 'Recruiting' },
   record_attendance: { head: 'Attendance', icon: ListChecks, primary: 'Save attendance', busy: 'Saving…', badge: 'Saved', reach: 'private', mark: 'Nothing is sent', undone: 'Undone. No marks were saved.', home: 'the event' },
 };
 

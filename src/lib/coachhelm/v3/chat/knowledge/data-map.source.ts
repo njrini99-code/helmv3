@@ -142,8 +142,8 @@ export const THINGS: readonly MapThing[] = [
   {
     id: 'documents',
     name: 'Documents and messages',
-    means: 'Document titles and folders. Message threads can be found by title so a draft can be opened in one.',
-    readers: ['get_reference', 'find_thread'],
+    means: 'Document titles and folders. Message threads can be found by title so a draft can be opened in one, and read back.',
+    readers: ['get_reference', 'find_thread', 'get_messages'],
     backing: ['golf_documents', 'golf_conversations'],
   },
 ];
@@ -162,6 +162,8 @@ export const READER_GUIDE: ReadonlyArray<{ reader: string; use: string; player?:
   { reader: 'get_coachhelm', use: 'CoachHelm\'s signals, causes and patterns; focus areas and their practice; goals; tasks.', player: 'your open reads and your focus areas.' },
   { reader: 'get_practice', use: 'practices and plans, the drill bank, the plan format.' },
   { reader: 'get_reference', use: 'by topic: golf knowledge, metric definitions, Tour and level standards, a course, document titles, team settings, and the column list of query_team_data.', player: 'by topic: golf knowledge, metric definitions, and Tour and level standards.' },
+  { reader: 'get_messages', use: 'your threads; a thread\'s last messages and its polls\' answers and who has not answered; who has acknowledged announcements.' },
+  { reader: 'get_recruits', use: 'the recruits list: stage, class, next step, notes.' },
   { reader: 'query_team_data', use: 'rows from the tables listed below, only when no read above answers. It returns rows, so hand them to summarise_data for any count or average.' },
 ];
 

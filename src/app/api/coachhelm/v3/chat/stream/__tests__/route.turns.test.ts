@@ -631,29 +631,32 @@ describe('the optional request features', () => {
   });
 
   it('a rejection that names nothing gives the features up one at a time, in order, down to the plain request', async () => {
-    const order = ['progress_notes', 'refusal_fallback', 'compaction', 'programmatic_reads', 'thinking_binding'];
+    const order = ['tool_search', 'progress_notes', 'refusal_fallback', 'compaction', 'programmatic_reads', 'thinking_binding'];
     const model = script(...order.map(() => ({ content: [], reject: rejected('messages.1: something the request does not say') })), { content: [text('74.2.')] });
     const { events } = await ask('How is the team scoring?');
 
     expect(done(events)?.status).toBe('complete');
     expect(textOf(events)).toBe('74.2.');
-    expect(model.requests).toHaveLength(6);
+    expect(model.requests).toHaveLength(7);
     expect(usageOf(events).features_dropped).toEqual(order);
     expect(degradedLogs().map((c) => (c[1] as { extra: { dropped: string } }).extra.dropped)).toEqual(order);
-    expect((degradedLogs()[2]![1] as { extra: { alreadyDropped: string[] } }).extra.alreadyDropped).toEqual(['progress_notes', 'refusal_fallback']);
+    expect((degradedLogs()[3]![1] as { extra: { alreadyDropped: string[] } }).extra.alreadyDropped).toEqual(['tool_search', 'progress_notes', 'refusal_fallback']);
+    // The first rung loads every tool (this route's tools defer nothing, so its tools are unchanged); nothing else changes.
+    expect(JSON.stringify(model.requests[1]!.tools)).not.toMatch(/defer_loading|tool_search/);
+    expect(model.requests[1]!.betas).toEqual(model.requests[0]!.betas);
     // Each rung drops one thing and keeps the rest.
-    expect(model.requests[1]!.betas).toEqual(['thinking-binding-controls-2026-08-01', 'compact-2026-01-12', 'server-side-fallback-2026-07-01']);
-    expect(model.requests[1]!.thinking).toEqual({ type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } });
-    expect(model.requests[2]).not.toHaveProperty('fallbacks');
-    expect(model.requests[2]!.context_management).toBeDefined();
-    expect(model.requests[3]).not.toHaveProperty('context_management');
-    expect(JSON.stringify(model.requests[3]!.tools)).toMatch(/code_execution_20260120/);
-    // Until the code tool goes, the tools are the same bytes on every rung: no tool is strict, so nothing else rewrites them.
-    for (const request of model.requests.slice(0, 4)) expect(JSON.stringify(request.tools)).toBe(JSON.stringify(model.requests[0]!.tools));
-    expect(JSON.stringify(model.requests[4]!.tools)).not.toMatch(/code_execution|allowed_callers/);
-    expect(model.requests[4]!.betas).toEqual(['thinking-binding-controls-2026-08-01']);
+    expect(model.requests[2]!.betas).toEqual(['thinking-binding-controls-2026-08-01', 'compact-2026-01-12', 'server-side-fallback-2026-07-01']);
+    expect(model.requests[2]!.thinking).toEqual({ type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } });
+    expect(model.requests[3]).not.toHaveProperty('fallbacks');
+    expect(model.requests[3]!.context_management).toBeDefined();
+    expect(model.requests[4]).not.toHaveProperty('context_management');
+    expect(JSON.stringify(model.requests[4]!.tools)).toMatch(/code_execution_20260120/);
+    // Once every tool is loaded and until the code tool goes, the tools are the same bytes on every rung: no tool is strict, so nothing else rewrites them.
+    for (const request of model.requests.slice(1, 5)) expect(JSON.stringify(request.tools)).toBe(JSON.stringify(model.requests[1]!.tools));
+    expect(JSON.stringify(model.requests[5]!.tools)).not.toMatch(/code_execution|allowed_callers/);
+    expect(model.requests[5]!.betas).toEqual(['thinking-binding-controls-2026-08-01']);
     // The last request carries no beta and nothing a beta added. What is not optional is unchanged.
-    const plain = model.requests[5]!;
+    const plain = model.requests[6]!;
     expect(plain).not.toHaveProperty('betas');
     expect(plain).not.toHaveProperty('fallbacks');
     expect(plain).not.toHaveProperty('context_management');
@@ -665,12 +668,12 @@ describe('the optional request features', () => {
   });
 
   it('when the plain request is rejected too the turn fails with a sentence, and nothing is tried twice', async () => {
-    const model = script(...Array.from({ length: 6 }, () => ({ content: [], reject: rejected('messages: invalid') })));
+    const model = script(...Array.from({ length: 7 }, () => ({ content: [], reject: rejected('messages: invalid') })));
     const { events } = await ask('How is the team scoring?');
-    expect(model.requests).toHaveLength(6);
+    expect(model.requests).toHaveLength(7);
     expect(done(events)?.status).toBe('failed');
     expect((events.find((e) => e.type === 'error') as { message: string }).message).not.toContain('invalid');
-    expect(usageOf(events).features_dropped).toHaveLength(5);
+    expect(usageOf(events).features_dropped).toHaveLength(6);
   });
 
   it('a rejection that carries the API’s own error code (an account, billing or key fault) gives up nothing and is not retried', async () => {

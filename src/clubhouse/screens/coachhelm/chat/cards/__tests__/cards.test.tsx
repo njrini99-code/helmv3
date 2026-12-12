@@ -28,13 +28,15 @@ const SOURCE = join(process.cwd(), 'src/lib/coachhelm/v3/chat');
 /** The task tools' names, read from the files that define them, so this lane needs no server module to know the list. */
 function registeredTasks(): string[] {
   const names = (file: string, pattern: RegExp) => [...readFileSync(join(SOURCE, file), 'utf8').matchAll(pattern)].map((m) => m[1]!);
-  return [...new Set([...names('create-tools.ts', /^\s+name: '([a-z_]+)',$/gm), ...names('tasks.ts', /^\s+name: '([a-z_]+)',$/gm), ...names('practice-draft.ts', /^\s+name: '(publish_[a-z_]+)',$/gm), ...['event-tasks.ts', 'event-edit-tasks.ts', 'development-tasks.ts', 'qualifier-tasks.ts', 'task-tasks.ts'].flatMap((f) => names(`tasks/${f}`, /^\s+name: '([a-z_]+)',$/gm))])];
+  return [...new Set([...names('create-tools.ts', /^\s+name: '([a-z_]+)',$/gm), ...names('tasks.ts', /^\s+name: '([a-z_]+)',$/gm), ...names('practice-draft.ts', /^\s+name: '(publish_[a-z_]+)',$/gm), ...['event-tasks.ts', 'event-edit-tasks.ts', 'development-tasks.ts', 'qualifier-tasks.ts', 'task-tasks.ts', 'qualifier-flow-tasks.ts', 'lineup-tasks.ts', 'message-tasks.ts', 'edit-tasks.ts'].flatMap((f) => names(`tasks/${f}`, /^\s+name: '([a-z_]+)',$/gm))])];
 }
 
 describe('the catalogue covers the registry', () => {
   it('has words and a body for every task tool the engine defines, and for nothing else', () => {
     const tasks = registeredTasks().sort();
-    expect(tasks.length).toBe(32);
+    // 38 since 11 Dec 2026 (actions): update_qualifier, confirm_qualifier_selection, publish_lineup, close_poll,
+    // unpublish_practice_plan and update_recruit_stage were added on purpose, each with a row, a body and a fixture.
+    expect(tasks.length).toBe(38);
     expect([...CARD_TOOLS].sort()).toEqual(tasks);
     expect([...BODY_TOOLS].sort()).toEqual(tasks);
     expect(CAP_TASKS.map((t) => t.tool).sort()).toEqual(tasks);
