@@ -43,6 +43,8 @@ async function namesFor(ctx: ToolContext, userIds: readonly string[]): Promise<M
   const names = new Map<string, string>();
   if (!ids.length) return names;
   const [players, coaches] = await Promise.all([ctx.sb.from('golf_players').select('id, user_id').in('user_id', ids), ctx.sb.from('golf_coaches').select('user_id, full_name').in('user_id', ids)]);
+  // A failed name lookup degrades to "Someone" for those accounts; it never hides a message or a vote.
+  if (players.error || coaches.error) return names;
   for (const p of players.data ?? []) {
     const name = ctx.who.roster.find((r) => r.id === p.id)?.name;
     if (name && p.user_id) names.set(p.user_id, name);

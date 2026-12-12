@@ -15,6 +15,7 @@ const ROOT = join(process.cwd(), 'src/lib/coachhelm');
 /** file (relative to src/lib/coachhelm) → why its golf_rounds read may skip is_test. */
 const ALLOWED: Record<string, string> = {
   'v3/ingest/providers/arccos.ts': 'dedupe lookup of already-imported rounds by external id, not analysis',
+  'v3/chat/tasks/qualifier-flow-tasks.ts': "reads ahead of setQualifierEntrants' own refusal, which counts every round, test ones included (src/app/golf/actions/qualifier-setup.ts); filtering is_test would offer a removal the action then refuses, not analysis",
 };
 
 function walk(dir: string): string[] {
