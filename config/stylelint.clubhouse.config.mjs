@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // Deliberately bounded: doctrine, naming and motion tokens remain in check.mjs.
 // Do not add a broad recommended preset and then suppress existing findings.
@@ -54,7 +54,7 @@ export function radiusIsToken(value) {
  * The design tokens: the custom properties defined in tokens.css and auth-tokens.css, the only names a shadow may read as a
  * token (#2920). A `--ch-*` variable a page stylesheet defines for itself is not one: its value is whatever the page wrote.
  */
-export function designTokens(dir = fileURLToPath(new URL('../src/clubhouse/styles/', import.meta.url))) {
+export function designTokens(dir = join(dirname(fileURLToPath(import.meta.url)), '../src/clubhouse/styles')) {
   const names = new Set();
   for (const f of ['tokens.css', 'auth-tokens.css']) {
     const path = join(dir, f);

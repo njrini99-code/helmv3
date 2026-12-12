@@ -44,7 +44,7 @@ const SELECTED_PAINTS: Record<string, number> = {
   'styles/rounds.css': 1,
   'styles/settings.css': 6,
   'styles/shell.css': 10,
-  'styles/stats.css': 4,
+  'styles/stats.css': 2,
   'styles/tournaments-compare.css': 2,
   'styles/tournaments-desk.css': 1,
   'styles/tournaments-live.css': 1,

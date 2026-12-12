@@ -19,15 +19,11 @@ const LIT = new RegExp(String.raw`inset\s+0\s+(?:1px|var\(--ch-hairline-w\))\s+0
 
 /** White rims and lips in a box shadow or a custom property, per page stylesheet, where they stand today (12 Dec 2026). */
 const RIMS: Record<string, number> = {
-  'auth.css': 1,
   'classes.css': 1,
   'home.css': 1,
-  'hub.css': 1,
   'messages.css': 1,
   'onboard.css': 5,
-  'qualifiers.css': 1,
   'quick-chat.css': 1,
-  'rounds.css': 1,
 };
 
 /** The shared controls #2919 flattened: their rules may hold no gradient face and no lit rim. */
