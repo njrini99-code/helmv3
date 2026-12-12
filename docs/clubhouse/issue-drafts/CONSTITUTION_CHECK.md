@@ -121,39 +121,38 @@ rows, not counted).
 | Article | Pass | Breach | NC | Breaches |
 | --- | --- | --- | --- | --- |
 | I Contrast | 2 | 0 | 1 | (contrast sweep needs rendering; DARK_KEY covers dark keys) |
-| II Accessibility | 3 | 5 | 2 | ISSUE_CONST_IPAD (1.3.4), ISSUE_CONST_KEYS (2.1.4), ISSUE_CONST_LOOP (2.2.2), ISSUE_CONST_DRAG (2.5.7), ISSUE_TAP (2.5.8) |
-| III Typography | 4 | 1 | 0 | ISSUE_DOCS (type roles) |
-| IV Colour, depth, materials | 1 | 2 | 0 | ISSUE_DARK_KEY; glass beyond navigation (owner call, no issue) |
+| II Accessibility | 3 | 5 | 2 | #2879 (1.3.4), #2874 (2.1.4), #2880 (2.2.2), #2875 (2.5.7), #2864 (2.5.8) |
+| III Typography | 4 | 1 | 0 | #2869 (type roles) |
+| IV Colour, depth, materials | 1 | 2 | 0 | #2867; glass beyond navigation (owner call, no issue) |
 | V Space, layout, shape | 4 | 0 | 0 | — |
-| VI Icons, imagery, data | 2 | 1 | 0 | ISSUE_CH_CHARTS |
-| VII Native feel, phone | 2 | 2 | 0 | ISSUE_CONST_SELECT; tab bar (contradictions table) |
-| VIII Native feel, desktop | 2 | 1 | 0 | ISSUE_CONST_KEYS |
-| IX Motion | 2 | 1 | 0 | ISSUE_CONST_LOOP |
-| X States, content, forms | 2 | 2 | 0 | ISSUE_TOURN_EMPTY, ISSUE_CAL_LIST, ISSUE_HUB_LATEST (empty states, rest not filed); ISSUE_PLACEHOLDER |
-| XI Speed | 0 | 1 | 1 | ISSUE_HOME_PERF |
-| XII Modern trends | 1 | 1 | 0 | ISSUE_CONST_SPARKLE |
-| XIII Vibe-coded tells | 0 | 2 | 1 | ISSUE_CONST_SPARKLE; gradient text in two places (minor, no issue) |
+| VI Icons, imagery, data | 2 | 1 | 0 | #2861 |
+| VII Native feel, phone | 2 | 2 | 0 | #2881; tab bar (contradictions table) |
+| VIII Native feel, desktop | 2 | 1 | 0 | #2874 |
+| IX Motion | 2 | 1 | 0 | #2880 |
+| X States, content, forms | 2 | 2 | 0 | #2853, #2854, #2856 (empty states, rest not filed); #2866 |
+| XI Speed | 0 | 1 | 1 | #2868 |
+| XII Modern trends | 1 | 1 | 0 | #2882 |
+| XIII Vibe-coded tells | 0 | 2 | 1 | #2882; gradient text in two places (minor, no issue) |
 | XIV Critique | — | — | — | n/a |
 | XV Feel nobody audits | 1 | 0 | 1 | — |
 | XVI Building with Claude | — | — | — | n/a |
 | XVII Benchmark behaviour | 1 | 0 | 0 | — |
-| XVIII Words and voice | 2 | 2 | 0 | ISSUE_CONST_COPY, ISSUE_CONST_PUSH |
-| XIX Hot and fading | 0 | 2 | 0 | ISSUE_CONST_SPARKLE; glass (owner call) |
+| XVIII Words and voice | 2 | 2 | 0 | #2878, #2873 |
+| XIX Hot and fading | 0 | 2 | 0 | #2882; glass (owner call) |
 | XX Haptics and sound | 1 | 0 | 0 | — |
-| XXI AI features | 1 | 1 | 0 | ISSUE_CONST_AI |
-| XXII Tablets and landscape | 0 | 2 | 0 | ISSUE_CONST_IPAD |
-| XXIII First minute and trust | 1 | 2 | 1 | ISSUE_CONST_TRUST; push timing (contradictions table) |
-| XXIV Outside the app | 0 | 1 | 0 | ISSUE_CONST_PUSH (process row n/a) |
-| XXV Numbers and stats | 1 | 2 | 0 | ISSUE_SG, ISSUE_SEASON, ISSUE_CH_CHARTS, ISSUE_CH_HEAD, ISSUE_CH_OPTIONF |
+| XXI AI features | 1 | 1 | 0 | #2876 |
+| XXII Tablets and landscape | 0 | 2 | 0 | #2879 |
+| XXIII First minute and trust | 1 | 2 | 1 | #2877; push timing (contradictions table) |
+| XXIV Outside the app | 0 | 1 | 0 | #2873 (process row n/a) |
+| XXV Numbers and stats | 1 | 2 | 0 | #2863, #2865, #2861, #2860, #2862 |
 | XXVI Building with AI | — | — | — | n/a |
 | Appendix A device rows | 0 | 0 | 1 | needs device |
 | **Total** | **33** | **31** | **8** | |
 
 Breach rows count each article where a rule fails, so one issue can appear under
-two articles (for example ISSUE_CONST_KEYS under II and VIII). Distinct new
-issues from this check: 10 (ISSUE_CONST_PUSH, ISSUE_CONST_KEYS,
-ISSUE_CONST_DRAG, ISSUE_CONST_AI, ISSUE_CONST_TRUST, ISSUE_CONST_COPY,
-ISSUE_CONST_IPAD, ISSUE_CONST_LOOP, ISSUE_CONST_SELECT, ISSUE_CONST_SPARKLE).
+two articles (for example #2874 under II and VIII). Distinct new issues from
+this check: 10 (#2873, #2874, #2875, #2876, #2877, #2878, #2879, #2880, #2881,
+and #2882).
 Known and not filed: Messages glass beyond navigation (owner call), gradient
 text in `.ch-znbig` and `.ch-rzpair`, five bare `:hover` rules in Calendar, and
 94 empty states without an action that need per-screen judgement.

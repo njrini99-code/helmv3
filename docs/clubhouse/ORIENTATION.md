@@ -100,36 +100,38 @@ run `node scripts/clubhouse/registry.mjs sync`). Today:
 
 ## Known issues by tab
 
-Each problem below was checked against `main` `b0a82e2` on 2026-12-12 and is
-filed as one GitHub issue in the format of
+Each problem below was checked on 2026-12-12 against `main` `b0a82e2` and
+again, with pictures from the preview fixtures, against what production serves
+(`7aeac92`). Each is filed as one GitHub issue in the format of
 [`docs/operations/ISSUE_STANDARD.md`](../operations/ISSUE_STANDARD.md). The
-tracking issue groups them: ISSUE_TRACKING.
+tracking issue groups them: #2870.
 
 | Tab | Role, shape | Problem | Issue |
 | --- | --- | --- | --- |
-| Tournaments | player and coach, both | Empty state is a floating trophy and a line with no card and no next step. | ISSUE_TOURN_EMPTY |
-| Calendar | both, both | List view goes blank when the range holds only past events, leaving a lone "Show earlier days" button. | ISSUE_CAL_LIST |
-| Calendar | both, desk | Inspector says "Nothing on the team calendar today" with no next event. | ISSUE_CAL_INSPECTOR |
-| Team Hub | both, both | "Latest post" says nothing is posted while the Updates tile counts updates. | ISSUE_HUB_LATEST |
-| Team Hub | both, both | File tiles lose their border at the folded corner. | ISSUE_HUB_FILE |
-| Qualifiers | both, phone | Section heads draw a double rule. | ISSUE_QF_RULE |
-| CoachHelm | coach, desk | A lone "Re-check" card when the team record is empty. | ISSUE_CH_RECHECK |
-| CoachHelm | coach, desk | The page title is screen-reader only, so the desk has no visible head. | ISSUE_CH_HEAD |
-| CoachHelm, Stats | coach, both | Charts drawn on the green card (12-10 finding 25). | ISSUE_CH_CHARTS |
-| CoachHelm | coach, desk | Green card heads break law 5; Option F needs the owner to settle the doc or the code. | ISSUE_CH_OPTIONF |
-| Stats, CoachHelm | coach, both | Team SG reads -5.7 on Stats and -5.6 on CoachHelm for the same window (DB3). | ISSUE_SG |
-| Stats and every tab | both, phone | Small segmented controls (26 pt) and small buttons (30 pt) under the 44 pt target. | ISSUE_TAP |
-| Settings | both, both | Team field and the join card still show the free-text season. | ISSUE_SEASON |
-| Rounds, Tournaments | coach, both | Placeholders that read as data ("72.8", "134", "72"). | ISSUE_PLACEHOLDER |
-| Every tab | both, both | Dark mode primary key at 4.98:1, under the 7:1 direction (12-10 finding 28, owner call). | ISSUE_DARK_KEY |
-| Home | both, both | First open feels slow; the route makes up to three serial calls before rendering. Measure first. | ISSUE_HOME_PERF |
-| Docs | none | Design documents contradict each other (table above). | ISSUE_DOCS |
+| Tournaments | player, both | Empty state is a floating trophy and a line with no card and no next step (the coach's is already a card). | #2853 |
+| Calendar | both, both | List view goes blank when the range holds only past events, leaving a lone "Show earlier days" button. | #2854 |
+| Calendar | both, desk | Inspector says "Nothing on the team calendar today" with no next event. | #2855 |
+| Team Hub | both, both | "Latest post" says nothing is posted while the Updates tile counts updates. Not reproduced from fixtures; filed as an investigation. | #2856 |
+| Team Hub | player, both | File icons in the Files tile lose their border at the folded corner. | #2857 |
+| Qualifiers | both, phone | Section heads draw a double rule. | #2858 |
+| CoachHelm | coach, both | A lone "Re-check reads" card under the notice when the players read fails. | #2859 |
+| CoachHelm | coach, desk | The page title is screen-reader only, so the desk has no visible head. | #2860 |
+| CoachHelm, Stats | coach, both | Charts drawn on the green card (12-10 finding 25). | #2861 |
+| CoachHelm | coach, both | Green card heads break law 5; recommend keeping Option F and rewriting law 5 (owner call). | #2862 |
+| Stats, CoachHelm | coach, both | Team SG reads -5.7 on Stats and -5.6 on CoachHelm for the same window (DB3). | #2863 |
+| Stats | both, phone | The window switch takes a 33 pt tap, not 44: its scroller clips the hit area. Small controls on the other tabs take 44-45 pt. | #2864 |
+| Settings | both, both | Team field and the join card still show the free-text season. | #2865 |
+| Rounds, Tournaments | both, both | Placeholders that read as data ("72.8", "134", "72"). | #2866 |
+| Every tab | both, both | Dark mode primary key at 4.98:1, under the 7:1 direction; recommend a mint key (12-10 finding 28, owner call). | #2867 |
+| Home | both, both | First open feels slow; the route makes up to three serial calls before rendering. Measure first. | #2868 |
+| Docs | none | Design documents contradict each other (table above). | #2869 |
 
 Held as owner product calls in the 12-10 audit and not filed as defects: Team
-Hub "No trips planned" (finding 10), Qualifiers section heads (11), Practice
-empty (26), Rounds tee slot (27). Fixed by #2841 (merged 2026-12-12) and not
-filed: the practice score entry overwrite and Clear, the nested picker height,
-Sentry stack redaction and the Rounds library search.
+Hub "No trips planned" (finding 10), Practice empty (26), Rounds tee slot (27).
+Qualifiers section heads (finding 11) is now filed, with a recommendation.
+Fixed by #2841 (merged 2026-12-12) and not filed: the practice score entry
+overwrite and Clear, the nested picker height, Sentry stack redaction and the
+Rounds library search.
 
 ## UI Constitution compliance (2026-12-12)
 
@@ -142,46 +144,49 @@ article (4 rows, not counted).
 | Article | Pass | Breach | NC | Breaches |
 | --- | --- | --- | --- | --- |
 | I Contrast | 2 | 0 | 1 | (contrast sweep needs rendering; DARK_KEY covers dark keys) |
-| II Accessibility | 3 | 5 | 2 | ISSUE_CONST_IPAD (1.3.4), ISSUE_CONST_KEYS (2.1.4), ISSUE_CONST_LOOP (2.2.2), ISSUE_CONST_DRAG (2.5.7), ISSUE_TAP (2.5.8) |
-| III Typography | 4 | 1 | 0 | ISSUE_DOCS (type roles) |
-| IV Colour, depth, materials | 1 | 2 | 0 | ISSUE_DARK_KEY; glass beyond navigation (owner call, no issue) |
+| II Accessibility | 3 | 5 | 2 | #2879 (1.3.4), #2874 (2.1.4), #2880 (2.2.2), #2875 (2.5.7), #2864 (2.5.8) |
+| III Typography | 4 | 1 | 0 | #2869 (type roles) |
+| IV Colour, depth, materials | 1 | 2 | 0 | #2867; glass beyond navigation (owner call, no issue) |
 | V Space, layout, shape | 4 | 0 | 0 | — |
-| VI Icons, imagery, data | 2 | 1 | 0 | ISSUE_CH_CHARTS |
-| VII Native feel, phone | 2 | 2 | 0 | ISSUE_CONST_SELECT; tab bar (contradictions table) |
-| VIII Native feel, desktop | 2 | 1 | 0 | ISSUE_CONST_KEYS |
-| IX Motion | 2 | 1 | 0 | ISSUE_CONST_LOOP |
-| X States, content, forms | 2 | 2 | 0 | ISSUE_TOURN_EMPTY, ISSUE_CAL_LIST, ISSUE_HUB_LATEST (empty states, rest not filed); ISSUE_PLACEHOLDER |
-| XI Speed | 0 | 1 | 1 | ISSUE_HOME_PERF |
-| XII Modern trends | 1 | 1 | 0 | ISSUE_CONST_SPARKLE |
-| XIII Vibe-coded tells | 0 | 2 | 1 | ISSUE_CONST_SPARKLE; gradient text in two places (minor, no issue) |
+| VI Icons, imagery, data | 2 | 1 | 0 | #2861 |
+| VII Native feel, phone | 2 | 2 | 0 | #2881; tab bar (contradictions table) |
+| VIII Native feel, desktop | 2 | 1 | 0 | #2874 |
+| IX Motion | 2 | 1 | 0 | #2880 |
+| X States, content, forms | 2 | 2 | 0 | #2853, #2854, #2856 (empty states, rest not filed); #2866 |
+| XI Speed | 0 | 1 | 1 | #2868 |
+| XII Modern trends | 1 | 1 | 0 | #2882 |
+| XIII Vibe-coded tells | 0 | 2 | 1 | #2882; gradient text in two places (minor, no issue) |
 | XIV Critique | — | — | — | n/a |
 | XV Feel nobody audits | 1 | 0 | 1 | — |
 | XVI Building with Claude | — | — | — | n/a |
 | XVII Benchmark behaviour | 1 | 0 | 0 | — |
-| XVIII Words and voice | 2 | 2 | 0 | ISSUE_CONST_COPY, ISSUE_CONST_PUSH |
-| XIX Hot and fading | 0 | 2 | 0 | ISSUE_CONST_SPARKLE; glass (owner call) |
+| XVIII Words and voice | 2 | 2 | 0 | #2878, #2873 |
+| XIX Hot and fading | 0 | 2 | 0 | #2882; glass (owner call) |
 | XX Haptics and sound | 1 | 0 | 0 | — |
-| XXI AI features | 1 | 1 | 0 | ISSUE_CONST_AI |
-| XXII Tablets and landscape | 0 | 2 | 0 | ISSUE_CONST_IPAD |
-| XXIII First minute and trust | 1 | 2 | 1 | ISSUE_CONST_TRUST; push timing (contradictions table) |
-| XXIV Outside the app | 0 | 1 | 0 | ISSUE_CONST_PUSH (process row n/a) |
-| XXV Numbers and stats | 1 | 2 | 0 | ISSUE_SG, ISSUE_SEASON, ISSUE_CH_CHARTS, ISSUE_CH_HEAD, ISSUE_CH_OPTIONF |
+| XXI AI features | 1 | 1 | 0 | #2876 |
+| XXII Tablets and landscape | 0 | 2 | 0 | #2879 |
+| XXIII First minute and trust | 1 | 2 | 1 | #2877; push timing (contradictions table) |
+| XXIV Outside the app | 0 | 1 | 0 | #2873 (process row n/a) |
+| XXV Numbers and stats | 1 | 2 | 0 | #2863, #2865, #2861, #2860, #2862 |
 | XXVI Building with AI | — | — | — | n/a |
 | Appendix A device rows | 0 | 0 | 1 | needs device |
 | **Total** | **33** | **31** | **8** | |
 
 Breach rows count each article where a rule fails, so one issue can appear under
-two articles (for example ISSUE_CONST_KEYS under II and VIII). Distinct new
-issues from this check: 10 (ISSUE_CONST_PUSH, ISSUE_CONST_KEYS,
-ISSUE_CONST_DRAG, ISSUE_CONST_AI, ISSUE_CONST_TRUST, ISSUE_CONST_COPY,
-ISSUE_CONST_IPAD, ISSUE_CONST_LOOP, ISSUE_CONST_SELECT, ISSUE_CONST_SPARKLE).
+two articles (for example #2874 under II and VIII). Distinct new issues from
+this check: 10 (#2873, #2874, #2875, #2876, #2877, #2878, #2879, #2880, #2881,
+and #2882).
 Known and not filed: Messages glass beyond navigation (owner call), gradient
 text in `.ch-znbig` and `.ch-rzpair`, five bare `:hover` rules in Calendar, and
 94 empty states without an action that need per-screen judgement.
 
-The `ISSUE_*` keys in this doc point to drafts in [issue-drafts/](issue-drafts/)
-until they are filed on GitHub with screenshots; then the keys are replaced with
-issue numbers.
+Every issue above is filed with pictures taken from the preview fixtures on
+the production commit (`7aeac92`): phone in Playwright WebKit, desk in
+Chromium, images on the orphan `issue-assets` branch pinned by commit. The
+tracking issue, #2870, lists all of them, with what changed when each draft
+was re-checked against production. The second batch of drafts in
+[issue-drafts/](issue-drafts/) (`vibe/`, `design-rules/`) is being filed the
+same way.
 
 ## Not built
 
