@@ -1738,7 +1738,7 @@
    blue, red, never cycled; tokens.css --ch-chart-s1..4, validated for colour blindness), and strokes gained is gain green
    and loss amber. Nothing is faded: a row the answer is not about keeps full contrast. A reference is a dark dashed rule,
    named where it is drawn; a note is printed under the row it is pinned to, beside a gold rule. Text stays in the text
-   inks. */
+   inks. Every mark is SVG, coloured by its own fill and stroke: no element is filled, ringed or boxed. */
 .ch-aks-gc {
   --ch-gc-mark: var(--ch-chart-s1);
   --ch-gc-focus: var(--ch-chart-s2);
@@ -1821,17 +1821,6 @@
 .ch-aks-gc__ptitle > .ch-aks-open {
   margin-block: calc(-1 * var(--ch-space-2));
 }
-/* What the answer is about: a gold tint behind its row, bled a little past the column so its bar keeps its place. */
-.ch-aks-gc__row[data-on] {
-  margin-inline: calc(-1 * var(--ch-space-2));
-  padding-inline: var(--ch-space-2);
-  border-radius: var(--ch-radius-sm);
-  background: var(--ch-chart-focus-tint);
-}
-.ch-aks-gc__row[data-on] + .ch-aks-gc__row,
-.ch-aks-gc__row + .ch-aks-gc__row[data-on] {
-  border-top-color: transparent;
-}
 .ch-aks-gc__key {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1876,105 +1865,91 @@
   height: 12px;
   margin-top: var(--ch-space-1);
 }
+/* A value's bar: an SVG whose one rect is the mark, square-ended like every bar in the studio, growing from its zero. */
 .ch-aks-gc__bar {
   position: absolute;
   top: 1px;
   height: 10px;
   min-width: 2px;
-  border-radius: 0 2px 2px 0;
-  background: var(--ch-gc-mark);
   transform-origin: left center;
 }
 .ch-aks-gc__bar[data-grow='right'] {
-  border-radius: 2px 0 0 2px;
   transform-origin: right center;
 }
+.ch-aks-gc__bar > rect {
+  fill: var(--ch-gc-mark);
+}
 .ch-aks-gc__row[data-on] .ch-aks-gc__bar:not([data-tone]):not([data-s]) {
-  background: var(--ch-gc-focus);
+  --ch-gc-mark: var(--ch-gc-focus);
 }
 /* Two series in one row: each takes half the lane, in its series colour. */
 .ch-aks-gc__bar[data-g] {
+  --ch-gc-mark: var(--ch-gc-c);
   top: 0;
   height: 5px;
-  background: var(--ch-gc-c);
 }
 .ch-aks-gc__bar[data-g='1'] {
   top: 7px;
 }
-.ch-aks-gc__bar[data-tone='gain'] {
-  background: var(--ch-chart-gain-fill);
+:is(.ch-aks-gc__bar, .ch-aks-gc__dot)[data-tone='gain'] {
+  --ch-gc-mark: var(--ch-chart-gain-fill);
 }
-.ch-aks-gc__bar[data-tone='loss'] {
-  background: var(--ch-chart-loss-fill);
+:is(.ch-aks-gc__bar, .ch-aks-gc__dot)[data-tone='loss'] {
+  --ch-gc-mark: var(--ch-chart-loss-fill);
 }
+/* Zero and the reference: dark rules through the lane, the reference dashed. */
 .ch-aks-gc__zero,
 .ch-aks-gc__ref {
   position: absolute;
-  inset-block: -6px;
+  top: calc(-1 * var(--ch-space-1_5));
   width: 2px;
-  margin-left: -1px;
-  background: var(--ch-text-primary);
+  height: 24px;
+  transform: translateX(-50%);
 }
-/* A dashed rule drawn as paint: WebKit renders a thin dashed border as a single speck. */
-.ch-aks-gc__ref {
-  background: repeating-linear-gradient(to bottom, var(--ch-text-primary) 0 4px, transparent 4px 7px);
+:is(.ch-aks-gc__zero, .ch-aks-gc__ref) > line {
+  stroke: var(--ch-text-primary);
+  stroke-width: 2;
+}
+.ch-aks-gc__ref > line {
+  stroke-dasharray: 4 3;
 }
 .ch-aks-gc__span {
   position: absolute;
   top: 5px;
   height: 2px;
-  background: var(--ch-text-secondary);
 }
-.ch-aks-gc__dot,
-.ch-aks-gc__shape {
-  box-sizing: border-box;
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--ch-gc-c, var(--ch-gc-mark));
-  border-radius: 50%;
-  background: var(--ch-gc-c, var(--ch-gc-mark));
+.ch-aks-gc__span > rect {
+  fill: var(--ch-text-secondary);
 }
+/* A value's dot: centred on its place in the lane, on a ring of paper so a rule or a second dot under it reads apart. */
 .ch-aks-gc__dot {
   position: absolute;
-  top: 0;
-  margin-left: -6px;
-  box-shadow: 0 0 0 2px var(--ch-chart-paper);
+  top: 50%;
+  transform: translate(-50%, -50%);
 }
 .ch-aks-gc__row[data-on] .ch-aks-gc__dot:not([data-s]):not([data-tone]) {
   --ch-gc-mark: var(--ch-gc-focus);
-  box-shadow: 0 0 0 2px var(--ch-chart-focus-tint);
-}
-/* The player the answer is about, among several: a larger mark ringed in ink. */
-.ch-aks-gc__dot[data-lit] {
-  top: -2px;
-  width: 16px;
-  height: 16px;
-  margin-left: -8px;
-  box-shadow: 0 0 0 2px var(--ch-chart-paper), 0 0 0 3.5px var(--ch-text-primary);
 }
 .ch-aks-gc__shape {
-  display: inline-block;
+  display: block;
   flex: none;
 }
-.ch-aks-gc__shape[data-on] {
-  box-shadow: 0 0 0 1.5px var(--ch-chart-paper), 0 0 0 3px var(--ch-text-primary);
+.ch-aks-gc__glyph {
+  fill: var(--ch-gc-c, var(--ch-gc-mark));
 }
-:is(.ch-aks-gc__dot, .ch-aks-gc__shape)[data-shape='ring'] {
-  background: var(--ch-chart-paper);
+.ch-aks-gc__glyph.is-hollow {
+  fill: var(--ch-chart-paper);
+  stroke: var(--ch-gc-c, var(--ch-gc-mark));
+  stroke-width: 2;
 }
-:is(.ch-aks-gc__dot, .ch-aks-gc__shape)[data-shape='square'] {
-  border-radius: 2px;
+.ch-aks-gc__halo {
+  fill: var(--ch-chart-paper);
 }
-:is(.ch-aks-gc__dot, .ch-aks-gc__shape)[data-shape='diamond'] {
-  border-radius: 2px;
-  background: var(--ch-chart-paper);
-  transform: rotate(45deg) scale(0.85);
-}
-.ch-aks-gc__dot[data-tone='gain'] {
-  --ch-gc-mark: var(--ch-chart-gain-fill);
-}
-.ch-aks-gc__dot[data-tone='loss'] {
-  --ch-gc-mark: var(--ch-chart-loss-fill);
+/* The player the answer is about, among several: a larger mark ringed in ink. */
+.ch-aks-gc__ring {
+  fill: var(--ch-chart-paper);
+  stroke: var(--ch-text-primary);
+  stroke-width: 1.5;
 }
 .ch-aks-gc__row[data-on] .ch-aks-gc__label {
   font-weight: var(--ch-fw-700);
@@ -2002,7 +1977,6 @@
 }
 .ch-aks-gc__plot > svg {
   display: block;
-  overflow: visible;
 }
 .ch-aks-gc__rule {
   stroke: var(--ch-separator-strong);
@@ -2065,7 +2039,6 @@
 .ch-aks-gc__mark > text {
   fill: var(--ch-text-primary);
   font: var(--ch-type-caption);
-  font-size: 10px;
   font-weight: var(--ch-fw-700);
 }
 .ch-aks-gc__marks {
@@ -2083,18 +2056,9 @@
 .ch-aks-gc__marks > li + li {
   margin-top: var(--ch-space-1);
 }
-.ch-aks-gc__marks > li > span {
-  display: inline-grid;
+.ch-aks-gc__num {
   flex: none;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--ch-gc-focus);
-  color: var(--ch-text-primary);
-  font: var(--ch-type-caption);
-  font-size: 10px;
-  font-weight: var(--ch-fw-700);
+  align-self: center;
 }
 /* Small multiples on a phone: two panels a row, each row tighter, so four players read on one screen. */
 .ch-aks-gc[data-panels][data-size='compact'] .ch-aks-gc__panels {

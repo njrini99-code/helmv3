@@ -188,8 +188,6 @@
   --ch-chart-s2: #b07d12;
   --ch-chart-s3: #2f63a8;
   --ch-chart-s4: #b8402f;
-  /* What the answer is about, set behind its row. */
-  --ch-chart-focus-tint: #f3e7c6;
 
   /* Semantic */
   /* The page under the cards: the deeper linen (S1.2, Nick 15 Nov 2026), the base the ivory light is painted over.
@@ -1336,7 +1334,6 @@ html[data-fw-theme='dark'] [data-ui='clubhouse'] {
   --ch-chart-s2: #c9922a;
   --ch-chart-s3: #6a8fd0;
   --ch-chart-s4: #d9685a;
-  --ch-chart-focus-tint: #3a3522;
 
   /* Not yet the page's #0e120f (--ch-grouped-bg): the night hairline (0.12, owner decision 6) reads 1.328 on #0e120f and
      contrast-tokens.test.ts holds it at 1.33 on this token. The page, a pushed screen and the canvas read --ch-grouped-bg. */

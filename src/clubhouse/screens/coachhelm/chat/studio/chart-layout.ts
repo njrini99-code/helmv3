@@ -2,6 +2,8 @@ import type { Measurement, MeasurementSeries } from '@/lib/coachhelm/v3/chat/pro
 import type { ChartBlock } from '@/lib/coachhelm/v3/chat/visuals/composition';
 import { fmtDay, formatValue, isToPar, type AskTable } from '../../../../data/coachhelm-chat-thread';
 import type { StudioTone } from './types';
+import { changeTone } from '../../../../lib/format';
+import { plural } from '../../../../lib/plural';
 import { rebuiltHref } from '../../../../shell/nav';
 
 /** A player's Stats: the same link the other answer cards open (`from.ts`). */
@@ -104,7 +106,12 @@ function sampleOf(m: Pick<Measurement, 'sample_size' | 'sample_unit'>): string |
   return `${m.sample_size} ${unit}`;
 }
 
-const toneOf = (unit: Measurement['unit'], v: number): StudioTone => (unit !== 'strokes' || Math.abs(v) < 0.005 ? 'plain' : v > 0 ? 'gain' : 'loss');
+/** Strokes gained is gain or loss by the shared rule (`changeTone`): a value that prints as 0.0 is plain, like every other figure's. */
+function toneOf(unit: Measurement['unit'], v: number): StudioTone {
+  if (unit !== 'strokes') return 'plain';
+  const t = changeTone(v, false, 1);
+  return t === 'is-gain' ? 'gain' : t === 'is-loss' ? 'loss' : 'plain';
+}
 
 const isRate = (unit: Measurement['unit'], values: readonly number[]) => unit === 'percent' && values.every((v) => v >= 0 && v <= 100);
 
@@ -275,7 +282,7 @@ function seriesPanels(block: ChartBlock, on: Set<string>, pins: Pins): { panels:
       key: k,
       label: labels.get(k)!,
       href: null,
-      values: mine.flatMap((s) => s.points.filter((p) => pointKey(p) === k).map((p) => ({ key: several ? lineKey(s) : k, label: lineLabel(s), value: p.value, display: formatValue(p.value, s.unit, s), sample: p.sample_size > 0 && s.unit === 'percent' ? `${p.sample_size} ${p.sample_size === 1 ? 'attempt' : 'attempts'}` : null, tone: toneOf(s.unit, p.value) }))),
+      values: mine.flatMap((s) => s.points.filter((p) => pointKey(p) === k).map((p) => ({ key: several ? lineKey(s) : k, label: lineLabel(s), value: p.value, display: formatValue(p.value, s.unit, s), sample: p.sample_size > 0 && s.unit === 'percent' ? plural(p.sample_size, 'attempt') : null, tone: toneOf(s.unit, p.value) }))),
       on: on.has(k),
       note: pins.take(k),
     }));

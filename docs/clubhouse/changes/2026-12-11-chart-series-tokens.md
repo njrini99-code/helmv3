@@ -1,6 +1,6 @@
 # Clubhouse — Changelog
 
-## 2026-12-11 — Chart series colours and focus tint
+## 2026-12-11 — Chart series colours
 
 ```text
 Design package: CoachHelm Ask chart grammar (owner, 2026-12-11: "They need
@@ -15,9 +15,11 @@ Held items: none
 ### Changed
 
 - `tokens.css` gains `--ch-chart-s1` to `--ch-chart-s4` (green, gold, blue,
-  red, in that order, never cycled) and `--ch-chart-focus-tint`, light and
-  night values each. Used by CoachHelm Ask's designed charts
-  (`studio/Chart.tsx`); no other piece reads them yet.
+  red, in that order, never cycled), light and night values each. Used by
+  CoachHelm Ask's designed charts (`studio/Chart.tsx`); no other piece reads
+  them yet. A focus tint behind the asked-about row was dropped before merge:
+  the studio's rule is no fill behind a part
+  (`coachhelm-visual-artifact-css.test.ts`).
 
 ### Why
 

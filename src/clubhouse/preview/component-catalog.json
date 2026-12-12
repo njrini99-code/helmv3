@@ -17777,6 +17777,8 @@
         "ch-aks-gc__dot",
         "ch-aks-gc__end",
         "ch-aks-gc__foot",
+        "ch-aks-gc__glyph",
+        "ch-aks-gc__halo",
         "ch-aks-gc__key",
         "ch-aks-gc__label",
         "ch-aks-gc__lane",
@@ -17786,6 +17788,7 @@
         "ch-aks-gc__marks",
         "ch-aks-gc__mean",
         "ch-aks-gc__note",
+        "ch-aks-gc__num",
         "ch-aks-gc__panels",
         "ch-aks-gc__path",
         "ch-aks-gc__plot",
@@ -17793,6 +17796,7 @@
         "ch-aks-gc__ptitle",
         "ch-aks-gc__ref",
         "ch-aks-gc__refname",
+        "ch-aks-gc__ring",
         "ch-aks-gc__row",
         "ch-aks-gc__rows",
         "ch-aks-gc__rule",
@@ -17963,17 +17967,27 @@
         {
           "name": "--ch-gc-mark",
           "value": "var(--ch-gc-focus)",
-          "scope": ".ch-aks-gc__row[data-on] .ch-aks-gc__dot:not([data-s]):not([data-tone])"
+          "scope": ".ch-aks-gc__row[data-on] .ch-aks-gc__bar:not([data-tone]):not([data-s])"
+        },
+        {
+          "name": "--ch-gc-mark",
+          "value": "var(--ch-gc-c)",
+          "scope": ".ch-aks-gc__bar[data-g]"
         },
         {
           "name": "--ch-gc-mark",
           "value": "var(--ch-chart-gain-fill)",
-          "scope": ".ch-aks-gc__dot[data-tone='gain']"
+          "scope": ":is(.ch-aks-gc__bar, .ch-aks-gc__dot)[data-tone='gain']"
         },
         {
           "name": "--ch-gc-mark",
           "value": "var(--ch-chart-loss-fill)",
-          "scope": ".ch-aks-gc__dot[data-tone='loss']"
+          "scope": ":is(.ch-aks-gc__bar, .ch-aks-gc__dot)[data-tone='loss']"
+        },
+        {
+          "name": "--ch-gc-mark",
+          "value": "var(--ch-gc-focus)",
+          "scope": ".ch-aks-gc__row[data-on] .ch-aks-gc__dot:not([data-s]):not([data-tone])"
         },
         {
           "name": "--ch-gc-c",
@@ -28039,11 +28053,6 @@
           "scope": "[data-ui='clubhouse']"
         },
         {
-          "name": "--ch-chart-focus-tint",
-          "value": "#f3e7c6",
-          "scope": "[data-ui='clubhouse']"
-        },
-        {
           "name": "--ch-bg-page",
           "value": "#e8e3d5",
           "scope": "[data-ui='clubhouse']"
@@ -31571,11 +31580,6 @@
         {
           "name": "--ch-chart-s4",
           "value": "#d9685a",
-          "scope": "html[data-fw-theme='dark'] [data-ui='clubhouse']"
-        },
-        {
-          "name": "--ch-chart-focus-tint",
-          "value": "#3a3522",
           "scope": "html[data-fw-theme='dark'] [data-ui='clubhouse']"
         },
         {

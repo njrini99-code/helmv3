@@ -45,9 +45,16 @@ Held items: none
 
 ### Follow-up (same day)
 
-- Colour and contrast: series colours from `--ch-chart-s1..s4`, a gold tint
-  behind what the answer is about, thicker marks, dark zero and reference rules
-  (the reference painted, since WebKit drew a thin dashed border as a speck).
+- Colour and contrast: series colours from `--ch-chart-s1..s4`, what the
+  answer is about in gold with its name in bold, thicker marks, dark zero and
+  reference rules (the reference painted, since WebKit drew a thin dashed
+  border as a speck).
+- Every mark (bar, dot, shape, rule, numbered note) is drawn in SVG and
+  coloured by its own fill and stroke, so the studio's design rules hold: no
+  element is filled, shadowed or framed, and no row sits on a tint
+  (`coachhelm-visual-artifact-css.test.ts`). Radii, type sizes and spacing are
+  tokens; the plot holds its own marks with no `overflow: visible`. Strokes
+  gained tone comes from `changeTone`, and counts from `plural`.
 - A player row, and a panel that is one player's, carries the open arrow
   (`OpenKey`) to that player's Stats: one tap into the app with no new answer.
   The row itself still asks about the figure.

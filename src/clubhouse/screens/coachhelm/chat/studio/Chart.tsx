@@ -25,9 +25,44 @@ const SHAPES = ['dot', 'ring', 'square', 'diamond'] as const;
 const at = (domain: [number, number], v: number) => Math.max(0, Math.min(100, ((v - domain[0]) / (domain[1] - domain[0] || 1)) * 100));
 const pct = (n: number) => `${Math.round(n * 10) / 10}%`;
 
-function Shape({ i, on }: { i: number; on: boolean }) {
-  return <span className="ch-aks-gc__shape" data-shape={SHAPES[i % SHAPES.length]} data-s={i % 4} data-on={on ? '' : undefined} aria-hidden="true" />;
+type ShapeName = (typeof SHAPES)[number];
+
+/** A shape's outline, centred on 0,0, `r` from its centre to its edge. */
+function outline(shape: ShapeName, r: number, className: string) {
+  if (shape === 'dot' || shape === 'ring') return <circle className={className} r={r} />;
+  return <rect className={className} x={-r} y={-r} width={2 * r} height={2 * r} rx={2} transform={shape === 'diamond' ? 'rotate(45) scale(0.85)' : undefined} />;
 }
+
+/**
+ * A series' mark in SVG, so its colour is the mark's own fill and stroke and never a filled or ringed box: the shape, on a
+ * ring of paper where it sits over a rule or another mark (`halo`), and ringed in ink `gap` past its edge when it is the
+ * one the answer is about.
+ */
+function Glyph({ shape, r, halo, lit, gap = 2 }: { shape: ShapeName; r: number; halo: boolean; lit: boolean; gap?: number }) {
+  const hollow = shape === 'ring' || shape === 'diamond';
+  return (
+    <>
+      {lit ? outline(shape, r + gap + 0.75, 'ch-aks-gc__ring') : halo && outline(shape, r + 2, 'ch-aks-gc__halo')}
+      {outline(shape, hollow ? r - 1 : r, hollow ? 'ch-aks-gc__glyph is-hollow' : 'ch-aks-gc__glyph')}
+    </>
+  );
+}
+
+function Shape({ i, on }: { i: number; on: boolean }) {
+  const box = on ? 18 : 12;
+  return (
+    <svg className="ch-aks-gc__shape" width={box} height={box} viewBox={`${-box / 2} ${-box / 2} ${box} ${box}`} data-s={i % 4} aria-hidden="true" focusable="false">
+      <Glyph shape={SHAPES[i % SHAPES.length]!} r={6} halo={false} lit={on} gap={1.5} />
+    </svg>
+  );
+}
+
+/** A rule or a span across the lane, as paint: WebKit renders a thin dashed border as a single speck. */
+const Rule = ({ className, left }: { className: string; left: number }) => (
+  <svg className={className} width="2" height="24" style={{ left: pct(left) }}>
+    <line x1="1" x2="1" y1="0" y2="24" />
+  </svg>
+);
 
 /** One row: its name and value(s) on a line, the lane under it, then the note pinned to it. */
 function Row({ row, panel, mark, groups, quiet, lit, shared, target, unitWords }: { row: ChartRow; panel: ChartPanel; mark: ChartLayout['mark']; groups: ChartLayout['groups']; quiet: boolean; lit: readonly string[]; /** The sample every row shares, said once in the head. */ shared: string | null; target: AskTarget; unitWords: string }) {
@@ -54,15 +89,30 @@ function Row({ row, panel, mark, groups, quiet, lit, shared, target, unitWords }
           ))}
         </span>
         <span className="ch-aks-gc__lane" aria-hidden="true">
-          {zero !== null && zero > 0 && zero < 100 && <span className="ch-aks-gc__zero" style={{ left: pct(zero) }} />}
-          {ref !== null && <span className="ch-aks-gc__ref" style={{ left: pct(ref) }} />}
-          {spread && <span className="ch-aks-gc__span" style={{ left: pct(spread[0]!), width: pct(spread[1]! - spread[0]!) }} />}
+          {zero !== null && zero > 0 && zero < 100 && <Rule className="ch-aks-gc__zero" left={zero} />}
+          {ref !== null && <Rule className="ch-aks-gc__ref" left={ref} />}
+          {spread && (
+            <svg className="ch-aks-gc__span" height="2" preserveAspectRatio="none" style={{ left: pct(spread[0]!), width: pct(spread[1]! - spread[0]!) }}>
+              <rect width="100%" height="100%" />
+            </svg>
+          )}
           {row.values.map((v) => {
             const p = at(panel.domain, v.value);
             // Several series a row: the shape says whose it is, so it is drawn in ink, never in gain or loss.
-            if (dots) return <span key={v.key} className="ch-aks-gc__dot" data-dim={dim(v.key)} data-lit={lit.includes(v.key) ? '' : undefined} data-s={groups.length > 1 ? gi(v.key) % 4 : undefined} data-shape={SHAPES[gi(v.key) % SHAPES.length]} data-tone={v.tone === 'plain' || groups.length > 1 ? undefined : v.tone} style={{ left: pct(p) }} />;
+            if (dots) {
+              const isLit = lit.includes(v.key);
+              return (
+                <svg key={v.key} className="ch-aks-gc__dot" width="24" height="24" viewBox="-12 -12 24 24" data-dim={dim(v.key)} data-lit={isLit ? '' : undefined} data-s={groups.length > 1 ? gi(v.key) % 4 : undefined} data-tone={v.tone === 'plain' || groups.length > 1 ? undefined : v.tone} style={{ left: pct(p) }}>
+                  <Glyph shape={SHAPES[gi(v.key) % SHAPES.length]!} r={isLit ? 8 : 6} halo lit={isLit} />
+                </svg>
+              );
+            }
             const z = zero ?? 0;
-            return <span key={v.key} className="ch-aks-gc__bar" data-dim={dim(v.key)} data-tone={v.tone === 'plain' ? undefined : v.tone} data-grow={p >= z ? 'left' : 'right'} data-g={row.values.length > 1 ? Math.min(1, gi(v.key)) : undefined} data-s={row.values.length > 1 ? gi(v.key) % 4 : undefined} style={{ left: pct(Math.min(z, p)), width: pct(Math.max(0.6, Math.abs(p - z))) }} />;
+            return (
+              <svg key={v.key} className="ch-aks-gc__bar" preserveAspectRatio="none" data-dim={dim(v.key)} data-tone={v.tone === 'plain' ? undefined : v.tone} data-grow={p >= z ? 'left' : 'right'} data-g={row.values.length > 1 ? Math.min(1, gi(v.key)) : undefined} data-s={row.values.length > 1 ? gi(v.key) % 4 : undefined} style={{ left: pct(Math.min(z, p)), width: pct(Math.max(0.6, Math.abs(p - z))) }}>
+                <rect width="100%" height="100%" />
+              </svg>
+            );
           })}
         </span>
       </AskKey>
@@ -86,7 +136,6 @@ function Lines({ panel, quiet, drawIn }: { panel: ChartPanel; quiet: boolean; dr
   // Room at the right for each line's name and last figure, at about the caption's width a character.
   const endChars = Math.max(...lines.map((l) => `${l.label} ${l.points[l.points.length - 1]!.display}`.length));
   const right = W - (named ? Math.min(150, Math.round(endChars * 6.6) + 12) : 16);
-  const H = TOP + PLOT_H + 22;
   const fmt = (v: number) => formatValue(v, panel.unit, panel.toPar ? { metric_id: 'to_par', metric_label: 'to par' } : null);
   const { step, from, to } = ruledSpan(panel.domain[0], panel.domain[1]);
   const rules: number[] = [];
@@ -111,8 +160,14 @@ function Lines({ panel, quiet, drawIn }: { panel: ChartPanel; quiet: boolean; dr
   const ends = lines.map((l, li) => ({ li, y: y(l.points[l.points.length - 1]!.value) })).sort((a, b) => a.y - b.y);
   for (let i = 1; i < ends.length; i += 1) if (ends[i]!.y - ends[i - 1]!.y < 13) ends[i]!.y = ends[i - 1]!.y + 13;
   const endY = new Map(ends.map((e) => [e.li, e.y]));
+  // The plot holds every name it prints: a pushed-down end name deepens the paper rather than spilling past it.
+  const H = Math.max(TOP + PLOT_H + 22, Math.ceil(Math.max(...ends.map((e) => e.y)) + 10));
   // Notes: a numbered mark at its round, said in the list under the plot.
   const marks: Array<{ n: number; x: number; y: number; text: string }> = [];
+  // A mark sits over its round, or under it when the round is at the top of the paper, so it stays on the paper.
+  const markY = (py: number) => (py - 22 < 0 ? py + 15 : py - 15);
+  // One line's last figure is printed over its point, or under it when the point is at the top of the paper.
+  const soloEndY = (py: number) => (py - 8 < 12 ? py + 18 : py - 8);
   lines.forEach((l) => {
     l.points.forEach((p, i) => {
       if (p.note) marks.push({ n: marks.length + 1, x: xOf(l, i), y: y(p.value), text: `${p.label}: ${p.note}` });
@@ -158,7 +213,7 @@ function Lines({ panel, quiet, drawIn }: { panel: ChartPanel; quiet: boolean; dr
                     <title>{`${l.label}, ${p.label}: ${p.display}`}</title>
                   </circle>
                 ))}
-              <text className="ch-num ch-aks-gc__end" x={named ? right + 8 : xOf(l, l.points.length - 1) - 8} y={named ? endY.get(li)! + 4 : y(l.points[l.points.length - 1]!.value) - 8} textAnchor={named ? 'start' : 'end'}>
+              <text className="ch-num ch-aks-gc__end" x={named ? right + 8 : xOf(l, l.points.length - 1) - 8} y={named ? endY.get(li)! + 4 : soloEndY(y(l.points[l.points.length - 1]!.value))} textAnchor={named ? 'start' : 'end'}>
                 {named ? `${l.label} ${l.points[l.points.length - 1]!.display}` : l.points[l.points.length - 1]!.display}
               </text>
             </g>
@@ -166,8 +221,8 @@ function Lines({ panel, quiet, drawIn }: { panel: ChartPanel; quiet: boolean; dr
         })}
         {marks.map((m) => (
           <g key={m.n} className="ch-aks-gc__mark">
-            <circle cx={m.x} cy={m.y - 15} r={7} />
-            <text className="ch-num" x={m.x} y={m.y - 11.5} textAnchor="middle">
+            <circle cx={m.x} cy={markY(m.y)} r={7} />
+            <text className="ch-num" x={m.x} y={markY(m.y) + 4} textAnchor="middle">
               {m.n}
             </text>
           </g>
@@ -183,9 +238,14 @@ function Lines({ panel, quiet, drawIn }: { panel: ChartPanel; quiet: boolean; dr
         <ol className="ch-aks-gc__marks">
           {marks.map((m) => (
             <li key={m.n}>
-              <span className="ch-num" aria-hidden="true">
-                {m.n}
-              </span>
+              <svg className="ch-aks-gc__num" width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true" focusable="false">
+                <g className="ch-aks-gc__mark">
+                  <circle r={7.25} />
+                  <text className="ch-num" y={4} textAnchor="middle">
+                    {m.n}
+                  </text>
+                </g>
+              </svg>
               {m.text}
             </li>
           ))}
