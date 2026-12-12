@@ -41,8 +41,10 @@ executors:
     resource_class: small
   ios:
     macos:
-      # Capacitor 8 SwiftPM binaries require Swift 6.2, shipped with Xcode 26+.
-      xcode: "26.4.1"
+      # Capacitor 9 requires Xcode 27 or newer (capacitorjs.com/docs/updating/9-0).
+      # 27.2 is the version #2817 was verified with locally; 26.4.1 failed every
+      # main build from that merge on.
+      xcode: "27.2"
     resource_class: m4pro.medium
   # Linux + Android SDK. Far cheaper than the macOS class the iOS job needs,
   # which is why the Android check can afford wider BRANCH-NAME coverage
@@ -292,7 +294,17 @@ jobs:
             xcodebuild -resolvePackageDependencies \
               -project ios/App/App.xcodeproj \
               -scheme App
-            cat ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+            # Capacitor 9 points every package at node_modules, including the
+            # core Capacitor package (Capacitor 8 pulled capacitor-swift-pm
+            # from GitHub). With no remote package there is nothing to pin, so
+            # Xcode writes no Package.resolved, and that is a success. The old
+            # unconditional `cat` failed this step on every build after #2817.
+            RESOLVED=ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+            if [ -f "$RESOLVED" ]; then
+              cat "$RESOLVED"
+            else
+              echo "No Package.resolved: every Swift package is local, nothing to pin."
+            fi
       - run:
           name: xcodebuild compile (no signing, simulator SDK)
           command: |

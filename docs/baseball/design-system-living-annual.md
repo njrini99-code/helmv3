@@ -216,7 +216,7 @@ Build these first; every surface above composes from them. Names are prescriptiv
 
 | Component | Purpose | Key props / behavior |
 |---|---|---|
-| **`<RuledStatLine>`** | THE signature atom. Label (small-caps, hung left) + serif numeral sitting *on* a hairline baseline rule. | `label, value, unit, size='hero'|'row', verified?, ink='team'|'pursuit'`. Rule draws on mount; value uses `<StatReadout>`. Stacks fractally for slash lines `.341 / .420 / .611` and as column spines. |
+| **`<RuledStatLine>`** | THE signature atom. Label (small-caps, hung left) + serif numeral sitting *on* a hairline baseline rule. | `label, value, unit, size='hero'|'row', verified?, ink='team'|'pursuit'`. Rule draws on mount; value uses the StatReadout component. Stacks fractally for slash lines `.341 / .420 / .611` and as column spines. |
 | **`<StatReadout>`** | Any number that can change. | mono `tabular-nums`, Number Flow odometer, `flashOnChange` → green rule pulse, `pr?` → sodium once. |
 | **`<GradeStamp>`** | 20-80 evaluation atom (recruiting). | Debossed rounded-square token, mono numeral, ring label (tool name), ramp color by value, ±1.5° rotation, `present` solid + `future` ghost outline, stamp-press animation. |
 | **`<ToolRail>`** | 20-80 horizontal scale viz. | ticks 20–80, 50 marked `MLB AVG`, filled pip (present) + hollow pip (future) + ink connector; compare mode stacks a second athlete. |

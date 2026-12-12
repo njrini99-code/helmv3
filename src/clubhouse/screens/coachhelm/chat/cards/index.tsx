@@ -48,6 +48,13 @@ const BODIES: Record<string, ComponentType<BodyProps>> = {
   set_task_reminder: PlanBody,
   log_focus_progress: PlanBody,
   record_focus_outcome: PlanBody,
+  // Actions, 11 Dec 2026: each plan names who is told, the words, and its way back, so the plan body draws them.
+  update_qualifier: PlanBody,
+  confirm_qualifier_selection: PlanBody,
+  publish_lineup: PlanBody,
+  close_poll: PlanBody,
+  unpublish_practice_plan: PlanBody,
+  update_recruit_stage: PlanBody,
 };
 
 /** The body draws the thing itself (its name, its day, its words), so the shell adds no second title. The generic plan body does not. */
