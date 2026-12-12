@@ -30,6 +30,7 @@ import { keyOf } from '../action-planners';
 import type { ActionReceipt, CardNotReached, CardPerson, ProposalFact } from '../action-types';
 import { CoachContextError, type CoachChatContext } from '../context';
 import type { ChatTool, TaskTool, ToolContext } from '../engine/tool';
+import { SETTINGS_NOTE } from '../card-truth';
 import { NOTHING_SENT, coachOnly, done, failed, list, now, plural, rosterPlayer, sentence, settle, withAccounts, type StoredProposal } from './kit';
 
 const QUALIFIERS = '/golf/dashboard/qualifiers';
@@ -70,7 +71,23 @@ const ConfirmInput = z.strictObject({
   confirm_with_rounds_owed: z.boolean().default(false).describe('Only when the coach said to confirm although rounds are still to be played.'),
 });
 type ConfirmInput = z.infer<typeof ConfirmInput>;
-const ConfirmStored = z.object({ qualifier_id: z.string().uuid(), qualifier: z.string(), expected_squad: z.array(z.string()).min(1), rounds_owed_ok: z.boolean(), told: z.number() });
+const ConfirmStored = z.object({
+  qualifier_id: z.string().uuid(),
+  qualifier: z.string(),
+  expected_squad: z.array(z.string()).min(1),
+  rounds_owed_ok: z.boolean(),
+  told: z.number(),
+  /** Every entrant in the field and the outcome the card showed them. The squad alone does not pin the notices. */
+  notices: z.array(z.object({ id: z.string(), outcome: z.enum(['selected', 'not_selected', 'not_scored']) })),
+});
+
+/** Why the notices on the card are no longer the ones the service would send; null when they still are. */
+export function noticesChanged(card: ReadonlyArray<{ id: string; outcome: SelectionOutcome }>, now: ReadonlyArray<{ id: string; outcome: SelectionOutcome }>): string | null {
+  const was = new Map(card.map((n) => [n.id, n.outcome]));
+  if (now.length !== was.size || now.some((n) => !was.has(n.id))) return 'Who is in the qualifier’s field changed after this card was made';
+  if (now.some((n) => was.get(n.id) !== n.outcome)) return 'An entrant’s outcome changed after this card was made';
+  return null;
+}
 
 /** The squad the service would write now: the places on score above the line, then the coach's picks. In the board's order. */
 export function squadOf(w: Pick<QualifyingWorkspace, 'candidates'>): { onScore: SelectionCandidate[]; picks: SelectionCandidate[] } {
@@ -155,20 +172,20 @@ export const confirmQualifierSelectionTool: TaskTool<ConfirmInput, StoredProposa
       facts,
       affects: squad.map((c) => ({ kind: 'player' as const, id: c.player_id, label: nameOf(c) })),
       notifications: told.length
-        ? [`${plural(told.length, 'entrant')} ${told.length === 1 ? 'is' : 'are'} told once Undo closes, by push, in the app and by email: each their own outcome, as listed.`]
+        ? [`${plural(told.length, 'entrant')} ${told.length === 1 ? 'is' : 'are'} told once Undo closes, by push, in the app and by email: each their own outcome, as listed. ${SETTINGS_NOTE}`]
         : ['Nobody is told: no entrant has an account yet.'],
       missing: [],
       idempotency_key: keyOf(['confirm_qualifier_selection', q.id, squad.map((c) => c.player_id).sort().join(',')]),
       recipients,
       not_reached,
       delivery: first
-        ? { channels: ['push', 'in_app', 'email'], title: first.title, body: first.body, each: told.map((n) => ({ id: n.id, name: n.name, body: `${n.title}. ${n.body}` })), note: 'Each entrant gets only their own outcome, never a teammate’s. The email is the app’s qualifier email with the same outcome.' }
+        ? { channels: ['push', 'in_app', 'email'], title: first.title, body: first.body, each: told.map((n) => ({ id: n.id, name: n.name, body: `${n.title}. ${n.body}` })), note: `Each entrant gets only their own outcome, never a teammate’s. The email is the app’s qualifier email with the same outcome. ${SETTINGS_NOTE}` }
         : null,
       visible_to: 'team',
       visible_note: 'Once confirmed, the squad shows on the qualifier’s board to the team. The reasons for coach’s picks stay with coaches.',
       undo: { window: true, after: 'Reopen the squad on the Qualifiers screen; the selected players are then told it is under review.' },
       tool: 'confirm_qualifier_selection',
-      input: { qualifier_id: q.id, qualifier: q.name, expected_squad: squad.map((c) => c.player_id), rounds_owed_ok: owed > 0 && input.confirm_with_rounds_owed, told: told.length, asked: input },
+      input: { qualifier_id: q.id, qualifier: q.name, expected_squad: squad.map((c) => c.player_id), rounds_owed_ok: owed > 0 && input.confirm_with_rounds_owed, told: told.length, notices: notices.map((n) => ({ id: n.id, outcome: n.outcome })), asked: input },
       planned_at: now(),
     };
   },
@@ -178,6 +195,23 @@ export const confirmQualifierSelectionTool: TaskTool<ConfirmInput, StoredProposa
     const parsed = ConfirmStored.safeParse(proposal.input);
     if (!parsed.success) return failed(name, 'This card could not be read back, so it was not run. Nothing was confirmed and nobody was told.', false);
     const s = parsed.data;
+    // The notices on the card must still be the ones the service would send: the same field, each with the same outcome.
+    // `expected_squad` guards the squad; an entrant added, or an outcome that flipped with the squad unchanged, is caught here.
+    const nothingSent = 'Nothing was confirmed and nobody was told.';
+    const confirmedAlready = await (async () => {
+      const [{ data: q }, { data: rows }] = await Promise.all([
+        ctx.sb.from('golf_qualifiers').select('selection_state').eq('id', s.qualifier_id).maybeSingle(),
+        ctx.sb.from('golf_qualifier_selections').select('player_id').eq('qualifier_id', s.qualifier_id),
+      ]);
+      const got = new Set((rows ?? []).map((r) => r.player_id));
+      return q?.selection_state === 'selected' && got.size === s.expected_squad.length && s.expected_squad.every((id) => got.has(id));
+    })().catch(() => false);
+    if (!confirmedAlready) {
+      const w = await loadQualifyingWorkspace(ctx.sb, s.qualifier_id).catch(() => null);
+      if (!w) return failed(name, `The qualifier could not be checked just now. ${nothingSent} Try again in a moment.`, true);
+      const moved = noticesChanged(s.notices, noticesOf(w));
+      if (moved) return failed(name, `${moved}, so the notices on it are not the ones players would get. ${nothingSent} Ask for the squad again.`, false, 'card_out_of_date');
+    }
     let notified = true;
     const receipt = await settle({
       action: name,

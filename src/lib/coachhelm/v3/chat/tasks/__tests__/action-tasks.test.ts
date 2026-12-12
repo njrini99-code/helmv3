@@ -186,6 +186,27 @@ describe('get_messages', () => {
   });
 });
 
+describe('a capped read says it is capped', () => {
+  it('get_recruits past its limit is partial and says how to see the rest', async () => {
+    const rows = [1, 2, 3].map((n) => ({ id: `r${n}`, team_id: TEAM, first_name: `Recruit${n}`, last_name: null, hs_class: null, status: 'watched' }));
+    const r = (await getRecruits.run(toolCtx(fakeSb({ golf_recruits: { rows } }).sb, coachWho()), { limit: 2 })) as { coverage: string; coverage_note: string; detail: { recruits: unknown[] }; model_text: string };
+    expect(r.detail.recruits).toHaveLength(2);
+    expect(r.coverage).toBe('partial');
+    expect(r.coverage_note).toMatch(/^Only the 2 most recently updated recruits are listed; there are more/);
+    expect(r.model_text).toContain(r.coverage_note);
+    const all = (await getRecruits.run(toolCtx(fakeSb({ golf_recruits: { rows } }).sb, coachWho()), { limit: 3 })) as { coverage: string };
+    expect(all.coverage).toBe('complete');
+  });
+
+  it('get_messages on a thread with more than 15 messages is partial', async () => {
+    const msgs = Array.from({ length: 16 }, (_, n) => ({ id: `m${n}`, conversation_id: CONV, sender_id: AVERY_USER, content: `Note ${n}`, created_at: `2026-12-10T15:${String(n).padStart(2, '0')}:00Z`, kind: 'text', payload: null, is_deleted: false }));
+    const { sb } = fakeSb({ golf_conversations: { rows: [{ id: CONV, team_id: TEAM, title: 'Travel squad', golf_conversation_participants: [{ user_id: COACH_USER }, { user_id: AVERY_USER }] }] }, golf_messages: { rows: msgs }, golf_players: players });
+    const r = (await getMessages.run(toolCtx(sb, coachWho()), { thread_id: CONV, announcements: false })) as { coverage: string; coverage_note: string; detail: { messages: unknown[] } };
+    expect(r.detail.messages).toHaveLength(15);
+    expect([r.coverage, r.coverage_note]).toEqual(['partial', 'Only the last 15 messages are read; the thread has older ones, and polls among them are not counted here.']);
+  });
+});
+
 describe('get_recruits', () => {
   it('reads this team’s recruits without contact details, and refuses a player', async () => {
     const { sb } = fakeSb({ golf_recruits: { rows: [{ id: 'r1', team_id: TEAM, first_name: 'Mara', last_name: 'Ellison', hs_class: 2027, status: 'watched', hometown: 'Austin', state: 'TX', next_step_label: 'Call', next_step_date: '2027-01-02', notes: 'Strong wedges', email: 'm@x.test', phone: '555' }, { id: 'r2', team_id: OTHER_TEAM, first_name: 'Other', status: 'offered' }] } });

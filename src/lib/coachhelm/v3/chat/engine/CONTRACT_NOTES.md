@@ -1575,6 +1575,13 @@ E39. **After the reruns at a863b56cc1 (11 Nov 2026).** Again outside the engine,
   `publish_lineup` takes `set_lineup`'s players (`player_ids`) and publishes only if that is the lineup saved when it runs;
   `confirm_qualifier_selection` sends the card's squad as `expected_squad`, and the action refuses a changed board. Prompt
   rule 13 tells the model to propose confirm, set and publish together so Approve all runs them in order.
+- **After review (same day).** Confirm also stores every entrant's outcome and, before the action runs, loads the
+  workspace again: a changed field or a flipped outcome is `card_out_of_date` and nobody is told (`noticesChanged`).
+  Publish counts as done only when `lineup_published_at` is later, as an instant, than the one the card read
+  (`publishedSince`), so a re-publish soon after a publish still runs. `golf_tournament_set_entries` replaces every
+  entry, so publish must be handed every player on the set card, alternates included; its description and rule 13 say
+  so (`tasks/__tests__/lineup-chain.test.ts`). Capped reads (`get_messages`, `get_recruits`) fetch one more than they
+  show and say `partial` with a note when there is more. A trip announcement whose send threw is reported as unchecked.
 - **Sizes after** (characters / 4): Ask 18,522 of 24,000, its own tools and rules 10,794 of 12,720; the deferred set about
   5,460 of 9,000. The prefix-as-sent test in `engine/__tests__/registry-tools.test.ts` no longer counts tools sent with
   `defer_loading` (they are not in the cached prefix); its 23,000 ceiling is unchanged and deferred definitions are bounded

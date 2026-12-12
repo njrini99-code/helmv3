@@ -532,6 +532,17 @@ describe('the card is the truth', () => {
     expect(world.actionCalls).toEqual(['createGolfTravelItinerary', 'create_team_announcement']);
   });
 
+  it('create_trip: an announcement whose send threw is reported as unchecked, never as "nobody was told"', async () => {
+    const card = await plan('create_trip', { ...(SAMPLES.create_trip as object), announce: true });
+    const { executeAnnouncement } = await import('../action-planners');
+    vi.mocked(executeAnnouncement).mockRejectedValueOnce(new Error('socket closed after the insert'));
+    const receipt = await tool('create_trip').commit(ctx(), { ...card, idempotency_key: 'trip-announce-threw' });
+    expect(receipt.status).toBe('partial');
+    expect(receipt.summary).toBe('The trip to Raleigh is added, but whether the announcement went out could not be checked.');
+    expect(receipt.partial_failures).toEqual(['Whether the announcement went out could not be checked. Look in Announcements before posting it again, so nobody gets it twice.']);
+    expect(JSON.stringify(receipt)).not.toMatch(/nobody was told/i);
+  });
+
   it('create_goal shows where the player stands, the unit and which way is better; a planned task shows the words the player gets', async () => {
     const goal = await plan('create_goal', SAMPLES.create_goal);
     expect(goal.visual).toMatchObject({ kind: 'goal', current: null, better: 'up', unit: expect.any(String) });

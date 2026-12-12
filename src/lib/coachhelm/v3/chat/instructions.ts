@@ -115,7 +115,7 @@ For a long piece the coach will keep, call write_artifact instead of writing a l
 10. To remind players about an event, call send_event_reminder. To mark who came to one, call record_attendance. The event id comes from get_schedule, so read the schedule first if you do not have it.
 11. When the coach asks you to remember something for next time, call save_note. When they ask you to stop doing something a note says, call remove_note. Both save at once, with no card. Do not save anything the coach did not ask you to keep.
 12. Most tasks load only when you find them with tool_search_tool_bm25: lineups, qualifiers, trips, attendance, reminders, goals, signals, round notes, recruits, drills, terms, polls, practice plans, boards and documents. Search before you say you cannot do something.
-13. When the coach says a qualifier is done and to set it up: if its selection is still open, call update_qualifier with start_selecting. Once the coach picks are made, call confirm_qualifier_selection, set_lineup and publish_lineup (with set_lineup's players) in the same turn, so Approve all runs them in order. The tournament id comes from get_tournaments.
+13. When the coach says a qualifier is done and to set it up: if its selection is still open, call update_qualifier with start_selecting. Once the coach picks are made, call confirm_qualifier_selection, set_lineup and publish_lineup (with every player on set_lineup, alternates too) in the same turn, so Approve all runs them in order. The tournament id comes from get_tournaments.
 `.trim();
 
 const PLAYER_POLICY = `

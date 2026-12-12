@@ -51,15 +51,16 @@ async function namesFor(ctx: ToolContext, userIds: readonly string[]): Promise<M
   return names;
 }
 
-const envelope = (summary: string, lines: string[], detail: unknown): ToolResult => ({
+/** A capped read says so: `capped` is the sentence naming what was left out, and the read is then `partial`. */
+const envelope = (summary: string, lines: string[], detail: unknown, capped: string | null = null): ToolResult => ({
   summary,
   measurements: [],
   series: [],
   detail,
-  coverage: 'complete',
-  coverage_note: null,
+  coverage: capped ? 'partial' : 'complete',
+  coverage_note: capped,
   as_of: nowIso(),
-  model_text: lines.join('\n'),
+  model_text: [...lines, ...(capped ? [capped] : [])].join('\n'),
 });
 
 async function threads(ctx: ToolContext): Promise<ToolResult | ToolEnvelope> {
@@ -69,11 +70,12 @@ async function threads(ctx: ToolContext): Promise<ToolResult | ToolEnvelope> {
     .eq('team_id', ctx.who.team_id)
     .eq('golf_conversation_participants.user_id', ctx.who.user_id)
     .order('updated_at', { ascending: false })
-    .limit(THREADS);
+    .limit(THREADS + 1);
   if (error) return failed('your threads');
-  const rows = (data ?? []).map((c) => ({ thread_id: c.id, title: c.title ?? 'Untitled thread', last_activity: c.updated_at }));
+  const more = (data ?? []).length > THREADS;
+  const rows = (data ?? []).slice(0, THREADS).map((c) => ({ thread_id: c.id, title: c.title ?? 'Untitled thread', last_activity: c.updated_at }));
   if (!rows.length) return notice('You are in no threads on this team yet.');
-  return envelope(`Your ${rows.length} most recent threads.`, [`Your ${rows.length} most recent threads, newest first:`, ...rows.map((r) => `${r.title}, last active ${String(r.last_activity ?? '').slice(0, 16).replace('T', ' ')} [thread ${r.thread_id}]`)], { threads: rows });
+  return envelope(`Your ${rows.length} most recent threads.`, [`Your ${rows.length} most recent threads, newest first:`, ...rows.map((r) => `${r.title}, last active ${String(r.last_activity ?? '').slice(0, 16).replace('T', ' ')} [thread ${r.thread_id}]`)], { threads: rows }, more ? `Only your ${THREADS} most recent threads are listed; you are in more. Use find_thread for an older one.` : null);
 }
 
 async function thread(ctx: ToolContext, threadId: string): Promise<ToolResult | ToolEnvelope> {
@@ -82,9 +84,10 @@ async function thread(ctx: ToolContext, threadId: string): Promise<ToolResult | 
   if (!conv || conv.team_id !== ctx.who.team_id) return notice('That thread is not on your team. Find it with find_thread or this read’s thread list.', { refused: true });
   const members = ((conv.golf_conversation_participants ?? []) as Array<{ user_id: string }>).map((p) => p.user_id);
   if (!members.includes(ctx.who.user_id)) return notice('You are not in that thread, so it cannot be read.', { refused: true });
-  const { data: msgs, error: msgError } = await ctx.sb.from('golf_messages').select('id, sender_id, content, created_at, kind, payload, is_deleted').eq('conversation_id', conv.id).order('created_at', { ascending: false }).limit(MESSAGES);
+  const { data: msgs, error: msgError } = await ctx.sb.from('golf_messages').select('id, sender_id, content, created_at, kind, payload, is_deleted').eq('conversation_id', conv.id).order('created_at', { ascending: false }).limit(MESSAGES + 1);
   if (msgError) return failed('that thread’s messages');
-  const live = (msgs ?? []).filter((m) => !m.is_deleted);
+  const older = (msgs ?? []).length > MESSAGES;
+  const live = (msgs ?? []).slice(0, MESSAGES).filter((m) => !m.is_deleted);
   const polls = live.flatMap((m) => {
     const poll = m.kind === 'poll' ? parsePollPayload(m.payload) : null;
     return poll ? [{ m, poll }] : [];
@@ -110,21 +113,23 @@ async function thread(ctx: ToolContext, threadId: string): Promise<ToolResult | 
     ...live.map((m) => `${String(m.created_at ?? '').slice(0, 16).replace('T', ' ')} ${who(m.sender_id)}: ${m.kind === 'poll' ? '(a poll, below)' : clip(m.content ?? '')}`),
     ...polled.map((p) => p.line),
   ];
-  return envelope(`${live.length} recent messages in ${title}.`, lines, { thread_id: conv.id, title, messages: live.map((m) => ({ at: m.created_at, from: who(m.sender_id), text: m.kind === 'poll' ? null : clip(m.content ?? '') })), polls: polled.map((p) => p.detail) });
+  return envelope(`${live.length} recent messages in ${title}.`, lines, { thread_id: conv.id, title, messages: live.map((m) => ({ at: m.created_at, from: who(m.sender_id), text: m.kind === 'poll' ? null : clip(m.content ?? '') })), polls: polled.map((p) => p.detail) }, older ? `Only the last ${MESSAGES} messages are read; the thread has older ones, and polls among them are not counted here.` : null);
 }
 
 async function acknowledgements(ctx: ToolContext): Promise<ToolResult | ToolEnvelope> {
-  const { data: anns, error } = await ctx.sb.from('golf_announcements').select('id, title, created_at').eq('team_id', ctx.who.team_id).eq('requires_acknowledgement', true).eq('is_test', false).order('created_at', { ascending: false }).limit(ANNOUNCEMENTS);
+  const { data: anns, error } = await ctx.sb.from('golf_announcements').select('id, title, created_at').eq('team_id', ctx.who.team_id).eq('requires_acknowledgement', true).eq('is_test', false).order('created_at', { ascending: false }).limit(ANNOUNCEMENTS + 1);
   if (error) return failed('your announcements');
   if (!anns?.length) return notice('No recent announcement asks for acknowledgement.');
-  const ids = anns.map((a) => a.id);
+  const earlier = anns.length > ANNOUNCEMENTS;
+  const recent = anns.slice(0, ANNOUNCEMENTS);
+  const ids = recent.map((a) => a.id);
   const [recipients, acks] = await Promise.all([
     ctx.sb.from('golf_announcement_recipients').select('announcement_id, player_id').in('announcement_id', ids),
     ctx.sb.from('golf_announcement_acknowledgements').select('announcement_id, player_id').in('announcement_id', ids),
   ]);
   if (recipients.error || acks.error) return failed('who has acknowledged');
   const nameOf = (id: string) => ctx.who.roster.find((p) => p.id === id)?.name ?? null;
-  const rows = anns.map((a) => {
+  const rows = recent.map((a) => {
     const to = (recipients.data ?? []).filter((r) => r.announcement_id === a.id).map((r) => r.player_id);
     // No recipient rows is a whole-team announcement: it is counted against the active roster as it is now.
     const expected = to.length ? to : ctx.who.roster.map((p) => p.id);
@@ -137,6 +142,7 @@ async function acknowledgements(ctx: ToolContext): Promise<ToolResult | ToolEnve
     `${rows.length} announcements that ask for acknowledgement.`,
     rows.map((r) => `"${r.title}" (${String(r.sent ?? '').slice(0, 10)}, to ${r.to}): ${r.acknowledged.length} acknowledged (${listed(r.acknowledged)}); not yet: ${listed(r.not_acknowledged)}. [announcement ${r.announcement_id}]`),
     { announcements: rows },
+    earlier ? `Only the last ${ANNOUNCEMENTS} announcements that ask for acknowledgement are read; there are earlier ones.` : null,
   );
 }
 
