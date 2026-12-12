@@ -338,7 +338,7 @@ ALTER TABLE "public"."golf_coaches" OWNER TO "postgres";
 
 CREATE TABLE IF NOT EXISTS "public"."golf_coachhelm_action_runs" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "coach_id" "uuid" NOT NULL,
+    "coach_id" "uuid",
     "team_id" "uuid" NOT NULL,
     "conversation_id" "uuid",
     "message_id" "uuid",
@@ -352,6 +352,9 @@ CREATE TABLE IF NOT EXISTS "public"."golf_coachhelm_action_runs" (
     "proposed_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "decided_at" timestamp with time zone,
     "completed_at" timestamp with time zone,
+    -- CoachHelm Ask player actions (HELD 20261211130000): a player owner; coach_id is nullable since then.
+    "player_id" "uuid",
+    CONSTRAINT "golf_coachhelm_action_runs_one_owner" CHECK ((("coach_id" IS NULL) <> ("player_id" IS NULL))),
     CONSTRAINT "golf_coachhelm_action_runs_status_check" CHECK (("status" = ANY (ARRAY['proposed'::"text", 'approved'::"text", 'denied'::"text", 'completed'::"text", 'failed'::"text"])))
 );
 

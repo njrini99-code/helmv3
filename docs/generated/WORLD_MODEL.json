@@ -22335,6 +22335,16 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/lib/coachhelm/v3/chat/tasks/player-tasks.ts",
+          "anchor": "src/app/golf/actions/calendar-events"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/coachhelm/v3/chat/tasks/player-tasks.ts",
+          "anchor": "src/lib/calendar/timezone"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/chat/tasks/task-tasks.ts",
           "anchor": "src/lib/calendar/availability"
         },
@@ -22866,6 +22876,18 @@
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/notifications/dispatch.ts",
           "anchor": "src/lib/notifications/email"
+        }
+      ]
+    },
+    {
+      "source": "player_coachhelm_development",
+      "target": "get_player_hub_announcements",
+      "kind": "feature_rpc",
+      "evidence": [
+        {
+          "kind": "rpc_call",
+          "path": "src/lib/coachhelm/v3/chat/tasks/player-tasks.ts",
+          "anchor": "get_player_hub_announcements"
         }
       ]
     },
@@ -23547,6 +23569,11 @@
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/chat/practice-draft.ts",
           "anchor": "src/app/actions/messages"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/coachhelm/v3/chat/tasks/player-tasks.ts",
+          "anchor": "src/app/golf/actions/communication"
         }
       ]
     },
