@@ -12,7 +12,7 @@
  * once the selection is confirmed (`src/clubhouse/data/qualifiers.ts` reads selections only in state `selected`), and
  * the coach's reason is never in a player's payload. Nothing is sent by a pick.
  *
- * Confirming the selection, which tells the team, is not here: INVENTORY.md says why.
+ * Confirming the selection, which tells the team, and the qualifier's setup are in `qualifier-flow-tasks.ts`.
  */
 import 'server-only';
 import { z } from 'zod';

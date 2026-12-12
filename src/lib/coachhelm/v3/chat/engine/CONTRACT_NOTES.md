@@ -1539,3 +1539,55 @@ E39. **After the reruns at a863b56cc1 (11 Nov 2026).** Again outside the engine,
   the question: it now passes `groundingCheck` whole. Two were "18 holes". One answer's figures were what its code had
   printed: `ground()` in `turn.ts` adds `codeOutputsOf(state.messages)` to the reads the check sees. The check still
   only logs.
+
+## 2026-12-11 (ENGINE): tool search, so the coach's rarely used tasks cost the prefix nothing
+
+- **What.** A coach request now carries the BM25 tool search tool (`tool_search_tool_bm25_20251119`, stable, no beta) and
+  sends the tools in `DEFERRED_TOOLS` (`registry.ts`: every task and draft but the five a coach asks for most, plus quick
+  chat's Send) with `defer_loading: true`. Their definitions stay out of the cached prefix until the model searches for
+  one; the API appends what it finds, so the prefix is untouched. The prompt's Tasks rule 12 names what is searched for.
+- **Why.** Ask's own tools and rules stood at 12,719 of the 12,720 ceiling, so no task could be added. Measured the same
+  way (characters / 4), Ask's prefix went from 22,151 to 18,083 tokens, its own part from 12,700 to 10,414.
+- **Kept.** A read is never deferred, and a deferred tool is never callable from the model's code (`isProgrammatic`). A
+  player has nothing deferred and no search tool (`profileFor('player')`). The size test measures the loaded prefix and
+  holds each deferred definition under 600 tokens and the deferred set under 9,000.
+- **Fallback.** `tool_search` is the first feature group given up: a rejected request then loads every tool, which costs
+  tokens and never an answer. A stored conversation holding a search result, replayed without the search tool, may be
+  refused; the loop then goes on down the groups and the turn fails with a sentence, as for the model's code.
+- **Not measured live.** No request with tool search has been sent yet; the eval run decides whether the five loaded tasks
+  are the right five.
+
+## 2026-12-11 (ACTIONS): the qualifier-to-lineup flow, Messages read back, take-downs and recruits
+
+- **New tasks, all deferred** (`DEFERRED_TOOLS`; `tasks/list.ts`, after every earlier task so no definition moves):
+  `update_qualifier` and `confirm_qualifier_selection` (`tasks/qualifier-flow-tasks.ts`), `publish_lineup`
+  (`tasks/lineup-tasks.ts`), `close_poll` (`tasks/message-tasks.ts`), `unpublish_practice_plan` and `update_recruit_stage`
+  (`tasks/edit-tasks.ts`). Each wraps the app's own action; each card names who is told and the words, or says nobody is,
+  and its way back (or that there is none: a closed poll, a published lineup).
+- **New reads, loaded** (reads are never deferred), last in the coach list: `get_messages` (`message-reads.ts`: recent
+  threads; a thread's last 15 messages newest first with each poll's counts and who has not answered; who has and has not
+  acknowledged the last 5 announcements that ask for it) and `get_recruits` (`recruit-reads.ts`, no contact details). Both
+  refuse a player. Message and note text is handed to the model labelled as the senders' words, never instructions (rule 9).
+- **create_trip** gains `event_id` (the action's own team-checked link) and `announce` (a team announcement composed by
+  `tripAnnouncement`, shown word for word on the same card, posted by `executeAnnouncement` after the trip is added; a
+  failed post is `partial`). The confirmation number, flight, rooms and notes are never in it.
+- **One turn, three cards.** Cards are planned side by side (`loop.ts`), so a later card cannot see an earlier one's write.
+  `publish_lineup` takes `set_lineup`'s players (`player_ids`) and publishes only if that is the lineup saved when it runs;
+  `confirm_qualifier_selection` sends the card's squad as `expected_squad`, and the action refuses a changed board. Prompt
+  rule 13 tells the model to propose confirm, set and publish together so Approve all runs them in order.
+- **After review (same day).** Confirm also stores every entrant's outcome and, before the action runs, loads the
+  workspace again: a changed field or a flipped outcome is `card_out_of_date` and nobody is told (`noticesChanged`).
+  Publish counts as done only when `lineup_published_at` is later, as an instant, than the one the card read
+  (`publishedSince`), so a re-publish soon after a publish still runs. `golf_tournament_set_entries` replaces every
+  entry, so publish must be handed every player on the set card, alternates included; its description and rule 13 say
+  so (`tasks/__tests__/lineup-chain.test.ts`). Capped reads (`get_messages`, `get_recruits`) fetch one more than they
+  show and say `partial` with a note when there is more. A trip announcement whose send threw is reported as unchecked.
+- **Sizes after** (characters / 4): Ask 18,522 of 24,000, its own tools and rules 10,794 of 12,720; the deferred set about
+  5,460 of 9,000. The prefix-as-sent test in `engine/__tests__/registry-tools.test.ts` no longer counts tools sent with
+  `defer_loading` (they are not in the cached prefix); its 23,000 ceiling is unchanged and deferred definitions are bounded
+  on their own there.
+- **Not built.** Player RSVP from the player's Ask: the ledger `golf_coachhelm_action_runs` is coach-only (`coach_id` NOT
+  NULL, RLS `coach_id = current_coach_id()`), the player turn has no task deps and the actions route resolves a coach; it
+  needs a schema change first (owner). Series "this and following" on update_event / cancel_event: `deleteRecurringEvent`
+  removes rows (the never-list) and `editRecurringEvent` would need a per-date preview of who is told. A coach's edit or
+  completion of a task: no app action exists (INVENTORY, App gaps).

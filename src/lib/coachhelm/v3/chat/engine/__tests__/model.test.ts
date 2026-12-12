@@ -35,14 +35,14 @@ describe('the model each surface runs on', () => {
     expect(estimateCostUsd(HAIKU.ledgerId, 1_000_000, 1_000_000)).toBeCloseTo(0.6, 10);
     // A player never has the model's code, on whichever model.
     // A player never has the model's code, on whichever model, and gets no suggestions after an answer.
-    expect(chatFeatures('player')).toEqual({ ...HAIKU.features, programmaticReads: false, suggestions: false });
+    expect(chatFeatures('player')).toEqual({ ...HAIKU.features, programmaticReads: false, suggestions: false, toolSearch: false });
     expect(chatFeatures('ask')).toBe(CHAT_FEATURES);
     expect(CHAT_FEATURES).toBe(SONNET.features);
   });
 
   it('one override puts every surface on one model, for the eval; a player still gets no code tool', () => {
     for (const surface of ['ask', 'quick_chat', 'practice_helper'] as const) expect(profileFor(surface, 'claude-haiku-5-5')).toBe(HAIKU);
-    expect(profileFor('player', 'claude-sonnet-5-5')).toMatchObject({ modelId: 'claude-sonnet-5-5', effort: 'medium', features: { ...SONNET.features, programmaticReads: false, suggestions: false } });
+    expect(profileFor('player', 'claude-sonnet-5-5')).toMatchObject({ modelId: 'claude-sonnet-5-5', effort: 'medium', features: { ...SONNET.features, programmaticReads: false, suggestions: false, toolSearch: false } });
     expect(profileFor('ask', 'claude-sonnet-5-5')).toBe(SONNET);
   });
 
@@ -57,7 +57,7 @@ describe('the model each surface runs on', () => {
     expect(sent.tool_choice).toEqual({ type: 'auto' });
     expect(request(undefined, { profile: SONNET, answerOnly: true }).tool_choice).toEqual({ type: 'none' });
     for (const rejected of ['temperature', 'top_p', 'top_k']) expect(sent).not.toHaveProperty(rejected);
-    expect(SONNET.features).toEqual({ dropStaleThinking: true, strictTools: false, citations: true, compaction: true, taskBudgetTokens: null, progressNotes: true, programmaticReads: true, refusalFallback: true, suggestions: true });
+    expect(SONNET.features).toEqual({ dropStaleThinking: true, strictTools: false, citations: true, compaction: true, taskBudgetTokens: null, progressNotes: true, programmaticReads: true, refusalFallback: true, suggestions: true, toolSearch: true });
   });
 
   it('Haiku 5.5: effort high, no fallbacks parameter at all, no progress notes', () => {
@@ -69,7 +69,9 @@ describe('the model each surface runs on', () => {
     expect(sent.thinking).toEqual({ type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } });
     expect(sent.betas).toEqual(['thinking-binding-controls-2026-08-01', 'compact-2026-01-12']);
     expect(sent.tool_choice).toEqual({ type: 'auto' });
-    expect(HAIKU.features).toEqual({ dropStaleThinking: true, strictTools: false, citations: true, compaction: true, taskBudgetTokens: null, progressNotes: false, programmaticReads: true, refusalFallback: false, suggestions: true });
+    expect(HAIKU.features).toEqual({ dropStaleThinking: true, strictTools: false, citations: true, compaction: true, taskBudgetTokens: null, progressNotes: false, programmaticReads: true, refusalFallback: false, suggestions: true, toolSearch: true });
+    // A player has nothing deferred, so their requests carry no search tool.
+    expect(profileFor('player').features.toolSearch).toBe(false);
   });
 
   it('what is kept of a turn a refusal fallback took over: text and everything after the last boundary; not the declining model’s thinking or tool calls', () => {
@@ -124,7 +126,7 @@ describe('the model request', () => {
   });
 
   it('each optional feature is one field: on, the request carries its header and shape; off, neither', () => {
-    const off: ChatFeatures = { dropStaleThinking: false, strictTools: false, citations: false, compaction: false, taskBudgetTokens: null, progressNotes: false, programmaticReads: false, refusalFallback: false, suggestions: false };
+    const off: ChatFeatures = { dropStaleThinking: false, strictTools: false, citations: false, compaction: false, taskBudgetTokens: null, progressNotes: false, programmaticReads: false, refusalFallback: false, suggestions: false, toolSearch: false };
     const plain = request(off);
     expect(plain).not.toHaveProperty('betas');
     expect(plain).not.toHaveProperty('context_management');
@@ -242,10 +244,10 @@ describe('the model request', () => {
   });
 
   it('the features form groups, given up one at a time in a fixed order unless the API names one', () => {
-    expect(FEATURE_GROUPS).toEqual(['progress_notes', 'refusal_fallback', 'task_budget', 'strict_tools', 'compaction', 'programmatic_reads', 'thinking_binding']);
+    expect(FEATURE_GROUPS).toEqual(['tool_search', 'progress_notes', 'refusal_fallback', 'task_budget', 'strict_tools', 'compaction', 'programmatic_reads', 'thinking_binding']);
     // `strict_tools` is still a group, but no profile carries it: nothing is sent strict.
-    expect(groupsOn(SONNET.features)).toEqual(['progress_notes', 'refusal_fallback', 'compaction', 'programmatic_reads', 'thinking_binding']);
-    expect(groupsOn({ ...SONNET.features, strictTools: true })).toEqual(['progress_notes', 'refusal_fallback', 'strict_tools', 'compaction', 'programmatic_reads', 'thinking_binding']);
+    expect(groupsOn(SONNET.features)).toEqual(['tool_search', 'progress_notes', 'refusal_fallback', 'compaction', 'programmatic_reads', 'thinking_binding']);
+    expect(groupsOn({ ...SONNET.features, strictTools: true })).toEqual(['tool_search', 'progress_notes', 'refusal_fallback', 'strict_tools', 'compaction', 'programmatic_reads', 'thinking_binding']);
     expect(groupsOn(chatFeatures('player'))).toEqual(['compaction', 'thinking_binding']);
     // Giving up a group changes that group's field and nothing else.
     expect(withoutGroup({ ...SONNET.features, strictTools: true }, 'strict_tools')).toEqual(SONNET.features);
@@ -268,10 +270,14 @@ describe('the model request', () => {
     expect(groupToDrop(SONNET.features, 'thinking.display: Input should be \'summarized\' or \'omitted\'')).toBe('progress_notes');
     expect(groupToDrop(SONNET.features, 'tools.3.custom.allowed_callers: Extra inputs are not permitted')).toBe('programmatic_reads');
     // It names none, or more than one, or one the request does not carry: the next in order.
-    expect(groupToDrop(SONNET.features, 'messages.2: unexpected role')).toBe('progress_notes');
-    expect(groupToDrop(STRICT, 'tools.3: a strict tool cannot be given allowed_callers')).toBe('progress_notes');
+    expect(groupToDrop(SONNET.features, 'tools.40.defer_loading: Extra inputs are not permitted')).toBe('tool_search');
+    expect(groupToDrop(SONNET.features, "Tool reference 'create_trip' not found in available tools")).toBe('tool_search');
+    // Without it every tool is loaded: an unexplained rejection gives it up first, since that costs tokens, never an answer.
+    expect(groupToDrop(SONNET.features, 'messages.2: unexpected role')).toBe('tool_search');
+    expect(groupToDrop(STRICT, 'tools.3: a strict tool cannot be given allowed_callers')).toBe('tool_search');
     expect(groupToDrop(chatFeatures('player'), 'fallbacks: not supported on this model')).toBe('compaction');
-    expect(groupToDrop(withoutGroup(SONNET.features, 'progress_notes'), 'messages.2: unexpected role')).toBe('refusal_fallback');
+    expect(groupToDrop(withoutGroup(SONNET.features, 'tool_search'), 'messages.2: unexpected role')).toBe('progress_notes');
+    expect(groupToDrop(withoutGroup(withoutGroup(SONNET.features, 'tool_search'), 'progress_notes'), 'messages.2: unexpected role')).toBe('refusal_fallback');
     // Nothing left to give up.
     expect(groupToDrop(plainFeatures(SONNET.features), 'messages: invalid')).toBeNull();
   });

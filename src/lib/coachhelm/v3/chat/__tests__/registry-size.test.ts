@@ -17,9 +17,19 @@ const tokens = (chars: number) => Math.round(chars / 4);
 /** The tools another worker owns and TOOLS only registers (CONTEXT's, `context/**` and `tasks/**`). Their size is theirs; it counts toward the whole prefix. */
 const REGISTERED_FOR_OTHERS = new Set(['find_in_app', 'save_note', 'remove_note', 'send_event_reminder', 'record_attendance', 'update_event', 'cancel_event', 'set_focus_area_status', 'set_goal_state', 'mark_signal_handled', 'set_qualifier_coach_pick', 'set_task_reminder', 'dismiss_signal', 'log_focus_progress', 'record_focus_outcome']);
 
+/**
+ * The search tool's own definition, which the API writes into the prefix when anything is deferred. Not measurable from
+ * here (it is the API's text, not ours), so it is charged at a generous fixed size.
+ */
+const SEARCH_TOOL_TOKENS = 250;
+
 function sizeOf(surface: ChatSurface, who: CoachChatContext | PlayerChatContext) {
-  const tools = toolsFor(surface, who);
-  const chars = (list: ChatTool[]) => list.reduce((n, t) => n + definition(t).length, 0);
+  const all = toolsFor(surface, who);
+  // What the prefix holds: the tools loaded up front. A deferred tool (`DEFERRED_TOOLS`, tool search) is out of the prefix until
+  // a turn finds it, and its own size is held by the test below, so a turn that loads one stays cheap.
+  const tools = all.filter((t) => !t.deferred);
+  const search = all.length > tools.length ? SEARCH_TOOL_TOKENS * 4 : 0;
+  const chars = (list: ChatTool[]) => list.reduce((n, t) => n + definition(t).length, 0) + search;
   const toolChars = chars(tools);
   const ownChars = chars(tools.filter((t) => !REGISTERED_FOR_OTHERS.has(t.name)));
   const policyChars = policyBlock(surface).length;
@@ -60,6 +70,16 @@ describe('the cached prefix: tool definitions and policy', () => {
       expect(size.own).toBeLessThan(12_720);
       expect(size.total).toBeLessThan(24_000);
     }
+  });
+
+  // Tool search (11 Dec 2026): the rarely used tasks and drafts are deferred, which is what freed room under the ceilings above. A
+  // deferred definition is still sent with every request (the API searches it) and costs its full size on a turn that loads it, so
+  // each one stays small, and the deferred set as a whole has a ceiling of its own.
+  it('a deferred tool is small when a turn loads it, and the deferred set has its own ceiling', () => {
+    const deferred = toolsFor('ask', coach).filter((t) => t.deferred);
+    for (const tool of deferred) expect(tokens(definition(tool).length), tool.name).toBeLessThan(600);
+    expect(tokens(deferred.reduce((n, t) => n + definition(t).length, 0))).toBeLessThan(9_000);
+    expect(toolsFor('player', player).filter((t) => t.deferred)).toEqual([]);
   });
 
   it('the Ask tab and the practice helper send the same definitions, so they share one cache entry', () => {
