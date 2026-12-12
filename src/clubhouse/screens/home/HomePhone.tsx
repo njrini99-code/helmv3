@@ -217,7 +217,7 @@ function NoEvents() {
           Up next
         </span>
       </span>
-      <EmptyState kind="first-run" icon={CalendarPlus} title="No events scheduled" body="Practices, qualifiers and travel show up here with a countdown." />
+      <EmptyState kind="first-run" icon={CalendarPlus} heading title="No events scheduled" body="Practices, qualifiers and travel show up here with a countdown." />
       {/* L-005: no "Add event" here; the page's New event, just under this card, is the one primary. */}
     </div>
   );

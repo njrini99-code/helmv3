@@ -31,6 +31,7 @@ export function NextBeyond({ e }: { e: ChHomeEvent }) {
       <EmptyState
         kind="first-run"
         icon={TYPE_ICON[e.type]}
+        heading
         title="Nothing else this week"
         body={
           <span className="ch-num">

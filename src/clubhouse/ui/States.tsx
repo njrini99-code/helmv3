@@ -94,6 +94,11 @@ export type EmptyStateProps = EmptySize & {
   kind?: EmptyKind;
   /** How many rows (or lanes) the shape draws, where its default is not the layout's. */
   shapeCount?: number;
+  /**
+   * The title as a heading where a section empty stands in for a block that had one (Home's Up next was an `h2`).
+   * A page empty's title is always an `h2`.
+   */
+  heading?: boolean;
 };
 
 export function EmptyState({
@@ -110,6 +115,7 @@ export function EmptyState({
   shape,
   kind,
   shapeCount,
+  heading: asHeading = false,
 }: EmptyStateProps) {
   const heading = stateTitle(title);
   const danger = tone === 'danger';
@@ -121,7 +127,7 @@ export function EmptyState({
     const glyph = icon ?? (state === 'first-run' ? (page && shape ? SHAPE_GLYPH[shape] : undefined) : KIND_GLYPH[state]);
     const drawn = shape && state === 'first-run' && !compact;
     const Root = page ? 'section' : 'div';
-    const Title = page ? 'h2' : 'p';
+    const Title = page || asHeading ? 'h2' : 'p';
     return (
       <Root
         className={`ch-es ch-es--${page ? 'page' : 'section'} ch-es--${state}${compact ? ' ch-es--line' : ''}${drawn ? ' ch-es--shaped' : ''}`}
