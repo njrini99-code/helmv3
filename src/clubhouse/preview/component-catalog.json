@@ -27719,6 +27719,16 @@
           "scope": "[data-ui='clubhouse']"
         },
         {
+          "name": "--ch-ink-key-elevation",
+          "value": "0 0 0 1px #0f0e0c, 0 1px 2px rgb(0 0 0 / 0.2), 0 4px 10px -6px rgb(0 0 0 / 0.4)",
+          "scope": "[data-ui='clubhouse']"
+        },
+        {
+          "name": "--ch-avatar-contact",
+          "value": "0 1px 2px rgb(28 25 18 / 0.14)",
+          "scope": "[data-ui='clubhouse']"
+        },
+        {
           "name": "--ch-danger-elevation",
           "value": "0 0 0 1px var(--ch-danger-ring), 0 4px 10px -4px rgb(142 44 34 / 0.45)",
           "scope": "[data-ui='clubhouse']"
