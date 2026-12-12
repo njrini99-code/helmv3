@@ -850,6 +850,46 @@ describe('deeper thinking for a why question (per-message effort)', () => {
   });
 });
 
+describe('a question with a verified answer', () => {
+  const ledgerRows = () => ((h.admin as unknown as FakeDb).tables.golf_coachhelm_llm_calls ?? []) as Array<{ citations: { verified_answer?: string } | null }>;
+  const turnLogExtra = () => (h.logServerEvent.mock.calls.map((c) => c as unknown[]).filter((c) => c[0] === 'chat/stream: turn').at(-1)![1] as { extra: { verifiedAnswer: string | null } }).extra;
+  const HINT = 'This question has a verified answer. Call get_verified_answer with id "team_putting" first and answer from its figures, saying what they cover.';
+
+  it('the turn’s own system message says to read the saved answer first; the prompt and tools are untouched; the ledger names the entry', async () => {
+    h.toolsFor.mockImplementation(() => asTools(readTool('get_team_stats', log, 74.2), readTool('get_verified_answer', log, 0.31)));
+    const plain = script({ content: [text('Friday.')] });
+    await ask('What is coming up for the Hawks?');
+    const model = script({ content: [toolUse('tu_1', 'get_verified_answer', { id: 'team_putting' })] }, { content: [text('The team gains 0.31 putting.')] });
+    const { events } = await ask('How is the team putting?');
+
+    expect(done(events)?.status).toBe('complete');
+    expect(textOf(events)).toBe('The team gains 0.31 putting.');
+    expect(model.requests[0]!.messages.at(-1)).toEqual({ role: 'system', content: `${TODAY}\n\n${HINT}` });
+    expect(JSON.stringify(model.requests[0]!.system)).toBe(JSON.stringify(plain.requests[0]!.system));
+    expect(JSON.stringify(model.requests[0]!.tools)).toBe(JSON.stringify(plain.requests[0]!.tools));
+    // Stored with the turn like the date line, so the next turn replays it where it was.
+    expect((assistantRows()[1]!.model_messages as unknown[])[1]).toEqual({ role: 'system', content: `${TODAY}\n\n${HINT}` });
+    expect(ledgerRows()[1]!.citations).toMatchObject({ verified_answer: 'team_putting' });
+    expect(turnLogExtra().verifiedAnswer).toBe('team_putting');
+    // The coach's words never reach the log line.
+    expect(JSON.stringify(h.logServerEvent.mock.calls)).not.toContain('How is the team putting');
+  });
+
+  it('a question outside the catalogue, or a surface without the read, is not told about it', async () => {
+    h.toolsFor.mockImplementation(() => asTools(readTool('get_team_stats', log, 74.2), readTool('get_verified_answer', log, 0.31)));
+    const other = script({ content: [text('Mostly the putter.')] });
+    await ask('How did Avery play at the qualifier?');
+    expect(lastRequestMessages(other).at(-1)).toEqual(sys);
+    expect(ledgerRows()[0]!.citations ?? {}).not.toHaveProperty('verified_answer');
+
+    h.toolsFor.mockImplementation(() => asTools(readTool('get_team_stats', log, 74.2)));
+    const model = script({ content: [text('Putting is fine.')] });
+    await ask('How is the team putting?');
+    expect(lastRequestMessages(model).at(-1)).toEqual(sys);
+    expect(ledgerRows()[1]!.citations ?? {}).not.toHaveProperty('verified_answer');
+  });
+});
+
 describe('the screen the chat was opened from', () => {
   it('is told to the model as a system message after the coach’s words, with the date, and is stored with the turn', async () => {
     const model = script({ content: [text('You are on Roster.')] });

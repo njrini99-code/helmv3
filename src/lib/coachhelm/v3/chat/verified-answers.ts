@@ -98,7 +98,7 @@ const LAST10 = 'last 10 rounds';
 const teamStats = (rank_by: string, putting = false) => ({ tool: getTeamStats as ChatTool, input: () => ({ window: 'last10', rank_by, putting }) });
 
 const CATALOGUE: readonly Entry[] = [
-  { id: 'team_putting', question: 'How is the team putting?', about: 'team', all: [PUTT, new RegExp(`${TEAM.source}|${WHO.source}`)], basis: TEAM_STATS, window: LAST10, read: teamStats('sg_putting', true) },
+  { id: 'team_putting', question: 'How is the team putting?', about: 'team', all: [PUTT, new RegExp(`${TEAM.source}|${WHO.source}`)], none: [APPROACH, GREENS, TEE, FAIRWAYS, SHORT], basis: TEAM_STATS, window: LAST10, read: teamStats('sg_putting', true) },
   {
     id: 'team_weakness',
     question: 'Where is the team losing strokes?',
