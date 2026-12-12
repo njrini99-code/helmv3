@@ -111,10 +111,10 @@
 --   tables). A held player row deleted inside its 8 s window is not
 --   written; the player's card then fails when it looks for its receipt.
 
--- db:apply runs each file in one transaction; this one is explicit too, so
--- a hand run gets the same all-or-nothing.
--- squawk-ignore transaction-nesting
-BEGIN;
+-- No BEGIN or COMMIT in this file: db:apply runs the whole file and its ledger
+-- row in one transaction, and a COMMIT here would close that transaction
+-- before the ledger row is written. SET LOCAL ends with that transaction.
+-- (A hand run: psql -1 -f <file>.)
 SET LOCAL lock_timeout = '5s';
 
 -- A new column with no values yet: the foreign key has no rows to check, and
@@ -149,7 +149,7 @@ BEGIN
 END
 $player_owner$;
 
--- A small ledger (a few thousand rows) and every player_id is null, so the
+-- A small ledger (8 rows on 12 Dec 2026) and every player_id is null, so the
 -- build is milliseconds; CONCURRENTLY cannot run in db:apply's transaction.
 -- squawk-ignore require-concurrent-index-creation
 CREATE UNIQUE INDEX IF NOT EXISTS golf_coachhelm_action_runs_player_idem_unique
@@ -188,7 +188,8 @@ USING (
 WITH CHECK (
     coach_id IS NULL
     AND player_id = (SELECT public.current_player_id())
+    -- The team stays one the player plays on (security review, 12 Dec 2026): without it a player could move their own
+    -- row to any team through PostgREST. A player removed mid-hold then cannot record the outcome; the write itself
+    -- would be refused for the same reason.
+    AND public.is_team_player(team_id)
 );
-
--- squawk-ignore transaction-nesting
-COMMIT;

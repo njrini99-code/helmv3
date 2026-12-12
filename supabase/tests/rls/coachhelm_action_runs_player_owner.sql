@@ -16,7 +16,7 @@
 BEGIN;
 \ir _helpers.sql
 
-SELECT plan(20);
+SELECT plan(21);
 
 -- ---------------------------------------------------------------------------
 -- Structure
@@ -139,6 +139,11 @@ SELECT throws_ok(
   $$UPDATE public.golf_coachhelm_action_runs SET player_id = '00000000-0000-0000-0000-000012110402' WHERE id = '00000000-0000-0000-0000-000012110503'$$,
   '42501', NULL,
   'a player cannot hand their run to a teammate'
+);
+SELECT throws_ok(
+  $$UPDATE public.golf_coachhelm_action_runs SET team_id = '00000000-0000-0000-0000-000012110202' WHERE id = '00000000-0000-0000-0000-000012110503'$$,
+  '42501', NULL,
+  'a player cannot move their run to a team they do not play on'
 );
 
 UPDATE public.golf_coachhelm_action_runs SET status = 'cancelled'

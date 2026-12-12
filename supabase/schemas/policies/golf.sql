@@ -393,7 +393,7 @@ CREATE POLICY "coachhelm_action_runs_player_select" ON "public"."golf_coachhelm_
 
 CREATE POLICY "coachhelm_action_runs_player_insert" ON "public"."golf_coachhelm_action_runs" FOR INSERT TO "authenticated" WITH CHECK ((("coach_id" IS NULL) AND ("player_id" = ( SELECT "public"."current_player_id"() AS "current_player_id")) AND "public"."is_team_player"("team_id")));
 
-CREATE POLICY "coachhelm_action_runs_player_update" ON "public"."golf_coachhelm_action_runs" FOR UPDATE TO "authenticated" USING ((("coach_id" IS NULL) AND ("player_id" = ( SELECT "public"."current_player_id"() AS "current_player_id")))) WITH CHECK ((("coach_id" IS NULL) AND ("player_id" = ( SELECT "public"."current_player_id"() AS "current_player_id"))));
+CREATE POLICY "coachhelm_action_runs_player_update" ON "public"."golf_coachhelm_action_runs" FOR UPDATE TO "authenticated" USING ((("coach_id" IS NULL) AND ("player_id" = ( SELECT "public"."current_player_id"() AS "current_player_id")))) WITH CHECK ((("coach_id" IS NULL) AND ("player_id" = ( SELECT "public"."current_player_id"() AS "current_player_id")) AND "public"."is_team_player"("team_id")));
 
 CREATE POLICY "criteria_insert_coach" ON "public"."golf_focus_area_criteria" FOR INSERT TO "authenticated" WITH CHECK ((("created_by_user_id" = ( SELECT "auth"."uid"() AS "uid")) AND (EXISTS ( SELECT 1
    FROM "public"."golf_player_focus_areas" "fa"

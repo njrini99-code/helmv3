@@ -819,5 +819,5 @@ GRANT ALL ON TABLE "public"."golf_practice_drill_results" TO "service_role";
 
 -- CoachHelm Ask measure (HELD 20261211120000).
 REVOKE ALL ON TABLE "public"."golf_coachhelm_chat_feedback" FROM "anon";
-GRANT SELECT,INSERT,DELETE,MAINTAIN,UPDATE ON TABLE "public"."golf_coachhelm_chat_feedback" TO "authenticated";
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "public"."golf_coachhelm_chat_feedback" TO "authenticated";
 GRANT ALL ON TABLE "public"."golf_coachhelm_chat_feedback" TO "service_role";

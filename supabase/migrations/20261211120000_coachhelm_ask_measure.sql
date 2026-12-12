@@ -270,9 +270,8 @@ FOR DELETE TO authenticated
 USING (rater_user_id = (SELECT auth.uid()));
 
 REVOKE ALL ON public.golf_coachhelm_chat_feedback FROM anon;
-REVOKE TRUNCATE,
-REFERENCES,
-TRIGGER ON public.golf_coachhelm_chat_feedback FROM authenticated;
+-- All first, then only what the app uses (also drops the MAINTAIN that Postgres 17 grants on a new table).
+REVOKE ALL ON public.golf_coachhelm_chat_feedback FROM authenticated;
 GRANT SELECT,
 INSERT,
 UPDATE,
