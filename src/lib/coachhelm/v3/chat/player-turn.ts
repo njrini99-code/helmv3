@@ -15,7 +15,7 @@ import { chatTurnResponse, type TurnSummary } from './engine/turn';
 import type { PlayerChatContext, ScreenLoaders } from './engine/tool';
 import { groundingCheck } from './grounding';
 import { instructionBlocks } from './instructions';
-import { buildChatLlmCallRow } from '@/lib/coachhelm/v3/llm/chat-call-row';
+import { buildChatLlmCallRow, ledgerMeasure } from '@/lib/coachhelm/v3/llm/chat-call-row';
 import { PLAYER_CHAT_TASK } from '@/lib/coachhelm/v3/llm/types';
 import { writeChatLedgerRow } from './ledger';
 import { reservePlayerAllowance, settlePlayerSpend } from './player-allowance';
@@ -117,6 +117,8 @@ export async function runPlayerTurn(
             grounded: summary.grounded,
             unmatchedTokens: summary.unmatched,
             featuresDropped: summary.featuresDropped,
+            // A player's turn is stored nowhere else, so the ledger row is its only measurement (once the held migration is applied).
+            measure: ledgerMeasure(summary, 'player'),
           });
           // Under the player's own task key where the database takes it; as `coach_chat`, as it always was, where it does not yet.
           await writeChatLedgerRow(createAdminClient(), row, PLAYER_CHAT_TASK, 'coach_chat');

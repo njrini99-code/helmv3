@@ -10,6 +10,7 @@ import type { Database, Json } from '@/lib/types/database';
 import { getCoachChatContext, getCoachProgramPulse } from '@/lib/coachhelm/v3/chat/request-cache';
 import { coverageLine, generalOpeners } from '@/lib/coachhelm/v3/chat/program-pulse';
 import { restoreUIMessages } from '@/lib/coachhelm/v3/chat/restore';
+import { feedbackTableMissing, isFeedbackRating, isFeedbackReason, type AnswerRatingValue } from '@/lib/coachhelm/v3/chat/feedback';
 import type { ChatMessage, ChatMessageStatus, ChatRole, ToolCallRecord, ToolResultRecord } from '@/lib/coachhelm/v3/chat/types';
 import { chLogServer } from '../lib/track-server';
 import { askLinkHref } from './coachhelm-chat-links';
@@ -86,6 +87,23 @@ interface MessageRow {
 
 type ThreadRead = { kind: 'found'; thread: ChAskThread } | { kind: 'missing' } | { kind: 'failed' };
 
+/**
+ * The coach's own thumbs on one chat's answers (RLS: a rater reads only their own rows). A read that fails draws the thumbs empty,
+ * which costs nothing but a rating the coach can give again; the table not being there yet (the held migration) is not logged.
+ */
+async function readRatings(sb: Supabase, conversationId: string): Promise<Record<string, AnswerRatingValue>> {
+  const res = await fromUntyped(sb, 'golf_coachhelm_chat_feedback').select('message_id, rating, reason').eq('conversation_id', conversationId).limit(500);
+  if (res.error) {
+    if (!feedbackTableMissing(res.error)) log('ratings', res.error);
+    return {};
+  }
+  const out: Record<string, AnswerRatingValue> = {};
+  for (const row of (res.data ?? []) as Array<{ message_id?: unknown; rating?: unknown; reason?: unknown }>) {
+    if (typeof row.message_id === 'string' && isFeedbackRating(row.rating)) out[row.message_id] = { rating: row.rating, reason: isFeedbackReason(row.reason) ? row.reason : null };
+  }
+  return out;
+}
+
 /** One conversation and its messages. A conversation that isn't there (or isn't this coach's: RLS hides it) is `missing`. */
 async function readThread(sb: Supabase, id: string): Promise<ThreadRead> {
   // A deleted chat is gone from here too: its link reads as missing, as a send to it is refused as gone.
@@ -95,13 +113,16 @@ async function readThread(sb: Supabase, id: string): Promise<ThreadRead> {
     return { kind: 'failed' };
   }
   if (!conv.data) return { kind: 'missing' };
-  const msgs = await fromUntyped(sb, 'golf_coachhelm_chat_messages')
-    .select('id, conversation_id, role, content, tool_calls, tool_results, cost_usd, created_at, client_turn_id, status, ui_parts')
-    .eq('conversation_id', id)
-    // The newest page, read newest first so a long chat keeps its latest turns under the row cap, then set oldest first.
-    .order('created_at', { ascending: false })
-    // One more than a page, to know whether there is anything older than the page that is drawn.
-    .limit(MESSAGE_PAGE + 1);
+  const [msgs, ratings] = await Promise.all([
+    fromUntyped(sb, 'golf_coachhelm_chat_messages')
+      .select('id, conversation_id, role, content, tool_calls, tool_results, cost_usd, created_at, client_turn_id, status, ui_parts')
+      .eq('conversation_id', id)
+      // The newest page, read newest first so a long chat keeps its latest turns under the row cap, then set oldest first.
+      .order('created_at', { ascending: false })
+      // One more than a page, to know whether there is anything older than the page that is drawn.
+      .limit(MESSAGE_PAGE + 1),
+    readRatings(sb, id),
+  ]);
   if (msgs.error) {
     log('messages', msgs.error);
     return { kind: 'failed' };
@@ -133,6 +154,7 @@ async function readThread(sb: Supabase, id: string): Promise<ThreadRead> {
       title: conversationTitle(conv.data.title),
       messages: restoreUIMessages(rows, { steps: true }),
       earlier: hasEarlier && oldest ? { before: oldest.created_at } : null,
+      ratings,
     },
   };
 }

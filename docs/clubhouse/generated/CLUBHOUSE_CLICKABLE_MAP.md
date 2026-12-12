@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1901 controls in 413 files; 16 forward their caller's id.
+1904 controls in 414 files; 16 forward their caller's id.
 
 ## P001 Shell
 
@@ -1897,7 +1897,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P013 CoachHelm
 
-291 controls.
+294 controls.
 
 ### `src/clubhouse/screens/coachhelm/CoachHelmOffNotice.tsx`
 
@@ -1927,11 +1927,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/Ask.tsx`
 
-- CTL-P013-012 535 `button` "Chats" (button, onClick) CH-13820
-- CTL-P013-013 545 `PhoneIconAction` "Chat settings" (onClick) CH-13820
-- CTL-P013-014 546 `PhoneIconAction` "New chat" (onClick) CH-13820
-- CTL-P013-015 583 `button` "Show chats" (button, onClick) CH-13820
-- CTL-P013-016 589 `button` "New chat" (button, onClick) CH-13820
+- CTL-P013-012 542 `button` "Chats" (button, onClick) CH-13820
+- CTL-P013-013 552 `PhoneIconAction` "Chat settings" (onClick) CH-13820
+- CTL-P013-014 553 `PhoneIconAction` "New chat" (onClick) CH-13820
+- CTL-P013-015 590 `button` "Show chats" (button, onClick) CH-13820
+- CTL-P013-016 596 `button` "New chat" (button, onClick) CH-13820
 
 ### `src/clubhouse/screens/coachhelm/chat/Composer.tsx`
 
@@ -1984,7 +1984,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/Thread.tsx`
 
-- CTL-P013-039 415 `button` "{More below. Jump to t…" (button, onClick) CH-13850
+- CTL-P013-039 423 `button` "{More below. Jump to t…" (button, onClick) CH-13850
 
 ### `src/clubhouse/screens/coachhelm/chat/cards/ApproveAll.tsx`
 
@@ -2033,7 +2033,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/parts/AnswerCard.tsx`
 
-- CTL-P013-061 260 `button` "Copy" (button, onClick)
+- CTL-P013-061 272 `button` "Copy" (button, onClick)
 
 ### `src/clubhouse/screens/coachhelm/chat/parts/Artifact.tsx`
 
@@ -2069,7 +2069,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/coachhelm/chat/parts/FollowUps.tsx`
 
-- CTL-P013-085 14 `button` "{f}" (button, onClick)
+- CTL-P013-085 15 `button` "{f}" (button, onClick)
 
 ### `src/clubhouse/screens/coachhelm/chat/parts/HandoffCard.tsx`
 
@@ -2082,6 +2082,12 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P013-089 124 `Button` "Cancel" (button, onClick)
 - CTL-P013-090 130 `button` "Edit what it knows" (button, onClick)
 - CTL-P013-091 134 `button` "What CoachHelm can see" (button, onClick)
+
+### `src/clubhouse/screens/coachhelm/chat/parts/Rating.tsx`
+
+- CTL-P013-308 58 `button` "Good answer" (button, onClick)
+- CTL-P013-309 61 `button` "Bad answer" (button, onClick)
+- CTL-P013-310 74 `button` "{REASON_LABEL}" (button, onClick)
 
 ### `src/clubhouse/screens/coachhelm/chat/parts/ReadChip.tsx`
 

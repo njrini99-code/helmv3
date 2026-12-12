@@ -53,7 +53,7 @@ import { toolsFor } from '@/lib/coachhelm/v3/chat/registry';
 import { describeTurnError } from '@/lib/coachhelm/v3/chat/turn-error';
 import { sweepHeld } from '@/lib/coachhelm/v3/chat/undo-hold';
 import { reserveBudget, settleSpend, recordSpend, type BudgetReservation } from '@/lib/coachhelm/v3/llm/budget';
-import { buildChatLlmCallRow } from '@/lib/coachhelm/v3/llm/chat-call-row';
+import { buildChatLlmCallRow, ledgerMeasure } from '@/lib/coachhelm/v3/llm/chat-call-row';
 import { CHAT_SUGGESTIONS_TASK, estimateCostUsd } from '@/lib/coachhelm/v3/llm/types';
 import { writeChatLedgerRow } from '@/lib/coachhelm/v3/chat/ledger';
 import { suggestionsModel } from '@/lib/coachhelm/v3/chat/engine/suggestions';
@@ -173,6 +173,8 @@ const Body = z
      * conversation has stored and nothing else (`engine/about.ts`); a reference that names nothing stored is ignored, never an error.
      */
     about: z.unknown().optional(),
+    /** The message is a follow-up chip the coach tapped under the last answer: its position (0 first). Measurement only; the words are `message`. */
+    chip: z.number().int().min(0).max(9).optional(),
   })
   .transform((body, ctx): { conversation_id: string | null; client_turn_id: string; surface: ChatSurface; input: TurnInput; screen: unknown } => {
     const base = { conversation_id: body.conversation_id ?? null, client_turn_id: body.client_turn_id, surface: (body.surface ?? 'ask') as ChatSurface, screen: body.screen ?? null };
@@ -187,7 +189,7 @@ const Body = z
       ctx.addIssue({ code: 'custom', message: 'Send a message or a decision.' });
       return z.NEVER;
     }
-    return { ...base, input: { kind: 'message', text, ...(body.about === undefined || body.about === null ? {} : { about: body.about }) } };
+    return { ...base, input: { kind: 'message', text, ...(body.about === undefined || body.about === null ? {} : { about: body.about }), ...(body.chip === undefined ? {} : { chip: body.chip }) } };
   });
 
 /** The last user message of a previous-client thread, if that is what the thread ends in. A thread ending in the assistant was that client's approval resubmit, which this server no longer takes. */
@@ -396,7 +398,7 @@ export async function POST(req: NextRequest) {
       // The question is stored by an insert on a unique key, and only the request that made the row goes on: the check for "already being
       // answered" above reads rows loaded before this, so on its own it let two sends of one turn both pass.
       if (input.kind === 'message') {
-        const won = await claimUserTurn(supabase, { conversation_id: conversationId, content: input.text, client_turn_id: clientTurnId });
+        const won = await claimUserTurn(supabase, { conversation_id: conversationId, content: input.text, client_turn_id: clientTurnId, ...(input.chip === undefined ? {} : { chip: input.chip }) });
         if (!won) {
           loaded = await loadConversation(supabase, conversationId);
           firstAnswer = !loaded.rows.some((r) => r.role === 'assistant' && r.status !== 'failed');
@@ -466,7 +468,7 @@ export async function POST(req: NextRequest) {
           await linkProposalsToMessage(supabase, { coach_id: ctx.coach_id, message_id: summary.messageId, idempotency_keys: summary.proposalKeys }).catch(() => undefined);
         }
         if (summary.error) logModelError(summary.error, profile.ledgerId);
-        await recordTurn({ admin, ctx, conversationId: convId, summary, ledgerId: profile.ledgerId, settle: settleOnce });
+        await recordTurn({ admin, ctx, conversationId: convId, summary, ledgerId: profile.ledgerId, surface, settle: settleOnce });
       });
     };
 
@@ -523,8 +525,8 @@ async function recordSuggestions(args: { admin: ReturnType<typeof createAdminCli
  * answer several times over. Carries model, latency, cost, cache use and the grounding check's result; no player name,
  * no prompt text, no database value.
  */
-async function recordTurn(args: { admin: ReturnType<typeof createAdminClient>; ctx: CoachChatContext; conversationId: string; summary: TurnSummary; ledgerId: string; settle: (cost_usd: number) => Promise<void> }): Promise<void> {
-  const { admin, ctx, conversationId, summary, ledgerId, settle } = args;
+async function recordTurn(args: { admin: ReturnType<typeof createAdminClient>; ctx: CoachChatContext; conversationId: string; summary: TurnSummary; ledgerId: string; surface: ChatSurface; settle: (cost_usd: number) => Promise<void> }): Promise<void> {
+  const { admin, ctx, conversationId, summary, ledgerId, surface, settle } = args;
   const { usage } = summary;
   const input = promptTokens(usage);
   const cost = usage.calls.length === 0 ? 0 : input + usage.output > 0 ? turnCostUsd(usage) : turnCostEstimateUsd(ledgerId);
@@ -533,8 +535,13 @@ async function recordTurn(args: { admin: ReturnType<typeof createAdminClient>; c
   await settle(cost);
   if (usage.calls.length === 0) return;
   try {
-    await admin.from('golf_coachhelm_llm_calls').insert(
-      buildChatLlmCallRow({ coachId: ctx.coach_id, conversationId, modelId: ledgerId, promptTokens: input, completionTokens: usage.output, costUsd: cost, grounded: summary.grounded, unmatchedTokens: summary.unmatched, featuresDropped: summary.featuresDropped }),
+    // The measurement columns (cache tokens, first word, surface, stop) are the held migration 20261211120000's; without it the ledger
+    // writes the row without them (`chat/ledger.ts`) and the turn's own stored measure (`data-turn-measure`) still has them.
+    await writeChatLedgerRow(
+      admin,
+      buildChatLlmCallRow({ coachId: ctx.coach_id, conversationId, modelId: ledgerId, promptTokens: input, completionTokens: usage.output, costUsd: cost, grounded: summary.grounded, unmatchedTokens: summary.unmatched, featuresDropped: summary.featuresDropped, measure: ledgerMeasure(summary, surface) }),
+      'coach_chat',
+      null,
     );
   } catch {
     // Never fail a coach's answer because accounting hiccuped.

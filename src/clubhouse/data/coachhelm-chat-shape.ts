@@ -2,6 +2,7 @@ import type { UIMessage } from 'ai';
 import type { PulseItem } from '@/lib/coachhelm/v3/chat/program-pulse';
 import type { ChPulseMissing } from './coachhelm-shape';
 import { isoDay } from '../lib/dates';
+import type { AnswerRatingValue } from '@/lib/coachhelm/v3/chat/feedback';
 
 /**
  * Ask CoachHelm's frame data (Clubhouse P013, the Ask sub-tab): the shapes the loader
@@ -184,6 +185,8 @@ export interface ChAskThread {
   messages: UIMessage[];
   /** Set when the chat has messages older than the ones drawn: `before` is the oldest drawn message's time, the cursor for the next page. Null: nothing older. */
   earlier?: { before: string } | null;
+  /** The coach's own thumbs on this chat's answers, by message id. Empty where there are none, or the table is not there yet. */
+  ratings?: Readonly<Record<string, AnswerRatingValue>>;
 }
 
 export interface ChAskData {

@@ -12,8 +12,12 @@ import { AskSkeleton } from '../screens/coachhelm/chat/AskSkeleton';
 import { ASK_RAW_ERRORS, PREVIEW_ASK_DATA, PREVIEW_ASK_NOROUNDS, PREVIEW_ASK_PLAYER_SUGGESTIONS } from './fixtures-ask';
 import { ASK_CARD_STATES } from './fixtures-ask-cards';
 import { ASK_PROPOSAL, ASK_RECEIPT_DONE, ASK_THREAD_STATES } from './fixtures-ask-thread';
+import type { RateAnswer } from '@/lib/coachhelm/v3/chat/feedback';
 
 type Part = { type: string; [key: string]: unknown };
+
+/** Thumbs in the preview: every rating is taken, and nothing reaches a server. */
+const previewRate: RateAnswer = async () => 'saved';
 
 /**
  * A stand-in for `useCoachHelmChat` (nothing goes over the network): it starts from the messages, busy flag and error the
@@ -245,7 +249,7 @@ function PreviewAskPlay({ name, role }: { name?: string; role?: 'player' }) {
     return { status: 'ready', data };
   }, [role]);
   if (!ready) return <AskSkeleton />;
-  return <Ask load={load} chat={useScriptedChat} />;
+  return <Ask load={load} chat={useScriptedChat} rate={previewRate} />;
 }
 
 /**
@@ -314,5 +318,5 @@ function PreviewAskStill({ state, kind, messages, busy, role }: { state?: string
   }, [state, kind, messages, busy, role]);
 
   if (state === 'loading') return <AskSkeleton />;
-  return <Ask load={load} chat={chat} initial={initial} />;
+  return <Ask load={load} chat={chat} initial={initial} rate={previewRate} />;
 }

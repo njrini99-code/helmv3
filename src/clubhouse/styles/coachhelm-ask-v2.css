@@ -1576,6 +1576,34 @@ button.ch-ak-src__row {
   position: absolute;
   inset: calc(-1 * var(--ch-space-1_5));
 }
+/* The thumbs, before the copy key: the same quiet keys; the one pressed takes the Ask accent. Each key's hit area is the 44 pt
+   its ::after gives it, so the gap only keeps the two from touching. */
+.ch-ak-th .ch-ak-rate {
+  display: flex;
+  align-items: center;
+  gap: var(--ch-space-3);
+  margin-left: auto;
+  margin-right: var(--ch-space-2);
+}
+.ch-ak-th .ch-ak-rate .sb {
+  margin-right: 0;
+}
+.ch-ak-th .sb.is-on {
+  color: var(--ch-ask-accent);
+}
+.ch-ak-th .sb:focus-visible {
+  outline: 2px solid var(--ch-border-focus);
+  outline-offset: 2px;
+}
+/* Why, after a thumb: the follow-ups' ruled rows, under the answer's foot. */
+.ch-ak-th .ch-ak-rate__why {
+  margin-top: var(--ch-space-1);
+}
+/* A reason has no arrow: its words sit at the start, as a follow-up's do. */
+.ch-ak-th .ch-ak-rate__why .chip {
+  flex-direction: row;
+  justify-content: flex-start;
+}
 
 /* What the coach might ask next: ruled rows under the answer, as the sources are, not pills. */
 .ch-ak-th .chips {
