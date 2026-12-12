@@ -1,6 +1,6 @@
 # P017 — Changelog
 
-## 2026-12-12 — Practice: an older kept score can't overwrite a newer one; Clear drops a phone-only score
+## 2026-12-12 — Practice: kept scores can't overwrite newer ones; Clear works offline
 
 ```text
 Design package: none (Codex review fixes)
