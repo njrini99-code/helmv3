@@ -19,12 +19,12 @@ as it is two entry points. Each was set against the tools in `../tasks.ts`, `../
 |---|---|---|
 | Found | 304 | |
 | Performed by a tool TOOLS built | 21 | The 20 task tools in `../tasks.ts`, plus `sendGolfPoll` through `draft_poll` (the coach sends it in Messages). Every flow in TASK_FIELDS §4 is among them. |
-| Performed by a tool in this folder | 21 | Twelve task tools over nineteen actions, and the two note tools over two. |
+| Performed by a tool in this folder | 30 | Eighteen task tools over twenty-eight actions, and the two note tools over two (six tools and nine actions added 11 Dec 2026). |
 | Performed by the chat's own cards | 12 | Save draft, Undo, folders, the tone switch, the player's Request more: a button on a card calls the action; the model does not. |
 | Left to the app on purpose | 83 | The never-list below. |
 | A player's own action | 21 | Player Ask has no writes (owner's call, AGENT_KIT lane 4). |
 | Not a request anyone makes | 42 | Read state, generation, caches, bookkeeping. |
-| Left for later | 104 | Below, in order, each with its reason. |
+| Left for later | 95 | Below, in order, each with its reason. |
 
 ## The test a task tool must pass (the brief's, all three)
 
@@ -54,6 +54,12 @@ for before a receipt says nothing was saved (`kit.ts`, `settle`). `list.ts` is t
 | `record_focus_outcome` | `recordFocusAreaOutcome` (`golf/actions/development.ts`), after `verifyPlayerAccess`. It completes the focus area and credits the signal it came from. Refused once an outcome is recorded, as the app's card hides the choice then. | Player, focus area, the outcome in the Deep dive's words, that it completes the focus area, and whether a signal is credited. | Nobody; the card says the focus area shows as completed and the signal can read the outcome on the player's own CoachHelm page. If the signal half fails the receipt is `partial` and confirming again finishes it. |
 | `set_qualifier_coach_pick` | `setQualifierCoachPick` (`golf/actions/v3/qualifying.ts`), after `verifyTeamAccess`. No score or standing changes. | Qualifier, player, pick places used, the coach's reason and that only coaches read it. | Nobody. The card says what players can see: nothing until the selection is confirmed, or the pick on the board at once when it already is (`clubhouse/data/qualifiers.ts` reads selections only in state `selected`). |
 | `set_task_reminder` | `setTaskReminder` (`golf/actions/tasks.ts`), after the staff check the action makes. It queues the in-app reminder only. | The task, the time (reminders go out hourly), any reminder it replaces. | Everyone the task is assigned to who has an account, finished or not, and the coach who assigned it, at that time: by name, with the reminder's title and body word for word (traced through `task-reminders.ts` and pinned by a test). |
+| `update_qualifier` | `setQualifierEntrants`, `setQualifierSquadSize` (`golf/actions/qualifier-setup.ts`), `updateQualifierStatus`, `advanceSelectionState` (forward to closed only), after `verifyTeamAccess`; each part in the Qualifiers screen's order, a part already done skipped. | Before and after for each part; a removal the action would refuse (a round or a squad place) is refused on the card. | Nobody. A later part failing gives a `partial` receipt naming what was saved. |
+| `confirm_qualifier_selection` | `confirmQualifierSelection` (`golf/actions/v3/qualifying.ts`), with the card's squad as `expected_squad`. | The squad (on score and picks), each outcome group and the exact notice each gets, who has no account, the travel brief, and the tournament it feeds. | Every entrant in the field with an account, each only their own outcome (push, bell, the qualifier e-mail). A changed board refuses and tells nobody; a failed notice is `partial`. |
+| `publish_lineup` | `publishTournamentLineup` (`golf/actions/tournaments.ts`). With `set_lineup` in the same turn it takes that card's players and publishes only if the saved lineup is exactly them. | The tournament, the lineup, who is told and the words (first post or "changed"), who will not get it, and that it is not locked. No unpublish. | The lineup's players with an account, push and bell. |
+| `close_poll` | `closeGolfPoll` (`golf/actions/message-polls.ts`); only the poll's sender. | The poll, its answers so far, who can no longer answer. No reopen. | Nobody. |
+| `unpublish_practice_plan` | `takeDownPracticePlan` (`golf/actions/practice-publish.ts`) with the version the card read and the plan's title, as the plan page sends. | What changes, who is told by name and the words, or "quietly". | When `tell`: the live version's players with an account and the staff coaches on it, push and bell. |
+| `update_recruit_stage` | `updateRecruit` (`golf/actions/recruiting.ts`), stage and next step only. | Before and after. | Nobody; coaches only. |
 | `save_note`, `remove_note` (`../context/notes.ts`; not tasks) | `saveCoachFact`, `deleteCoachFact` (`golf/actions/coachhelm-ask.ts`) | A chip, not a card: a note is the coach's own and saves at once. | Nobody; players never see notes. |
 
 ## Left to the app on purpose (never a tool, whatever a coach asks)
@@ -103,18 +109,15 @@ the reasons below are the real ones.
    act on something else: a stored pattern of the older engine (`golf_patterns_v2`, one player each), shown on the
    older triage desk. No chat read returns one, so the chat never has one to name, and reading them into the chat
    would put the older engine's output back in front of a coach, which is the owner's call, not a tool's.
-3. **Qualifier selection beyond a pick**: confirm (`confirmQualifierSelection` tells the team, and its notice is
-   composed by the selection service at confirm time, so the card cannot show the words first), a place at a tied cut
-   (`chooseQualifierTiePlace`), taking a pick back, opening and closing (`advanceSelectionState`,
-   `updateQualifierStatus`), and setup after creation (entrants, courses, squad size).
-4. **Take a published plan down** (`takeDownPracticePlan`): who is told comes back from the take-down RPC only after
-   it has run, so the card cannot name them first.
+3. **Qualifier selection, the rest**: a place at a tied cut (`chooseQualifierTiePlace`), taking a pick back, and courses
+   after creation. Confirm, entrants, squad size, status and closing for selection are built (`qualifier-flow-tasks.ts`).
+4. **Take a published plan down**: built (`unpublish_practice_plan`, `edit-tasks.ts`).
 5. **A repeating series as a series** (`editRecurringEvent`, "this and following"): needs the scope on the card.
 6. **Focus areas and goals, the rest**: edit a focus area (`updateFocusArea`: title, target, dates; wants the
    before and after on the card), its criteria and practice log, a team goal, and accepting or dismissing a
    suggested goal (needs a reader of suggestions). Progress and outcome are built.
-7. **Recruits** (`updateRecruit`): needs a recruit reader first; recruits are outside every read tool on purpose.
-8. **Messages** (new group thread, add a member, close a poll, edit a message), **trips** (edit; expenses and budget
+7. **Recruits, the rest** (`updateRecruit` for details, documents): stage and next step are built (`update_recruit_stage`, with `get_recruits`).
+8. **Messages** (new group thread, add a member, edit a message; closing a poll is built), **trips** (edit; expenses and budget
    are money and want an owner call), **practice library** (groups, templates, drill edits), **round reviews**
    (feedback, share, publish), **round type** (it moves a round in and out of the averages), **documents from a
    file** (the chat has no file), **course library**.
@@ -157,7 +160,7 @@ the reasons below are the real ones.
 | `createGolfEvent` | `golf/actions/calendar-events.ts` | tool exists | create_event |
 | `deleteGolfEvent` | `golf/actions/calendar-events.ts` | **built now** | cancel_event (the soft cancellation only; never the `hard` option) |
 | `deleteGolfEventPermanently` | `golf/actions/calendar-events.ts` | none, on purpose | deletes or removes something |
-| `respondToEvent` | `golf/actions/calendar-events.ts` | none: a player’s own action | a player’s own reply |
+| `respondToEvent` | `golf/actions/calendar-events.ts` | none: a player’s own action | a player’s own reply. Asked for from the player’s Ask on 11 Dec 2026 and not built: the action ledger (`golf_coachhelm_action_runs`) is coach-only (`coach_id` NOT NULL, RLS `coach_id = current_coach_id()`), so a player’s card has nowhere to be held. Needs a schema change first. |
 | `sendEventReminderToPlayers` | `golf/actions/calendar-events.ts` | **built now** | send_event_reminder |
 | `updateGolfEvent` | `golf/actions/calendar-events.ts` | **built now** | update_event (one date; the Calendar’s own path for "this date only") |
 | `createCalendarFeed` | `golf/actions/calendar-feeds.ts` | none, on purpose | a secret link that leaves the app |
@@ -260,7 +263,7 @@ the reasons below are the real ones.
 | `deleteGolfMessageAttachment` | `golf/actions/message-attachments.ts` | none, on purpose | deletes or removes something |
 | `sendGolfMessageWithAttachments` | `golf/actions/message-attachments.ts` | none yet | A message with files; the chat has no files to attach. |
 | `setGolfConversationMute` | `golf/actions/message-mute.ts` | none, on purpose | the coach’s own notification choice |
-| `closeGolfPoll` | `golf/actions/message-polls.ts` | none yet | Close a poll. Small; needs a poll reader to find it. |
+| `closeGolfPoll` | `golf/actions/message-polls.ts` | tool exists | close_poll (11 Dec 2026); the poll is found with `get_messages` and a thread id. |
 | `sendGolfPoll` | `golf/actions/message-polls.ts` | tool exists | draft_poll (hands the poll to Messages; the coach sends) |
 | `completeCoachOnboarding` | `golf/actions/onboarding.ts` | none, on purpose | onboarding |
 | `completePlayerOnboarding` | `golf/actions/onboarding.ts` | none, on purpose | onboarding |
@@ -285,21 +288,21 @@ the reasons below are the real ones.
 | `recordPracticePlanOpen` | `golf/actions/practice-plans.ts` | none: not a request | bookkeeping the app does by itself (read state, generation, caches); nobody asks for it |
 | `savePracticePlan` | `golf/actions/practice-plans.ts` | none yet | The practice builder’s own save; drafts are saved from the plan card. |
 | `publishPracticePlan` | `golf/actions/practice-publish.ts` | tool exists | publish_practice_plan |
-| `takeDownPracticePlan` | `golf/actions/practice-publish.ts` | none yet | Take a published plan down. Not built: who is told comes back from the take-down RPC only after it has run, so the card cannot name them first. |
+| `takeDownPracticePlan` | `golf/actions/practice-publish.ts` | tool exists | unpublish_practice_plan (11 Dec 2026). The card names who is told by reading the live version the way `golf_practice_plan_recipients` does (its players on the active roster with an account, and the staff coaches on its blocks and stations, never the caller). |
 | `registerDeviceToken` | `golf/actions/push-notifications.ts` | none, on purpose | the device’s own registration |
 | `unregisterDeviceToken` | `golf/actions/push-notifications.ts` | none, on purpose | the device’s own registration |
 | `createGolfQualifier` | `golf/actions/qualifier-actions.ts` | tool exists | create_qualifier |
 | `setQualifierRoundCourses` | `golf/actions/qualifier-actions.ts` | none yet | Qualifier setup after creation. |
 | `updateGolfQualifierDetails` | `golf/actions/qualifier-actions.ts` | none yet | Edit a qualifier. |
-| `updateQualifierStatus` | `golf/actions/qualifier-actions.ts` | none yet | Open or close a qualifier. |
-| `setQualifierEntrants` | `golf/actions/qualifier-setup.ts` | none yet | Qualifier setup after creation. |
-| `setQualifierSquadSize` | `golf/actions/qualifier-setup.ts` | none yet | Qualifier setup after creation. |
+| `updateQualifierStatus` | `golf/actions/qualifier-actions.ts` | tool exists | update_qualifier `status` (11 Dec 2026). |
+| `setQualifierEntrants` | `golf/actions/qualifier-setup.ts` | tool exists | update_qualifier `entrant_ids` (11 Dec 2026). |
+| `setQualifierSquadSize` | `golf/actions/qualifier-setup.ts` | tool exists | update_qualifier `squad_size`, `coach_picks` (11 Dec 2026). |
 | `completeRecruitDocumentUpload` | `golf/actions/recruit-documents.ts` | none yet | A file upload. |
 | `deleteRecruitDocument` | `golf/actions/recruit-documents.ts` | none, on purpose | deletes or removes something |
 | `prepareRecruitDocumentUpload` | `golf/actions/recruit-documents.ts` | none yet | A file upload. |
 | `createRecruit` | `golf/actions/recruiting.ts` | tool exists | create_recruit |
 | `deleteRecruit` | `golf/actions/recruiting.ts` | none, on purpose | deletes or removes something |
-| `updateRecruit` | `golf/actions/recruiting.ts` | none yet | Move a recruit’s stage or edit their details. Plain by voice ("move Sam to offered"); needs a recruit reader first (recruits are outside every read tool on purpose). |
+| `updateRecruit` | `golf/actions/recruiting.ts` | tool exists | update_recruit_stage (11 Dec 2026): stage and next step only; the recruit comes from the new `get_recruits` read (coach only, no contact details). Other fields stay with the app. |
 | `createAcademicExclusion` | `golf/actions/recurring-events.ts` | none yet | An academic exclusion on a series. |
 | `createRecurringEvent` | `golf/actions/recurring-events.ts` | tool exists | create_recurring_practice |
 | `deleteAcademicExclusion` | `golf/actions/recurring-events.ts` | none, on purpose | deletes or removes something |
@@ -391,13 +394,13 @@ the reasons below are the real ones.
 | `linkTournamentRound` | `golf/actions/tournaments.ts` | none yet |  |
 | `lockTournamentLineup` | `golf/actions/tournaments.ts` | tool exists | lock_lineup (flag) |
 | `markTournament` | `golf/actions/tournaments.ts` | none yet |  |
-| `publishTournamentLineup` | `golf/actions/tournaments.ts` | none yet | Tells the team the lineup. |
+| `publishTournamentLineup` | `golf/actions/tournaments.ts` | tool exists | publish_lineup (11 Dec 2026); the words come from `tournamentLineupNotice`, the function the fan-out sends. |
 | `saveTournamentReview` | `golf/actions/tournaments.ts` | none yet |  |
 | `setTournamentEntries` | `golf/actions/tournaments.ts` | tool exists | set_lineup (flag) |
 | `setTournamentRoundStatus` | `golf/actions/tournaments.ts` | none yet |  |
 | `substituteTournamentPlayer` | `golf/actions/tournaments.ts` | none yet |  |
 | `updateTournament` | `golf/actions/tournaments.ts` | none yet |  |
-| `createGolfTravelItinerary` | `golf/actions/travel.ts` | tool exists | create_trip |
+| `createGolfTravelItinerary` | `golf/actions/travel.ts` | tool exists | create_trip; since 11 Dec 2026 with `event_id` (the action's own team-checked link) and an optional team announcement shown word for word (`executeAnnouncement`). |
 | `createTravelExpense` | `golf/actions/travel.ts` | none yet | Log a trip expense (money: owner call). |
 | `deleteGolfTravelItinerary` | `golf/actions/travel.ts` | none, on purpose | deletes or removes something |
 | `deleteTravelExpense` | `golf/actions/travel.ts` | none, on purpose | deletes or removes something |
@@ -421,9 +424,9 @@ the reasons below are the real ones.
 | `setCategoryChannel` | `golf/actions/v3/notification-prefs.ts` | none, on purpose | account settings |
 | `setQuietMode` | `golf/actions/v3/notification-prefs.ts` | none, on purpose | account settings |
 | `generatePracticeRx` | `golf/actions/v3/practice-rx.ts` | none: not a request | bookkeeping the app does by itself (read state, generation, caches); nobody asks for it |
-| `advanceSelectionState` | `golf/actions/v3/qualifying.ts` | none yet | Qualifier selection: it decides who travels, so it wants its own card and an owner call. |
+| `advanceSelectionState` | `golf/actions/v3/qualifying.ts` | tool exists | update_qualifier `start_selecting` (11 Dec 2026): forward only, to closed; the card says it cannot be moved back. |
 | `chooseQualifierTiePlace` | `golf/actions/v3/qualifying.ts` | none yet | Qualifier selection (tie). |
-| `confirmQualifierSelection` | `golf/actions/v3/qualifying.ts` | none yet | Confirms the squad and tells the team. Not built: the notice is composed by the selection service at confirm time, so the card cannot show its words first. |
+| `confirmQualifierSelection` | `golf/actions/v3/qualifying.ts` | tool exists | confirm_qualifier_selection (11 Dec 2026). Each entrant's notice is composed on the card from `selectionOutcomeFor` and `selectionOutcomeCopy` over the service's own workspace; the card's squad goes to the action as `expected_squad`. |
 | `removeQualifierCoachPick` | `golf/actions/v3/qualifying.ts` | none yet | Takes a pick back. Left to the Qualifiers screen for now: it removes a selection row. |
 | `setQualifierCoachPick` | `golf/actions/v3/qualifying.ts` | **built now** | set_qualifier_coach_pick |
 | `generateTeamPracticeRx` | `golf/actions/v3/team-practice-rx.ts` | none: not a request | bookkeeping the app does by itself (read state, generation, caches); nobody asks for it |
