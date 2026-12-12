@@ -146,6 +146,12 @@ export interface ChatFeatures {
    * requests, so it is in no feature group: nothing of the answer waits on it or fails with it. Off for a player.
    */
   suggestions: boolean;
+  /**
+   * Tool search (stable, no beta): the BM25 search tool is sent, and the tools the registry marks `deferred` go with
+   * `defer_loading: true`, so their definitions stay out of the cached prefix until the model searches for them (the
+   * API appends what it finds; the prefix is untouched). Off: every tool is loaded, as before.
+   */
+  toolSearch: boolean;
 }
 
 export type ChatModelId = 'claude-sonnet-5-5' | 'claude-haiku-5-5';
@@ -177,13 +183,13 @@ export const MODEL_PROFILES: Record<ChatModelId, ModelProfile> = {
     modelId: 'claude-sonnet-5-5',
     ledgerId: MODEL_FOR_TASK.coach_chat,
     effort: 'medium',
-    features: { dropStaleThinking: true, strictTools: STRICT_TOOLS.size > 0, citations: true, compaction: true, taskBudgetTokens: null, progressNotes: true, programmaticReads: true, refusalFallback: true, suggestions: true },
+    features: { dropStaleThinking: true, strictTools: STRICT_TOOLS.size > 0, citations: true, compaction: true, taskBudgetTokens: null, progressNotes: true, programmaticReads: true, refusalFallback: true, suggestions: true, toolSearch: true },
   },
   'claude-haiku-5-5': {
     modelId: 'claude-haiku-5-5',
     ledgerId: PLAYER_CHAT_MODEL,
     effort: 'high',
-    features: { dropStaleThinking: true, strictTools: STRICT_TOOLS.size > 0, citations: true, compaction: true, taskBudgetTokens: null, progressNotes: false, programmaticReads: true, refusalFallback: false, suggestions: true },
+    features: { dropStaleThinking: true, strictTools: STRICT_TOOLS.size > 0, citations: true, compaction: true, taskBudgetTokens: null, progressNotes: false, programmaticReads: true, refusalFallback: false, suggestions: true, toolSearch: true },
   },
 };
 
@@ -206,8 +212,8 @@ export function profileFor(surface: ChatSurface = 'ask', override: ChatModelId |
   let profile = profiles.get(key);
   if (!profile) {
     const base = MODEL_PROFILES[model];
-    // A player's read-only Ask, on whichever model: the same request without the model's code, and no suggestions after it.
-    profile = surface === 'player' ? { ...base, features: { ...base.features, programmaticReads: false, suggestions: false } } : base;
+    // A player's read-only Ask, on whichever model: the same request without the model's code, no suggestions after it, and nothing deferred to search for.
+    profile = surface === 'player' ? { ...base, features: { ...base.features, programmaticReads: false, suggestions: false, toolSearch: false } } : base;
     profiles.set(key, profile);
   }
   return profile;
@@ -225,10 +231,12 @@ export const chatFeatures = (surface: ChatSurface = 'ask'): ChatFeatures => prof
  * first; the thinking-binding control comes last, because without it a stored conversation whose prompt has since
  * changed is a 400 instead of a dropped block.
  */
-export const FEATURE_GROUPS = ['progress_notes', 'refusal_fallback', 'task_budget', 'strict_tools', 'compaction', 'programmatic_reads', 'thinking_binding'] as const;
+export const FEATURE_GROUPS = ['tool_search', 'progress_notes', 'refusal_fallback', 'task_budget', 'strict_tools', 'compaction', 'programmatic_reads', 'thinking_binding'] as const;
 export type FeatureGroup = (typeof FEATURE_GROUPS)[number];
 
 const GROUPS: Record<FeatureGroup, { on: (f: ChatFeatures) => boolean; off: Partial<ChatFeatures>; named: RegExp }> = {
+  // Given up first: without it every tool is simply loaded, which costs tokens, never an answer.
+  tool_search: { on: (f) => f.toolSearch, off: { toolSearch: false }, named: /tool[-_ ]search|defer_loading|tool_reference/i },
   progress_notes: { on: (f) => f.progressNotes, off: { progressNotes: false }, named: /thinking-display-updates|display/i },
   refusal_fallback: { on: (f) => f.refusalFallback, off: { refusalFallback: false }, named: /fallback/i },
   task_budget: { on: (f) => f.taskBudgetTokens !== null, off: { taskBudgetTokens: null }, named: /task[-_]budget/i },
@@ -295,6 +303,8 @@ export function rejectionOf(error: unknown): ModelRejection {
 }
 
 const CODE_EXECUTION = 'code_execution_20260120' as const;
+/** BM25: the model searches in plain words, as a coach would name the task. */
+const TOOL_SEARCH = 'tool_search_tool_bm25_20251119' as const;
 
 export class MissingModelKeyError extends Error {
   constructor() {
@@ -380,7 +390,8 @@ function strictSchemaOf(tool: ChatTool): ModelTool['input_schema'] | null {
 }
 
 /** The code may call the reads; a task is only ever asked for directly, so it can be planned, shown and confirmed. */
-const isProgrammatic = (tool: ChatTool, features: ChatFeatures): boolean => features.programmaticReads && tool.kind === 'read' && !tool.direct_only;
+// A deferred tool is never one the code may call: the model asks for it itself, after finding it.
+const isProgrammatic = (tool: ChatTool, features: ChatFeatures): boolean => features.programmaticReads && tool.kind === 'read' && !tool.direct_only && !(features.toolSearch && tool.deferred);
 
 /**
  * A tool as the API takes it. `eager_input_streaming` streams large inputs as written; the engine validates every input
@@ -390,7 +401,7 @@ const isProgrammatic = (tool: ChatTool, features: ChatFeatures): boolean => feat
  * actually sends strict is `modelToolsFor`'s (the allowlist, then the budget), and today that is none.
  */
 export function modelToolFor(tool: ChatTool, features: ChatFeatures = CHAT_FEATURES, strict: boolean = features.strictTools): ModelTool {
-  const base = { name: tool.name, description: tool.description, eager_input_streaming: true };
+  const base = { name: tool.name, description: tool.description, eager_input_streaming: true, ...(features.toolSearch && tool.deferred ? { defer_loading: true } : {}) };
   const programmatic = isProgrammatic(tool, features);
   const callers = programmatic ? { allowed_callers: ['direct' as const, CODE_EXECUTION] } : {};
   const strictSchema = strict && !programmatic ? strictSchemaOf(tool) : null;
@@ -474,6 +485,8 @@ export function buildModelRequest(args: {
   // The same bytes on every request of a turn: nothing here reads the step, the messages, the container or `answerOnly`.
   const tools: NonNullable<ModelRequest['tools']> = modelToolsFor(args.tools, f, args.strictAllowed);
   if (f.programmaticReads) tools.push({ type: CODE_EXECUTION, name: 'code_execution' });
+  // Only when something is deferred: a request with nothing to find sends no search tool.
+  if (f.toolSearch && args.tools.some((t) => t.deferred)) tools.push({ type: TOOL_SEARCH, name: 'tool_search_tool_bm25' });
   return {
     model: profile.modelId,
     max_tokens: CHAT_MAX_TOKENS,
