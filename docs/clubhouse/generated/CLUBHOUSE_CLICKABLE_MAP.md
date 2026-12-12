@@ -2880,11 +2880,11 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/practice/InsightsPage.tsx`
 
-- CTL-P017-145 73 `Button` "Go to Practice" (button, href)
-- CTL-P017-170 235 `Button` "Set your division and season in Ca…" (button, href)
-- CTL-P017-146 241 `ExportButton` "Export CSV" (button) CH-13204
-- CTL-P017-107 244 `Button` "Go to Practice" (button, href)
-- CTL-P017-108 277 `BackLink` "Practice" (link, href)
+- CTL-P017-145 110 `Button` "Go to Practice" (button, href)
+- CTL-P017-170 339 `Button` "Set your division and season in Ca…" (button, href)
+- CTL-P017-146 345 `ExportButton` "Export CSV" (button) CH-13204
+- CTL-P017-107 348 `Button` "Go to Practice" (button, href)
+- CTL-P017-108 381 `BackLink` "Practice" (link, href)
 
 ### `src/clubhouse/screens/practice/LibraryPages.tsx`
 
