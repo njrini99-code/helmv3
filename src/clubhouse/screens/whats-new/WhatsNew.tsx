@@ -152,7 +152,7 @@ export function WhatsNew({ data: fresh }: { data: ChWhatsNew }) {
       ) : data.error ? (
         <InlineNotice code="CH-13231" title="What’s new didn’t load" body="Nothing is lost. The activity is still saved; try again in a moment." onRetry={refresh} retrying={refreshing} />
       ) : nothing ? (
-        <EmptyState size="page" code="CH-13330" icon={Sparkles} title="Nothing new this week" body="New insights, validated patterns and focus areas for your team show up here as they happen." />
+        <EmptyState size="page" next="none" code="CH-13330" icon={Sparkles} title="Nothing new this week" body="New insights, validated patterns and focus areas for your team show up here as they happen." />
       ) : (
         <SectionBoundary surface="whatsnew.feed" label="What’s new" code="CH-13232">
           {missing.length > 0 && (

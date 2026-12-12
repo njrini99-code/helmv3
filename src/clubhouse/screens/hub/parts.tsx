@@ -815,7 +815,7 @@ export function Documents({
       {data.error ? (
         <RefreshNotice code="CH-10204" title="Documents didn’t load." body="Your files are safe. Try again." covered={covered} />
       ) : !data.folders.length ? (
-        <EmptyState size="page" icon={Folder} code="CH-10304" shape="rows" shapeCount={3} title="No documents yet" body={coach ? 'Files you share show here in folders.' : 'Files your coaches share show here.'} />
+        <EmptyState size="page" next={coach ? 'page' : 'none'} icon={Folder} code="CH-10304" shape="rows" shapeCount={3} title="No documents yet" body={coach ? 'Files you share show here in folders.' : 'Files your coaches share show here.'} />
       ) : (
         data.folders.map((f, i) => (
           // GAP-H-15: an id built from the folder's name broke on a space ("Travel forms" named two ids), so the section lost its name.

@@ -167,7 +167,7 @@ function CompareReady({ data, search, phone, embedded }: { data: ChTourCompareDa
   const body = data.errors.rounds ? (
     <InlineNotice code="CH-16250" title="The rounds didn’t load" body="Nothing has changed. Try again." onRetry={refresh} retrying={refreshing} />
   ) : noRounds ? (
-    <EmptyState size="page" code="CH-16351" title="No rounds to compare yet" body="Rounds from events, qualifiers and practice show here once they are in, and you can set any two samples side by side." />
+    <EmptyState size="page" next="page" code="CH-16351" title="No rounds to compare yet" body="Rounds from events, qualifiers and practice show here once they are in. Add an event to start comparing." />
   ) : (
     <>
       {data.errors.field && <InlineNotice code="CH-16251" title="The field didn’t load" body="Versus field needs it, so it is left blank. The other figures are unaffected. Try again." onRetry={refresh} retrying={refreshing} />}
