@@ -101,8 +101,8 @@ jobs:
       # day until a known gap is fixed, and it used to comment (and email) on
       # every run: by 2026-09-23 issue #1897 held 18 byte-identical comments
       # for one gap that HELD.md had tracked since 2026-09-05. The failing
-      # lines (each "❌" line, its detail line, and each missing-object line)
-      # are hashed into a signature; an alert whose signature is already on
+      # lines (each "❌" line, its detail line, each missing-object line, and
+      # each config path config-drift reports) are hashed into a signature; an alert whose signature is already on
       # the open issue is skipped. A NEW or CHANGED failure still alerts on
       # both channels, and the run itself stays red either way.
       - name: Compute the failure signature
@@ -110,7 +110,7 @@ jobs:
         if: failure()
         run: |
           set -euo pipefail
-          failing="$(cat "$RUNNER_TEMP"/drift-*.log 2>/dev/null | awk '/^❌/ {print; grab=1; next} grab && /^   / {print; grab=0; next} {grab=0} /^   \[/ {print}' || true)"
+          failing="$(cat "$RUNNER_TEMP"/drift-*.log 2>/dev/null | awk '/^❌/ {print; grab=1; next} grab && /^   / {print; grab=0; next} {grab=0} /^   \[/ {print} /^config-drift: (production differs|could not)/ {print; cfg=1; next} cfg && /^  [^ ]/ {print; next} {cfg=0}' || true)"
           if [ -z "$failing" ]; then
             failing="no failing invariant printed (unreachable database or a crashed check)"
           fi

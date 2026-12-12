@@ -31,7 +31,6 @@ run on a schedule. Each file's header comment has the detail.
 | `db-advisors.yml` | on demand | Supabase security and performance advisor counts |
 | `db-apply.yml` | on demand | The sanctioned migration apply path (`docs/operations/APPLY_PATH.md`); production is Nick's |
 | `control-plane-weekly.yml` | on demand | Wide sweep of repository and control-plane facts |
-| `ubuntu-26-canary.yml` | on demand | Runs the suite on Ubuntu 26.04 before `ubuntu-latest` moves |
 | `claude-code.yml` | issue or comment mention | Claude Code on GitHub (trigger gate in section 5) |
 
 ## 2026-10-21 — Quick tier on follow-up pushes, full suite at land

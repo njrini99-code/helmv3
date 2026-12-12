@@ -104,7 +104,11 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/checks/control-plane-weekly-report.mjs | tee /tmp/control-plane-weekly-report.md
+        # pipefail: without it the step's outcome is tee's, always success, so
+        # "Fail the job if any hard check failed" below never fired.
+        run: |
+          set -o pipefail
+          node scripts/checks/control-plane-weekly-report.mjs | tee /tmp/control-plane-weekly-report.md
 
       # `if: always()` deliberately — the whole point of tracking this in ONE
       # issue is that a failure must still be visible. A step gated on
