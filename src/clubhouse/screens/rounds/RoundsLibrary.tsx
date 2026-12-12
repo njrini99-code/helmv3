@@ -61,7 +61,8 @@ export const roundsLinks = {
  */
 export function groupRounds(list: ChLibraryRound[], by: Group, q: string): Array<{ key: string; rounds: ChLibraryRound[]; href?: string | null }> {
   const needle = q.trim().toLowerCase();
-  const shown = needle ? list.filter((r) => r.course.toLowerCase().includes(needle)) : list;
+  // A round filed under a library course is found by that course's name too, the name its "By course" group reads under.
+  const shown = needle ? list.filter((r) => [r.course, r.courseLibrary].some((n) => n?.toLowerCase().includes(needle))) : list;
   if (by === 'course') {
     const courses = groupCourseRounds(shown.map((r) => ({ id: r.id, course_id: r.courseId ?? null, course_name: r.courseRaw === undefined ? r.course : r.courseRaw, course_library_name: r.courseLibrary ?? null, r })));
     const of = new Map<string, string>();
