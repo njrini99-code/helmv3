@@ -126,10 +126,13 @@ export async function getDrillOutcomes(sb: Sb, ctx: CoachChatContext, input: { p
   const measurements: Measurement[] = [];
   const outcomes: unknown[] = [];
   const nameOf = (id: string) => ctx.roster.find((p) => p.id === id)?.name ?? 'A player';
+  let nth = 0;
   for (const [key, rows] of pairs) {
     const [playerId, drillId] = key.split('|') as [string, string];
     if (!players.includes(playerId)) continue;
     const drill = drillOf.get(drillId);
+    // Each player and drill gets its own ids: two drills started on different days split the rounds differently.
+    const tag = ++nth;
     const name = nameOf(playerId);
     const title = drill?.name ?? 'A drill no longer in the bank';
     const started = rows[0]!.entered_at.slice(0, 10);
@@ -154,7 +157,7 @@ export async function getDrillOutcomes(sb: Sb, ctx: CoachChatContext, input: { p
         line += `. It targets ${STAT_WORDS[target.stat]}: this season ${said(a.value)} over ${a.rounds} rounds before ${started}, ${said(b.value)} over ${b.rounds} rounds since`;
         const entity = { kind: 'player' as const, id: playerId, label: name };
         const fig = (side: 'before' | 'after', v: number | null, n: number, list: readonly StatsRoundRow[]) =>
-          v === null ? [] : [readFigure({ metric_id: `${target.stat}_${side}_drill`, metric_label: `${STAT_WORDS[target.stat]}, ${side} starting ${title}`, unit: signed ? 'strokes' : 'score', value: round(v, signed ? 2 : 1), entity, window_start: list.length ? day(list[list.length - 1]!) || null : null, window_end: list.length ? day(list[0]!) || null : null, sample_size: n, sample_unit: 'rounds', source: 'Stats page', method: 'drill_before_after', direction: target.stat === 'scoring_average' ? 'lower_better' : 'higher_better' })];
+          v === null ? [] : [readFigure({ metric_id: `${target.stat}_${side}_drill_${tag}`, metric_label: `${STAT_WORDS[target.stat]}, ${side} starting ${title}`, unit: signed ? 'strokes' : 'score', value: round(v, signed ? 2 : 1), entity, window_start: list.length ? day(list[list.length - 1]!) || null : null, window_end: list.length ? day(list[0]!) || null : null, sample_size: n, sample_unit: 'rounds', source: 'Stats page', method: 'drill_before_after', direction: target.stat === 'scoring_average' ? 'lower_better' : 'higher_better' })];
         measurements.push(...fig('before', a.value, a.rounds, before), ...fig('after', b.value, b.rounds, after));
         entry.stat = { metric: target.stat, before: a, after: b };
         if (target.rate) {
@@ -164,7 +167,7 @@ export async function getDrillOutcomes(sb: Sb, ctx: CoachChatContext, input: { p
           line += `; ${RATE_WORDS[target.rate]} ${pct(ra)} before, ${pct(rb)} since`;
           entry.rate = { metric: RATE_ID[target.rate], before: ra, after: rb };
           for (const [side, c] of [['before', ra], ['after', rb]] as const) {
-            if (c) measurements.push(readFigure({ metric_id: `${RATE_ID[target.rate]}_${side}_drill`, metric_label: `${RATE_WORDS[target.rate]}, ${side} starting ${title}`, unit: 'percent', value: round((c.made / c.of) * 100, 1), entity, window_start: null, window_end: null, sample_size: c.of, sample_unit: target.rate === 'gir' ? 'holes' : 'attempts', denominator: c.of, source: 'Stats page', method: 'drill_before_after', direction: 'higher_better' }));
+            if (c) measurements.push(readFigure({ metric_id: `${RATE_ID[target.rate]}_${side}_drill_${tag}`, metric_label: `${RATE_WORDS[target.rate]}, ${side} starting ${title}`, unit: 'percent', value: round((c.made / c.of) * 100, 1), entity, window_start: null, window_end: null, sample_size: c.of, sample_unit: target.rate === 'gir' ? 'holes' : 'attempts', denominator: c.of, source: 'Stats page', method: 'drill_before_after', direction: 'higher_better' }));
           }
         }
         line += '.';
