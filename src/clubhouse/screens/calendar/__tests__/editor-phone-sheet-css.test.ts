@@ -14,9 +14,13 @@ describe('Calendar: the event editor on a phone', () => {
     expect(block).toMatch(/@media \(max-width: 820px\)/);
   });
   it('fills the screen below the status bar, and still shrinks above the keyboard', () => {
-    expect(block).toMatch(/\.ch-modal\.ch-ed-sheet \.ch-modal__panel \{[^}]*--ch-modal-max-h: calc\(100dvh - env\(safe-area-inset-top, 0px\)\);[^}]*height: var\(--ch-modal-max-h\)/);
+    expect(block).toMatch(/\.ch-modal\.ch-ed-sheet > \.ch-modal__panel \{[^}]*--ch-modal-max-h: calc\(100dvh - env\(safe-area-inset-top, 0px\)\);[^}]*height: var\(--ch-modal-max-h\)/);
     // The panel's rule out-ranks the shared keyboard rule (`body.keyboard-open .ch-modal__panel`), so it carries its own.
-    expect(block).toMatch(/body\.keyboard-open \.ch-root \.ch-modal\.ch-ed-sheet \.ch-modal__panel \{[^}]*var\(--keyboard-height/);
+    expect(block).toMatch(/body\.keyboard-open \.ch-root \.ch-modal\.ch-ed-sheet > \.ch-modal__panel \{[^}]*var\(--keyboard-height/);
+  });
+  it('sizes only its own panel: a date or time picker opened inside it keeps every sheet’s 92dvh cap', () => {
+    // The picker's sheet is a Modal portalled into this dialog, so a descendant `.ch-modal__panel` rule would stretch it too.
+    expect(block).not.toMatch(/\.ch-ed-sheet \.ch-modal__panel/);
   });
   it('reads at the phone roles: no pixel font sizes, no numeric type steps', () => {
     expect(block).not.toMatch(/font-size:\s*\d/);

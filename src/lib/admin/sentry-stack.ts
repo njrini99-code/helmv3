@@ -1,5 +1,6 @@
 import 'server-only';
 import { usableCredential } from '@/lib/admin/credential-shape.mjs';
+import { redactFreeTextForStorage } from '@/lib/observability/redact-pii';
 
 /**
  * Readable crash traces for the Bridge.
@@ -19,6 +20,8 @@ const TIMEOUT_MS = 4_000;
 /** The most events one page resolves: an incident's newest few are what an operator reads. */
 export const MAX_RESOLVED_PER_PAGE = 5;
 const EVENT_ID = /^[0-9a-f]{32}$/;
+/** The same budget the error ingest keeps for a stored stack. */
+const STACK_MAX = 8_000;
 
 /** A minified frame: a built chunk, where the function name is a letter or two and nothing reads as source. */
 const BUILT_CHUNK = /\/_next\/static\/|\/chunks\/[0-9a-f]{6,}[^\s)]*\.js/;
@@ -84,7 +87,9 @@ export async function fetchReadableStack(eventId: string): Promise<string | null
     const event = (await res.json()) as SentryEvent;
     const exception = event.entries?.find((e) => e.type === 'exception')?.data?.values;
     const last = exception?.[exception.length - 1];
-    return stackTextFromFrames(last?.value ?? event.title ?? 'Error', last?.stacktrace?.frames);
+    const text = stackTextFromFrames(last?.value ?? event.title ?? 'Error', last?.stacktrace?.frames);
+    // The exception's message can carry an email or a signed URL; the stored stack never does, so neither does this one.
+    return text === null ? null : redactFreeTextForStorage(text, STACK_MAX);
   } catch {
     return null;
   }

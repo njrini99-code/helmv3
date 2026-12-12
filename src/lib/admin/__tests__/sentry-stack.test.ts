@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 
 import { redactPiiDeep } from '@/lib/observability/redact-pii';
-import { looksMinified, sentryEventIdOf, stackTextFromFrames, withReadableStacks, MAX_RESOLVED_PER_PAGE } from '../sentry-stack';
+import { fetchReadableStack, looksMinified, sentryEventIdOf, stackTextFromFrames, withReadableStacks, MAX_RESOLVED_PER_PAGE } from '../sentry-stack';
 
 const ID = 'a'.repeat(32);
 const MIN = 'Error: boom\n    at t (https://app.example/_next/static/chunks/0abc123def.js:1:48213)';
@@ -94,5 +94,26 @@ describe('the id through the Bridge’s own redaction', () => {
   it('is not masked as a token on the way into storage', () => {
     const stored = redactPiiDeep({ component: 'SentryCapture', sentryEventId: ID }) as Record<string, unknown>;
     expect(sentryEventIdOf(stored)).toBe(ID);
+  });
+});
+
+describe('a stack read back from Sentry', () => {
+  it('is redacted like the stored one: an email or a signed URL in the message never reaches the Bridge', async () => {
+    vi.stubEnv('SENTRY_READ_TOKEN', 'f'.repeat(64));
+    vi.stubEnv('SENTRY_ORG', 'helm');
+    vi.stubEnv('SENTRY_PROJECT', 'web');
+    const event = {
+      entries: [{ type: 'exception', data: { values: [{ value: 'Failed for coach@example.com at https://x.supabase.co/storage/v1/object/sign/a.png?token=abc123', stacktrace: { frames: [{ filename: 'app/page.tsx', lineNo: 3, colNo: 1, function: 'load' }] } }] } }],
+    };
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(event), { status: 200 })));
+    try {
+      const text = await fetchReadableStack(ID);
+      expect(text).toContain('at load (app/page.tsx:3:1)');
+      expect(text).not.toContain('coach@example.com');
+      expect(text).not.toContain('token=abc123');
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
   });
 });
