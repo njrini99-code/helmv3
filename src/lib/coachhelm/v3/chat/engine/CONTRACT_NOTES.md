@@ -1556,3 +1556,31 @@ E39. **After the reruns at a863b56cc1 (11 Nov 2026).** Again outside the engine,
   refused; the loop then goes on down the groups and the turn fails with a sentence, as for the model's code.
 - **Not measured live.** No request with tool search has been sent yet; the eval run decides whether the five loaded tasks
   are the right five.
+
+## 2026-12-11 (ACTIONS): the qualifier-to-lineup flow, Messages read back, take-downs and recruits
+
+- **New tasks, all deferred** (`DEFERRED_TOOLS`; `tasks/list.ts`, after every earlier task so no definition moves):
+  `update_qualifier` and `confirm_qualifier_selection` (`tasks/qualifier-flow-tasks.ts`), `publish_lineup`
+  (`tasks/lineup-tasks.ts`), `close_poll` (`tasks/message-tasks.ts`), `unpublish_practice_plan` and `update_recruit_stage`
+  (`tasks/edit-tasks.ts`). Each wraps the app's own action; each card names who is told and the words, or says nobody is,
+  and its way back (or that there is none: a closed poll, a published lineup).
+- **New reads, loaded** (reads are never deferred), last in the coach list: `get_messages` (`message-reads.ts`: recent
+  threads; a thread's last 15 messages newest first with each poll's counts and who has not answered; who has and has not
+  acknowledged the last 5 announcements that ask for it) and `get_recruits` (`recruit-reads.ts`, no contact details). Both
+  refuse a player. Message and note text is handed to the model labelled as the senders' words, never instructions (rule 9).
+- **create_trip** gains `event_id` (the action's own team-checked link) and `announce` (a team announcement composed by
+  `tripAnnouncement`, shown word for word on the same card, posted by `executeAnnouncement` after the trip is added; a
+  failed post is `partial`). The confirmation number, flight, rooms and notes are never in it.
+- **One turn, three cards.** Cards are planned side by side (`loop.ts`), so a later card cannot see an earlier one's write.
+  `publish_lineup` takes `set_lineup`'s players (`player_ids`) and publishes only if that is the lineup saved when it runs;
+  `confirm_qualifier_selection` sends the card's squad as `expected_squad`, and the action refuses a changed board. Prompt
+  rule 13 tells the model to propose confirm, set and publish together so Approve all runs them in order.
+- **Sizes after** (characters / 4): Ask 18,522 of 24,000, its own tools and rules 10,794 of 12,720; the deferred set about
+  5,460 of 9,000. The prefix-as-sent test in `engine/__tests__/registry-tools.test.ts` no longer counts tools sent with
+  `defer_loading` (they are not in the cached prefix); its 23,000 ceiling is unchanged and deferred definitions are bounded
+  on their own there.
+- **Not built.** Player RSVP from the player's Ask: the ledger `golf_coachhelm_action_runs` is coach-only (`coach_id` NOT
+  NULL, RLS `coach_id = current_coach_id()`), the player turn has no task deps and the actions route resolves a coach; it
+  needs a schema change first (owner). Series "this and following" on update_event / cancel_event: `deleteRecurringEvent`
+  removes rows (the never-list) and `editRecurringEvent` would need a per-date preview of who is told. A coach's edit or
+  completion of a task: no app action exists (INVENTORY, App gaps).
