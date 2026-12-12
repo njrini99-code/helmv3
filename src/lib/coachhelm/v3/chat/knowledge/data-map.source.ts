@@ -170,7 +170,7 @@ export const READER_GUIDE: ReadonlyArray<{ reader: string; use: string; player?:
 /**
  * Tools that are reads on the contract but are not ways to read the team's golf data; the map does not list them.
  * `get_verified_answer` reads through the reads above, and only when the turn's note names it (`verified-answers.ts`): the map
- * routes no question to it, so it costs the prompt nothing.
+ * routes no question to it, so the map gains no line. Its definition is still loaded with the tools (about 200 tokens).
  */
 export const NOT_DATA_READERS: readonly string[] = ['get_verified_answer', 'summarise_data', 'show_visual', 'find_thread', 'find_in_app', 'save_note', 'remove_note', 'write_artifact', 'ask_practice_brief', 'draft_practice_plan', 'draft_message', 'draft_poll', 'draft_board'];
 

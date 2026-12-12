@@ -77,13 +77,14 @@ export interface ChatLlmCallRow {
      */
     features_dropped?: string[];
     /**
-     * The per-message effort the turn's question carried (chat engine, `engine/effort.ts`): `high` on a "why" question, the
-     * profile's own level on the turn after one. Absent on every other turn. What raising effort costs is read by comparing
-     * rows with `turn_effort = 'high'` against the rest.
+     * The per-message effort a stored turn carried (`src/lib/coachhelm/v3/chat/engine/effort.ts`): `high` on a "why"
+     * question, the profile's own level on the turn after one or after a compaction. Absent on every other turn, on a turn
+     * that was not stored, and on one whose effort the API refused. What raising effort costs is read by comparing rows with
+     * `turn_effort = 'high'` against the rest.
      */
     turn_effort?: string;
     /**
-     * The verified question the coach's message matched (`chat/verified/catalogue.ts`), by its id: the turn was told to read
+     * The verified question the coach's message matched (`src/lib/coachhelm/v3/chat/verified-answers.ts`), by its id: the turn was told to read
      * the saved answer first. Absent when nothing matched. An id from the code's own catalogue, never the coach's words.
      */
     verified_answer?: string;

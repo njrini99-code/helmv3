@@ -833,6 +833,38 @@ describe('deeper thinking for a why question (per-message effort)', () => {
     expect(ledgerRows()[0]!.citations).not.toHaveProperty('turn_effort');
   });
 
+  it('once refused, no later turn of the conversation sends an effort or its header; what is stored is not changed', async () => {
+    script({ content: [thinking('sig-1'), text('Putting fell off.')] });
+    const first = await ask('Why did scoring drop?');
+    const id = conversationOf(first.events);
+    const stored = JSON.stringify(assistantRows()[0]!.model_messages);
+    // The next turn resets to medium and the API refuses the per-message effort: the turn gives it up and says so in its meta.
+    const second = script({ content: [], reject: rejected('messages.1.output_config: Extra inputs are not permitted') }, { content: [text('Friday.')] });
+    await ask('What is coming up?', id);
+    expect(second.requests).toHaveLength(2);
+    expect(JSON.stringify(second.requests[1]!.messages)).not.toContain('output_config');
+    // The third turn pays no refused request: one request, no effort anywhere in it, no header, a why question included.
+    const third = script({ content: [text('Approach.')] });
+    await ask('Why are we scoring worse?', id);
+    expect(third.requests).toHaveLength(1);
+    expect(JSON.stringify(third.requests[0]!.messages)).not.toContain('output_config');
+    expect(third.requests[0]!.betas ?? []).not.toContain(EFFORT_BETA);
+    // Stored history is append-only: the first turn's row still holds the effort it was sent with.
+    expect(JSON.stringify(assistantRows()[0]!.model_messages)).toBe(stored);
+    expect(ledgerRows()[2]!.citations ?? {}).not.toHaveProperty('turn_effort');
+  });
+
+  it('the ledger names an effort only for a turn that was stored with it', async () => {
+    // One request answered (so the turn costs something and has a ledger row), the next one fails: the turn is stored failed,
+    // with only the question, so no effort was stored and the row names none.
+    script({ content: [toolUse('tu_1', 'get_team_stats', {})] }, { content: [], reject: new Error('socket hang up') });
+    const { events } = await ask('Why did scoring drop?');
+    expect(done(events)?.status).toBe('failed');
+    expect(assistantRows()[0]!.model_messages).toEqual([{ role: 'user', content: 'Why did scoring drop?' }]);
+    expect(ledgerRows()).toHaveLength(1);
+    expect(ledgerRows()[0]!.citations ?? {}).not.toHaveProperty('turn_effort');
+  });
+
   it('a rejection on a turn that carries no effort never gives the effort up', async () => {
     const model = script({ content: [], reject: rejected('messages.1: something the request does not say') }, { content: [], reject: rejected('messages.1: something the request does not say') }, { content: [text('74.2.')] });
     const { events } = await ask('What is the team scoring average?');
@@ -873,6 +905,14 @@ describe('a question with a verified answer', () => {
     expect(turnLogExtra().verifiedAnswer).toBe('team_putting');
     // The coach's words never reach the log line.
     expect(JSON.stringify(h.logServerEvent.mock.calls)).not.toContain('How is the team putting');
+  });
+
+  it('a why question gets the deeper effort and the ordinary reads, never the verified hint', async () => {
+    h.toolsFor.mockImplementation(() => asTools(readTool('get_team_stats', log, 74.2), readTool('get_verified_answer', log, 0.31)));
+    const model = script({ content: [text('Short putts.')] });
+    await ask('Why is the team putting so badly?');
+    expect(lastRequestMessages(model).at(-1)).toEqual({ ...sys, output_config: { effort: 'high' } });
+    expect(ledgerRows()[0]!.citations ?? {}).not.toHaveProperty('verified_answer');
   });
 
   it('a question outside the catalogue, or a surface without the read, is not told about it', async () => {
@@ -927,12 +967,11 @@ describe('a thing the coach tapped in an earlier answer', () => {
     const sent = lastRequestMessages(model);
     // After the coach's own words, with the date: never in the prompt, never in the coach's block.
     expect(sent.at(-2)).toEqual({ role: 'user', content: 'Why is this one so low?' });
-    // A why question: the same line carries the turn's raised effort (engine/effort.ts).
-    expect(sent.at(-1)).toEqual({ role: 'system', content: `${TODAY}\n${told}`, output_config: { effort: 'high' } });
+    expect(sent.at(-1)).toEqual({ role: 'system', content: `${TODAY}\n${told}` });
     expect(JSON.stringify(model.requests[0]!.system)).not.toContain('Avery');
     expect(events[0]).toMatchObject({ type: 'message_start', about: { evidence_ref: 'e1', key: 'metric:sg_putting@p1' } });
     // Stored with the turn, so the next turn replays the same line where it was.
-    expect((assistantRows()[1]!.model_messages as Array<{ role: string; content: unknown }>)[1]).toEqual({ role: 'system', content: `${TODAY}\n${told}`, output_config: { effort: 'high' } });
+    expect((assistantRows()[1]!.model_messages as Array<{ role: string; content: unknown }>)[1]).toEqual({ role: 'system', content: `${TODAY}\n${told}` });
     expect(done(events)?.status).toBe('complete');
   });
 

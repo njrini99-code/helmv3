@@ -256,7 +256,8 @@ export function AnswerCard({ turn, fresh, showFollowUps, playersByName, players,
   const isLeaf = (run: BodyRun) => (run === opens ? firstLeaf.current === true : figuresOnly(run));
   const windowLine = windowOf(turn.envelopes);
   // A verified answer (the read's envelope carries the mark): the same figures as the page it names, for the window it names.
-  const verified = turn.envelopes.find((e) => e.verified)?.verified ?? null;
+  // Only when it is the turn's only read: an answer that also read something else is not the saved answer alone.
+  const verified = turn.envelopes.length > 0 && turn.envelopes.every((e) => e.verified) ? (turn.envelopes[0]!.verified ?? null) : null;
   const foot = settled && (reads.length > 0 || (!!turn.answerText && !turn.note));
   const copyKey = turn.answerText && !turn.note && (
     <button data-ctl="CTL-P013-061" type="button" className="sb" aria-label="Copy" onClick={() => void copy()}>

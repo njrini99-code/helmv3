@@ -265,7 +265,7 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
         degraded: state.dropped.length > 0,
         featuresDropped: state.dropped.map((d) => d.group),
         fallbackModel: fallbackModelOf(usage),
-        turnEffort: effortDropped() ? null : sentEffort,
+        turnEffort: effortStored && !effortDropped() ? sentEffort : null,
       });
     } catch {
       // Accounting never fails a turn.
@@ -321,18 +321,24 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
     const reads = ui.parts.filter((p) => p.type === 'data-progress' && readNames.has(String((p.data as { tool?: unknown } | undefined)?.tool)) && finished(p)).length;
     // The steps are the turn's own rows, earlier requests' included, so these two need no adding up.
     const work = workOf(ui.parts);
-    const meta: ChatTurnMeta = { started_at: earlier?.started_at ?? startedAt, duration_ms: (earlier?.duration_ms ?? 0) + (Date.now() - started), reads, ...(work.steps > 0 ? work : {}), ...(refused || earlier?.declined ? { declined: true as const } : {}) };
+    const meta: ChatTurnMeta = { started_at: earlier?.started_at ?? startedAt, duration_ms: (earlier?.duration_ms ?? 0) + (Date.now() - started), reads, ...(work.steps > 0 ? work : {}), ...(refused || earlier?.declined ? { declined: true as const } : {}), ...(effortDropped() || earlier?.turn_effort_dropped ? { turn_effort_dropped: true as const } : {}) };
     emit({ type: 'part', part: { type: TURN_META_PART, id: 'turn-meta', data: meta } });
   };
 
   const open = deps.store ? await findOpenDecision(sb, loaded, coachId).catch(() => null) : null;
   const { reads, nextRef } = collectReads(loaded);
   const profile = deps.profile ?? profileFor('ask');
-  const state: LoopState = { messages: [], appended: [], steps: 0, usage, reads, nextRef, nextProgress: 0, profile, features: deps.features ?? profile.features, dropped: [], container: null };
+  // Once the API has refused a per-message effort in this conversation, no later turn sends one (nor replays the stored ones):
+  // the refused request is paid once. What is stored is not changed.
+  const effortRefused = loaded.rows.some((r) => turnMetaOf(r.ui_parts ?? [])?.turn_effort_dropped);
+  const configured = deps.features ?? profile.features;
+  const state: LoopState = { messages: [], appended: [], steps: 0, usage, reads, nextRef, nextProgress: 0, profile, features: effortRefused && configured.turnEffort ? { ...configured, turnEffort: false } : configured, dropped: [], container: null };
   /** The assistant row this request writes: the waiting turn (a decision), or a failed attempt a retry replaces. */
   let rowId: string | undefined;
   /** The per-message effort a new question carried (`engine/effort.ts`), and whether the API made the turn give it up. */
   let sentEffort: TurnEffort | null = null;
+  /** Whether the turn was stored with its messages, the effort among them: the ledger names an effort only for such a turn. */
+  let effortStored = false;
   const effortDropped = () => state.dropped.some((d) => d.group === 'turn_effort');
 
   const proposalPart = (key: string, proposal: unknown): WireDataPart => ({ type: 'data-action-proposal', id: `proposal-${key}`, data: proposal });
@@ -605,6 +611,7 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
         pending,
       });
       messageId = saved.id;
+      effortStored = !failed && saved.mode === 'columns';
       if (saved.mode === 'legacy' && pending) return await saveResumeToLedger(sb, coachId, { appended: appended(), pending });
       return true;
     } catch (err) {

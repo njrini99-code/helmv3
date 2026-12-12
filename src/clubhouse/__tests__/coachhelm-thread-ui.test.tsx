@@ -13,6 +13,7 @@ vi.mock('../lib/track', () => ({ chReport: vi.fn(), chTrail: vi.fn(), chTagSessi
 
 import {
   ASK_ERRORS,
+  ASK_EV_PARTIAL,
   ASK_FOCUS_JONAH,
   ASK_MSGS_ACTION,
   ASK_MSGS_ANSWER,
@@ -214,6 +215,12 @@ describe('a verified answer', () => {
     const mark = document.querySelector('[data-ch-verified="team_putting"]');
     expect(mark?.textContent).toBe('Verified: the same figures as the Team Stats page');
     expect(mark?.closest('.ch-ak-leaf__head')?.textContent).toContain('last 10 rounds');
+  });
+  it('no mark when the turn also read something else: the answer is not the saved one alone', () => {
+    const [question, answer] = ASK_MSGS_VERIFIED as [UIMessage, UIMessage];
+    const mixed = { ...answer, parts: [...answer.parts, { type: 'data-evidence', id: 'evidence-other', data: { tool: 'get_player_metrics', envelope: ASK_EV_PARTIAL } }] } as UIMessage;
+    show({ messages: [question, mixed] });
+    expect(document.querySelector('[data-ch-verified]')).toBeNull();
   });
   it('an answer without one has no mark', () => {
     show({ messages: ASK_MSGS_PARTIAL });

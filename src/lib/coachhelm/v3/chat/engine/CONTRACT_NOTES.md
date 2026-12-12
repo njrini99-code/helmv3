@@ -1657,3 +1657,39 @@ E39. **After the reruns at a863b56cc1 (11 Nov 2026).** Again outside the engine,
 - **Sizes** (characters / 4): Ask 18,528 to 18,725 of 24,000; its own tools
   and rules 10,800 to 10,996 of 12,720; quick chat 18,492 to 18,689; the
   player's Ask unchanged at 8,861.
+
+### After review (same day)
+
+- **Classifier.** A cause word counts only beside a word about play
+  (score, strokes, SG, putting, driving, approach, round, average, GIR,
+  fairways, lost, results and so on). "What is going on with", "what's wrong
+  with", "what happened" and "what's different" are gone. So logistics
+  ("why is practice at 3", "what changed in the app", "reason for the late
+  bus") stay at medium. "Tell me why we lost" counts.
+- **Compaction.** A compaction block after the last stored effort makes the
+  standing level unknown; the next turn sends its level explicitly.
+- **A refused effort is paid once.** The turn that gives up `turn_effort`
+  stores `turn_effort_dropped` in its turn meta (a UI part). Every later turn
+  of the conversation runs with the feature off: no effort, no header, and
+  the stored efforts are stripped from the request (not from the store, which
+  stays append-only). Stripping changes the replayed prefix, so earlier
+  thinking blocks may be dropped (`drop_block`), as in the refusing turn.
+- **Ledger.** `turn_effort` is recorded only for a turn stored with its
+  messages, so a failed turn's row names none.
+- **Matcher.** It leans hard toward no match:
+  - Broad entries need a word about play: where we lose strokes, who is
+    struggling or best, a player's form.
+  - It never matches:
+    - another subject (recruiting, class or school, practice and drills,
+      lineups, tournaments, qualifiers, events, posting, the app, travel);
+    - a yes-or-no question, or a count ("how many", three-putts);
+    - a why question, which gets the effort and ordinary reads;
+    - any week, month, weekend, day or date, except today, tomorrow and this
+      or next week for what is coming up.
+  - "What's next" alone and "next tournament" do not match.
+  - An unqualified scoring average does not match: only "lately", "last 10
+    rounds" and the like, or "this season", does.
+  - A read with an empty result is passed on unmarked.
+  - The recent-rounds window reads "every round on the Rounds page, the
+    newest 10 listed", which is what its averages cover.
+- **Mark.** Shown only when every read of the turn is the verified one.

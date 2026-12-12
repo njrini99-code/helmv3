@@ -12,11 +12,11 @@ describe('a why question, told from a look-up by its words alone', () => {
     'Why did scoring drop?',
     'why is Mason losing strokes off the tee',
     'What changed with Owen’s approach play?',
-    "what's changed since the fall?",
+    "what's changed in our scoring since the fall?",
     'How come we three-putt so much?',
     'What is causing the putting slide?',
-    "What's going on with Tyler's putting lately",
-    'What happened at the last tournament? We were awful.',
+    'Tell me why we lost',
+    'tell me why we lost the tournament',
     'Where is the team losing strokes?',
     'Where are we losing shots compared with last month',
     'Explain the drop in GIR',
@@ -37,6 +37,16 @@ describe('a why question, told from a look-up by its words alone', () => {
     'Send the team a note explaining why we changed the lineup',
     'Explain what strokes gained means',
     'Schedule a qualifier for Friday',
+    // Logistics: a cause word, but nothing about how anyone is playing (review, 11 Dec 2026).
+    'Why is practice at 3?',
+    "what's changed on the schedule",
+    "What's wrong with the lineup page?",
+    'what changed in the app',
+    'reason for the late bus',
+    'what is going on with Jake',
+    'what happened at the tournament?',
+    "Why isn't Jake in the lineup?",
+    'Tell the team why practice moved',
     '',
     '   ',
   ])('not raised: %s', (question) => {
@@ -62,6 +72,21 @@ describe('the effort a turn carries', () => {
     const reset = [...raised, user('And the schedule?'), { role: 'system', content: [], output_config: { effort: 'medium' } } as ModelMessage, reply('Friday.')];
     expect(standingEffort(reset)).toBe('medium');
     expect(turnEffortFor({ why: false, profile: SONNET, features, history: reset })).toBeNull();
+  });
+
+  it('after a compaction the level the earlier messages set is unknown, so the turn sends its own explicitly', () => {
+    const raised = [user('Why did scoring drop?'), { ...note('Today is Tuesday.'), output_config: { effort: 'high' } } as ModelMessage, reply('Putting.')];
+    const compacted = { role: 'assistant', content: [{ type: 'compaction', content: 'Summary of the conversation so far.' }] } as unknown as ModelMessage;
+    const history = [...raised, user('And then?'), compacted];
+    expect(standingEffort(history)).toBe('unknown');
+    // Neither a look-up nor a why question can assume where the conversation stands: both send their level.
+    expect(turnEffortFor({ why: false, profile: SONNET, features, history })).toBe('medium');
+    expect(turnEffortFor({ why: true, profile: SONNET, features, history })).toBe('high');
+    // A compaction with no effort before it changes nothing: the request's own level stands, and a look-up sends nothing.
+    expect(standingEffort([user('Hi'), compacted])).toBeNull();
+    expect(turnEffortFor({ why: false, profile: SONNET, features, history: [user('Hi'), compacted] })).toBeNull();
+    // An effort set after the compaction is known again.
+    expect(standingEffort([...history, user('Why?'), { role: 'system', content: [], output_config: { effort: 'high' } } as ModelMessage])).toBe('high');
   });
 
   it('nothing is sent with the feature off, or for a player (Haiku 5.5 is already at high and never goes above it)', () => {

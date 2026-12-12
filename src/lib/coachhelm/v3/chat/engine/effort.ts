@@ -25,7 +25,12 @@
  * turn's own message is stored without it, so what is replayed later is what this turn's thinking was produced against.
  *
  * Deciding "why" is a small set of patterns over the coach's own words: no model call, no cost, the same answer every
- * time. A miss costs a turn at `medium`, which is what every turn ran at before.
+ * time. A cause word alone is not enough: the sentence must also be about how someone is playing (a score, strokes, a part
+ * of the game, a round), so "why is practice at 3" or "what changed in the app" stay at `medium`. A miss costs a turn at
+ * `medium`, which is what every turn ran at before.
+ *
+ * Compaction. When the server has summarised the conversation (a `compaction` block), the messages before it are no longer
+ * read, so the level they set is unknown: a turn after one sends its level explicitly.
  */
 import type { ChatFeatures, ModelMessage, ModelProfile } from './model';
 
@@ -37,20 +42,25 @@ export type TurnEffort = ModelProfile['effort'];
 const WHY: readonly RegExp[] = [
   /\bwhy\b/,
   /\bhow come\b/,
-  /\bwhat(?:'s| is| has)? (?:changed|different)\b/,
-  /\bwhat changed\b/,
-  /\bwhat(?:'s| is| has been) (?:causing|driving|behind|going on with|wrong with|happening with)\b/,
-  /\bwhat (?:caused|happened)\b/,
+  /\bwhat(?:'s| is| has)? changed\b/,
+  /\bwhat(?:'s| is| has been) (?:causing|driving|behind)\b/,
+  /\bwhat caused\b/,
   /\b(?:the )?reason (?:for|behind|that)\b/,
   /\bwhere (?:is|are|did|has|have) .{0,40}\b(?:losing|lost|dropping|dropped|leaking|bleeding) (?:strokes|shots)\b/,
   /\bexplain (?:the )?(?:drop|dip|slide|slump|change|difference|decline|jump|rise)\b/,
 ];
 
 /**
- * A request to write or do something, whose words may contain "why" ("draft a message telling the team why practice moved"):
- * the work is the writing, not a diagnosis.
+ * How someone is playing: the sentence must name one of these for a cause word to count. Logistics (practice times, the
+ * schedule, the app, a bus, a lineup page) have none of them.
  */
-const TASK_LEAD = /^(?:please\s+)?(?:draft|write|send|message|text|email|tell|remind|announce|post|create|add|schedule|book|set|make|plan|build|log|record|save|note)\b/;
+const PERFORMANCE = /\b(?:scor\w*|strokes?|shots?|sg|putt\w*|three[- ]putt\w*|3[- ]putt\w*|driv(?:e|er|es|ing)|off the tee|tee shots?|approach\w*|irons?|wedges?|chip\w*|pitch\w*|short game|bunkers?|sand saves?|scrambl\w*|up and downs?|rounds?|averag\w*|avg|gir|greens?|fairways?|birdies?|bogeys?|double bogeys?|pars?|over par|under par|handicap|stats?|numbers|form|slump\w*|struggl\w*|inconsisten\w*|consisten\w*|lost|lose|losing|won|win|winning|finish(?:ed)?|results?|performance|playing (?:well|badly|poorly|worse|better|bad))\b/;
+
+/**
+ * A request to write or do something, whose words may contain "why" ("draft a message telling the team why practice moved"):
+ * the work is the writing, not a diagnosis. "Tell me why" is a question.
+ */
+const TASK_LEAD = /^(?:please\s+)?(?:draft|write|send|message|text|email|tell(?! me\b)|remind|announce|post|create|add|schedule|book|set|make|plan|build|log|record|save|note)\b/;
 
 /** True when the coach's question asks why something is so (a cause, a change), as opposed to looking a figure up. */
 export function isWhyQuestion(question: string): boolean {
@@ -60,7 +70,7 @@ export function isWhyQuestion(question: string): boolean {
     .replace(/\s+/g, ' ')
     .trim();
   if (!q || TASK_LEAD.test(q)) return false;
-  return WHY.some((re) => re.test(q));
+  return WHY.some((re) => re.test(q)) && PERFORMANCE.test(q);
 }
 
 type SystemWithEffort = { role: 'system'; content?: unknown; output_config?: { effort?: unknown } | null };
@@ -74,11 +84,19 @@ const effortOf = (message: ModelMessage): TurnEffort | null => {
 /** True when any message carries a per-message effort: the request then needs the beta header. */
 export const carriesTurnEffort = (messages: readonly ModelMessage[]): boolean => messages.some((m) => effortOf(m) !== null);
 
-/** The level the conversation stands at after these messages: the last per-message effort in them, or null for the request's own. */
-export function standingEffort(messages: readonly ModelMessage[]): TurnEffort | null {
+const compacts = (message: ModelMessage): boolean => Array.isArray(message.content) && (message.content as Array<{ type?: unknown }>).some((b) => b?.type === 'compaction');
+
+/**
+ * The level the conversation stands at after these messages: the last per-message effort in them, null for the request's own,
+ * or 'unknown' when the server has compacted the conversation after an effort was set (the message that set it is no longer read).
+ */
+export function standingEffort(messages: readonly ModelMessage[]): TurnEffort | null | 'unknown' {
+  let compacted = false;
   for (let i = messages.length - 1; i >= 0; i -= 1) {
-    const effort = effortOf(messages[i]!);
-    if (effort) return effort;
+    const message = messages[i]!;
+    const effort = effortOf(message);
+    if (effort) return compacted ? 'unknown' : effort;
+    if (compacts(message)) compacted = true;
   }
   return null;
 }
@@ -92,7 +110,8 @@ export function turnEffortFor(args: { why: boolean; profile: ModelProfile; featu
   if (!args.features.turnEffort) return null;
   const want = args.why ? args.profile.whyEffort : args.profile.effort;
   const standing = standingEffort(args.history) ?? args.profile.effort;
-  return want === standing ? null : want;
+  // After a compaction the level is not known: say it.
+  return standing !== 'unknown' && want === standing ? null : want;
 }
 
 /**
