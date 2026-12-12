@@ -16,7 +16,7 @@ the ledger knows is marked `(ledger)`. `forwards` marks a shared component's
 element that carries its caller's id. This supersedes the 2026-09-30
 snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
-1901 controls in 413 files; 16 forward their caller's id.
+1895 controls in 412 files; 16 forward their caller's id.
 
 ## P001 Shell
 
@@ -1363,7 +1363,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P010 Team Hub
 
-74 controls.
+71 controls.
 
 ### `src/clubhouse/screens/hub/TeamHub.tsx`
 
@@ -1403,34 +1403,31 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/hub/sheets.tsx`
 
-- CTL-P010-026 105 `button` "{name}" (button, onClick)
-- CTL-P010-027 133 `button` "{Clear all|Select all}" (button, onClick)
-- CTL-P010-028 202 `button` "Remove {title}" (button, onClick)
-- CTL-P010-029 211 `Button` "Attach from Documents" (button, onClick)
-- CTL-P010-030 220 `button` "{title}, {type}" (button, onClick)
-- CTL-P010-031 394 `Button` "Cancel" (button, onClick)
-- CTL-P010-032 397 `Button` "{{Saving…|Posting…}|{Save chang…" (button, onClick)
-- CTL-P010-033 440 `button` "{l}" (button, onClick)
-- CTL-P010-034 664 `Button` "Back" (button, onClick)
-- CTL-P010-035 668 `Button` "Cancel" (button, onClick)
-- CTL-P010-036 673 `Button` "{Saving…|{Update travelers|Publ…" (button, onClick)
-- CTL-P010-037 677 `Button` "Next: {TRIP_STEPS}" (button, onClick)
-- CTL-P010-038 706 `button` "{title} {join}" (button, onClick)
-- CTL-P010-039 711 `button` "No calendar event A trip on its…" (button, onClick)
-- CTL-P010-040 761 `button` "{l}" (button, onClick)
-- CTL-P010-041 811 `button` "Next (Enter) (ledger)" (button)
-- CTL-P010-042 908 `Button` "Cancel" (button, onClick)
-- CTL-P010-043 911 `Button` "{Assigning…|Assign}" (button, onClick)
-- CTL-P010-044 949 `button` "Assign task (Enter) (ledger)" (button)
-- CTL-P010-045 997 `Button` "Cancel" (button, onClick)
-- CTL-P010-046 1001 `Button` "{Deleting…|{action}}" (button, onClick)
+- CTL-P010-026 106 `button` "{name}" (button, onClick)
+- CTL-P010-027 134 `button` "{Clear all|Select all}" (button, onClick)
+- CTL-P010-028 203 `button` "Remove {title}" (button, onClick)
+- CTL-P010-029 212 `Button` "Attach from Documents" (button, onClick)
+- CTL-P010-030 221 `button` "{title}, {type}" (button, onClick)
+- CTL-P010-031 395 `Button` "Cancel" (button, onClick)
+- CTL-P010-032 398 `Button` "{{Saving…|Posting…}|{Save chang…" (button, onClick)
+- CTL-P010-034 656 `Button` "Back" (button, onClick)
+- CTL-P010-035 660 `Button` "Cancel" (button, onClick)
+- CTL-P010-036 665 `Button` "{Saving…|{Update travelers|Publ…" (button, onClick)
+- CTL-P010-037 669 `Button` "Next: {TRIP_STEPS}" (button, onClick)
+- CTL-P010-038 698 `button` "{title} {join}" (button, onClick)
+- CTL-P010-039 703 `button` "No calendar event A trip on its…" (button, onClick)
+- CTL-P010-041 788 `button` "Next (Enter) (ledger)" (button)
+- CTL-P010-042 885 `Button` "Cancel" (button, onClick)
+- CTL-P010-043 888 `Button` "{Assigning…|Assign}" (button, onClick)
+- CTL-P010-044 926 `button` "Assign task (Enter) (ledger)" (button)
+- CTL-P010-045 974 `Button` "Cancel" (button, onClick)
+- CTL-P010-046 978 `Button` "{Deleting…|{action}}" (button, onClick)
 
 ### `src/clubhouse/screens/hub/trip-edit.tsx`
 
 - CTL-P010-047 136 `Button` "Cancel" (button, onClick)
 - CTL-P010-048 139 `Button` "{Saving…|Save changes}" (button, onClick)
-- CTL-P010-049 152 `button` "{l}" (button, onClick)
-- CTL-P010-050 180 `button` "Save trip (Enter) (ledger)" (button)
+- CTL-P010-050 165 `button` "Save trip (Enter) (ledger)" (button)
 
 ### `src/clubhouse/screens/hub/widgets.tsx`
 
@@ -1462,7 +1459,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P011 Rounds
 
-177 controls.
+176 controls.
 
 ### `src/clubhouse/live/FreshnessChip.tsx`
 
@@ -1679,10 +1676,6 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P011-108 163 `button` "{name} {{place}|…" (button, onClick, onPointerDown)
 - CTL-P011-109 212 `BackLink` "Courses" (link, onClick)
 - CTL-P011-110 230 `button` "Play the {name} tees{, {toLocal…" (button, onClick)
-
-### `src/clubhouse/screens/rounds/setup/HoleConfig.tsx`
-
-- CTL-P011-111 106 `button` "{p}" (button, onClick)
 
 ### `src/clubhouse/screens/rounds/setup/RoundEntrySkeleton.tsx`
 
@@ -2624,40 +2617,38 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ## P016 Tournaments
 
-156 controls.
+154 controls.
 
 ### `src/clubhouse/screens/tournaments/Compare.tsx`
 
-- CTL-P016-001 178 `button` "{label}" (button, onClick)
-- CTL-P016-002 196 `Button` "Edit comparison" (button, onClick)
-- CTL-P016-003 205 `IconButton` "Swap sides" (button, onClick)
-- CTL-P016-004 206 `IconButton` "Reset to preset" (button, onClick)
-- CTL-P016-005 226 `button` "{label}" (button, onClick, role=tab)
-- CTL-P016-006 262 `Button` "Add event" (button, href)
-- CTL-P016-007 278 `Button` "Show comparison" (button, onClick)
-- CTL-P016-008 286 `button` "{label}" (button, onClick)
+- CTL-P016-001 174 `button` "{label}" (button, onClick)
+- CTL-P016-002 192 `Button` "Edit comparison" (button, onClick)
+- CTL-P016-003 201 `IconButton` "Swap sides" (button, onClick)
+- CTL-P016-004 202 `IconButton` "Reset to preset" (button, onClick)
+- CTL-P016-006 259 `Button` "Add event" (button, href)
+- CTL-P016-007 275 `Button` "Show comparison" (button, onClick)
+- CTL-P016-008 283 `button` "{label}" (button, onClick)
 
 ### `src/clubhouse/screens/tournaments/EventDesk.tsx`
 
-- CTL-P016-009 126 `ExportButton` "Export (ledger)" (button) CH-16082
-- CTL-P016-010 174 `Button` "{Link rounds|Link rounds ({links})}" (button, href)
-- CTL-P016-011 179 `a` "Official results" (link, href)
-- CTL-P016-012 185 `Button` "Import results" (button, onClick)
-- CTL-P016-140 190 `Button` "{Edit the field|Add the field}" (button, onClick)
-- CTL-P016-013 193 `Button` "Manage lineup" (button, href)
-- CTL-P016-014 200 `Button` "{label}" (button, href)
-- CTL-P016-015 204 `Button` "{label}" (button, onClick)
-- CTL-P016-016 241 `TourCrumb` "Tournaments (ledger)" (href)
-- CTL-P016-017 283 `Button` "Follow live" (button, href)
-- CTL-P016-018 309 `Button` "Enter holes" (button, onClick)
-- CTL-P016-019 335 `Button` "Compare {short}" (button, href)
-- CTL-P016-020 339 `Button` "{name}" (button, href)
-- CTL-P016-021 380 `button` "{TAB_LABEL}" (button, onClick, role=tab)
-- CTL-P016-022 410 `button` "{All rounds|{R{r}|Round {r}}}" (button, onClick)
-- CTL-P016-023 417 `button` "{Team|Players}" (button, onClick)
-- CTL-P016-024 450 `Button` "Import results" (button, onClick) CH-16320
-- CTL-P016-025 467 `button` "{label}" (button, onClick)
-- CTL-P016-026 472 `button` "Show the rounds" (button, onClick)
+- CTL-P016-009 127 `ExportButton` "Export (ledger)" (button) CH-16082
+- CTL-P016-010 175 `Button` "{Link rounds|Link rounds ({links})}" (button, href)
+- CTL-P016-011 180 `a` "Official results" (link, href)
+- CTL-P016-012 186 `Button` "Import results" (button, onClick)
+- CTL-P016-140 191 `Button` "{Edit the field|Add the field}" (button, onClick)
+- CTL-P016-013 194 `Button` "Manage lineup" (button, href)
+- CTL-P016-014 201 `Button` "{label}" (button, href)
+- CTL-P016-015 205 `Button` "{label}" (button, onClick)
+- CTL-P016-016 242 `TourCrumb` "Tournaments (ledger)" (href)
+- CTL-P016-017 284 `Button` "Follow live" (button, href)
+- CTL-P016-018 310 `Button` "Enter holes" (button, onClick)
+- CTL-P016-019 336 `Button` "Compare {short}" (button, href)
+- CTL-P016-020 340 `Button` "{name}" (button, href)
+- CTL-P016-022 406 `button` "{All rounds|{R{r}|Round {r}}}" (button, onClick)
+- CTL-P016-023 413 `button` "{Team|Players}" (button, onClick)
+- CTL-P016-024 446 `Button` "Import results" (button, onClick) CH-16320
+- CTL-P016-025 463 `button` "{label}" (button, onClick)
+- CTL-P016-026 468 `button` "Show the rounds" (button, onClick)
 
 ### `src/clubhouse/screens/tournaments/EventForm.tsx`
 
@@ -3194,9 +3185,9 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/ui/Segmented.tsx`
 
-- CTL-P000-039 135 `div` "{label}" (onPointerDown)
-- CTL-P000-040 139 `button` "{aria}" (button, onClick)
-- CTL-P000-041 184 `button` "{aria}" (button, onClick)
+- CTL-P000-039 138 `div` "{label}" (onPointerDown)
+- CTL-P000-040 142 `button` "{aria}" (button, onClick)
+- CTL-P000-041 187 `button` "{aria}" (button, onClick)
 
 ### `src/clubhouse/ui/StatTerm.tsx`
 
