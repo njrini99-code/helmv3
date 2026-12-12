@@ -1346,7 +1346,8 @@
   color: var(--ch-text-secondary);
 }
 .ch-tab-t[aria-selected='true'] .ch-tab-t__n {
-  color: var(--ch-green-800);
+  /* The chosen tab's own ink, which holds on the page at night too (F-0043). */
+  color: var(--ch-tab-ink-selected);
 }
 .ch-pf-early {
   display: flex;
@@ -4067,10 +4068,6 @@ html[data-fw-theme='dark'] [data-ui='clubhouse'] {
 :where(html[data-fw-theme='dark']) .ch-tab-t__n {
   /* Primary ink at night (F-0015: secondary was Lc 72). */
   color: var(--ch-text-primary);
-}
-:where(html[data-fw-theme='dark']) .ch-tab-t[aria-selected='true'] .ch-tab-t__n {
-  /* The forest ink, pale mint at night (Lc 84); green-700 was Lc 61 (F-0015). */
-  color: var(--ch-forest-800);
 }
 :where(html[data-fw-theme='dark']) .ch-pf-bar,
 :where(html[data-fw-theme='dark']) .ch-cmp__bar {
