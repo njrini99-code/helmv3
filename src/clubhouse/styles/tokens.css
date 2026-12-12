@@ -197,6 +197,14 @@
   /* The opaque paper of every overlay over content: a popover, a centred dialog, the team switcher (premium plan C2,
      LOOK). One token in place of three literal #faf8f2; at night it is the raised surface. */
   --ch-overlay-bg: #faf8f2;
+  /* The practice sheet drawn small (Practice › Plan format, #2897): paper drawn as paper, never white (law 2). The paper is the
+     raised step over its well, light and dark, so the drawing never glares at night; its ink, rules and fills are the ivory
+     and ink steps, and its corners the design's 2px (a sheet's own corner is --ch-radius-xs). */
+  --ch-sample-paper: var(--ch-bg-elevated);
+  --ch-sample-ink: var(--ch-ink-700);
+  --ch-sample-rule: var(--ch-ivory-400);
+  --ch-sample-fill: var(--ch-ivory-200);
+  --ch-sample-corner: 2px;
   /* Tiles and wells inside a card (S1.2): one recessed ivory, with a hairline edge where it needs one. */
   --ch-bg-subtle: #f1ede2;
   --ch-bg-inset: var(--ch-ivory-150);
@@ -1335,6 +1343,8 @@ html[data-fw-theme='dark'] [data-ui='clubhouse'] {
   /* S1.6: 1.16:1 over the night card (it was #232925, 1.11:1). */
   --ch-bg-elevated: #2c322d;
   --ch-overlay-bg: var(--ch-bg-elevated);
+  /* #2897: the sheet's fills a step up from its night paper, so the boxes still read. */
+  --ch-sample-fill: var(--ch-ivory-300);
   --ch-grab-bg: rgb(237 231 216 / 0.22);
   --ch-bg-subtle: #181d19;
   --ch-bg-inset: #0e120f;
