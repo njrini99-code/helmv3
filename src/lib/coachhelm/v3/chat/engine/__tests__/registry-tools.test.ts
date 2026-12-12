@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 vi.mock('server-only', () => ({}));
 
@@ -37,8 +38,12 @@ describe('the registry’s tools as the model is given them', () => {
     }
   });
 
-  it('a player is offered no task', () => {
-    expect(toolsFor('player', player).filter((t) => t.kind === 'task')).toEqual([]);
+  // Changed on purpose (owner, 11 Dec 2026: a player's Ask may act, behind the player's own Confirm). It used to assert no task at
+  // all; a player is now offered exactly their own two, neither takes a player id, and no coach task.
+  it('a player is offered only their own two tasks, neither of which takes a player id', () => {
+    const tasks = toolsFor('player', player).filter((t) => t.kind === 'task');
+    expect(tasks.map((t) => t.name)).toEqual(['rsvp_event', 'acknowledge_announcement']);
+    for (const t of tasks) expect(JSON.stringify(z.toJSONSchema(t.input, { io: 'input', unrepresentable: 'any' }))).not.toMatch(/player/);
   });
 
   const prefix = (surface: ChatSurface, who: unknown, features = chatFeatures(surface)) => {

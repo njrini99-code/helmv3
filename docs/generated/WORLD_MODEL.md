@@ -218,7 +218,7 @@ Player CoachHelm And Development · active · criticality high · owner product
 
 - **Relations:** 1 doc/structurally-evidenced, 27 import-graph-only (weak)
 - **Tables:** `golf_focus_area_criteria`, `golf_focus_area_practice_sessions`
-- **RPCs:** `golf_team_class_day`, `ingest_external_round_atomic`, `sg_scale_for_player`
+- **RPCs:** `get_player_hub_announcements`, `golf_team_class_day`, `ingest_external_round_atomic`, `sg_scale_for_player`
 - **Test surfaces:** 3
 - **Sentry/admin_events signals:** `coachhelm_v3_goals`, `development_plans_coach`, `drills_practice_rx`, `my_development`, `player_coachhelm_dashboard`
 

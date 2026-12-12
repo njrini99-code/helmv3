@@ -28,6 +28,8 @@ COMMENT ON TABLE "public"."golf_coach_player_intent" IS 'v3 W27 coach narrative 
 
 COMMENT ON TABLE "public"."golf_coachhelm_action_runs" IS 'Audit + idempotency ledger for every mutation CoachHelm proposes. A row is written at proposal time; the unique (coach_id, idempotency_key) makes a retried confirmation return the original result instead of duplicating the write.';
 
+COMMENT ON COLUMN "public"."golf_coachhelm_action_runs"."player_id" IS 'The player whose own Ask proposed this run (11 Dec 2026). Exactly one of coach_id, player_id is set (golf_coachhelm_action_runs_one_owner).';
+
 COMMENT ON TABLE "public"."golf_coachhelm_chat_conversations" IS 'v3 W32 coach chat thread. Per Part XII coach-only (player chat deferred to v2). pinned + archived_at drive the history UX sort.';
 
 COMMENT ON COLUMN "public"."golf_coachhelm_chat_conversations"."surface" IS 'CoachHelm chat: the surface the conversation was started on (ask, quick_chat, practice_helper). Written once at creation. NULL on conversations created before 20261110130000.';

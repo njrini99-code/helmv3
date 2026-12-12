@@ -200,6 +200,9 @@ CREATE INDEX "idx_coachhelm_action_runs_coach_time" ON "public"."golf_coachhelm_
 
 CREATE INDEX "idx_coachhelm_action_runs_conversation" ON "public"."golf_coachhelm_action_runs" USING "btree" ("conversation_id") WHERE ("conversation_id" IS NOT NULL);
 
+-- CoachHelm Ask player actions (HELD 20261211130000).
+CREATE UNIQUE INDEX "golf_coachhelm_action_runs_player_idem_unique" ON "public"."golf_coachhelm_action_runs" USING "btree" ("player_id", "idempotency_key");
+
 CREATE INDEX "idx_drill_attachments_insight" ON "public"."golf_insight_drill_attachments" USING "btree" ("insight_id", "rank");
 
 CREATE INDEX "idx_drills_category" ON "public"."golf_drills" USING "btree" ("category");
