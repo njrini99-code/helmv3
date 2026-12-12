@@ -13,11 +13,13 @@ Held items: none
 
 ### Changed
 
-- `polls.tsx`: the voted tick keeps its draw-in path and takes `iconStroke(12)` (1.5 px), not 3 px.
+- `polls.tsx`: the voted tick keeps its draw-in path and takes `iconStroke(12)`
+  (1.5 px), not 3 px.
 
 ### Why
 
-- #2906: hand-drawn glyphs skipped `ui/Icon`, so the same glyph was drawn at weights from 1.5 to 3 px.
+- #2906: hand-drawn glyphs skipped `ui/Icon`, so the same glyph was drawn at
+  weights from 1.5 to 3 px.
 
 ### Verification
 

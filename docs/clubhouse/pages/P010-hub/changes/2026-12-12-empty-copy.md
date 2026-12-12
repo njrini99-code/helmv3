@@ -14,13 +14,15 @@ Held items: none
 ### Changed
 
 - `widgets.tsx`: "No events in the next 7 days" (CH-10301).
-- `sheets.tsx`: the travel sheet's help reads "No events in the next four months." (CH-10312).
+- `sheets.tsx`: the travel sheet's help reads "No events in the next four
+  months." (CH-10312).
 
 ### Why
 
 - #2912: "no events" was worded eleven ways across Home, Calendar, Team Hub,
   Tournaments and Practice hours, and "You’re all caught up" broke Messages' own
-  rule. One phrase per situation now comes from `EMPTY_COPY` in `ui/Notices.tsx`.
+  rule. One phrase per situation now comes from `EMPTY_COPY` in
+`ui/Notices.tsx`.
 
 ### Verification
 

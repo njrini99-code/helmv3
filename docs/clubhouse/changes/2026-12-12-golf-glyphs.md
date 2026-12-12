@@ -13,12 +13,16 @@ Held items: none
 
 ### Changed
 
-- New `ui/golf-glyphs.tsx`: the flag, tee, target, chip and putt glyphs lucide has no match for, moved out of Stats' `SummaryCard.tsx`. Strokes come from `iconStroke(size)`.
-- Guard: `__tests__/glyph-stroke.test.ts` ratchets inline glyph-sized SVGs with a literal `strokeWidth` outside `ui/`, and allows no copied chevron path.
+- New `ui/golf-glyphs.tsx`: the flag, tee, target, chip and putt glyphs lucide
+  has no match for, moved out of Stats' `SummaryCard.tsx`. Strokes come from
+  `iconStroke(size)`.
+- Guard: `__tests__/glyph-stroke.test.ts` ratchets inline glyph-sized SVGs with
+  a literal `strokeWidth` outside `ui/`, and allows no copied chevron path.
 
 ### Why
 
-- #2906: hand-drawn glyphs skipped `ui/Icon`, so the same glyph was drawn at weights from 1.5 to 3 px.
+- #2906: hand-drawn glyphs skipped `ui/Icon`, so the same glyph was drawn at
+  weights from 1.5 to 3 px.
 
 ### Verification
 

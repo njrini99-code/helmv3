@@ -13,11 +13,14 @@ Held items: none
 
 ### Changed
 
-- `SummaryCard.tsx`: `ShsChevron` is `Icon` + `ChevronRight` at 16; `ShsArrow` is lucide `ArrowDown`, `ArrowUp` or `Minus` through `Icon`; `ShsIcon` draws `ui/golf-glyphs.tsx`, whose strokes come from `iconStroke`.
+- `SummaryCard.tsx`: `ShsChevron` is `Icon` + `ChevronRight` at 16; `ShsArrow`
+  is lucide `ArrowDown`, `ArrowUp` or `Minus` through `Icon`; `ShsIcon` draws
+  `ui/golf-glyphs.tsx`, whose strokes come from `iconStroke`.
 
 ### Why
 
-- #2906: hand-drawn glyphs skipped `ui/Icon`, so the same glyph was drawn at weights from 1.5 to 3 px.
+- #2906: hand-drawn glyphs skipped `ui/Icon`, so the same glyph was drawn at
+  weights from 1.5 to 3 px.
 
 ### Verification
 

@@ -13,11 +13,13 @@ Held items: none
 
 ### Changed
 
-- `quick-chat/QuickChatThread.tsx`: the composer's drawn glyphs take `iconStroke(size)` in rendered px, as `Icon` draws.
+- `quick-chat/QuickChatThread.tsx`: the composer's drawn glyphs take
+  `iconStroke(size)` in rendered px, as `Icon` draws.
 
 ### Why
 
-- #2906: hand-drawn glyphs skipped `ui/Icon`, so the same glyph was drawn at weights from 1.5 to 3 px.
+- #2906: hand-drawn glyphs skipped `ui/Icon`, so the same glyph was drawn at
+  weights from 1.5 to 3 px.
 
 ### Verification
 

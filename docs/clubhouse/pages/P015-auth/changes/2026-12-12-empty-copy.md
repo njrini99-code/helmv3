@@ -13,13 +13,15 @@ Held items: none
 
 ### Changed
 
-- `Welcome.tsx`: CH-15301 reads "Nothing new", with "Messages, posted rounds and RSVPs since your last visit show up here." under it.
+- `Welcome.tsx`: CH-15301 reads "Nothing new", with "Messages, posted rounds and
+  RSVPs since your last visit show up here." under it.
 
 ### Why
 
 - #2912: "no events" was worded eleven ways across Home, Calendar, Team Hub,
   Tournaments and Practice hours, and "You’re all caught up" broke Messages' own
-  rule. One phrase per situation now comes from `EMPTY_COPY` in `ui/Notices.tsx`.
+  rule. One phrase per situation now comes from `EMPTY_COPY` in
+`ui/Notices.tsx`.
 
 ### Verification
 

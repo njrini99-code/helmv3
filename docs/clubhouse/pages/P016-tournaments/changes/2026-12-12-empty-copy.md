@@ -19,7 +19,8 @@ Held items: none
 
 - #2912: "no events" was worded eleven ways across Home, Calendar, Team Hub,
   Tournaments and Practice hours, and "You’re all caught up" broke Messages' own
-  rule. One phrase per situation now comes from `EMPTY_COPY` in `ui/Notices.tsx`.
+  rule. One phrase per situation now comes from `EMPTY_COPY` in
+`ui/Notices.tsx`.
 
 ### Verification
 

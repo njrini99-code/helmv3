@@ -13,12 +13,16 @@ Held items: none
 
 ### Changed
 
-- `nav.ts` exports `CH_SECTION_ICON` (hub, roster, stats, rounds, qualifiers, tournaments, practice) and the nav takes its glyphs from it: Qualifiers is the medal, Tournaments the trophy.
-- `command/commands.ts`: "New qualifier" and the qualifier event rows draw the medal; tournament event rows the trophy.
+- `nav.ts` exports `CH_SECTION_ICON` (hub, roster, stats, rounds, qualifiers,
+  tournaments, practice) and the nav takes its glyphs from it: Qualifiers is the
+  medal, Tournaments the trophy.
+- `command/commands.ts`: "New qualifier" and the qualifier event rows draw the
+  medal; tournament event rows the trophy.
 
 ### Why
 
-- #2905: the nav drew Qualifiers as a trophy and Tournaments as a medal while their own pages drew the opposite (UI Constitution Art. VI, one icon family).
+- #2905: the nav drew Qualifiers as a trophy and Tournaments as a medal while
+  their own pages drew the opposite (UI Constitution Art. VI, one icon family).
 
 ### Verification
 

@@ -1,6 +1,6 @@
 # P005 — Changelog
 
-## 2026-12-12 — Game detail: panel notes are one short line; the method is behind "How this is measured" (#2913)
+## 2026-12-12 — Game detail: one short note, the method behind How (#2913)
 
 ```text
 Design package: Clubhouse issue fixes, lane ch-icons-words (#2913)
@@ -15,7 +15,8 @@ Held items: none
 
 - `GameMore.tsx`: eleven panel captions keep a short line that names the figure
   (at most 90 characters) and move the method into `how`, the closed "How this
-  is measured" disclosure: By round type (mixed lengths), Toughest holes, Strokes
+  is measured" disclosure: By round type (mixed lengths), Toughest holes,
+Strokes
   to hole out, Misses by distance, Where approaches finish, Strokes to hole out
   from around the green, Up and down by where the green was missed, Finish after
   the chip, Putting by distance, Short, low and high misses by break and Against

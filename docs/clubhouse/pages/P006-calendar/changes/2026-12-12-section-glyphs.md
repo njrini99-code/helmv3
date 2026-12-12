@@ -13,11 +13,13 @@ Held items: none
 
 ### Changed
 
-- `editor-tournament.tsx`: the trophy comes from `CH_SECTION_ICON.tournaments` (unchanged glyph).
+- `editor-tournament.tsx`: the trophy comes from `CH_SECTION_ICON.tournaments`
+  (unchanged glyph).
 
 ### Why
 
-- #2905: the nav drew Qualifiers as a trophy and Tournaments as a medal while their own pages drew the opposite (UI Constitution Art. VI, one icon family).
+- #2905: the nav drew Qualifiers as a trophy and Tournaments as a medal while
+  their own pages drew the opposite (UI Constitution Art. VI, one icon family).
 
 ### Verification
 
