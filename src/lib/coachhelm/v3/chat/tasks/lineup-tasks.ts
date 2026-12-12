@@ -23,17 +23,21 @@ import { coachOnly, done, failed, now, plural, rosterPlayer, settle, type Stored
 
 const PublishInput = z.strictObject({
   tournament_id: z.string().uuid(),
-  player_ids: z.array(z.string().uuid()).min(1).max(20).optional().describe('Only with set_lineup in the same turn: that card’s players.'),
+  player_ids: z.array(z.string().uuid()).min(1).max(20).optional().describe('Only with set_lineup in the same turn: every player on that card, alternates included.'),
 });
 type PublishInput = z.infer<typeof PublishInput>;
 const PublishStored = z.object({
   tournament_id: z.string().uuid(),
   tournament: z.string(),
   first: z.boolean(),
+  /** When the lineup was last published as the card read it: a publish counts as this card's only if it is later. */
+  published_at: z.string().nullable(),
   ids: z.array(z.string()).min(1),
   seen_people: z.array(z.object({ id: z.string(), name: z.string(), account: z.boolean() })),
 });
 const tournamentHref = (id: string) => `/golf/dashboard/tournaments/${id}`;
+/** Published after the card read it: a later time than the one it saw, compared as instants, or a first publish. */
+export const publishedSince = (now: string | null, atPlan: string | null): boolean => now != null && (atPlan == null || Date.parse(now) > Date.parse(atPlan));
 const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && new Set(a).size === new Set([...a, ...b]).size;
 
 /** The players saved on the tournament's lineup now, and when it was last published. Null when either could not be read. */
@@ -49,7 +53,7 @@ async function savedNow(sb: Parameters<typeof tourTable>[0], tournamentId: strin
 export const publishLineupTool: TaskTool<PublishInput, StoredProposal> = {
   kind: 'task',
   name: 'publish_lineup',
-  description: 'Publish a tournament’s lineup to players and tell the squad (bell and push). The card shows who is told and the words. Proposed with set_lineup in the same turn, pass its players.',
+  description: 'Publish a tournament’s lineup to players and tell the squad (bell and push). The card shows who is told and the words. Proposed with set_lineup in the same turn, pass every player on it, alternates included.',
   input: PublishInput,
   progress: () => 'Preparing to publish the lineup',
   plan: async (ctx, input) => {
@@ -85,7 +89,7 @@ export const publishLineupTool: TaskTool<PublishInput, StoredProposal> = {
       affects: people.map((p) => ({ kind: 'player' as const, id: p.id, label: p.name })),
       notifications: recipients.length ? [`${plural(recipients.length, 'player')} ${recipients.length === 1 ? 'gets' : 'get'} a push and a bell row once Undo closes: “${notice.title}”, “${notice.body}”.`] : ['Nobody is told: nobody on the lineup has an account yet.'],
       missing: [],
-      idempotency_key: keyOf(['publish_lineup', t.id, [...ids].sort().join(','), first ? 'first' : 'again']),
+      idempotency_key: keyOf(['publish_lineup', t.id, [...ids].sort().join(','), saved.published_at ?? 'first']),
       recipients,
       not_reached,
       delivery: recipients.length ? { channels: ['push', 'in_app'], title: notice.title, body: notice.body, note: 'The words name the event only, never a teammate.' } : null,
@@ -93,7 +97,7 @@ export const publishLineupTool: TaskTool<PublishInput, StoredProposal> = {
       visible_note: 'Each player on the lineup sees their own spot on Tournaments. A change saved after this reaches nobody until it is published again.',
       undo: { window: true, after: 'The app has no unpublish. Publishing again after a change tells the squad it changed.' },
       tool: 'publish_lineup',
-      input: { tournament_id: t.id, tournament: t.name, first, ids, seen_people: people, asked: input },
+      input: { tournament_id: t.id, tournament: t.name, first, published_at: saved.published_at, ids, seen_people: people, asked: input },
       planned_at: now(),
     };
   },
@@ -103,11 +107,10 @@ export const publishLineupTool: TaskTool<PublishInput, StoredProposal> = {
     const parsed = PublishStored.safeParse(proposal.input);
     if (!parsed.success) return failed(name, 'This card could not be read back, so it was not run. Nothing was published and nobody was told.', false);
     const s = parsed.data;
-    const since = new Date(Date.parse(proposal.planned_at || now()) - 120_000).toISOString();
     const nothing = 'Nothing was published and nobody was told.';
     const before = await savedNow(ctx.sb, s.tournament_id);
     if (!before) return failed(name, `The lineup could not be checked just now. ${nothing} Try again in a moment.`, true);
-    const already = before.published_at != null && before.published_at >= since && sameSet(before.ids, s.ids);
+    const already = publishedSince(before.published_at, s.published_at) && sameSet(before.ids, s.ids);
     if (!already) {
       // The card is true only if the saved lineup is the one it named, and the people on it are as they were.
       if (!sameSet(before.ids, s.ids)) return failed(name, `The lineup saved on ${s.tournament} is not the one this card showed, so it was not published. ${nothing} Set the lineup, then ask to publish it again.`, false, 'card_out_of_date');
@@ -123,7 +126,7 @@ export const publishLineupTool: TaskTool<PublishInput, StoredProposal> = {
       where: 'the tournament on Tournaments',
       look: async () => {
         const n = await savedNow(ctx.sb, s.tournament_id);
-        return n ? n.published_at != null && n.published_at >= since && sameSet(n.ids, s.ids) : null;
+        return n ? publishedSince(n.published_at, s.published_at) && sameSet(n.ids, s.ids) : null;
       },
       write: async () => {
         const r = await publishTournamentLineup(s.tournament_id);

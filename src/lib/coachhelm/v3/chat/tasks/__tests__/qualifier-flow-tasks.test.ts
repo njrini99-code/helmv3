@@ -19,14 +19,15 @@ vi.mock('@/app/golf/actions/v3/qualifying', () => ({ confirmQualifierSelection: 
 vi.mock('@/app/golf/actions/qualifier-setup', () => ({ setQualifierEntrants: a.entrants, setQualifierSquadSize: a.squad }));
 vi.mock('@/app/golf/actions/qualifier-actions', () => ({ updateQualifierStatus: a.status }));
 vi.mock('@/app/golf/actions/tournaments', () => ({ publishTournamentLineup: a.publish }));
-vi.mock('@/lib/coachhelm/v3/qualifying/loader', () => ({ loadQualifyingWorkspace: a.workspace }));
+vi.mock('@/lib/coachhelm/v3/qualifying/loader', async (orig) => ({ ...(await orig<typeof import('@/lib/coachhelm/v3/qualifying/loader')>()), loadQualifyingWorkspace: a.workspace }));
+import { assignScoreSlots, rankCandidates } from '@/lib/coachhelm/v3/qualifying/loader';
 vi.mock('@/lib/auth/verify-player-access', () => ({ verifyTeamAccess: a.verifyTeamAccess }));
 
 import type { QualifyingWorkspace, SelectionCandidate } from '@/lib/coachhelm/v3/qualifying/types';
 import { AVERY, BLAKE, STRANGER, TEAM, coachWho, fakeSb, playerWho, toolCtx } from '../../context/__tests__/fake-sb';
 import type { StoredProposal } from '../kit';
-import { publishLineupTool } from '../lineup-tasks';
-import { confirmBlocker, confirmQualifierSelectionTool, noticesOf, qualifierFlowTools, updateQualifierTool } from '../qualifier-flow-tasks';
+import { publishedSince, publishLineupTool } from '../lineup-tasks';
+import { confirmBlocker, confirmQualifierSelectionTool, noticesOf, qualifierFlowTools, squadOf, updateQualifierTool } from '../qualifier-flow-tasks';
 
 const Q = '30000000-0000-4000-8000-000000000001';
 const T = '70000000-0000-4000-8000-000000000001';
@@ -118,6 +119,55 @@ describe('confirm_qualifier_selection', () => {
   });
 });
 
+describe('confirm_qualifier_selection: the notices are pinned, not only the squad', () => {
+  const db = () =>
+    fakeSb({
+      golf_qualifiers: { rows: [qrow()] },
+      golf_qualifier_selections: { rows: [] },
+      golf_players: { rows: [{ id: AVERY, user_id: 'u-avery' }, { id: BLAKE, user_id: 'u-blake' }, { id: STRANGER, user_id: 'u-cole' }] },
+      golf_tournaments: { rows: [{ id: T, name: 'Sandhills Invitational' }] },
+    });
+  const unscored = cand(STRANGER, 'Cole', 'Rhee', { leaderboard_rank: null, is_top_score_slot: false, total_score: null, rounds_completed: 0 });
+  const withCole = (cole: SelectionCandidate) => ws({ candidates: [...ws().candidates, cole] });
+
+  it('refuses, tells nobody and does not call the action when an entrant’s outcome flipped with the squad unchanged', async () => {
+    a.workspace.mockResolvedValue(withCole(unscored));
+    const { sb } = db();
+    const p = stored(await confirmQualifierSelectionTool.plan(toolCtx(sb, coachWho()), { qualifier_id: Q, confirm_with_rounds_owed: false }));
+    // Cole posts a score below the line: the squad is the same two players, but his notice is now "not selected".
+    a.workspace.mockResolvedValue(withCole(cand(STRANGER, 'Cole', 'Rhee', { leaderboard_rank: 3, is_top_score_slot: false, total_score: 152 })));
+    expect(await confirmQualifierSelectionTool.commit(toolCtx(sb, coachWho()), p)).toMatchObject({ status: 'failed', retryable: false, error: 'card_out_of_date', summary: expect.stringMatching(/^An entrant’s outcome changed after this card was made/) });
+    expect(a.confirm).not.toHaveBeenCalled();
+  });
+
+  it('refuses when an update_qualifier ahead of it in the batch added an entrant', async () => {
+    a.workspace.mockResolvedValue(ws());
+    const { sb } = db();
+    const p = stored(await confirmQualifierSelectionTool.plan(toolCtx(sb, coachWho()), { qualifier_id: Q, confirm_with_rounds_owed: false }));
+    a.workspace.mockResolvedValue(withCole(unscored));
+    expect(await confirmQualifierSelectionTool.commit(toolCtx(sb, coachWho()), p)).toMatchObject({ status: 'failed', error: 'card_out_of_date', summary: expect.stringMatching(/^Who is in the qualifier’s field changed/) });
+    expect(a.confirm).not.toHaveBeenCalled();
+  });
+
+  it('an entrant out of the field (withdrew, left) is never in the squad, never pickable and never sent a notice', () => {
+    // The loader's own ranking: an out player is never ranked, so never a place on score (the service's topScoreRows
+    // takes is_top_score_slot with a rank) and never a pick, even with the best card in the field.
+    const ranked = rankCandidates([
+      { ...cand(AVERY, 'Avery', 'Lane'), total_score: 140, total_to_par: -4 },
+      { ...cand(BLAKE, 'Blake', 'Ortiz'), total_score: 150, total_to_par: 6 },
+      { ...cand(STRANGER, 'Cole', 'Rhee'), total_score: 130, total_to_par: -14, out: 'withdrawn' as const },
+    ] as never);
+    const slots = assignScoreSlots(ranked, new Map(), 2);
+    const cole = slots.find((c) => c.player_id === STRANGER)!;
+    expect([cole.leaderboard_rank, cole.is_top_score_slot]).toEqual([null, false]);
+    const w = ws({ candidates: slots, selection_slots_coach_pick: 0 });
+    expect([...squadOf(w).onScore, ...squadOf(w).picks].map((c) => c.player_id)).toEqual([AVERY, BLAKE]);
+    expect(noticesOf(w).map((n) => n.id)).not.toContain(STRANGER);
+    // Defensive: even a hand-built out candidate marked as a place is left out of the squad on the card.
+    expect(squadOf(ws({ candidates: [cand(STRANGER, 'Cole', 'Rhee', { out: 'left' })] })).onScore).toEqual([]);
+  });
+});
+
 describe('update_qualifier', () => {
   const db = (over: Record<string, unknown> = {}) => fakeSb({ golf_qualifiers: { rows: [qrow({ status: 'in_progress', selection_state: 'scoring', ...over })] }, golf_qualifier_entries: { rows: [{ qualifier_id: Q, player_id: AVERY }] }, golf_qualifier_selections: { rows: [] }, golf_rounds: { rows: [] } });
 
@@ -177,5 +227,26 @@ describe('publish_lineup', () => {
     expect(await publishLineupTool.commit(toolCtx(sb, coachWho()), p)).toMatchObject({ status: 'completed', summary: 'The lineup for Sandhills Invitational is published, and 2 players are told.' });
     expect((await publishLineupTool.commit(toolCtx(sb, coachWho()), p)).status).toBe('completed');
     expect(a.publish).toHaveBeenCalledExactlyOnceWith(T);
+  });
+
+  it('publish, change, publish again a minute later: the second publish runs, and is not mistaken for the first', async () => {
+    // Published 30 seconds ago, then a player added. A publish shortly before the card is not this card's publish.
+    const { sb, tables } = db({ published: new Date(Date.now() - 30_000).toISOString() });
+    tables.golf_tournament_entries!.rows!.push({ tournament_id: T, player_id: BLAKE, role: 'starter', slot: 2 });
+    const p = stored(await publishLineupTool.plan(toolCtx(sb, coachWho()), { tournament_id: T }));
+    expect(p.facts.find((f) => f.label === 'What they get')?.value).toMatch(/^“Lineup changed/);
+    a.publish.mockImplementation(async () => ((tables.golf_tournaments!.rows![0]!.lineup_published_at = new Date(Date.now() + 1000).toISOString()), { success: true }));
+    expect(await publishLineupTool.commit(toolCtx(sb, coachWho()), p)).toMatchObject({ status: 'completed' });
+    expect(a.publish).toHaveBeenCalledExactlyOnceWith(T);
+    // Run again: the publish it made is later than the one the card read, so it is not sent twice.
+    expect((await publishLineupTool.commit(toolCtx(sb, coachWho()), p)).status).toBe('completed');
+    expect(a.publish).toHaveBeenCalledTimes(1);
+  });
+
+  it('times are compared as instants, not as text', () => {
+    expect(publishedSince('2026-12-11T10:00:00.5+00:00', '2026-12-11T10:00:00Z')).toBe(true);
+    expect(publishedSince('2026-12-11T09:00:00Z', '2026-12-11T10:00:00+01:00')).toBe(false);
+    expect(publishedSince('2026-12-11T09:00:00Z', null)).toBe(true);
+    expect(publishedSince(null, null)).toBe(false);
   });
 });

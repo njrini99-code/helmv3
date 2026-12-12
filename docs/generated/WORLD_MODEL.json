@@ -23333,6 +23333,11 @@
         {
           "kind": "import_graph",
           "path": "src/lib/coachhelm/v3/chat/tasks/__tests__/qualifier-flow-tasks.test.ts",
+          "anchor": "src/lib/coachhelm/v3/qualifying/loader"
+        },
+        {
+          "kind": "import_graph",
+          "path": "src/lib/coachhelm/v3/chat/tasks/__tests__/qualifier-flow-tasks.test.ts",
           "anchor": "src/lib/coachhelm/v3/qualifying/types"
         },
         {

@@ -388,8 +388,10 @@ const tripFlow: FlowDef<TripStored> = {
     // The trip is saved. The announcement is the app's own send, to the whole team, with the words the card showed.
     const post = tripAnnouncement(i);
     const { recipients, not_reached } = reachOf(seenOf(i.seen).people, true);
-    const sent = await executeAnnouncement({ title: post.title, body: post.body, recipient_ids: null, recipient_names: recipients.map((p) => p.name) }).catch(() => null);
-    if (!sent || sent.status === 'failed') return { ok: true, ...tripDone(i, false), summary: `The trip to ${i.destination} is added, but the announcement did not go out.`, partial: ['The announcement did not go out: nobody was told. Post it from Announcements.'], ...(id ? { id } : {}) };
+    const sent = await executeAnnouncement({ title: post.title, body: post.body, recipient_ids: null, recipient_names: recipients.map((p) => p.name) }).catch(() => 'unknown' as const);
+    // A throw is not a refusal: the post may have landed before it. Say that it could not be checked, never that nobody was told.
+    if (sent === 'unknown') return { ok: true, ...tripDone(i, false), summary: `The trip to ${i.destination} is added, but whether the announcement went out could not be checked.`, partial: ['Whether the announcement went out could not be checked. Look in Announcements before posting it again, so nobody gets it twice.'], ...(id ? { id } : {}) };
+    if (sent.status === 'failed') return { ok: true, ...tripDone(i, false), summary: `The trip to ${i.destination} is added, but the announcement did not go out.`, partial: ['The announcement did not go out: nobody was told. Post it from Announcements.'], ...(id ? { id } : {}) };
     return { ok: true, ...tripDone(i, true), ...(id ? { id } : {}), notifications: queuedTo(['push', 'in_app', 'email'], recipients), missed: missedOf(not_reached) };
   },
 };

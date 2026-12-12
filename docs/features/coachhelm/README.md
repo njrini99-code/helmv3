@@ -42,10 +42,11 @@ Older plans and audits stay where they are; link them here when they matter.
   owner-generic). Not built: a note on an RSVP (the app has none for a player
   and clears `notes` on a player's write) and answering a poll (the app writes
   votes from the browser only, no server action to wrap).
-- 2026-12-11: Ask actions. New tasks (deferred, found by tool search): update_qualifier,
-  confirm_qualifier_selection, publish_lineup, close_poll, unpublish_practice_plan, update_recruit_stage;
-  create_trip can link its event and announce. New reads: get_messages, get_recruits. Player RSVP: see the
-  entry above. Details:
+- 2026-12-11: Ask actions. New tasks (deferred, found by tool search):
+  update_qualifier, confirm_qualifier_selection, publish_lineup, close_poll,
+  unpublish_practice_plan, update_recruit_stage; create_trip can link its event
+  and announce. New reads: get_messages, get_recruits. Player RSVP: see the entry
+  above. Details:
   `src/lib/coachhelm/v3/chat/engine/CONTRACT_NOTES.md`, "2026-12-11 (ACTIONS)".
 - 2026-12-10: the hidden v2 writer is retired. The after-round run
   (`triggerPlayerInsightsAfterRoundImpl`, `src/app/golf/actions/insights-coachhelm.ts`) writes no
