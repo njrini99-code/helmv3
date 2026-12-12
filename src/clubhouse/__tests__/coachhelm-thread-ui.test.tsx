@@ -24,6 +24,7 @@ import {
   ASK_MSGS_RECEIPT,
   ASK_MSGS_RECEIPT_FAILED,
   ASK_MSGS_THINKING,
+  ASK_MSGS_VERIFIED,
   ASK_MSGS_WORKING,
   ASK_PLAYERS,
 } from '../preview/fixtures-ask-thread';
@@ -204,6 +205,19 @@ describe('CH-13250 a read tool failed, CH-13350 nothing recorded', () => {
   it('a partial read keeps its note on the figure', () => {
     show({ messages: ASK_MSGS_PARTIAL });
     expect(screen.getByText('6 of 8 players have a round in the last 30 days. The other 2 are left out.')).toBeTruthy();
+  });
+});
+
+describe('a verified answer', () => {
+  it('carries a Verified mark in the leaf head, before the window, naming the page to a screen reader', () => {
+    show({ messages: ASK_MSGS_VERIFIED });
+    const mark = document.querySelector('[data-ch-verified="team_putting"]');
+    expect(mark?.textContent).toBe('Verified: the same figures as the Team Stats page');
+    expect(mark?.closest('.ch-ak-leaf__head')?.textContent).toContain('last 10 rounds');
+  });
+  it('an answer without one has no mark', () => {
+    show({ messages: ASK_MSGS_PARTIAL });
+    expect(document.querySelector('[data-ch-verified]')).toBeNull();
   });
 });
 
