@@ -21,10 +21,11 @@ import type { CoachChatContext } from './context';
 import { requireRosterPlayer } from './context';
 import { askTables } from './ask-db';
 import { APPROVED_RUN_TTL_MS } from './action-runs';
-import { ActionPlanError } from './action-planners';
+import { ActionPlanError, executeAnnouncement } from './action-planners';
 import type { ActionProposal, ActionReceipt, CardDelivery, CardNotReached, CardPerson, CardUndo, CardVisibility, ProposalFact, ReceiptMissed } from './action-types';
 import {
   affectsOf,
+  announcementDelivery,
   availabilityNoteNow,
   eventInviteDelivery,
   goalDelivery,
@@ -290,20 +291,62 @@ const eventFlow: FlowDef<EventStored> = {
   },
 };
 
-const tripInput = z.object({ event_name: z.string().min(1).max(200), destination: z.string().min(1).max(200), transportation_type: z.enum(['bus', 'van', 'flight', 'carpool']), departure_date: DATE, departure_time: TIME.optional(), departure_location: z.string().max(500).optional(), return_date: DATE.optional(), return_time: TIME.optional(), flight_info: z.string().max(1000).optional(), hotel_name: z.string().max(200).optional(), hotel_address: z.string().max(500).optional(), hotel_phone: z.string().max(50).optional(), hotel_confirmation: z.string().max(100).optional(), room_assignments: z.string().max(2000).optional(), uniform_requirements: z.string().max(1000).optional(), gear_list: z.array(z.string().max(200).regex(/^[^,]*$/, 'One item, no comma')).max(50).optional(), notes: z.string().max(5000).optional() });
-const tripFlow: FlowDef<z.infer<typeof tripInput>> = {
+const tripInput = z.object({ event_name: z.string().min(1).max(200), destination: z.string().min(1).max(200), transportation_type: z.enum(['bus', 'van', 'flight', 'carpool']), departure_date: DATE, departure_time: TIME.optional(), departure_location: z.string().max(500).optional(), return_date: DATE.optional(), return_time: TIME.optional(), flight_info: z.string().max(1000).optional(), hotel_name: z.string().max(200).optional(), hotel_address: z.string().max(500).optional(), hotel_phone: z.string().max(50).optional(), hotel_confirmation: z.string().max(100).optional(), room_assignments: z.string().max(2000).optional(), uniform_requirements: z.string().max(1000).optional(), gear_list: z.array(z.string().max(200).regex(/^[^,]*$/, 'One item, no comma')).max(50).optional(), notes: z.string().max(5000).optional(), event_id: z.string().uuid().optional().describe('Its calendar event, from get_schedule.'), announce: z.boolean().default(false).describe('Also post a team announcement; the card shows the words.') });
+/** What the trip card read: the calendar event it links to, and when it announces, the whole team as it is now. */
+const TripSeen = z.object({ event: z.object({ title: z.string(), date: z.string() }).nullable(), people: SeenPeople });
+type TripStored = z.infer<typeof tripInput> & { seen?: z.infer<typeof TripSeen> };
+const travelDay = (date: string, time?: string) => (time ? `${date} at ${time}` : date);
+/**
+ * The announcement a trip posts, made from the trip. Only what the whole team may read: never the hotel's confirmation
+ * number, the rooms, the flight or the notes. The card shows these words, and they are what `createEnrichedAnnouncement` sends.
+ */
+export function tripAnnouncement(i: Pick<z.infer<typeof tripInput>, 'event_name' | 'destination' | 'transportation_type' | 'departure_date' | 'departure_time' | 'departure_location' | 'return_date' | 'return_time' | 'hotel_name' | 'uniform_requirements' | 'gear_list'>): { title: string; body: string } {
+  const lines = [
+    `${i.destination}. We leave ${travelDay(i.departure_date, i.departure_time)}${i.departure_location ? ` from ${i.departure_location}` : ''} by ${i.transportation_type}${i.return_date ? ` and are back ${travelDay(i.return_date, i.return_time)}` : ''}.`,
+    ...(i.hotel_name ? [`Hotel: ${i.hotel_name}.`] : []),
+    ...(i.uniform_requirements ? [`Uniform: ${i.uniform_requirements}`] : []),
+    ...(i.gear_list?.length ? [`Bring: ${i.gear_list.join(', ')}.`] : []),
+    'The full trip is in Travel.',
+  ];
+  return { title: `Trip: ${i.event_name}`.slice(0, 120), body: lines.join('\n').slice(0, 2000) };
+}
+const tripDone = (i: z.infer<typeof tripInput>, announced: boolean): FlowDone => ({ summary: `The trip to ${i.destination} is added${announced ? ' and announced to the team' : ''}.`, kind: 'trip', label: i.event_name, href: '/golf/dashboard/travel' });
+const tripFlow: FlowDef<TripStored> = {
   name: 'create_trip',
-  editable: ['event_name', 'destination', 'transportation_type', 'departure_date', 'departure_time', 'departure_location', 'return_date', 'return_time', 'flight_info', 'hotel_name', 'hotel_address', 'hotel_phone', 'hotel_confirmation', 'room_assignments', 'uniform_requirements', 'gear_list', 'notes'],
-  editLabels: { event_name: 'Trip', transportation_type: 'How', departure_date: 'Leaves', departure_time: 'Leaves at', departure_location: 'From', return_date: 'Back', return_time: 'Back at', flight_info: 'Flight', hotel_name: 'Hotel', hotel_confirmation: 'Confirmation number', room_assignments: 'Rooms', uniform_requirements: 'Uniform', gear_list: 'Gear' },
+  editable: ['event_name', 'destination', 'transportation_type', 'departure_date', 'departure_time', 'departure_location', 'return_date', 'return_time', 'flight_info', 'hotel_name', 'hotel_address', 'hotel_phone', 'hotel_confirmation', 'room_assignments', 'uniform_requirements', 'gear_list', 'notes', 'announce'],
+  editLabels: { event_name: 'Trip', transportation_type: 'How', departure_date: 'Leaves', departure_time: 'Leaves at', departure_location: 'From', return_date: 'Back', return_time: 'Back at', flight_info: 'Flight', hotel_name: 'Hotel', hotel_confirmation: 'Confirmation number', room_assignments: 'Rooms', uniform_requirements: 'Uniform', gear_list: 'Gear', announce: 'Announce it' },
   written: (sb, ctx, i, { since }) => rowSince(sb, 'golf_travel_itineraries', { team_id: ctx.team_id, event_name: i.event_name, destination: i.destination, departure_date: i.departure_date }, since),
-  done: (_ctx, i) => ({ summary: `The trip to ${i.destination} is added.`, kind: 'trip', label: i.event_name, href: '/golf/dashboard/travel' }),
-  description: 'Add a trip. Ask for transport and a firm leave date if not said.',
+  done: (_ctx, i) => tripDone(i, false),
+  description: 'Add a trip. Ask for transport and a firm leave date if not said. event_id links its calendar event; announce also tells the team.',
   input: tripInput,
+  stored: tripInput.extend({ seen: TripSeen.optional() }),
+  prepare: async (sb, ctx, i) => {
+    let event: { title: string; date: string } | null = null;
+    if (i.event_id) {
+      const { data, error } = await sb.from('golf_events').select('id, team_id, title, start_time').eq('id', i.event_id).eq('team_id', ctx.team_id).maybeSingle();
+      if (error) throw new ActionPlanError('The calendar event could not be read just now. Try again in a moment.');
+      if (!data || data.team_id !== ctx.team_id) throw new ActionPlanError('That calendar event is not on your team. Read the schedule first.');
+      event = { title: data.title, date: String(data.start_time).slice(0, 10) };
+    }
+    return { ...i, seen: { event, people: i.announce ? await seenPlayers(sb, ctx, ctx.roster.map((p) => p.id)) : [] } };
+  },
+  // The announcement goes to the team as it is when it sends: a player who joined since the card would get it unseen.
+  stale: async (sb, ctx, i) => {
+    const seen = seenOf(i.seen);
+    if (!i.announce) return null;
+    const joined = ctx.roster.filter((p) => !seen.people.some((s) => s.id === p.id));
+    if (joined.length) return `${nameList(joined.map((p) => p.name))} joined the roster after this card was made and would get the announcement too. Nothing was saved. Ask for the trip again.`;
+    return peopleChanged(sb, ctx, seen.people, 'Nothing was saved.');
+  },
   plan: (ctx, i) => {
     if (i.return_date && i.return_date < i.departure_date) throw new ActionPlanError('The return is before the leave date. Ask the coach.');
+    const seen = seenOf(i.seen);
+    const post = i.announce ? tripAnnouncement(i) : null;
+    const { recipients, not_reached } = reachOf(seen.people, Boolean(post));
+    const delivery = post && recipients.length ? announcementDelivery(post.title, post.body) : null;
     return {
       visual: { kind: 'trip', from: i.departure_location ?? null, to: i.destination, how: i.transportation_type, leave: i.departure_date, back: i.return_date ?? null },
-      action: 'Add the trip',
+      action: post ? 'Add and announce the trip' : 'Add the trip',
       summary: `${i.event_name} · ${i.destination}`,
       facts: [
         fact('Leaves', [i.departure_date, i.departure_time].filter(Boolean).join(' '), false),
@@ -320,19 +363,34 @@ const tripFlow: FlowDef<z.infer<typeof tripInput>> = {
         fact('Uniform', i.uniform_requirements),
         fact('Gear', i.gear_list?.join(', ')),
         ...(i.notes ? [fact('Notes', i.notes)] : []),
+        fact('Calendar', seen.event ? `Linked to ${seen.event.title} (${seen.event.date})` : 'Not linked to an event'),
+        ...(post ? [fact('Announcement', `${post.title}\n${post.body}`), ...cannotLine(not_reached)] : []),
       ],
-      notifications: [i.hotel_confirmation ? 'Nobody is told. Every team member can read the hotel confirmation number.' : 'Nobody is told. Players see it as new travel.'],
-      recipients: [],
-      delivery: null,
+      notifications: post
+        ? delivery
+          ? [`${plural(recipients.length, 'player')} ${recipients.length === 1 ? 'gets' : 'get'} the announcement once Undo closes, in the app, as a push (“${delivery.title}”, “${delivery.body}”) and by email. It leaves out the confirmation number, flight, rooms and notes.`]
+          : ['Nobody is told: nobody on the roster has an account yet.']
+        : [i.hotel_confirmation ? 'Nobody is told. Every team member can read the hotel confirmation number.' : 'Nobody is told. Players see it as new travel.'],
+      affects: post ? affectsOf(seen.people) : [],
+      recipients,
+      not_reached,
+      delivery,
       visible_to: 'team',
-      visible_note: `Every player and coach on ${ctx.team_name} can read the whole trip in Travel${i.hotel_confirmation ? ', the hotel confirmation number included' : ''}.`,
-      key: ['trip', i.event_name, i.departure_date, i.destination],
+      visible_note: `Every player and coach on ${ctx.team_name} can read the whole trip in Travel${i.hotel_confirmation ? ', the hotel confirmation number included' : ''}${post ? ', and the announcement in Announcements' : ''}.`,
+      undo: { window: true, after: post ? 'After it saves, change or delete the trip in Travel. The announcement cannot be recalled once sent.' : 'After it saves, change or delete the trip in Travel.' },
+      key: ['trip', i.event_name, i.departure_date, i.destination, i.event_id ?? '', post ? 'announce' : ''],
     };
   },
   run: async (ctx, i, { requestId }) => {
-    const res = (await createGolfTravelItinerary({ requestId, team_id: ctx.team_id, event_name: i.event_name, destination: i.destination, transportation_type: i.transportation_type, departure_date: i.departure_date, departure_time: i.departure_time, departure_location: i.departure_location, return_date: i.return_date, return_time: i.return_time, flight_info: i.flight_info, hotel_name: i.hotel_name, hotel_address: i.hotel_address, hotel_phone: i.hotel_phone, hotel_confirmation: i.hotel_confirmation, room_assignments: i.room_assignments, uniform_requirements: i.uniform_requirements, gear_list: i.gear_list?.join(', '), notes: i.notes })) as { success: boolean; error?: string; data?: { id?: string } | null };
+    const res = (await createGolfTravelItinerary({ requestId, team_id: ctx.team_id, event_name: i.event_name, destination: i.destination, transportation_type: i.transportation_type, departure_date: i.departure_date, departure_time: i.departure_time, departure_location: i.departure_location, return_date: i.return_date, return_time: i.return_time, flight_info: i.flight_info, hotel_name: i.hotel_name, hotel_address: i.hotel_address, hotel_phone: i.hotel_phone, hotel_confirmation: i.hotel_confirmation, room_assignments: i.room_assignments, uniform_requirements: i.uniform_requirements, gear_list: i.gear_list?.join(', '), notes: i.notes, ...(i.event_id ? { event_id: i.event_id } : {}) })) as { success: boolean; error?: string; data?: { id?: string } | null };
     const id = res.success && typeof res.data?.id === 'string' ? res.data.id : undefined;
-    return { ok: res.success, error: res.error, summary: `The trip to ${i.destination} is added.`, kind: 'trip', label: i.event_name, href: '/golf/dashboard/travel', ...(id ? { id } : {}) };
+    if (!res.success || !i.announce) return { ok: res.success, error: res.error, ...tripDone(i, false), ...(id ? { id } : {}) };
+    // The trip is saved. The announcement is the app's own send, to the whole team, with the words the card showed.
+    const post = tripAnnouncement(i);
+    const { recipients, not_reached } = reachOf(seenOf(i.seen).people, true);
+    const sent = await executeAnnouncement({ title: post.title, body: post.body, recipient_ids: null, recipient_names: recipients.map((p) => p.name) }).catch(() => null);
+    if (!sent || sent.status === 'failed') return { ok: true, ...tripDone(i, false), summary: `The trip to ${i.destination} is added, but the announcement did not go out.`, partial: ['The announcement did not go out: nobody was told. Post it from Announcements.'], ...(id ? { id } : {}) };
+    return { ok: true, ...tripDone(i, true), ...(id ? { id } : {}), notifications: queuedTo(['push', 'in_app', 'email'], recipients), missed: missedOf(not_reached) };
   },
 };
 
