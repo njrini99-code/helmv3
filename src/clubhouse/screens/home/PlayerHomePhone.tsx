@@ -94,15 +94,7 @@ export function PlayerHomePhone({ data, now: frozen, live, playerId }: { data: C
                   Up next
                 </span>
               </span>
-              <div className="ch-hm-none">
-                <span className="ch-hm-none__ic">
-                  <Icon icon={CalendarDays} size={22} />
-                </span>
-                <span>
-                  <h2>No events scheduled</h2>
-                  <p>Your coach’s practices and events will show here with a countdown.</p>
-                </span>
-              </div>
+              <EmptyState kind="first-run" icon={CalendarDays} title="No events scheduled" body="Your coach’s practices and events will show here with a countdown." />
             </div>
           )}
         </SectionBoundary>
@@ -175,6 +167,7 @@ export function NoRoundsYet() {
   return (
     <EmptyState
       size="page"
+      next="page" // #2922: the line points at the head's New round
       code="CH-2312"
       shape="rows"
       title="Welcome to the team"

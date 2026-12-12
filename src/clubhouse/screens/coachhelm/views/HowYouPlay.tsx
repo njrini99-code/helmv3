@@ -16,7 +16,7 @@ function wordsFor(voice: ChViewVoice) {
       line: 'The shape of your game, on the measures the stats above do not cover. Each sits on its own scale; none is a grade.',
       rest: 'The rest fill in as you post more; none is estimated in the meantime.',
       empty: 'CoachHelm reads how you play from the rounds you post. Each measure has its own minimum, so they fill in one at a time.',
-      failed: { title: 'How you play didn’t load', body: 'The stats above are not affected. Try again in a moment.' },
+      failed: { title: 'How you play didn’t load', body: 'The stats above are not affected. Try again.' },
     };
   }
   const f = voice.first;
@@ -25,7 +25,7 @@ function wordsFor(voice: ChViewVoice) {
     line: `The shape of ${f}’s game, on the measures the stats above do not cover. Each sits on its own scale; none is a grade.`,
     rest: `The rest fill in as ${f} posts more; none is estimated in the meantime.`,
     empty: `CoachHelm reads how ${f} plays from the rounds ${f} posts. Each measure has its own minimum, so they fill in one at a time.`,
-    failed: { title: `How ${f} plays didn’t load`, body: 'The stats above are not affected. Try again in a moment.' },
+    failed: { title: `How ${f} plays didn’t load`, body: 'The stats above are not affected. Try again.' },
   };
 }
 
