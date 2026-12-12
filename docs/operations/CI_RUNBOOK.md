@@ -31,8 +31,7 @@ run on a schedule. Each file's header comment has the detail.
 | `db-advisors.yml` | on demand | Supabase security and performance advisor counts |
 | `db-apply.yml` | on demand | The sanctioned migration apply path (`docs/operations/APPLY_PATH.md`); production is Nick's |
 | `control-plane-weekly.yml` | on demand | Wide sweep of repository and control-plane facts |
-| `ubuntu-26-canary.yml` | on demand | Runs the suite on Ubuntu 26.04 before `ubuntu-latest` moves |
-| `claude-code.yml` | issue or comment mention | Claude Code on GitHub (trigger gate in section 5) |
+| `claude-code.yml` | new issue, `agent:ready` label, or `@claude` comment | Claude Code on GitHub; a new issue from the owner or a collaborator is worked to a PR (section 5) |
 
 ## 2026-10-21 — Quick tier on follow-up pushes, full suite at land
 
@@ -533,6 +532,14 @@ your diff — `main` itself was already red when you branched.
   expected.
 
 ## 5. `claude-code.yml`'s trigger gate — reviewed 2026-09-05
+
+**2026-12-12: new issues start a run.** The `issue-agent` job runs on
+`issues: opened` when the author is OWNER, MEMBER or COLLABORATOR and is not
+a bot. It skips issues opened with `agent:ready` (the labeled path covers
+those), `no-agent` or `db-drift`. The blocked labels (`risk:high`,
+`agent:needs-human-review`, `severity:p0`, `source:security`) still stop it.
+It branches `agent/issue-<n>`, opens a PR that says `Fixes #<n>`, and
+comments on the issue. It never merges, applies a migration or deploys.
 
 `.github/workflows/claude-code.yml` runs a Claude Code agent with
 `contents: write`, `pull-requests: write`, `issues: write` and

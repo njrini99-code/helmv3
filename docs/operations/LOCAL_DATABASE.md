@@ -11,6 +11,13 @@ npm run db:local -- --no-seed   # replay migrations only, skip seed files
 npm run db:local:stop     # stop the stack
 ```
 
+`npm run db:local:verify` runs every database check against the local stack
+in about 30 seconds: it starts OrbStack if it is stopped, rebuilds from
+`supabase/migrations`, then runs the function lint, Supabase's advisors (no
+finding outside `config/baselines/local-advisor-baseline.json`), every pgTAP
+suite in one `pg_prove` run, and the schema invariants. Add `-- --no-reset`
+to check the stack as it is. Run it before pushing any migration.
+
 `npm run db:local` never prints a key, token, or connection string — only
 the env var NAMES to set in `.env.local`. Copy the actual VALUES from
 `./node_modules/.bin/supabase status` yourself.

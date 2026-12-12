@@ -5,6 +5,19 @@
 -- that file predates 20260527000000_prod_public_baseline.sql in fresh replay
 -- order. Keeping this as a forward migration preserves replay safety while
 -- ending with the hardened policies.
+--
+-- Not applied to production until 2026-12-11 (the ledger had no row): the
+-- golf_goals insert policy there still lets a coach create a goal for a
+-- player outside the team. apply.mjs needs these VERIFY lines.
+--
+-- VERIFY: select 1 where (select string_agg(policyname, ',' order by policyname) from pg_policies where schemaname = 'public' and tablename = 'golf_goal_suggestions') = 'goal_suggestions_player_select,goal_suggestions_player_update';  -- noqa: LT05
+-- VERIFY: select 1 from pg_policies where schemaname = 'public' and tablename = 'golf_goals' and policyname = 'goals_coach_create' and position('golf_team_members' in with_check) > 0;  -- noqa: LT05
+--
+-- ROLLBACK: the policy block in 20260526180000_fix_v3_goals_suggestions_rls.sql
+-- (lines 32-47) restores the previous policies.
+
+-- The migration tool runs this file in one transaction.
+SET LOCAL lock_timeout = '3s';
 
 -- ---------------------------------------------------------------------------
 -- Issue 1: golf_goals.goals_coach_create — bind player_id to team_id

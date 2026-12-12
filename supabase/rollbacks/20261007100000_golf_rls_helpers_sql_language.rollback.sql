@@ -18,16 +18,10 @@
 -- and the COMMENTs (is_golf_team_head_coach, is_team_coach, is_team_player
 -- carry one; the forward file sets none), so the revert needs no GRANT or
 -- COMMENT. CREATE OR REPLACE does reset the SET search_path clause, so the
--- prior paths come back exactly: 'public', 'pg_temp' on the three is_golf_*
--- helpers, 'public' alone on is_team_coach / is_team_player.
+-- prior paths come back exactly: 'public', 'pg_temp' on all five helpers.
 --
--- APPLY ORDER CAVEAT: this capture is production BEFORE 20260929200000, which
--- must be applied first (filename order) and pins is_team_coach /
--- is_team_player to search_path 'public', 'pg_temp'. If 20260929200000 is
--- live when this rollback runs, follow it with
---   ALTER FUNCTION public.is_team_coach(uuid) SET search_path = public, pg_temp;
---   ALTER FUNCTION public.is_team_player(uuid) SET search_path = public, pg_temp;
--- or re-capture the five bodies right before applying the forward file.
+-- 2026-12-11: is_team_coach / is_team_player below carry 'public', 'pg_temp',
+-- the pin 20260929200000 added after this capture, so a rollback keeps it.
 --
 -- WHAT THIS ROLLBACK COSTS: nothing functional (same predicates); it gives
 -- back the per-call plpgsql executor entry and the missing pg_temp entry on
@@ -97,7 +91,7 @@ CREATE OR REPLACE FUNCTION public.is_team_coach(team_uuid uuid)
  RETURNS boolean
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 BEGIN
   RETURN EXISTS (
@@ -114,7 +108,7 @@ CREATE OR REPLACE FUNCTION public.is_team_player(team_uuid uuid)
  RETURNS boolean
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 BEGIN
   RETURN EXISTS (
