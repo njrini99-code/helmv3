@@ -110,7 +110,14 @@ jobs:
         if: failure()
         run: |
           set -euo pipefail
-          failing="$(cat "$RUNNER_TEMP"/drift-*.log 2>/dev/null | awk '/^❌/ {print; grab=1; next} grab && /^   / {print; grab=0; next} {grab=0} /^   \[/ {print} /^config-drift: (production differs|could not)/ {print; cfg=1; next} cfg && /^  [^ ]/ {print; next} {cfg=0}' || true)"
+          failing="$(cat "$RUNNER_TEMP"/drift-*.log 2>/dev/null | awk '
+            /^❌/ {print; grab=1; next}
+            grab && /^   / {print; grab=0; next}
+            {grab=0}
+            /^   \[/ {print}
+            /^config-drift: (production differs|could not)/ {print; cfg=1; next}
+            cfg && /^  [^ ]/ {print; next}
+            {cfg=0}' || true)"
           if [ -z "$failing" ]; then
             failing="no failing invariant printed (unreachable database or a crashed check)"
           fi

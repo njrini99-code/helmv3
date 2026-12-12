@@ -20,7 +20,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-cd "$ROOT"
+cd "$ROOT" || exit 2
 CLI="$ROOT/node_modules/.bin/supabase"
 [ -x "$CLI" ] || CLI=supabase
 RESET=1
@@ -100,4 +100,5 @@ else
 fi
 
 printf '\n%s\n' "$([ "$fails" = 0 ] && echo 'local-verify: all checks passed' || echo "local-verify: $fails check(s) failed")"
-exit $([ "$fails" = 0 ] && echo 0 || echo 1)
+if [ "$fails" = 0 ]; then exit 0; fi
+exit 1
