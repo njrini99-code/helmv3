@@ -39,7 +39,7 @@ const SELECTED_PAINTS: Record<string, number> = {
   'styles/quick-chat.css': 3,
   'styles/recruiting.css': 8,
   'styles/roster.css': 8,
-  'styles/rounds-setup.css': 12,
+  'styles/rounds-setup.css': 11,
   'styles/rounds-track.css': 17,
   'styles/rounds.css': 1,
   'styles/settings.css': 6,
