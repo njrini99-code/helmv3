@@ -14,21 +14,21 @@ Held items: none
 
 ### Changed
 
-- `show_visual` takes a `chart` block: the model picks the mark (bar,
-  diverging, dot, line), what runs along the axis (players, measures, rounds,
-  distance bands), small panels, the order, a reference line the reads
-  carried, up to three highlights and up to three short notes pinned to one
-  thing. The compiler copies every figure from the turn's reads, refuses a
-  design it cannot draw honestly and tells the model why.
+- `show_visual` takes a `chart` block: the model picks the mark (bar, diverging,
+  dot, line), what runs along the axis (players, measures, rounds, distance
+  bands), small panels, the order, a reference line the reads carried, up to
+  three highlights and up to three short notes pinned to one thing. The compiler
+  copies every figure from the turn's reads, refuses a design it cannot draw
+  honestly and tells the model why.
 - New studio component `chart` (`studio/Chart.tsx`, laid out by
-  `studio/chart-layout.ts`): ink on paper, the highlighted rows or lines in
-  the primary ink, the rest quiet; notes printed under their row, or as
-  numbered marks on a line. Small multiples go two-up on a phone.
-- A turn with a designed chart answers with the chart alone: every read is a
-  row in Sources, which opens it. A hidden read's partial-data note moves to
-  the chart's foot.
-- The prompt asks for a chart designed for the question instead of saying
-  each read already shows as a card.
+  `studio/chart-layout.ts`): ink on paper, the highlighted rows or lines in the
+  primary ink, the rest quiet; notes printed under their row, or as numbered
+  marks on a line. Small multiples go two-up on a phone.
+- A turn with a designed chart answers with the chart alone: every read is a row
+  in Sources, which opens it. A hidden read's partial-data note moves to the
+  chart's foot.
+- The prompt asks for a chart designed for the question instead of saying each
+  read already shows as a card.
 
 ### Why
 
@@ -45,11 +45,15 @@ Held items: none
 
 ### Follow-up (same day)
 
-- Colour and contrast: series colours from `--ch-chart-s1..s4`, a gold tint behind what the answer is about, thicker
-  marks, dark zero and reference rules (the reference painted, since WebKit drew a thin dashed border as a speck).
-- A player row, and a panel that is one player's, carries the open arrow (`OpenKey`) to that player's Stats: one tap
-  into the app with no new answer. The row itself still asks about the figure.
-- The chart grammar has no `level` reference any more: Ask never compares a player against a division or level average
-  (owner, 11 Dec 2026). Zero, team and Tour remain.
-- `show_visual` is sent three worked designs (`input_examples`): a ranking against the team with the asked-about player
-  lit, strokes gained by area against zero, and a trend with a note pinned to a round.
+- Colour and contrast: series colours from `--ch-chart-s1..s4`, a gold tint
+  behind what the answer is about, thicker marks, dark zero and reference rules
+  (the reference painted, since WebKit drew a thin dashed border as a speck).
+- A player row, and a panel that is one player's, carries the open arrow
+  (`OpenKey`) to that player's Stats: one tap into the app with no new answer.
+  The row itself still asks about the figure.
+- The chart grammar has no `level` reference any more: Ask never compares a
+  player against a division or level average (owner, 11 Dec 2026). Zero, team
+  and Tour remain.
+- `show_visual` is sent three worked designs (`input_examples`): a ranking
+  against the team with the asked-about player lit, strokes gained by area
+  against zero, and a trend with a note pinned to a round.
