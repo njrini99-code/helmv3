@@ -46,6 +46,7 @@ const UPDATE = process.argv.includes('--update');
 const inputIndex = process.argv.indexOf('--input');
 const INPUT = inputIndex > -1 ? process.argv[inputIndex + 1] : null;
 const GATED_LEVELS = new Set(['WARN', 'ERROR']);
+const TEST_ONLY_SCHEMAS = new Set(['tests']);
 
 function supabaseCli() {
   const local = resolve(ROOT, 'node_modules/.bin/supabase');
@@ -90,6 +91,9 @@ function readAdvisors() {
   const findings = new Map();
   for (const item of results) {
     if (!GATED_LEVELS.has(item?.level)) continue;
+    // The pgTAP helpers create functions in a `tests` schema that outlive a
+    // suite run; it exists only on a stack the tests have run against.
+    if (TEST_ONLY_SCHEMAS.has(item?.metadata?.schema)) continue;
     const key = item.cacheKey || `${item.name}:${JSON.stringify(item.metadata ?? {})}`;
     findings.set(key, {
       name: String(item.name),

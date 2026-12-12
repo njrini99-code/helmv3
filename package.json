@@ -36,6 +36,7 @@
     "db:ledger-drift": "node scripts/db/migration-ledger-drift.mjs",
     "db:advisor-ratchet": "node scripts/db/advisor-ratchet.mjs",
     "db:advisors:local": "node scripts/db/local-advisor-ratchet.mjs",
+    "db:local:verify": "bash scripts/db/local-verify.sh",
     "db:check:local": "node scripts/db/local-db-checks.mjs",
     "db:receipt": "node scripts/db/receipt.mjs",
     "db:config-drift": "node scripts/db/config-drift.mjs",
