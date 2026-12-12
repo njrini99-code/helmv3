@@ -185,8 +185,10 @@ the production commit (`7aeac92`): phone in Playwright WebKit, desk in
 Chromium, images on the orphan `issue-assets` branch pinned by commit. The
 tracking issue, #2870, lists all of them, with what changed when each draft
 was re-checked against production. The second batch of drafts in
-[issue-drafts/](issue-drafts/) (`vibe/`, `design-rules/`) is being filed the
-same way.
+[issue-drafts/](issue-drafts/) (`vibe/`, `design-rules/`) is filed the same
+way: #2884 to #2959, tracked in #2960, with the ten design-rule issues first
+(#2884 to #2893) and one phone bug found while shooting (#2951, Putting
+tables).
 
 ## Not built
 
