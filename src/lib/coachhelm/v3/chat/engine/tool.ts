@@ -114,6 +114,11 @@ export interface StepDescriptor<I> {
 interface ToolBase<I> {
   /** snake_case and stable: it is in stored conversations and in the ledger. */
   name: string;
+  /**
+   * Loaded only when the model finds it with tool search (`defer_loading`), so a rarely used tool costs the cached prefix
+   * nothing until a turn needs it. Set by the registry, never by the tool; ignored when the request carries no tool search.
+   */
+  deferred?: boolean;
   /** What it returns and when to use it. No formats, no shouting. */
   description: string;
   /** zod 4. The engine converts it to JSON Schema for the model and validates every input with it before calling the tool. */
