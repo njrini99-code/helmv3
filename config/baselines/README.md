@@ -25,6 +25,7 @@ audit script. A count may only go down. They moved here from the repo root on
 | `.supabase-chunk-baseline.json` | `scripts/audits/supabase-chunk-audit.mjs` |
 | `.supabase-error-baseline.json` | `scripts/audits/supabase-error-audit.mjs` |
 | `.test-location-baseline.json` | `scripts/ratchets/test-location-ratchet.mjs` |
+| `local-advisor-baseline.json` | `scripts/db/local-advisor-ratchet.mjs` |
 | `retrieval-bench-baseline.json` | `scripts/knowledge/bench.mjs` |
 | `supabase-advisor-baseline.json` | `scripts/db/advisor-ratchet.mjs` |
 
