@@ -1,12 +1,18 @@
--- pgTAP contract for 20261211150000_golf_coachhelm_ask_digests.sql (CoachHelm Ask digests, held).
+-- pgTAP contract for 20261211150000_golf_coachhelm_ask_digests.sql (CoachHelm
+-- Ask digests, held).
 --
--- A digest is the coach's own: the coach it was written for reads it; a second coach on the same team does not read the
--- first coach's row; a coach of another team, a player on the team and anon read nothing; a coach who has left the
--- team's staff no longer reads it; authenticated cannot insert, update or delete (service role only). The service role
--- (the cron) writes, and a second digest of the same event for the same coach is refused by the unique key (23505), which
+-- A digest is the coach's own: the coach it was written for reads it; a second
+-- coach on the same team does not read the
+-- first coach's row; a coach of another team, a player on the team and anon
+-- read nothing; a coach who has left the
+-- team's staff no longer reads it; authenticated cannot insert, update or
+-- delete (service role only). The service role
+-- (the cron) writes, and a second digest of the same event for the same coach
+-- is refused by the unique key (23505), which
 -- is what makes the cron safe to re-run.
 --
--- Plan arithmetic: 3 structure + 1 own + 1 same-team other coach + 1 other team + 1 player + 3 writes refused
+-- Plan arithmetic: 3 structure + 1 own + 1 same-team other coach + 1 other team
+-- + 1 player + 3 writes refused
 --   + 1 left staff + 2 anon + 1 service-role insert + 1 duplicate refused = 15.
 
 BEGIN;
@@ -53,7 +59,8 @@ BEGIN
     ('00000000-0000-0000-0000-000000931301', '00000000-0000-0000-0000-000000931504', 'active')
   ON CONFLICT DO NOTHING;
 
-  -- The head coach's digest of one event. The assistant gets their own row in production; none is written here, so the
+  -- The head coach's digest of one event. The assistant gets their own row in
+  -- production; none is written here, so the
   -- assistant reading zero rows proves they cannot read the head coach's.
   INSERT INTO public.golf_coachhelm_ask_digests (id, team_id, coach_id, event_kind, event_id, event_name, finished_at, lines) VALUES
     ('00000000-0000-0000-0000-000000931601', '00000000-0000-0000-0000-000000931301', '00000000-0000-0000-0000-000000931401',

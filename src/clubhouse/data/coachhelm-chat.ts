@@ -96,6 +96,7 @@ async function readRatings(sb: Supabase, conversationId: string): Promise<Record
   const res = await fromUntyped(sb, 'golf_coachhelm_chat_feedback').select('message_id, rating, reason').eq('conversation_id', conversationId).limit(500);
   if (res.error) {
     if (!feedbackTableMissing(res.error)) log('ratings', res.error);
+    // eslint-disable-next-line helm/no-empty-collection-on-error -- display only: empty thumbs grant nothing, and the failure is logged above.
     return {};
   }
   const out: Record<string, AnswerRatingValue> = {};

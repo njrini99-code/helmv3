@@ -188,8 +188,10 @@ USING (
 WITH CHECK (
     coach_id IS NULL
     AND player_id = (SELECT public.current_player_id())
-    -- The team stays one the player plays on (security review, 12 Dec 2026): without it a player could move their own
-    -- row to any team through PostgREST. A player removed mid-hold then cannot record the outcome; the write itself
+    -- The team stays one the player plays on (security review, 12 Dec 2026):
+    -- without it a player could move their own
+    -- row to any team through PostgREST. A player removed mid-hold then cannot
+    -- record the outcome; the write itself
     -- would be refused for the same reason.
     AND public.is_team_player(team_id)
 );

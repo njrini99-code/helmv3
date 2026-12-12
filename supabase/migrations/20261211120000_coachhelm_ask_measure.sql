@@ -71,15 +71,18 @@
 --
 -- ORDER: after 20261110120000 and 20261101090200 (both applied).
 --
--- VERIFY: select 1 where to_regclass('public.golf_coachhelm_chat_feedback') is not null;
+-- VERIFY: select 1 where to_regclass('public.golf_coachhelm_chat_feedback') is
+-- VERIFY:   not null;
 -- VERIFY: select 1 where (select relrowsecurity from pg_catalog.pg_class
 -- VERIFY:   where oid = 'public.golf_coachhelm_chat_feedback'::regclass);
 -- VERIFY: select 1 where (select count(*) from pg_catalog.pg_policies
--- VERIFY:   where schemaname = 'public' and tablename = 'golf_coachhelm_chat_feedback') = 4;
+-- VERIFY:   where schemaname = 'public' and tablename =
+-- VERIFY:   'golf_coachhelm_chat_feedback') = 4;
 -- VERIFY: select 1 where not has_table_privilege('anon',
 -- VERIFY:   'public.golf_coachhelm_chat_feedback', 'SELECT');
 -- VERIFY: select 1 where (select count(*) from information_schema.columns
--- VERIFY:   where table_schema = 'public' and table_name = 'golf_coachhelm_llm_calls'
+-- VERIFY:   where table_schema = 'public' and table_name =
+-- VERIFY:   'golf_coachhelm_llm_calls'
 -- VERIFY:   and column_name in ('cache_read_tokens', 'cache_write_tokens',
 -- VERIFY:   'first_text_ms', 'surface', 'stop_reason')) = 5;
 --
@@ -106,9 +109,9 @@ CREATE TABLE IF NOT EXISTS public.golf_coachhelm_chat_feedback (
     ) ON DELETE CASCADE,
     coach_id uuid NULL REFERENCES public.golf_coaches (id) ON DELETE CASCADE,
     player_id uuid NULL REFERENCES public.golf_players (id) ON DELETE CASCADE,
-    conversation_id uuid NULL REFERENCES public.golf_coachhelm_chat_conversations (
-        id
-    ) ON DELETE CASCADE,
+    conversation_id uuid NULL
+    REFERENCES public.golf_coachhelm_chat_conversations (id)
+    ON DELETE CASCADE,
     message_id uuid NOT NULL,
     rating text NOT NULL,
     reason text NULL,
@@ -120,7 +123,8 @@ CREATE TABLE IF NOT EXISTS public.golf_coachhelm_chat_feedback (
     CONSTRAINT golf_coachhelm_chat_feedback_reason_check CHECK (
         reason IS NULL
         OR reason IN (
-            'wrong_numbers', 'didnt_answer', 'too_long', 'chart_unclear', 'great'
+            'wrong_numbers', 'didnt_answer', 'too_long',
+            'chart_unclear', 'great'
         )
     ),
     -- great goes with up, every other reason with down.
@@ -139,8 +143,10 @@ CREATE TABLE IF NOT EXISTS public.golf_coachhelm_chat_feedback (
     )
 );
 
--- The foreign keys' own indexes (cascades and the advisor), and the report's week scan.
--- A new, empty table: nothing to lock out, so CONCURRENTLY buys nothing (and cannot run in db:apply's transaction).
+-- The foreign keys' own indexes (cascades and the advisor), and the report's
+-- week scan.
+-- A new, empty table: nothing to lock out, so CONCURRENTLY buys nothing (and
+-- cannot run in db:apply's transaction).
 -- squawk-ignore require-concurrent-index-creation
 CREATE INDEX IF NOT EXISTS golf_coachhelm_chat_feedback_conversation_idx
 ON public.golf_coachhelm_chat_feedback (conversation_id)
@@ -169,8 +175,10 @@ ON public.golf_coachhelm_chat_feedback
 FOR SELECT TO authenticated
 USING (rater_user_id = (SELECT auth.uid()));
 
--- Who may write a row: the rater as themselves, as the coach whose conversation holds the answer, or as the player
--- (with a named conversation: their own, holding the answer; without one: metrics only, see the header).
+-- Who may write a row: the rater as themselves, as the coach whose conversation
+-- holds the answer, or as the player
+-- (with a named conversation: their own, holding the answer; without one:
+-- metrics only, see the header).
 DROP POLICY IF EXISTS golf_coachhelm_chat_feedback_insert
 ON public.golf_coachhelm_chat_feedback;
 CREATE POLICY golf_coachhelm_chat_feedback_insert
@@ -189,7 +197,8 @@ WITH CHECK (
                     ON m.conversation_id = c.id
                 WHERE
                     m.id = golf_coachhelm_chat_feedback.message_id
-                    AND m.conversation_id = golf_coachhelm_chat_feedback.conversation_id
+                    AND m.conversation_id
+                    = golf_coachhelm_chat_feedback.conversation_id
                     AND m.role = 'assistant'
                     AND c.coach_id = (SELECT public.current_coach_id())
             )
@@ -206,7 +215,8 @@ WITH CHECK (
                         ON m.conversation_id = c.id
                     WHERE
                         m.id = golf_coachhelm_chat_feedback.message_id
-                        AND m.conversation_id = golf_coachhelm_chat_feedback.conversation_id
+                        AND m.conversation_id
+                        = golf_coachhelm_chat_feedback.conversation_id
                         AND m.role = 'assistant'
                         AND c.coach_id IS NULL
                         AND c.player_id = (SELECT public.current_player_id())
@@ -235,7 +245,8 @@ WITH CHECK (
                     ON m.conversation_id = c.id
                 WHERE
                     m.id = golf_coachhelm_chat_feedback.message_id
-                    AND m.conversation_id = golf_coachhelm_chat_feedback.conversation_id
+                    AND m.conversation_id
+                    = golf_coachhelm_chat_feedback.conversation_id
                     AND m.role = 'assistant'
                     AND c.coach_id = (SELECT public.current_coach_id())
             )
@@ -252,7 +263,8 @@ WITH CHECK (
                         ON m.conversation_id = c.id
                     WHERE
                         m.id = golf_coachhelm_chat_feedback.message_id
-                        AND m.conversation_id = golf_coachhelm_chat_feedback.conversation_id
+                        AND m.conversation_id
+                        = golf_coachhelm_chat_feedback.conversation_id
                         AND m.role = 'assistant'
                         AND c.coach_id IS NULL
                         AND c.player_id = (SELECT public.current_player_id())
@@ -270,16 +282,20 @@ FOR DELETE TO authenticated
 USING (rater_user_id = (SELECT auth.uid()));
 
 REVOKE ALL ON public.golf_coachhelm_chat_feedback FROM anon;
--- All first, then only what the app uses (also drops the MAINTAIN that Postgres 17 grants on a new table).
+-- All first, then only what the app uses (also drops the MAINTAIN that Postgres
+-- 17 grants on a new table).
 REVOKE ALL ON public.golf_coachhelm_chat_feedback FROM authenticated;
 GRANT SELECT,
 INSERT,
 UPDATE,
 DELETE ON public.golf_coachhelm_chat_feedback TO authenticated;
 
--- 2. The ledger's measurement columns, last: its ACCESS EXCLUSIVE lock is then held only until the commit.
--- Nullable, no default: catalog only. The three counts are token totals and milliseconds for one chat turn
--- (tens of thousands at most), and int4 matches the ledger's own prompt_tokens and completion_tokens.
+-- 2. The ledger's measurement columns, last: its ACCESS EXCLUSIVE lock is then
+-- held only until the commit.
+-- Nullable, no default: catalog only. The three counts are token totals and
+-- milliseconds for one chat turn
+-- (tens of thousands at most), and int4 matches the ledger's own prompt_tokens
+-- and completion_tokens.
 ALTER TABLE public.golf_coachhelm_llm_calls
 -- squawk-ignore prefer-bigint-over-int
 ADD COLUMN IF NOT EXISTS cache_read_tokens integer NULL,
@@ -291,12 +307,12 @@ ADD COLUMN IF NOT EXISTS surface text NULL,
 ADD COLUMN IF NOT EXISTS stop_reason text NULL;
 
 COMMENT ON COLUMN public.golf_coachhelm_llm_calls.cache_read_tokens IS
-'Chat turns: input tokens read from the prompt cache (sum over the turn''s calls).';
+'Chat turns: input tokens read from the prompt cache (sum over the turn''s calls).'; -- noqa: LT05
 COMMENT ON COLUMN public.golf_coachhelm_llm_calls.cache_write_tokens IS
-'Chat turns: input tokens written to the prompt cache (sum over the turn''s calls).';
+'Chat turns: input tokens written to the prompt cache (sum over the turn''s calls).'; -- noqa: LT05
 COMMENT ON COLUMN public.golf_coachhelm_llm_calls.first_text_ms IS
-'Chat turns: milliseconds from the request to the first word of the answer; null when it had none.';
+'Chat turns: milliseconds from the request to the first word of the answer; null when it had none.'; -- noqa: LT05
 COMMENT ON COLUMN public.golf_coachhelm_llm_calls.surface IS
 'Chat turns: ask, quick_chat, practice_helper or player.';
 COMMENT ON COLUMN public.golf_coachhelm_llm_calls.stop_reason IS
-'Chat turns: how the turn ended (complete, awaiting_decision, refusal, truncated, aborted, error, none).';
+'Chat turns: how the turn ended (complete, awaiting_decision, refusal, truncated, aborted, error, none).'; -- noqa: LT05

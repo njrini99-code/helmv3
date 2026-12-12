@@ -21,8 +21,14 @@ SELECT plan(21);
 -- ---------------------------------------------------------------------------
 -- Structure
 -- ---------------------------------------------------------------------------
-SELECT has_column('public', 'golf_coachhelm_action_runs', 'player_id', 'the ledger has a player owner column');
-SELECT col_is_null('public', 'golf_coachhelm_action_runs', 'coach_id', 'coach_id is nullable, for a player''s row');
+SELECT has_column('public',
+  'golf_coachhelm_action_runs',
+  'player_id',
+  'the ledger has a player owner column');
+SELECT col_is_null('public',
+  'golf_coachhelm_action_runs',
+  'coach_id',
+  'coach_id is nullable, for a player''s row');
 SELECT is(
   (SELECT count(*)::int FROM pg_policies
     WHERE schemaname = 'public' AND tablename = 'golf_coachhelm_action_runs'

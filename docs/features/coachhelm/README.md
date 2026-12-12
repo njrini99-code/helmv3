@@ -1,8 +1,10 @@
 # CoachHelm (AI coach)
-Status: current. Behavior lives in the Clubhouse page docs linked below; this hub only routes. Owner: Nick.
+Status: current. Behavior lives in the Clubhouse page docs linked below; this
+hub only routes. Owner: Nick.
 
 ## Purpose and roles
-CoachHelm reads a team's and a player's golf data and turns it into insights, plans and chat answers for coaches and players.
+CoachHelm reads a team's and a player's golf data and turns it into insights,
+plans and chat answers for coaches and players.
 
 ## Observable behavior
 Written down and approved in the Clubhouse page docs. Read these, not this file:
@@ -13,15 +15,20 @@ Written down and approved in the Clubhouse page docs. Read these, not this file:
 
 ## Implementation pointers
 - Engine and reads: `src/lib/coachhelm/` (start at its `README.md`).
-- UI: `src/clubhouse/screens/coachhelm/`, route `src/clubhouse/routes/coachhelm.tsx`, page `src/app/golf/(dashboard)/dashboard/coachhelm/`.
-- API: `src/app/api/coachhelm/`. How Helm calls Claude: the `helm-claude-sdk` skill.
+- UI: `src/clubhouse/screens/coachhelm/`, route
+  `src/clubhouse/routes/coachhelm.tsx`, page
+  `src/app/golf/(dashboard)/dashboard/coachhelm/`.
+- API: `src/app/api/coachhelm/`. How Helm calls Claude: the `helm-claude-sdk`
+  skill.
 
 ## Shared references
-- `docs/clubhouse/pages/P013-coachhelm/`; `docs/architecture/coachhelm-evidence-contract.md`;
+- `docs/clubhouse/pages/P013-coachhelm/`;
+  `docs/architecture/coachhelm-evidence-contract.md`;
   `docs/architecture/coachhelm-visual-playbook.md`.
 
 ## Verification
-Tests beside the code in `src/lib/coachhelm/**/__tests__/`; `npm run test:file -- src/lib/coachhelm`.
+Tests beside the code in `src/lib/coachhelm/**/__tests__/`; `npm run test:file
+-- src/lib/coachhelm`.
 
 ## Gaps and history
 Older plans and audits stay where they are; link them here when they matter.
@@ -68,21 +75,24 @@ Older plans and audits stay where they are; link them here when they matter.
 - 2026-12-11: Ask actions. New tasks (deferred, found by tool search):
   update_qualifier, confirm_qualifier_selection, publish_lineup, close_poll,
   unpublish_practice_plan, update_recruit_stage; create_trip can link its event
-  and announce. New reads: get_messages, get_recruits. Player RSVP: see the entry
-  above. Details:
-  `src/lib/coachhelm/v3/chat/engine/CONTRACT_NOTES.md`, "2026-12-11 (ACTIONS)".
-- 2026-12-11: Ask's figures carry their counts and Ask reads more of what the app holds (owner package): attempts
-  beside every rate, one metric id per Stats row, shot-tracked or estimated strokes gained always stated, the trend
-  against the previous window, splits (round type, event round, course, hole conversions, putts by break, driving
-  distance), a new `explain_change` read, and drill results against the targeted stat (`get_practice` part
-  `drill_outcomes`). Ask no longer compares with any division or level average (owner rule, 11 Dec). Detail:
-  `src/lib/coachhelm/v3/chat/TOOLS.md`.
+  and announce. New reads: get_messages, get_recruits. Player RSVP: see the
+  entry above. Details: `src/lib/coachhelm/v3/chat/engine/CONTRACT_NOTES.md`,
+  "2026-12-11 (ACTIONS)".
+- 2026-12-11: Ask's figures carry their counts and Ask reads more of what the
+  app holds (owner package): attempts beside every rate, one metric id per Stats
+  row, shot-tracked or estimated strokes gained always stated, the trend against
+  the previous window, splits (round type, event round, course, hole
+  conversions, putts by break, driving distance), a new `explain_change` read,
+  and drill results against the targeted stat (`get_practice` part
+  `drill_outcomes`). Ask no longer compares with any division or level average
+  (owner rule, 11 Dec). Detail: `src/lib/coachhelm/v3/chat/TOOLS.md`.
 - 2026-12-10: the hidden v2 writer is retired. The after-round run
-  (`triggerPlayerInsightsAfterRoundImpl`, `src/app/golf/actions/insights-coachhelm.ts`) writes no
-  `metadata.v2_engine` rows, no longer sweeps them to `dismissed` after 3 days, and pushes the coach only
-  the count of reads that run made visible (`metadata.first_visible_at`, through `applyInsightVisibility`).
-  The coach file's dismissed/Undo list reads v3 rows only (`V3_ENGINE_FILTER`). Existing v2 rows stay in
-  the table, unread.
+  (`triggerPlayerInsightsAfterRoundImpl`,
+  `src/app/golf/actions/insights-coachhelm.ts`) writes no `metadata.v2_engine`
+  rows, no longer sweeps them to `dismissed` after 3 days, and pushes the coach
+  only the count of reads that run made visible (`metadata.first_visible_at`,
+  through `applyInsightVisibility`). The coach file's dismissed/Undo list reads
+  v3 rows only (`V3_ENGINE_FILTER`). Existing v2 rows stay in the table, unread.
 - 2026-12-10: `src/lib/coachhelm/v2/` is renamed `src/lib/coachhelm/core/` (git
   mv, every importer repointed, no shim). Dead parts went with it: the uncalled
   Scan Team action `generateAlerts` (`actions/alerts.ts` keeps `getAlertCounts`)
