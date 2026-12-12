@@ -380,9 +380,10 @@ export const updateQualifierTool: TaskTool<UpdateInput, StoredProposal> = {
     };
     let stop: string | null = null;
     if (s.entrants) {
-      const { data: rows } = await ctx.sb.from('golf_qualifier_entries').select('player_id').eq('qualifier_id', s.qualifier_id);
+      const { data: rows, error: readError } = await ctx.sb.from('golf_qualifier_entries').select('player_id').eq('qualifier_id', s.qualifier_id);
       const have = new Set((rows ?? []).map((r) => r.player_id));
-      const same = have.size === s.entrants.ids.length && s.entrants.ids.every((id) => have.has(id));
+      // Unread is not "already the same": the write runs, and the action itself is idempotent for an unchanged field.
+      const same = !readError && have.size === s.entrants.ids.length && s.entrants.ids.every((id) => have.has(id));
       if (!same) stop = await run('Entrants', async () => { const r = await setQualifierEntrants(s.qualifier_id, s.entrants!.ids); return { ok: r.success, error: r.success ? undefined : r.error }; });
     }
     if (!stop && s.squad && (q.selection_slots_total !== s.squad.total || q.selection_slots_coach_pick !== s.squad.picks)) {

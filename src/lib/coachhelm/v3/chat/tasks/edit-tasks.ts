@@ -67,7 +67,10 @@ export const unpublishPracticePlanTool: TaskTool<TakeDownInput, StoredProposal> 
     const coaches: CardPerson[] = [];
     const coachesOut: CardNotReached[] = [];
     if (coachIds.length) {
-      const [staff, rows] = await Promise.all([ctx.sb.from('golf_team_coach_staff').select('coach_id').eq('team_id', who.team_id).in('coach_id', coachIds), ctx.sb.from('golf_coaches').select('id, user_id, full_name').in('id', coachIds)]);
+      const [staff, rows] = await Promise.all([
+        ctx.sb.from('golf_team_coach_staff').select('coach_id').eq('team_id', who.team_id).in('coach_id', coachIds),
+        ctx.sb.from('golf_coaches').select('id, user_id, full_name').in('id', coachIds),
+      ]);
       if (staff.error || rows.error) throw new Error('The coaches on this plan could not be read just now. Try again in a moment.');
       const onStaff = new Set((staff.data ?? []).map((s) => s.coach_id));
       for (const c of rows.data ?? []) {
