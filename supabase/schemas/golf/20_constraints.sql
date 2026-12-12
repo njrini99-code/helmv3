@@ -97,6 +97,12 @@ ALTER TABLE ONLY "public"."golf_coachhelm_chat_messages"
 ALTER TABLE ONLY "public"."golf_coachhelm_coach_weights"
     ADD CONSTRAINT "golf_coachhelm_coach_weights_pkey" PRIMARY KEY ("coach_id", "insight_type", "intent");
 
+ALTER TABLE ONLY "public"."golf_coachhelm_ask_digests"
+    ADD CONSTRAINT "golf_coachhelm_ask_digests_pkey" PRIMARY KEY ("id");
+
+ALTER TABLE ONLY "public"."golf_coachhelm_ask_digests"
+    ADD CONSTRAINT "golf_coachhelm_ask_digests_event_coach_key" UNIQUE ("event_kind", "event_id", "coach_id");
+
 ALTER TABLE ONLY "public"."golf_coachhelm_llm_budget"
     ADD CONSTRAINT "golf_coachhelm_llm_budget_pkey" PRIMARY KEY ("coach_id", "date");
 
@@ -597,6 +603,12 @@ ALTER TABLE ONLY "public"."golf_coachhelm_chat_messages"
 
 ALTER TABLE ONLY "public"."golf_coachhelm_coach_weights"
     ADD CONSTRAINT "golf_coachhelm_coach_weights_coach_id_fkey" FOREIGN KEY ("coach_id") REFERENCES "public"."golf_coaches"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_coachhelm_ask_digests"
+    ADD CONSTRAINT "golf_coachhelm_ask_digests_coach_id_fkey" FOREIGN KEY ("coach_id") REFERENCES "public"."golf_coaches"("id") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "public"."golf_coachhelm_ask_digests"
+    ADD CONSTRAINT "golf_coachhelm_ask_digests_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "public"."golf_teams"("id") ON DELETE CASCADE;
 
 ALTER TABLE ONLY "public"."golf_coachhelm_llm_budget"
     ADD CONSTRAINT "golf_coachhelm_llm_budget_coach_id_fkey" FOREIGN KEY ("coach_id") REFERENCES "public"."golf_coaches"("id") ON DELETE CASCADE;

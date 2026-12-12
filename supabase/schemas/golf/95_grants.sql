@@ -130,6 +130,10 @@ GRANT ALL ON TABLE "public"."golf_coachhelm_coach_weights" TO "authenticated";
 
 GRANT ALL ON TABLE "public"."golf_coachhelm_coach_weights" TO "service_role";
 
+GRANT SELECT ON TABLE "public"."golf_coachhelm_ask_digests" TO "authenticated";
+
+GRANT ALL ON TABLE "public"."golf_coachhelm_ask_digests" TO "service_role";
+
 GRANT ALL ON TABLE "public"."golf_coachhelm_llm_budget" TO "anon";
 
 GRANT ALL ON TABLE "public"."golf_coachhelm_llm_budget" TO "authenticated";

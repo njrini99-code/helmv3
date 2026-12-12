@@ -26,6 +26,19 @@ Tests beside the code in `src/lib/coachhelm/**/__tests__/`; `npm run test:file -
 ## Gaps and history
 Older plans and audits stay where they are; link them here when they matter.
 
+- 2026-12-11: Ask digests ("answers that come to you"). After a tournament or a
+  qualifier finishes, the hourly `coachhelm-ask-digest` cron writes each coach
+  a digest of two to six lines, drawn at the top of Ask's home; each line fills
+  the message box with a question. Figures come from the screens' loaders
+  (`src/clubhouse/data/ask-digest.ts`); the model (Claude Opus 5.5, effort low,
+  Message Batches at half price) only words them and a template stands when it
+  does not (`src/lib/coachhelm/v3/ask-digest/`). Daily cap
+  `COACHHELM_ASK_DIGEST_DAILY_USD` (default $1). Table
+  `golf_coachhelm_ask_digests` is held (`20261211150000`, HELD.md); push is
+  off per team until `preferences.ask_digest_push` is true. Wording and push
+  are claimed by conditional updates, so overlapping runs never double-send;
+  digests are kept 30 days. Change note:
+  `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-11-ask-digests.md`.
 - 2026-12-11: Ask actions. New tasks (deferred, found by tool search):
   update_qualifier, confirm_qualifier_selection, publish_lineup, close_poll,
   unpublish_practice_plan, update_recruit_stage; create_trip can link its event

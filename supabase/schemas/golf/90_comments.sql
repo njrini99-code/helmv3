@@ -42,6 +42,8 @@ COMMENT ON COLUMN "public"."golf_coachhelm_chat_messages"."pending_decision" IS 
 
 COMMENT ON TABLE "public"."golf_coachhelm_coach_weights" IS 'v3 W35 Bayesian-updated per-coach weights. weight × |strokes_impact| × confidence = ranker score (W36). Default 1.0 until sample_n ≥ 10.';
 
+COMMENT ON TABLE "public"."golf_coachhelm_ask_digests" IS 'CoachHelm Ask digests: one per finished tournament or qualifier per coach. Figures computed server-side; the model only words the lines. Coach-only.';
+
 COMMENT ON TABLE "public"."golf_coachhelm_llm_budget" IS 'v3 W30 per-coach daily LLM spend cap. compose() reads (coach_id, today) before every call; on exhaustion falls back to non-LLM template path per Part XI.4 priority (round_review > coach_chat > hero_narrative).';
 
 COMMENT ON TABLE "public"."golf_coachhelm_llm_calls" IS 'v3 W30 append-only LLM call log. One row per compose() invocation. Used for cost attribution, dedup diagnostics, citation audit, and admin spend dashboard (deferred).';

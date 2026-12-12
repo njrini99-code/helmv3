@@ -406,6 +406,33 @@ CREATE TABLE IF NOT EXISTS "public"."golf_coachhelm_coach_weights" (
 
 ALTER TABLE "public"."golf_coachhelm_coach_weights" OWNER TO "postgres";
 
+CREATE TABLE IF NOT EXISTS "public"."golf_coachhelm_ask_digests" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "team_id" "uuid" NOT NULL,
+    "coach_id" "uuid" NOT NULL,
+    "event_kind" "text" NOT NULL,
+    "event_id" "uuid" NOT NULL,
+    "event_name" "text" NOT NULL,
+    "finished_at" timestamp with time zone NOT NULL,
+    "lines" "jsonb" NOT NULL,
+    "figures" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "wording" "text" DEFAULT 'template'::"text" NOT NULL,
+    "wording_batch_id" "text",
+    "wording_requested_at" timestamp with time zone,
+    "wording_settled_at" timestamp with time zone,
+    "cost_usd" numeric(10,6) DEFAULT 0 NOT NULL,
+    "push_sent_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "golf_coachhelm_ask_digests_cost_usd_check" CHECK (("cost_usd" >= (0)::numeric)),
+    CONSTRAINT "golf_coachhelm_ask_digests_event_kind_check" CHECK (("event_kind" = ANY (ARRAY['tournament'::"text", 'qualifier'::"text"]))),
+    CONSTRAINT "golf_coachhelm_ask_digests_event_name_check" CHECK ((("char_length"("event_name") >= 1) AND ("char_length"("event_name") <= 200))),
+    CONSTRAINT "golf_coachhelm_ask_digests_figures_check" CHECK (("jsonb_typeof"("figures") = 'object'::"text")),
+    CONSTRAINT "golf_coachhelm_ask_digests_lines_check" CHECK (("jsonb_typeof"("lines") = 'array'::"text")),
+    CONSTRAINT "golf_coachhelm_ask_digests_wording_check" CHECK (("wording" = ANY (ARRAY['template'::"text", 'pending'::"text", 'model'::"text"])))
+);
+
+ALTER TABLE "public"."golf_coachhelm_ask_digests" OWNER TO "postgres";
+
 CREATE TABLE IF NOT EXISTS "public"."golf_coachhelm_llm_budget" (
     "coach_id" "uuid" NOT NULL,
     "date" "date" NOT NULL,
