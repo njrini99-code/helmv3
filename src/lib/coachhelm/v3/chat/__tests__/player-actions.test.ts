@@ -188,7 +188,7 @@ describe('a held card whose page was closed (the sweep at the player\'s next req
     const waiting = await heldCard(me, { event_id: MEETING, reply: 'maybe' }, 60_000);
     const theirs = await heldCard(mate, { event_id: EVENT, reply: 'not_going' }, -1_000);
 
-    expect(await sweepPlayerHeld(client() as never, me, toolsFor('player', me))).toBe(1);
+    expect(await sweepPlayerHeld(client() as never, me, () => toolsFor('player', me))).toBe(1);
     expect(due).toMatchObject({ status: 'completed' });
     expect(waiting).toMatchObject({ status: 'held' });
     expect(theirs).toMatchObject({ status: 'held' });
@@ -196,16 +196,22 @@ describe('a held card whose page was closed (the sweep at the player\'s next req
 
     // The other player's own next request commits theirs, and only theirs.
     h.respondToEvent.mockClear();
-    expect(await sweepPlayerHeld(client() as never, mate, toolsFor('player', mate))).toBe(1);
+    expect(await sweepPlayerHeld(client() as never, mate, () => toolsFor('player', mate))).toBe(1);
     expect(theirs).toMatchObject({ status: 'completed' });
     expect(waiting).toMatchObject({ status: 'held' });
     expect(h.respondToEvent).toHaveBeenCalledExactlyOnceWith(EVENT, 'declined');
   });
 
+  it('a sweep that cannot read the ledger resolves to null and writes nothing (it runs in the background)', async () => {
+    const broken = { from: () => { throw new TypeError('no ledger'); } };
+    await expect(sweepPlayerHeld(broken as never, me, () => toolsFor('player', me))).resolves.toBeNull();
+    expect(h.respondToEvent).not.toHaveBeenCalled();
+  });
+
   it('a due row under this player\'s id whose plan is not sealed for them is never written', async () => {
     const row = await heldCard(me, { event_id: EVENT, reply: 'going' }, -1_000);
     Object.assign(row, { proposed_input: { ...(row.proposed_input as object), seal: 'not-a-seal' } });
-    await sweepPlayerHeld(client() as never, me, toolsFor('player', me));
+    await sweepPlayerHeld(client() as never, me, () => toolsFor('player', me));
     expect(h.respondToEvent).not.toHaveBeenCalled();
     expect(row.status).not.toBe('completed');
   });

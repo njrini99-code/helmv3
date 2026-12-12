@@ -46,8 +46,14 @@ export interface PlayerDecisionDeps {
  * was cut off before that. It runs at the start of the player's next request because the app's writes read the player from the session.
  * Only the caller's own rows, on their team, are read: `sweepHeld` filters by player_id, and RLS allows nothing else.
  */
-export function sweepPlayerHeld(sb: SupabaseClient<Database>, who: PlayerChatContext, tools: readonly ChatTool[]): Promise<number | null> {
-  return sweepHeld(sb, { player_id: who.player_id, team_id: who.team_id, resolve: (row) => playerHeldCommitFor(sb, who, row, tools) });
+export function sweepPlayerHeld(sb: SupabaseClient<Database>, who: PlayerChatContext, toolsOf: () => readonly ChatTool[]): Promise<number | null> {
+  // The tool list is built only when a due row is found: most requests find none.
+  let tools: readonly ChatTool[] | null = null;
+  // Best effort and in the background: a failure is logged (no content) and the card stays held for the next request.
+  return sweepHeld(sb, { player_id: who.player_id, team_id: who.team_id, resolve: (row) => playerHeldCommitFor(sb, who, row, (tools ??= toolsOf())) }).catch((err: unknown) => {
+    void logServerError(`player ask: the held sweep failed: ${err instanceof Error ? err.name : 'unknown'}`, { action: 'coachhelm.ask.player.sweep', feature: 'coachhelm_chat', handled: true });
+    return null;
+  });
 }
 
 export const playerTaskDeps = (who: PlayerChatContext, defer: TaskDeps['defer']): TaskDeps => ({ playerId: who.player_id, teamId: who.team_id, timezone: who.timezone, defer });

@@ -73,7 +73,7 @@ export async function runPlayerTurn(
   const rl = await checkRateLimit(`coachhelm:chat:player:${ctx.player_id}`, RATE_LIMITS.COACHHELM_CHAT);
   if (!rl.allowed) return NextResponse.json({ error: 'Too many requests. Please slow down.', kind: 'rate' }, { status: 429 });
   // A card the player confirmed whose function was cut off inside its Undo window is committed now, before anything else can fail.
-  later(() => sweepPlayerHeld(sb, ctx, toolsFor('player', ctx)));
+  later(() => sweepPlayerHeld(sb, ctx, () => toolsFor('player', ctx)));
   const claim = await reservePlayerAllowance({ playerId: ctx.player_id, teamId: ctx.team_id, zone: ctx.timezone, usd: estimateCostUsd(profile.ledgerId, 12000, 2500) });
   if (!claim) return NextResponse.json({ error: 'Ask is off for your team.', kind: 'off' }, { status: 403 });
   if (claim.busy) return NextResponse.json({ error: 'Ask is busy. Try again in a moment.', kind: 'rate' }, { status: 429 });
@@ -188,6 +188,6 @@ export async function runPlayerDecision(sb: SupabaseClient<Database>, input: Pla
   if (!helmGate.effectivelyEnabled) return NextResponse.json({ error: 'CoachHelm is off for your team.', kind: 'off' }, { status: 403 });
   const rl = await checkRateLimit(`coachhelm:chat:player:${ctx.player_id}`, RATE_LIMITS.COACHHELM_CHAT);
   if (!rl.allowed) return NextResponse.json({ error: 'Too many requests. Please slow down.', kind: 'rate' }, { status: 429 });
-  later(() => sweepPlayerHeld(sb, ctx, toolsFor('player', ctx)));
+  later(() => sweepPlayerHeld(sb, ctx, () => toolsFor('player', ctx)));
   return playerDecisionResponse({ sb, who: ctx, tools: toolsFor('player', ctx), loaders: loadersFor(ctx), defer: later }, input);
 }
