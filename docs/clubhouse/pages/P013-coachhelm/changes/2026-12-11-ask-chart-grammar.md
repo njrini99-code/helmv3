@@ -1,0 +1,44 @@
+# P013 — Changelog
+
+## 2026-12-11 — CoachHelm Ask: charts designed for the question
+
+```text
+Design package: owner choice "Model designs charts" (2026-12-11), after
+  "they just put the same ui visuals stuff in there every time"
+PR/commit: agent/ask-chart-grammar
+Contract IDs: none
+Actions: none added or removed (rows reuse the existing ask key)
+Data impact: none; a new composition block type is stored in chat messages
+Held items: none
+```
+
+### Changed
+
+- `show_visual` takes a `chart` block: the model picks the mark (bar,
+  diverging, dot, line), what runs along the axis (players, measures, rounds,
+  distance bands), small panels, the order, a reference line the reads
+  carried, up to three highlights and up to three short notes pinned to one
+  thing. The compiler copies every figure from the turn's reads, refuses a
+  design it cannot draw honestly and tells the model why.
+- New studio component `chart` (`studio/Chart.tsx`, laid out by
+  `studio/chart-layout.ts`): ink on paper, the highlighted rows or lines in
+  the primary ink, the rest quiet; notes printed under their row, or as
+  numbered marks on a line. Small multiples go two-up on a phone.
+- A turn with a designed chart answers with the chart alone: every read is a
+  row in Sources, which opens it. A hidden read's partial-data note moves to
+  the chart's foot.
+- The prompt asks for a chart designed for the question instead of saying
+  each read already shows as a card.
+
+### Why
+
+- Every answer showed the same stock card per read, so answers looked alike
+  whatever was asked.
+
+### Verification
+
+- `src/lib/coachhelm/v3/chat/visuals/__tests__/compile-chart.test.ts`,
+  `src/clubhouse/__tests__/coachhelm-ask-charts.test.ts`.
+- Preview `/clubhouse-preview/coachhelm-ask-charts?chart=…`, seven questions,
+  seen in Playwright WebKit at iPhone 17 Pro width. Not yet run against the
+  model (the eval needs the owner's approval of the spend).
