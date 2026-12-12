@@ -8,7 +8,7 @@ import { haptic } from '../lib/haptics';
 import { chSpring, chSpringCurve } from '../lib/motion';
 import { useChReducedMotion } from '../lib/reduced-motion';
 import { Icon } from '../ui/Icon';
-import { InlineNotice } from '../ui/Notices';
+import { EMPTY_COPY, InlineNotice } from '../ui/Notices';
 import { ago, moreLabel, notificationKey, openStack, stackFeed, type ChNotificationStack } from './notification-stacks';
 import { otherTeamOf } from './notification-team';
 import { useGolfUserOptional } from '@/contexts/golf-user-context';
@@ -153,7 +153,7 @@ function BellStacksView({
             <span className="ch-bst-empty__ic">
               <Icon icon={BellOff} size={20} />
             </span>
-            <b>You’re all caught up</b>
+            <b>{EMPTY_COPY.feedEmpty}</b>
             <span>Messages, events, reminders and CoachHelm updates show up here.</span>
           </m.div>
         )}

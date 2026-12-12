@@ -15,7 +15,7 @@ import { useChClockText } from '../../lib/use-clock';
 import { useChPhone } from '../../lib/use-phone';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
-import { FAILURE_COPY } from '../../ui/Notices';
+import { EMPTY_COPY, FAILURE_COPY } from '../../ui/Notices';
 import { RefreshNotice } from '../../ui/RefreshNotice';
 import { WeekStrip } from '../../ui/WeekStrip';
 import { EmptyState } from '../../ui/States';
@@ -308,7 +308,7 @@ export function WeekTile({ week, role, rsvps, replies, covered, span = 5 }: {
         <EmptyState
           compact
           code="CH-10301"
-          title="Nothing on the calendar in the next 7 days"
+          title={EMPTY_COPY.noEvents('in the next 7 days')}
           body={coach ? 'Events you add show here, with who has accepted.' : 'Team events show here as your coaches add them.'}
           action={
             coach ? (
