@@ -55,7 +55,7 @@ export function useAnswerRating({ messageId, initial, rate }: { messageId: strin
 export function RatingKeys({ value, onThumb }: { value: AnswerRatingValue | null; onThumb: (rating: FeedbackRating) => void }) {
   return (
     <span className="ch-ak-rate" role="group" aria-label="Rate this answer">
-      <button data-ctl="CTL-P013-308" type="button" className={'sb' + (value?.rating === 'up' ? ' is-on' : '')} aria-label="Good answer" aria-pressed={value?.rating === 'up'} onClick={() => onThumb('up')}>
+      <button data-ctl="CTL-P013-313" type="button" className={'sb' + (value?.rating === 'up' ? ' is-on' : '')} aria-label="Good answer" aria-pressed={value?.rating === 'up'} onClick={() => onThumb('up')}>
         <Icon icon={ThumbsUp} size={16} />
       </button>
       <button data-ctl="CTL-P013-309" type="button" className={'sb' + (value?.rating === 'down' ? ' is-on' : '')} aria-label="Bad answer" aria-pressed={value?.rating === 'down'} onClick={() => onThumb('down')}>
