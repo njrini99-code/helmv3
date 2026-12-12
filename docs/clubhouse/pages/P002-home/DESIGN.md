@@ -146,7 +146,7 @@ team. Home makes no change, so it has no success or error haptic (21703).
 ## Desktop
 
 Coach: a 1280px canvas holds Player Home's framed head on the canopy, the week
-beside the latest round with Up next leading it (or "Nothing else this week" and
+beside the latest round with Up next leading it (or "No events left this week" and
 what comes after, CH-2316), Team scoring under the hairline, and the team's game
 below (2026-11-15; the leaderboard table left Home). Player: the same sheet,
 then Scoring (a chart of the last 5, 10 or 20 scores against par and the
