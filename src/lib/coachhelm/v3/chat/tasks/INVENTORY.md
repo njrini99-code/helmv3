@@ -28,8 +28,9 @@ as it is two entry points. Each was set against the tools in `../tasks.ts`, `../
 
 ## A player's own tools (`player-tasks.ts`)
 
-Offered only in the player's Ask, after every read. The player id comes from the session; a card is a ledger row the
-player owns (`player_id`, held migration 20261211120000) and is sealed for them; their Confirm and Undo work as a
+Offered only in the player's Ask, after every read. The player id comes from the
+session; a card is a ledger row the player owns (`player_id`, held migration
+20261211130000) and is sealed for them; their Confirm and Undo work as a
 coach's, with no model call after Confirm.
 
 | Tool | Wraps | Card shows | Who is told |
@@ -37,8 +38,9 @@ coach's, with no model call after Confirm.
 | `rsvp_event` | `respondToEvent` (`golf/actions/calendar-events.ts`), with all its rules (deadline, class events, a started event). | The event and when, the reply and what it was, when replies close, who sees it. | The event's creator coach gets the app's own in-app note. Coaches see the reply; teammates see only the totals. |
 | `acknowledge_announcement` | `acknowledgeAnnouncement` (`golf/actions/communication.ts`), for one that asks for it and is not yet acknowledged (`get_player_hub_announcements`). | The announcement and when it was posted; that it cannot be taken back after the window. | Nobody; the coaches see it on the announcement. |
 
-Not built: a note on an RSVP (the app has no player note and clears `notes` on a player's write) and answering a poll
-(`hooks/golf/use-message-responses.ts` writes the vote from the browser; there is no server action to wrap).
+Not built: a note on an RSVP (the app has no player note and clears `notes` on a
+player's write) and answering a poll (`hooks/golf/use-message-responses.ts`
+writes the vote from the browser; there is no server action to wrap).
 
 ## The test a task tool must pass (the brief's, all three)
 

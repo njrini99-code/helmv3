@@ -26,7 +26,7 @@ const TABLE = 'golf_coachhelm_action_runs';
 
 /**
  * Whose ledger row: a coach's (their Ask, quick chat, the practice helper) or a player's (their own Ask; owner, 11 Dec 2026).
- * Exactly one is set on every row (migration 20261211120000, CHECK `golf_coachhelm_action_runs_one_owner`), and each finds its
+ * Exactly one is set on every row (migration 20261211130000, CHECK `golf_coachhelm_action_runs_one_owner`), and each finds its
  * rows by its own column: a coach's key is unique per coach, a player's per player.
  */
 export type RunOwner = { coach_id: string; player_id?: undefined } | { player_id: string; coach_id?: undefined };
@@ -35,7 +35,7 @@ export type RunOwner = { coach_id: string; player_id?: undefined } | { player_id
 export const ownerColumn = (owner: RunOwner): ['coach_id' | 'player_id', string] => (owner.player_id !== undefined ? ['player_id', owner.player_id] : ['coach_id', owner.coach_id]);
 
 /**
- * The database cannot hold a player's row yet: migration 20261211120000 is not applied (no `player_id` column: Postgres 42703, or
+ * The database cannot hold a player's row yet: migration 20261211130000 is not applied (no `player_id` column: Postgres 42703, or
  * PostgREST's PGRST204 for a column missing from its schema cache; or `coach_id` still NOT NULL: 23502). The player is told that
  * actions are not available in their Ask yet; nothing was written.
  */

@@ -36,7 +36,7 @@ export const runOwnerOf = (deps: TaskOwner): RunOwner => (deps.playerId !== unde
 export const sealOwnerOf = (deps: TaskOwner): string => (deps.playerId !== undefined ? `player:${deps.playerId}` : deps.coachId);
 const userOf = (deps: TaskOwner): string => (deps.playerId !== undefined ? deps.playerId : deps.coachId);
 
-/** What a player is told when the database cannot hold their card yet (migration 20261211120000 not applied). */
+/** What a player is told when the database cannot hold their card yet (migration 20261211130000 not applied). */
 export const PLAYER_ACTIONS_NOT_YET = 'Actions are not available in your Ask yet, so nothing is offered to confirm and nothing was changed. You can do this in the app.';
 
 /**

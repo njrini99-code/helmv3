@@ -3,11 +3,34 @@
 --   a player's Ask may act, starting with RSVP to an event and acknowledging
 --   an announcement, each behind the player's own Confirm on a card).
 --
--- Apply: npm run db:apply --
---   supabase/migrations/20261211120000_coachhelm_action_runs_player_owner.sql
---   after npm run test:rls passes (the pgTAP file is
---   supabase/tests/rls/coachhelm_action_runs_player_owner.sql), then
---   npm run db:types.
+-- Independent of 20261211120000_coachhelm_ask_measure (PR #2844, also
+--   HELD): different tables (that one touches golf_coachhelm_llm_calls and
+--   adds golf_coachhelm_chat_feedback). Either can be applied first.
+--
+-- Pre-checks (each must return one row before applying):
+--   select 1 from information_schema.columns where table_schema = 'public'
+--     and table_name = 'golf_coachhelm_action_runs'
+--     and column_name = 'run_at';
+--   select 1 where to_regprocedure('public.current_player_id()') is not null
+--     and to_regprocedure('public.is_team_player(uuid)') is not null;
+--   select 1 where not exists (select 1 from information_schema.columns
+--     where table_schema = 'public'
+--     and table_name = 'golf_coachhelm_action_runs'
+--     and column_name = 'player_id');
+--   select 1 where not exists (select 1 from public.golf_coachhelm_action_runs
+--     where coach_id is null);
+--
+-- Apply: npm run test:rls (the pgTAP file is
+--   supabase/tests/rls/coachhelm_action_runs_player_owner.sql), then, from a
+--   clean main after this file has merged (apply.mjs refuses anything else):
+--   node scripts/db/apply.mjs
+--     supabase/migrations/20261211130000_coachhelm_action_runs_player_owner.sql
+--     --apply
+--     --held-override 20261211130000_coachhelm_action_runs_player_owner.sql
+--     --reason "<who approved it, and when>"
+--   (or discharge the HOLD row in HELD.md first and run npm run db:apply --
+--   <file> without the override), then npm run db:types. No deploy is
+--   needed or implied.
 --
 -- Why: golf_coachhelm_action_runs is the ledger every CoachHelm action goes
 --   through (proposal, Confirm claim, Undo hold, receipt). It is coach-only
@@ -80,7 +103,7 @@
 -- VERIFY:   and policyname like 'coachhelm_action_runs_player_%') = 3;
 --
 -- ROLLBACK (one transaction; supabase/rollbacks/
---   20261211120000_coachhelm_action_runs_player_owner.rollback.sql):
+--   20261211130000_coachhelm_action_runs_player_owner.rollback.sql):
 --   delete the player rows, drop the three policies, the index and the
 --   CHECK, set coach_id NOT NULL again and drop player_id.
 --   Cost of rolling back: every player's ledger row is deleted (their
@@ -88,10 +111,16 @@
 --   tables). A held player row deleted inside its 8 s window is not
 --   written; the player's card then fails when it looks for its receipt.
 
+-- db:apply runs each file in one transaction; this one is explicit too, so
+-- a hand run gets the same all-or-nothing.
+-- squawk-ignore transaction-nesting
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 
+-- A new column with no values yet: the foreign key has no rows to check, and
+-- the lock is bounded by lock_timeout.
 ALTER TABLE public.golf_coachhelm_action_runs
+-- squawk-ignore adding-foreign-key-constraint
 ADD COLUMN IF NOT EXISTS player_id uuid NULL REFERENCES public.golf_players (
     id
 ) ON DELETE CASCADE;
@@ -99,7 +128,11 @@ ADD COLUMN IF NOT EXISTS player_id uuid NULL REFERENCES public.golf_players (
 COMMENT ON COLUMN public.golf_coachhelm_action_runs.player_id IS
 'The player whose own Ask proposed this run (11 Dec 2026). Exactly one of coach_id, player_id is set (golf_coachhelm_action_runs_one_owner).'; -- noqa: LT05
 
+-- On purpose: a player's row has no coach. The CHECK below keeps exactly one
+-- owner, and every existing client writes coach_id (the coach code is
+-- unchanged).
 ALTER TABLE public.golf_coachhelm_action_runs
+-- squawk-ignore ban-drop-not-null
 ALTER COLUMN coach_id DROP NOT NULL;
 
 DO $player_owner$
@@ -116,6 +149,9 @@ BEGIN
 END
 $player_owner$;
 
+-- A small ledger (a few thousand rows) and every player_id is null, so the
+-- build is milliseconds; CONCURRENTLY cannot run in db:apply's transaction.
+-- squawk-ignore require-concurrent-index-creation
 CREATE UNIQUE INDEX IF NOT EXISTS golf_coachhelm_action_runs_player_idem_unique
 ON public.golf_coachhelm_action_runs (player_id, idempotency_key);
 
@@ -154,4 +190,5 @@ WITH CHECK (
     AND player_id = (SELECT public.current_player_id())
 );
 
+-- squawk-ignore transaction-nesting
 COMMIT;

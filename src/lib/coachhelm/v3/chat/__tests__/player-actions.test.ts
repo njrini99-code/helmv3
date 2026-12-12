@@ -25,7 +25,7 @@ import { CoachContextError, type CoachChatContext } from '../context';
 import { proposalIsSealed, proposeTask, PLAYER_ACTIONS_NOT_YET, sealOwnerOf } from '../engine/tasks';
 import type { ChatEvent } from '../engine/protocol';
 import type { PlayerChatContext, TaskTool, ToolContext } from '../engine/tool';
-import { playerDecisionResponse, playerTaskDeps } from '../player-actions';
+import { playerDecisionResponse, playerTaskDeps, sweepPlayerHeld } from '../player-actions';
 import { toolsFor } from '../registry';
 import { acknowledgeAnnouncementTool, rsvpEventTool } from '../tasks/player-tasks';
 import type { StoredProposal } from '../action-runs';
@@ -169,6 +169,45 @@ describe('rsvp_event', () => {
     const events = await reading;
     expect(receipts(events).map((r) => r.status)).toEqual(['held', 'cancelled']);
     expect(h.respondToEvent).not.toHaveBeenCalled();
+  });
+});
+
+describe('a held card whose page was closed (the sweep at the player\'s next request)', () => {
+  /** A card Confirmed and held, as `startConfirm` leaves it, with its window ending `inMs` from now. */
+  async function heldCard(who: PlayerChatContext, input: unknown, inMs: number) {
+    const card = await propose(RSVP, input, who);
+    const row = runs().find((r) => r.idempotency_key === card.idempotency_key)!;
+    Object.assign(row, { status: 'held', run_at: new Date(Date.now() + inMs).toISOString() });
+    return row;
+  }
+
+  it('commits the player\'s own card past its window, leaves one inside its window, and never touches another player\'s row', async () => {
+    const due = await heldCard(me, { event_id: EVENT, reply: 'going' }, -1_000);
+    const MEETING = '00000000-0000-4000-8000-0000000000e3';
+    db.tables.golf_events!.push({ ...(db.tables.golf_events![0] as Record<string, unknown>), id: MEETING, title: 'Team meeting' });
+    const waiting = await heldCard(me, { event_id: MEETING, reply: 'maybe' }, 60_000);
+    const theirs = await heldCard(mate, { event_id: EVENT, reply: 'not_going' }, -1_000);
+
+    expect(await sweepPlayerHeld(client() as never, me, toolsFor('player', me))).toBe(1);
+    expect(due).toMatchObject({ status: 'completed' });
+    expect(waiting).toMatchObject({ status: 'held' });
+    expect(theirs).toMatchObject({ status: 'held' });
+    expect(h.respondToEvent).toHaveBeenCalledExactlyOnceWith(EVENT, 'accepted');
+
+    // The other player's own next request commits theirs, and only theirs.
+    h.respondToEvent.mockClear();
+    expect(await sweepPlayerHeld(client() as never, mate, toolsFor('player', mate))).toBe(1);
+    expect(theirs).toMatchObject({ status: 'completed' });
+    expect(waiting).toMatchObject({ status: 'held' });
+    expect(h.respondToEvent).toHaveBeenCalledExactlyOnceWith(EVENT, 'declined');
+  });
+
+  it('a due row under this player\'s id whose plan is not sealed for them is never written', async () => {
+    const row = await heldCard(me, { event_id: EVENT, reply: 'going' }, -1_000);
+    Object.assign(row, { proposed_input: { ...(row.proposed_input as object), seal: 'not-a-seal' } });
+    await sweepPlayerHeld(client() as never, me, toolsFor('player', me));
+    expect(h.respondToEvent).not.toHaveBeenCalled();
+    expect(row.status).not.toBe('completed');
   });
 });
 

@@ -65,8 +65,9 @@ get_round_detail, get_season_scoring, compare_seasons, get_focus_areas, get_upco
 get_benchmarks, get_metric_definitions, get_golf_reference, summarise_data, show_visual. Every `player_id` is
 overwritten with the caller's own; a round is checked for ownership; the schedule carries only the caller's reply.
 
-Two tasks (owner, 11 Dec 2026; `tasks/player-tasks.ts`): rsvp_event and acknowledge_announcement. Neither takes a
-player id; each card is the player's own ledger row and waits for their Confirm. See `tasks/INVENTORY.md`.
+Two tasks (owner, 11 Dec 2026; `tasks/player-tasks.ts`): rsvp_event and
+acknowledge_announcement. Neither takes a player id; each card is the player's
+own ledger row and waits for their Confirm. See `tasks/INVENTORY.md`.
 
 ### Where two readers could give two numbers (verified in code)
 

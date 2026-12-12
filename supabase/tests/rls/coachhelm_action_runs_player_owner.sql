@@ -1,4 +1,4 @@
--- pgTAP contract for 20261211120000_coachhelm_action_runs_player_owner.sql
+-- pgTAP contract for 20261211130000_coachhelm_action_runs_player_owner.sql
 -- (CoachHelm Ask player actions, owner 11 Dec 2026).
 --
 -- The action ledger gains a player owner. What must hold: a player reads and

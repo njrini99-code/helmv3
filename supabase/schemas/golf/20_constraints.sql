@@ -589,6 +589,10 @@ ALTER TABLE ONLY "public"."golf_coachhelm_action_runs"
 ALTER TABLE ONLY "public"."golf_coachhelm_action_runs"
     ADD CONSTRAINT "golf_coachhelm_action_runs_team_id_fkey" FOREIGN KEY ("team_id") REFERENCES "public"."golf_teams"("id") ON DELETE CASCADE;
 
+-- CoachHelm Ask player actions (HELD 20261211130000).
+ALTER TABLE ONLY "public"."golf_coachhelm_action_runs"
+    ADD CONSTRAINT "golf_coachhelm_action_runs_player_id_fkey" FOREIGN KEY ("player_id") REFERENCES "public"."golf_players"("id") ON DELETE CASCADE;
+
 ALTER TABLE ONLY "public"."golf_coachhelm_chat_conversations"
     ADD CONSTRAINT "golf_coachhelm_chat_conversations_coach_id_fkey" FOREIGN KEY ("coach_id") REFERENCES "public"."golf_coaches"("id") ON DELETE CASCADE;
 

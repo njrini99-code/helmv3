@@ -1,4 +1,4 @@
--- Rollback for 20261211120000_coachhelm_action_runs_player_owner.sql.
+-- Rollback for 20261211130000_coachhelm_action_runs_player_owner.sql.
 -- One transaction. Deletes every player's ledger row first: coach_id cannot be
 -- NOT NULL again while a row has it null. The RSVPs and acknowledgements those
 -- rows recorded live in their own tables and are not touched.

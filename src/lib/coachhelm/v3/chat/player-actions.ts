@@ -3,6 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/lib/types/database';
 import { logServerError } from '@/lib/server-error-logger';
 import { readRun } from './action-runs';
+import { playerHeldCommitFor } from './held-runner';
+import { sweepHeld } from './undo-hold';
 import { CARD_REVISION_PART, CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, type ChatCardRevision, type ChatEvent, type WireDataPart } from './engine/protocol';
 import { declineTask, reviseTask, startConfirm, startConfirmAll, type DecisionOutcome, type TaskDeps } from './engine/tasks';
 import type { ChatTool, PlayerChatContext, ScreenLoaders, TaskTool, ToolContext } from './engine/tool';
@@ -38,6 +40,16 @@ export interface PlayerDecisionDeps {
 }
 
 /** The ledger deps of a player's own card: the row is theirs, and the seal is a player's. */
+/**
+ * Commits the player's own held cards whose Undo window has closed. A Confirm normally commits inside the request that held it (after the
+ * response, in `after()`), so a player who closes the page inside the window still gets their reply; this finishes a card whose function
+ * was cut off before that. It runs at the start of the player's next request because the app's writes read the player from the session.
+ * Only the caller's own rows, on their team, are read: `sweepHeld` filters by player_id, and RLS allows nothing else.
+ */
+export function sweepPlayerHeld(sb: SupabaseClient<Database>, who: PlayerChatContext, tools: readonly ChatTool[]): Promise<number | null> {
+  return sweepHeld(sb, { player_id: who.player_id, team_id: who.team_id, resolve: (row) => playerHeldCommitFor(sb, who, row, tools) });
+}
+
 export const playerTaskDeps = (who: PlayerChatContext, defer: TaskDeps['defer']): TaskDeps => ({ playerId: who.player_id, teamId: who.team_id, timezone: who.timezone, defer });
 
 export function playerDecisionResponse(deps: PlayerDecisionDeps, input: PlayerDecision): Response {

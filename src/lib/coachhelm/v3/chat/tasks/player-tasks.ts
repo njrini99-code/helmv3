@@ -10,7 +10,7 @@
  *                              acknowledged yet, read with Team Hub's own player read (`get_player_hub_announcements`).
  *
  * Every card waits for the player's own Confirm, then the same 8 second Undo window a coach's card has, exactly like a coach's
- * task (`engine/tasks.ts`); the ledger row is the player's (migration 20261211120000). Nothing here takes a player id from the
+ * task (`engine/tasks.ts`); the ledger row is the player's (migration 20261211130000). Nothing here takes a player id from the
  * model: there is no player id in either input, the plan reads the player from the session's context, and the app's actions read
  * them from the session again when they write. A note on a reply is not offered: the app has no player note on an RSVP, and the
  * database clears one a player writes (20261203120000).
