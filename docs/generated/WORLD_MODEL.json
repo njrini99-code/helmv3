@@ -8369,6 +8369,11 @@
         },
         {
           "kind": "import_graph",
+          "path": "src/lib/admin/sentry-stack.ts",
+          "anchor": "src/lib/observability/redact-pii"
+        },
+        {
+          "kind": "import_graph",
           "path": "src/lib/reliability/normalize.ts",
           "anchor": "src/lib/observability/redact-pii"
         }
