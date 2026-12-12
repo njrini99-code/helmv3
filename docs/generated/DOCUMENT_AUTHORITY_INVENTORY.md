@@ -51,7 +51,7 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `.claude/rules/shipping.md` | current | - | - | - | - |
 | `AGENTS.md` | current | yes | - | - | - |
 | `CLAUDE.md` | current | yes | - | - | - |
-| `CONTRIBUTING.md` | current | - | - | yes | - |
+| `CONTRIBUTING.md` | current | - | - | yes | 1 |
 | `README.md` | current | - | - | - | - |
 | `SECURITY.md` | current | - | - | - | - |
 
@@ -199,7 +199,6 @@ document and run `git rev-list --count <sha>..HEAD -- <path>`.
 | `docs/clubhouse/pages/P013-coachhelm/PAGE.md` | generated | - | - | yes | - |
 | `docs/clubhouse/pages/P014-recruiting/PAGE.md` | generated | - | - | yes | - |
 | `docs/clubhouse/pages/P015-auth/PAGE.md` | generated | - | - | yes | - |
-| `docs/clubhouse/pages/P016-tournaments/PAGE.md` | generated | - | - | - | - |
 | `docs/clubhouse/pages/P017-practice/PAGE.md` | generated | - | - | - | - |
 | `docs/generated/ENTRY_POINTS.md` | generated | - | - | - | - |
 | `docs/generated/HELM_FEATURE_MAP.md` | generated | - | - | - | - |
@@ -866,7 +865,7 @@ them would bury everything above.
 | `docs/clubhouse/QUEUE.md` | current | - | - | - | - |
 | `docs/clubhouse/RELEASE_CANDIDATE.md` | current | - | - | yes | - |
 | `docs/clubhouse/SCREENS.md` | current | - | - | - | - |
-| `docs/clubhouse/STATUS.md` | current | - | - | yes | - |
+| `docs/clubhouse/STATUS.md` | current | - | - | yes | 1 |
 | `docs/clubhouse/UI_OWNERSHIP.md` | current | - | - | yes | - |
 | `docs/clubhouse/ask-v2/GAP.md` | current | - | - | - | 2 |
 | `docs/clubhouse/catalog/auth.md` | current | - | - | - | - |
@@ -2511,6 +2510,7 @@ them would bury everything above.
 | `docs/clubhouse/pages/P016-tournaments/CHANGELOG.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/CONTRACT.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/DESIGN.md` | current | - | - | - | - |
+| `docs/clubhouse/pages/P016-tournaments/PAGE.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/VERIFY.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/WIRING.md` | current | - | - | - | - |
 | `docs/clubhouse/pages/P016-tournaments/changes/2026-10-23-base.md` | current | - | - | - | - |
