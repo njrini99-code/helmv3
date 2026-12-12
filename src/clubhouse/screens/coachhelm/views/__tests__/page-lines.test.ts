@@ -15,8 +15,9 @@ describe('CoachHelm page lines (#2902)', () => {
       const src = readFileSync(join(dir, f), 'utf8');
       const m = src.match(/const LINE = '([^']*)';/);
       expect(m, `${f} declares a LINE`).toBeTruthy();
-      expect(m![1].length).toBeLessThanOrEqual(50);
-      expect(m![1]).not.toMatch(/\.$/);
+      const line = m?.[1] ?? '';
+      expect(line.length).toBeLessThanOrEqual(50);
+      expect(line).not.toMatch(/\.$/);
     });
   }
   it('Keep reading draws no restating line', () => {

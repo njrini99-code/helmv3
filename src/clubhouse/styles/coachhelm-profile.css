@@ -309,3 +309,15 @@
     outline-offset: -1px;
   }
 }
+
+/* One chart bar (#2900), as Where strokes go draws it (coachhelm.css): a square track, a square fill in the stance's chart tone. */
+:where(.ch-hg-sc__t) {
+  border-radius: 0;
+  background: var(--ch-chart-track);
+  box-shadow: none;
+}
+:where(.ch-hg-sc__f) {
+  border-radius: 0;
+  background: var(--ch-bar-fill, var(--ch-chart-gain-fill));
+  opacity: 1;
+}

@@ -125,13 +125,14 @@
    --ch-chart-track, a full-strength fill, square ends; no inner shadow, no gradient and no faded fill, which dropped the
    fill under the 3:1 the tokens are set at. A bar's own rule keeps only its geometry and names its stance with
    --ch-bar-fill (gain by default, loss or the flat ink); the Team board's bar draws no track (its dashed zero is the
-   scale). Zero specificity, so a bar's geometry always wins and nothing here needs a second look. */
-:where(.ch-hs-tr, .ch-hg-sc__t, .ch-hl-bars__t) {
+   scale). Zero specificity, so a bar's geometry always wins. Each page sheet draws its own bars with these same declarations
+   (Standing's Tour rows, How you play's scales, the Team board's level bars; one-bar.test pins them). */
+:where(.ch-hl-bars__t) {
   border-radius: 0;
   background: var(--ch-chart-track);
   box-shadow: none;
 }
-:where(.ch-hs-tr__gap, .ch-hg-sc__f, .ch-hl-bars__t i, .ch-htb .lv .t i) {
+:where(.ch-hl-bars__t i) {
   border-radius: 0;
   background: var(--ch-bar-fill, var(--ch-chart-gain-fill));
   opacity: 1;

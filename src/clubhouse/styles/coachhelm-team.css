@@ -2451,3 +2451,10 @@ html[data-fw-theme='dark'] .ch-htb .scn circle {
     outline-offset: -1px;
   }
 }
+
+/* One chart bar (#2900): the level bar's fill is square and in the stance's chart tone; it draws no track (its dashed zero is the scale). */
+:where(.ch-htb .lv .t i) {
+  border-radius: 0;
+  background: var(--ch-bar-fill, var(--ch-chart-gain-fill));
+  opacity: 1;
+}
