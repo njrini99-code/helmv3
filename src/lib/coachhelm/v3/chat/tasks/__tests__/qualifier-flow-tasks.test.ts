@@ -1,0 +1,181 @@
+/**
+ * The qualifier-to-lineup flow (11 Dec 2026): update_qualifier, confirm_qualifier_selection and publish_lineup. Fake clients
+ * and mocked app actions; the notices on the cards come from the same pure copy functions the app sends.
+ */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('server-only', () => ({}));
+const a = vi.hoisted(() => ({
+  confirm: vi.fn(),
+  advance: vi.fn(),
+  entrants: vi.fn(),
+  squad: vi.fn(),
+  status: vi.fn(),
+  publish: vi.fn(),
+  workspace: vi.fn(),
+  verifyTeamAccess: vi.fn(),
+}));
+vi.mock('@/app/golf/actions/v3/qualifying', () => ({ confirmQualifierSelection: a.confirm, advanceSelectionState: a.advance }));
+vi.mock('@/app/golf/actions/qualifier-setup', () => ({ setQualifierEntrants: a.entrants, setQualifierSquadSize: a.squad }));
+vi.mock('@/app/golf/actions/qualifier-actions', () => ({ updateQualifierStatus: a.status }));
+vi.mock('@/app/golf/actions/tournaments', () => ({ publishTournamentLineup: a.publish }));
+vi.mock('@/lib/coachhelm/v3/qualifying/loader', () => ({ loadQualifyingWorkspace: a.workspace }));
+vi.mock('@/lib/auth/verify-player-access', () => ({ verifyTeamAccess: a.verifyTeamAccess }));
+
+import type { QualifyingWorkspace, SelectionCandidate } from '@/lib/coachhelm/v3/qualifying/types';
+import { AVERY, BLAKE, STRANGER, TEAM, coachWho, fakeSb, playerWho, toolCtx } from '../../context/__tests__/fake-sb';
+import type { StoredProposal } from '../kit';
+import { publishLineupTool } from '../lineup-tasks';
+import { confirmBlocker, confirmQualifierSelectionTool, noticesOf, qualifierFlowTools, updateQualifierTool } from '../qualifier-flow-tasks';
+
+const Q = '30000000-0000-4000-8000-000000000001';
+const T = '70000000-0000-4000-8000-000000000001';
+const fact = (p: StoredProposal, label: string) => p.facts.find((f) => f.label === label)?.value;
+const stored = (p: StoredProposal) => JSON.parse(JSON.stringify(p)) as StoredProposal;
+
+const cand = (id: string, first: string, last: string, over: Partial<SelectionCandidate> = {}): SelectionCandidate => ({ player_id: id, player_first_name: first, player_last_name: last, rounds_completed: 2, total_score: 144, total_to_par: 0, leaderboard_rank: 1, selection: null, is_top_score_slot: true, ...over });
+const ws = (over: Partial<QualifyingWorkspace> = {}): QualifyingWorkspace => ({
+  qualifier_id: Q,
+  team_id: TEAM,
+  name: 'Fall qualifier',
+  start_date: '2026-11-01',
+  end_date: '2026-11-02',
+  status: 'completed',
+  selection_state: 'closed',
+  selection_slots_total: 2,
+  selection_slots_coach_pick: 1,
+  target_tournament_id: T,
+  candidates: [cand(AVERY, 'Avery', 'Lane'), cand(BLAKE, 'Blake', 'Ortiz', { leaderboard_rank: 2, is_top_score_slot: false, selection: { selection_type: 'coach_pick', coach_reasoning: 'Wind player' } as never })],
+  coach_picks_complete: true,
+  tie_at_cut: null,
+  rounds_owed: 0,
+  ...over,
+});
+const qrow = (over: Record<string, unknown> = {}) => ({ id: Q, team_id: TEAM, name: 'Fall qualifier', status: 'completed', selection_state: 'closed', selection_slots_total: 2, selection_slots_coach_pick: 1, target_tournament_id: T, ...over });
+
+beforeEach(() => {
+  for (const f of Object.values(a)) f.mockReset();
+  a.verifyTeamAccess.mockResolvedValue({ allowed: true, reason: 'coach', coachId: 'c' });
+});
+
+describe('confirm_qualifier_selection', () => {
+  const db = () =>
+    fakeSb({
+      golf_qualifiers: { rows: [qrow()] },
+      golf_qualifier_selections: { rows: [] },
+      golf_players: { rows: [{ id: AVERY, user_id: 'u-avery' }, { id: BLAKE, user_id: null }] },
+      golf_tournaments: { rows: [{ id: T, name: 'Sandhills Invitational' }] },
+    });
+
+  it('says why a squad cannot be confirmed yet, in the service’s order', () => {
+    expect(confirmBlocker(ws({ selection_state: 'selected' }), false)).toMatch(/already confirmed/);
+    expect(confirmBlocker(ws({ selection_state: 'scoring' }), false)).toMatch(/still open for scoring\. Close it for selection first \(update_qualifier, start_selecting\)/);
+    expect(confirmBlocker(ws({ rounds_owed: 2 }), false)).toBe('2 rounds are still to be played in Fall qualifier. Ask the coach whether to confirm anyway.');
+    expect(confirmBlocker(ws({ rounds_owed: 2 }), true)).toBeNull();
+    expect(confirmBlocker(ws({ candidates: [cand(AVERY, 'Avery', 'Lane'), cand(BLAKE, 'Blake', 'Ortiz', { leaderboard_rank: 2, is_top_score_slot: false })] }), false)).toMatch(/^0 of 1 coach’s picks are made/);
+    expect(confirmBlocker(ws(), false)).toBeNull();
+  });
+
+  it('composes every entrant’s own notice from the app’s copy', () => {
+    const n = noticesOf(ws({ candidates: [cand(AVERY, 'Avery', 'Lane'), cand(BLAKE, 'Blake', 'Ortiz', { leaderboard_rank: null, is_top_score_slot: false, total_score: null, rounds_completed: 0 })], selection_slots_coach_pick: 0 }));
+    expect(n.map((x) => [x.name, x.outcome, x.title])).toEqual([['Avery Lane', 'selected', 'You made the travel squad'], ['Blake Ortiz', 'not_scored', 'No qualifier score recorded']]);
+  });
+
+  it('the card writes nothing and shows the squad, each notice, who will not get it, and what comes next', async () => {
+    a.workspace.mockResolvedValue(ws());
+    const { sb, writes } = db();
+    const p = await confirmQualifierSelectionTool.plan(toolCtx(sb, coachWho()), { qualifier_id: Q, confirm_with_rounds_owed: false });
+    expect(writes).toEqual([]);
+    expect(a.confirm).not.toHaveBeenCalled();
+    expect(fact(p, 'Squad (2)')).toBe('Avery Lane (on score)\nBlake Ortiz (coach’s pick)');
+    expect(fact(p, 'Selected players get')).toBe('“You made the travel squad”, “Fall qualifier: you were selected.”');
+    expect(fact(p, 'Will not get it')).toBe('Blake Ortiz (no account yet)');
+    expect(fact(p, 'Next')).toBe('This qualifier picks the squad for Sandhills Invitational. Set and publish its lineup next.');
+    expect(p.recipients?.map((r) => r.name)).toEqual(['Avery Lane']);
+    expect(p.delivery?.each).toEqual([{ id: AVERY, name: 'Avery Lane', body: 'You made the travel squad. Fall qualifier: you were selected.' }]);
+    expect(p.undo?.after).toMatch(/^Reopen the squad on the Qualifiers screen/);
+    a.workspace.mockResolvedValue(ws({ selection_state: 'scoring' }));
+    await expect(confirmQualifierSelectionTool.plan(toolCtx(sb, coachWho()), { qualifier_id: Q, confirm_with_rounds_owed: false })).rejects.toThrow(/still open for scoring/);
+    await expect(confirmQualifierSelectionTool.plan(toolCtx(sb, playerWho(), 'player'), { qualifier_id: Q, confirm_with_rounds_owed: false })).rejects.toThrow('Only a coach can do that.');
+  });
+
+  it('confirms with the card’s squad as the guard; a changed board is reported as nothing sent; a failed notice is partial', async () => {
+    a.workspace.mockResolvedValue(ws());
+    const { sb, tables } = db();
+    const p = stored(await confirmQualifierSelectionTool.plan(toolCtx(sb, coachWho()), { qualifier_id: Q, confirm_with_rounds_owed: false }));
+    a.confirm.mockResolvedValueOnce({ ok: false, error: 'standings changed since you loaded the page' });
+    expect(await confirmQualifierSelectionTool.commit(toolCtx(sb, coachWho()), p)).toMatchObject({ status: 'failed', retryable: false, summary: expect.stringMatching(/the squad changed\. Ask for the squad again\. Nothing was confirmed and nobody was told\.$/) });
+    expect(a.confirm).toHaveBeenLastCalledWith(Q, [AVERY, BLAKE], false);
+    a.confirm.mockImplementation(async () => {
+      tables.golf_qualifiers!.rows![0]!.selection_state = 'selected';
+      tables.golf_qualifier_selections!.rows!.push({ qualifier_id: Q, player_id: AVERY }, { qualifier_id: Q, player_id: BLAKE });
+      return { ok: true, notified: false };
+    });
+    expect(await confirmQualifierSelectionTool.commit(toolCtx(sb, coachWho()), p)).toMatchObject({ status: 'partial', summary: 'The squad for Fall qualifier is confirmed, but telling the players did not go through.' });
+    // Run again (a retried Confirm): the squad is already this card's, so the action is not called a third time.
+    expect((await confirmQualifierSelectionTool.commit(toolCtx(sb, coachWho()), p)).status).toBe('completed');
+    expect(a.confirm).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('update_qualifier', () => {
+  const db = (over: Record<string, unknown> = {}) => fakeSb({ golf_qualifiers: { rows: [qrow({ status: 'in_progress', selection_state: 'scoring', ...over })] }, golf_qualifier_entries: { rows: [{ qualifier_id: Q, player_id: AVERY }] }, golf_qualifier_selections: { rows: [] }, golf_rounds: { rows: [] } });
+
+  it('the card says what changes, that nobody is told, and that closing for selection cannot be undone later', async () => {
+    const { sb, writes } = db();
+    const p = await updateQualifierTool.plan(toolCtx(sb, coachWho()), { qualifier_id: Q, entrant_ids: [AVERY, BLAKE], status: 'completed', start_selecting: true });
+    expect(writes).toEqual([]);
+    expect(p.facts.map((f) => f.label)).toEqual(['Qualifier', 'Entered after this', 'Status', 'Selection']);
+    expect(fact(p, 'Entered after this')).toBe('2 players; adds Blake Ortiz');
+    expect(fact(p, 'Status')).toBe('In progress to Played');
+    expect([p.recipients, p.notifications]).toEqual([[], ['Nobody is told.']]);
+    expect(p.undo?.after).toMatch(/closing for selection cannot\.$/);
+    await expect(updateQualifierTool.plan(toolCtx(sb, coachWho()), { qualifier_id: Q, coach_picks: 3 })).rejects.toThrow('There cannot be more coach’s picks than places in the squad.');
+    await expect(updateQualifierTool.plan(toolCtx(sb, coachWho()), { qualifier_id: Q, entrant_ids: [STRANGER] })).rejects.toThrow('That player is not on your active roster.');
+    await expect(updateQualifierTool.plan(toolCtx(db({ selection_state: 'closed' }).sb, coachWho()), { qualifier_id: Q, start_selecting: true })).rejects.toThrow(/already closed for selection/);
+  });
+
+  it('runs each part in the screen’s order through the app’s actions, and a later failure is partial', async () => {
+    const { sb } = db();
+    const p = stored(await updateQualifierTool.plan(toolCtx(sb, coachWho()), { qualifier_id: Q, entrant_ids: [AVERY, BLAKE], start_selecting: true }));
+    a.entrants.mockResolvedValue({ success: true });
+    a.advance.mockResolvedValue({ ok: false, error: 'illegal transition' });
+    expect(await updateQualifierTool.commit(toolCtx(sb, coachWho()), p)).toMatchObject({ status: 'partial', summary: 'Fall qualifier is partly changed: entrants saved.' });
+    expect(a.entrants).toHaveBeenCalledWith(Q, [AVERY, BLAKE]);
+    expect(a.advance).toHaveBeenCalledWith(Q, 'closed');
+    expect(qualifierFlowTools().map((t) => t.name)).toEqual(['update_qualifier', 'confirm_qualifier_selection']);
+  });
+});
+
+describe('publish_lineup', () => {
+  const db = (over: { entries?: string[]; published?: string | null } = {}) =>
+    fakeSb({
+      golf_tournaments: { rows: [{ id: T, team_id: TEAM, name: 'Sandhills Invitational', start_date: '2027-03-14', end_date: '2027-03-16', version: 3, lineup_locked_at: null, substitutions: false, lineup_published_at: over.published ?? null }] },
+      golf_tournament_entries: { rows: (over.entries ?? [AVERY]).map((player_id, i) => ({ tournament_id: T, player_id, role: 'starter', slot: i + 1 })) },
+      golf_players: { rows: [{ id: AVERY, user_id: 'u-avery' }, { id: BLAKE, user_id: 'u-blake' }] },
+    });
+
+  it('names who is told and the exact words; with set_lineup’s players it says it publishes only that lineup', async () => {
+    const { sb, writes } = db();
+    const p = await publishLineupTool.plan(toolCtx(sb, coachWho()), { tournament_id: T });
+    expect(writes).toEqual([]);
+    expect(fact(p, 'What they get')).toBe('“Lineup posted: Sandhills Invitational”, “Open Tournaments to see your spot.”');
+    expect(fact(p, 'Tells')).toBe('1 player, push and bell');
+    expect(p.undo?.after).toBe('The app has no unpublish. Publishing again after a change tells the squad it changed.');
+    const chained = await publishLineupTool.plan(toolCtx(sb, coachWho()), { tournament_id: T, player_ids: [AVERY, BLAKE] });
+    expect(fact(chained, 'Lineup')).toMatch(/^The lineup on the set_lineup card above \(Avery Lane and Blake Ortiz\)\. It publishes only if that is the lineup saved when this runs/);
+    expect(fact(await publishLineupTool.plan(toolCtx(db({ published: '2026-12-01T00:00:00Z' }).sb, coachWho()), { tournament_id: T }), 'What they get')).toBe('“Lineup changed: Sandhills Invitational”, “Your coach changed the lineup. Open Tournaments to see your spot.”');
+  });
+
+  it('publishes nothing when the saved lineup is not the card’s (the set card was cancelled), and publishes once when it is', async () => {
+    const { sb, tables } = db();
+    const p = stored(await publishLineupTool.plan(toolCtx(sb, coachWho()), { tournament_id: T, player_ids: [AVERY, BLAKE] }));
+    expect(await publishLineupTool.commit(toolCtx(sb, coachWho()), p)).toMatchObject({ status: 'failed', error: 'card_out_of_date' });
+    expect(a.publish).not.toHaveBeenCalled();
+    tables.golf_tournament_entries!.rows!.push({ tournament_id: T, player_id: BLAKE, role: 'starter', slot: 2 });
+    a.publish.mockImplementation(async () => ((tables.golf_tournaments!.rows![0]!.lineup_published_at = new Date().toISOString()), { success: true }));
+    expect(await publishLineupTool.commit(toolCtx(sb, coachWho()), p)).toMatchObject({ status: 'completed', summary: 'The lineup for Sandhills Invitational is published, and 2 players are told.' });
+    expect((await publishLineupTool.commit(toolCtx(sb, coachWho()), p)).status).toBe('completed');
+    expect(a.publish).toHaveBeenCalledExactlyOnceWith(T);
+  });
+});

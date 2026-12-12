@@ -517,6 +517,21 @@ describe('the card is the truth', () => {
     expect(world.actionCalls).toEqual([]);
   });
 
+  it('create_trip with announce shows the announcement word for word and who gets it, leaves out the private parts, and posts it after the trip', async () => {
+    const asked = { ...(SAMPLES.create_trip as object), hotel_name: 'Oak Inn', hotel_confirmation: 'ZX81Q', room_assignments: 'Eli with Jonah', announce: true };
+    const card = await plan('create_trip', asked);
+    const words = card.facts.find((f) => f.label === 'Announcement')?.value ?? '';
+    expect(words).toContain('Trip: Fall Classic');
+    expect(words).toContain('Hotel: Oak Inn.');
+    expect(words).not.toMatch(/ZX81Q|Eli with Jonah/);
+    expect(card.recipients?.map((r) => r.name)).toEqual(['Eli Brandt']);
+    expect(card.notifications[0]).toMatch(/^1 player gets the announcement once Undo closes/);
+    expect((await plan('create_trip', SAMPLES.create_trip)).recipients ?? []).toEqual([]);
+    const receipt = await tool('create_trip').commit(ctx(), { ...card, idempotency_key: 'trip-announce' });
+    expect(receipt.status).toBe('completed');
+    expect(world.actionCalls).toEqual(['createGolfTravelItinerary', 'create_team_announcement']);
+  });
+
   it('create_goal shows where the player stands, the unit and which way is better; a planned task shows the words the player gets', async () => {
     const goal = await plan('create_goal', SAMPLES.create_goal);
     expect(goal.visual).toMatchObject({ kind: 'goal', current: null, better: 'up', unit: expect.any(String) });
