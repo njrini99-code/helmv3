@@ -1664,12 +1664,11 @@ button.ch-ak-src__row[data-ch-pressed] {
   padding: var(--ch-space-4);
   border-radius: var(--ch-radius-xl);
   background: var(--ch-card-bg);
-  box-shadow: 0 0 0 var(--ch-hairline-w) var(--ch-border-hairline);
+  box-shadow: var(--ch-elevation-card);
   text-align: left;
 }
 .ch-ak-digest header {
   display: grid;
-  gap: 2px;
   margin-bottom: var(--ch-space-1);
 }
 .ch-ak-digest header b {
@@ -1687,7 +1686,7 @@ button.ch-ak-src__row[data-ch-pressed] {
   list-style: none;
 }
 .ch-ak-digest li + li {
-  box-shadow: 0 calc(-1 * var(--ch-hairline-w)) 0 var(--ch-border-hairline);
+  border-top: var(--ch-hairline-w) solid var(--ch-border-hairline);
 }
 .ch-ak-digest button {
   display: flex;

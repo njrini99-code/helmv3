@@ -35,7 +35,9 @@ Older plans and audits stay where they are; link them here when they matter.
   does not (`src/lib/coachhelm/v3/ask-digest/`). Daily cap
   `COACHHELM_ASK_DIGEST_DAILY_USD` (default $1). Table
   `golf_coachhelm_ask_digests` is held (`20261211150000`, HELD.md); push is
-  off per team until `preferences.ask_digest_push` is true. Change note:
+  off per team until `preferences.ask_digest_push` is true. Wording and push
+  are claimed by conditional updates, so overlapping runs never double-send;
+  digests are kept 30 days. Change note:
   `docs/clubhouse/pages/P013-coachhelm/changes/2026-12-11-ask-digests.md`.
 - 2026-12-11: Ask actions. New tasks (deferred, found by tool search):
   update_qualifier, confirm_qualifier_selection, publish_lineup, close_poll,
