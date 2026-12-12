@@ -591,7 +591,7 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P006-014 1403 `IconButton` "Previous {month|view}" (button, onClick)
 - CTL-P006-015 1404 `IconButton` "Next {month|view}" (button, onClick)
 - CTL-P006-016 1421 `Button` "{heading} · {count}" (button, onClick)
-- CTL-P006-179 1482 `Button` "New event" (button, onClick) CH-6301
+- CTL-P006-179 1483 `Button` "New event" (button, onClick) CH-6301
 
 ### `src/clubhouse/screens/calendar/CalendarFirstRun.tsx`
 
@@ -606,15 +606,15 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P006-022 153 `IconButton` "Next month" (button, onClick)
 - CTL-P006-023 170 `IconButton` "More" (button)
 - CTL-P006-173 176 `button` "{attention}" (button, onClick)
-- CTL-P006-180 229 `Button` "New event" (button, onClick) CH-6301
-- CTL-P006-024 558 `IconButton` "Previous week" (button, onClick)
-- CTL-P006-025 559 `IconButton` "Next week" (button, onClick)
-- CTL-P006-026 566 `IconButton` "Dismiss" (button, onClick)
-- CTL-P006-027 581 `Button` "New event" (button, onClick) CH-6308
-- CTL-P006-174 599 `button` "{title} , {day {n} of {of}|all …" (button, onClick)
-- CTL-P006-028 658 `button` "{title} {spokenRound}, {all day…" (button, onClick)
-- CTL-P006-172 791 `Button` "{Attendance|Take attendance}" (button, onClick)
-- CTL-P006-175 821 `button` "{title} {dowOf} {dayNum} {slice…" (button, onClick)
+- CTL-P006-180 230 `Button` "New event" (button, onClick) CH-6301
+- CTL-P006-024 559 `IconButton` "Previous week" (button, onClick)
+- CTL-P006-025 560 `IconButton` "Next week" (button, onClick)
+- CTL-P006-026 567 `IconButton` "Dismiss" (button, onClick)
+- CTL-P006-027 582 `Button` "New event" (button, onClick) CH-6308
+- CTL-P006-174 600 `button` "{title} , {day {n} of {of}|all …" (button, onClick)
+- CTL-P006-028 659 `button` "{title} {spokenRound}, {all day…" (button, onClick)
+- CTL-P006-172 792 `Button` "{Attendance|Take attendance}" (button, onClick)
+- CTL-P006-175 822 `button` "{title} {dowOf} {dayNum} {slice…" (button, onClick)
 
 ### `src/clubhouse/screens/calendar/cancel-round.tsx`
 
@@ -802,8 +802,8 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P006-155 633 `button` "{spokenRound}, {…" (button, onClick, onPointerDown)
 - CTL-P006-156 665 `span` "Event first-day grip (mont…" (onClick, onPointerDown)
 - CTL-P006-157 666 `span` "Event last-day grip (month…" (onClick, onPointerDown)
-- CTL-P006-158 824 `Button` "{Hide earlier days|Show {length…" (button, onClick)
-- CTL-P006-159 861 `button` "{top}{{until|}{end}|} {{name} ·…" (button, onClick)
+- CTL-P006-158 823 `Button` "{Hide earlier days|Show {length…" (button, onClick)
+- CTL-P006-159 860 `button` "{top}{{until|}{end}|} {{name} ·…" (button, onClick)
 
 ## P007 Messages
 

@@ -220,7 +220,8 @@ export function CalendarPhone({
                   countReplies={countReplies}
                   nothingAhead={
                     <EmptyState
-                      code="CH-6301"
+                      kind="first-run"
+                            code="CH-6301"
                       icon={CalendarDays}
                       title="Nothing coming up"
                       body={coach ? 'Events you publish show here, with any overlaps and who has accepted.' : 'Events your coach invites you to will show up here.'}

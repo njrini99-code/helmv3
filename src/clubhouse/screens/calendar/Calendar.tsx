@@ -1473,6 +1473,7 @@ function CalendarBody({
                         countReplies={coach && !data.rsvpError}
                         nothingAhead={
                           <EmptyState
+                            kind="first-run"
                             code="CH-6301"
                             icon={CalendarDays}
                             title="Nothing coming up"
