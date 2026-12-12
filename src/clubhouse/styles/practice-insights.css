@@ -168,7 +168,7 @@
 .ch-pin-row__l,
 .ch-pin-row__r {
   display: grid;
-  gap: 2px;
+  gap: calc(var(--ch-space-1) / 2);
   min-width: 0;
 }
 .ch-pin-row__r {
