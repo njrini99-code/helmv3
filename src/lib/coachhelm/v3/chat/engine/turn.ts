@@ -17,10 +17,11 @@ import { logServerError } from '@/lib/server-error-logger';
 import type { ToolEnvelope } from '../provenance';
 import { stripReadMarkers } from '../read-markers';
 import { aboutLine } from './about';
+import { isWhyQuestion, turnEffortFor, withoutTurnEffort, withTurnEffort, type TurnEffort } from './effort';
 import { codeOutputsOf, defaultGroundingCheck, type GroundingCheck } from './grounding';
 import { runModelLoop, toolResultsMessage, type LoopState, type LoopStop, type PendingDecision } from './loop';
-import { emptyUsage, fallbackModelOf, profileFor, TURN_DEADLINE_MS, type ChatFeatures, type FeatureGroup, type ModelClient, type ModelMessage, type ModelProfile, type SystemPrompt, type ToolResultBlock, type UsageTotals } from './model';
-import { applyChatEvent, CARD_REVISION_PART, CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, eventsForStoredParts, textOfParts, TURN_META_PART, turnMetaOf, type ChatCardRevision, type ChatErrorAction, type ChatErrorKind, type ChatEvent, type ChatScreenEcho, type ChatTurnMeta, type ChatTurnStatus, type ChatUIMessage, type ChatUIPart, type WireDataPart } from './protocol';
+import { emptyUsage, fallbackModelOf, profileFor, turnCostUsd, TURN_DEADLINE_MS, type ChatFeatures, type FeatureGroup, type ModelClient, type ModelMessage, type ModelProfile, type SystemPrompt, type ToolResultBlock, type UsageTotals } from './model';
+import { applyChatEvent, CARD_REVISION_PART, CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, eventsForStoredParts, textOfParts, TURN_MEASURE_PART, TURN_META_PART, turnMeasureOf, turnMetaOf, type ChatCardRevision, type ChatErrorAction, type ChatErrorKind, type ChatEvent, type ChatScreenEcho, type ChatTurnMeasure, type ChatTurnMeta, type ChatTurnStatus, type ChatUIMessage, type ChatUIPart, type WireDataPart } from './protocol';
 import { suggestFor } from './suggestions';
 import { buildHistory, collectReads, findOpenDecision, saveCardState, saveResumeToLedger, saveTurn, type LoadedConversation, type OpenDecision } from './store';
 import { lastRowNumberOf, lastSeqOf, workOf } from './steps';
@@ -33,7 +34,8 @@ import type { ChatTool, TaskTool, ToolContext } from './tool';
  */
 export type TurnInput =
   /** `about`: the thing in an earlier answer the coach tapped, as the browser sent it. Resolved here against this conversation's reads. */
-  | { kind: 'message'; text: string; about?: unknown }
+  /** `chip`: the question is a follow-up chip the coach tapped under the last answer (its position), for measurement only. */
+  | { kind: 'message'; text: string; about?: unknown; chip?: number }
   | { kind: 'decision'; key: string; approved: boolean; revision?: number }
   | { kind: 'revise'; key: string; edits: Record<string, unknown>; revision?: number }
   /** "Approve all": confirm these waiting cards of one turn, in the order they were proposed (not the order listed here). */
@@ -63,6 +65,13 @@ export interface TurnSummary {
   featuresDropped: FeatureGroup[];
   /** The substitute model that answered when a refusal fallback did; null otherwise. */
   fallbackModel: string | null;
+  /** How the turn went, as it was stored with it (`data-turn-measure`): null only where the turn crashed before it was stamped. */
+  measure: ChatTurnMeasure | null;
+  /**
+   * The per-message effort this turn's question carried and the API took (`engine/effort.ts`): the raised level on a why
+   * question, the profile's own on the turn after one, null on every other turn (and on one that had to give the group up).
+   */
+  turnEffort: TurnEffort | null;
 }
 
 export interface TurnDeps {
@@ -191,6 +200,8 @@ export function chatTurnResponse(rawDeps: TurnDeps, input: TurnInput, headers: R
               degraded: false,
               featuresDropped: [],
               fallbackModel: fallbackModelOf(usage),
+              measure: null,
+              turnEffort: null,
             }),
           ).catch(() => undefined);
         })
@@ -258,6 +269,8 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
         degraded: state.dropped.length > 0,
         featuresDropped: state.dropped.map((d) => d.group),
         fallbackModel: fallbackModelOf(usage),
+        measure: measured ?? measureNow(stop),
+        turnEffort: effortStored && !effortDropped() ? sentEffort : null,
       });
     } catch {
       // Accounting never fails a turn.
@@ -308,21 +321,70 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
   const readNames = new Set(deps.tools.filter((t) => t.kind === 'read').map((t) => t.name));
   let earlier: ChatTurnMeta | null = null;
   let refused = false;
-  const stamp = () => {
+  // How the turn went, for the usage report: what earlier requests of the same turn measured (a Confirm continues a turn), which try
+  // of the question this is, and the chip it came from. Kept with the row and never sent to the browser (`TURN_MEASURE_PART`).
+  let earlierMeasure: ChatTurnMeasure | null = null;
+  let attempt = 1;
+  let priorAttemptsCost = 0;
+  const chip = input.kind === 'message' ? input.chip : undefined;
+  let measured: ChatTurnMeasure | null = null;
+  const sixPlaces = (usd: number) => Math.round(usd * 1e6) / 1e6;
+  const measureNow = (stop: string): ChatTurnMeasure => {
+    const e = earlierMeasure;
+    const from = chip ?? e?.chip;
+    return {
+      v: 1,
+      surface: String(deps.toolContext.surface),
+      attempt: e?.attempt ?? attempt,
+      requests: (e?.requests ?? 0) + 1,
+      ...(from === undefined ? {} : { chip: from }),
+      stop,
+      api_stop: state.apiStop ?? e?.api_stop ?? null,
+      cost_usd: sixPlaces((e?.cost_usd ?? 0) + turnCostUsd(usage)),
+      ...(e?.prior_attempts_cost_usd || priorAttemptsCost ? { prior_attempts_cost_usd: sixPlaces(e?.prior_attempts_cost_usd ?? priorAttemptsCost) } : {}),
+      input_tokens: (e?.input_tokens ?? 0) + usage.input,
+      output_tokens: (e?.output_tokens ?? 0) + usage.output,
+      cache_read_tokens: (e?.cache_read_tokens ?? 0) + usage.cacheRead,
+      cache_write_tokens: (e?.cache_write_tokens ?? 0) + usage.cacheWrite,
+      calls: (e?.calls ?? 0) + usage.calls.length,
+      first_text_ms: e?.first_text_ms ?? firstTextMs,
+      total_ms: (e?.total_ms ?? 0) + (Date.now() - started),
+      steps: Math.max(state.steps, e?.steps ?? 0),
+      features_dropped: [...new Set([...(e?.features_dropped ?? []), ...state.dropped.map((d) => d.group)])],
+      fallback_model: fallbackModelOf(usage) ?? e?.fallback_model ?? null,
+      refusal_category: refusalCategory ?? e?.refusal_category ?? null,
+      tools: [...(e?.tools ?? []), ...(state.toolOutcomes ?? [])],
+    };
+  };
+  /** The row's `cost_usd`: every attempt of the question so far, this one included. Nothing before the turn is stamped. */
+  const costOf = (): { cost_usd?: number } => (measured ? { cost_usd: sixPlaces(measured.cost_usd + (measured.prior_attempts_cost_usd ?? 0)) } : {});
+  const stamp = (stop: string) => {
+    // Folded into the stored parts and not sent: the browser never holds it.
+    measured = measureNow(stop);
+    ui = applyChatEvent(ui, { type: 'part', part: { type: TURN_MEASURE_PART, id: 'turn-measure', data: measured } });
     const finished = (p: ChatUIPart) => ['done', 'failed'].includes(String((p.data as { state?: unknown } | undefined)?.state));
     const reads = ui.parts.filter((p) => p.type === 'data-progress' && readNames.has(String((p.data as { tool?: unknown } | undefined)?.tool)) && finished(p)).length;
     // The steps are the turn's own rows, earlier requests' included, so these two need no adding up.
     const work = workOf(ui.parts);
-    const meta: ChatTurnMeta = { started_at: earlier?.started_at ?? startedAt, duration_ms: (earlier?.duration_ms ?? 0) + (Date.now() - started), reads, ...(work.steps > 0 ? work : {}), ...(refused || earlier?.declined ? { declined: true as const } : {}) };
+    const meta: ChatTurnMeta = { started_at: earlier?.started_at ?? startedAt, duration_ms: (earlier?.duration_ms ?? 0) + (Date.now() - started), reads, ...(work.steps > 0 ? work : {}), ...(refused || earlier?.declined ? { declined: true as const } : {}), ...(effortDropped() || earlier?.turn_effort_dropped ? { turn_effort_dropped: true as const } : {}) };
     emit({ type: 'part', part: { type: TURN_META_PART, id: 'turn-meta', data: meta } });
   };
 
   const open = deps.store ? await findOpenDecision(sb, loaded, coachId).catch(() => null) : null;
   const { reads, nextRef } = collectReads(loaded);
   const profile = deps.profile ?? profileFor('ask');
-  const state: LoopState = { messages: [], appended: [], steps: 0, usage, reads, nextRef, nextProgress: 0, profile, features: deps.features ?? profile.features, dropped: [], container: null };
+  // Once the API has refused a per-message effort in this conversation, no later turn sends one (nor replays the stored ones):
+  // the refused request is paid once. What is stored is not changed.
+  const effortRefused = loaded.rows.some((r) => turnMetaOf(r.ui_parts ?? [])?.turn_effort_dropped);
+  const configured = deps.features ?? profile.features;
+  const state: LoopState = { messages: [], appended: [], steps: 0, usage, reads, nextRef, nextProgress: 0, profile, features: effortRefused && configured.turnEffort ? { ...configured, turnEffort: false } : configured, dropped: [], container: null };
   /** The assistant row this request writes: the waiting turn (a decision), or a failed attempt a retry replaces. */
   let rowId: string | undefined;
+  /** The per-message effort a new question carried (`engine/effort.ts`), and whether the API made the turn give it up. */
+  let sentEffort: TurnEffort | null = null;
+  /** Whether the turn was stored with its messages, the effort among them: the ledger names an effort only for such a turn. */
+  let effortStored = false;
+  const effortDropped = () => state.dropped.some((d) => d.group === 'turn_effort');
 
   const proposalPart = (key: string, proposal: unknown): WireDataPart => ({ type: 'data-action-proposal', id: `proposal-${key}`, data: proposal });
   const revisionPart = (data: ChatCardRevision): WireDataPart => ({ type: CARD_REVISION_PART, id: `revision-${data.key}`, data });
@@ -387,6 +449,7 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
     const before = open.row.ui_parts ?? [];
     ui = { id: open.row.id, role: 'assistant', parts: before };
     earlier = turnMetaOf(before);
+    earlierMeasure = turnMeasureOf(before);
     // This request's steps are numbered on from the turn's stored ones, and never take a stored step's id (which would replace it).
     state.seq = lastSeqOf(before);
     state.nextProgress = lastRowNumberOf(before);
@@ -396,11 +459,11 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
     const tool = toolFor(task.tool);
     const ctx: ToolContext = { ...toolContext, reads };
     // Whatever happens to the closing words, a turn whose card the coach has answered is stored as complete.
-    const store = async (appended: ModelMessage[], stillPending: PendingDecision | null) => {
-      stamp();
+    const store = async (appended: ModelMessage[], stillPending: PendingDecision | null, stop: string) => {
+      stamp(stop);
       if (!deps.store) return;
       try {
-        const saved = await saveTurn(sb, loaded.mode, { id: rowId, conversation_id: conversationId, client_turn_id: open.row.client_turn_id, content: wordsOf(ui.parts), status: 'complete', ui_parts: ui.parts, model_messages: appended, pending: stillPending });
+        const saved = await saveTurn(sb, loaded.mode, { id: rowId, conversation_id: conversationId, client_turn_id: open.row.client_turn_id, content: wordsOf(ui.parts), status: 'complete', ui_parts: ui.parts, model_messages: appended, pending: stillPending, ...costOf() });
         if (saved.mode === 'legacy' && stillPending) await saveResumeToLedger(sb, coachId, { appended, pending: stillPending });
       } catch (err) {
         void logServerError(`chat/stream: decision not stored: ${err instanceof Error ? err.message : 'unknown'}`, { action: 'v3.chat.stream.persist' });
@@ -427,7 +490,7 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
         emit({ type: 'decision', key: card.key, approved: true });
         if (card.state === 'held') emit({ type: 'receipt', part: receiptPart(card.key, card.receipt) });
       }
-      if (batch.cards.some((c) => c.state === 'held' || c.state === 'queued')) await store(open.appended, pending);
+      if (batch.cards.some((c) => c.state === 'held' || c.state === 'queued')) await store(open.appended, pending, 'awaiting_decision');
       // The open request waits the window out and writes them in order. It does not stop if the browser goes away.
       for (const end of await batch.finish()) {
         if ('reopened' in end) {
@@ -466,7 +529,7 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
         if (started.kind === 'held') {
           // The coach sees "held, Undo until ..." at once, and it is stored at once: a reload during the window shows the same card.
           emit({ type: 'receipt', part: receiptPart(task.key, started.receipt) });
-          await store(open.appended, pending);
+          await store(open.appended, pending, 'awaiting_decision');
           // The open request waits the window out and writes. It does not stop waiting if the browser goes away.
           outcome = await started.finish();
         } else {
@@ -484,7 +547,7 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
     };
 
     if (next.tasks.length > 0) {
-      await store(open.appended, next);
+      await store(open.appended, next, 'awaiting_decision');
       await finish('awaiting_decision', 'none', null, { grounded: true, unmatched: [] }, before);
       return;
     }
@@ -496,12 +559,12 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
     state.container = pending.container ?? null;
     const stop = await runLoop(deps, toolContext, state, emit, signal);
     if (stop.kind === 'awaiting_decision') {
-      await store(state.appended, stop.pending);
+      await store(state.appended, stop.pending, stop.kind);
       await finish('awaiting_decision', stop.kind, null, { grounded: true, unmatched: [] }, before);
       return;
     }
     if (stop.kind === 'refusal') refusalCategory = stop.category;
-    await store(state.appended, null);
+    await store(state.appended, null, stop.kind);
     const error = stop.kind === 'error' ? stop.error : null;
     if (stop.kind !== 'complete') {
       void logServerError(`chat/stream: closing words after a decision did not arrive (${stop.kind})`, { action: 'v3.chat.stream.decision_tail', handled: true }, 'warning');
@@ -514,6 +577,16 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
 
   // ── A new message ───────────────────────────────────────────────────────────────────────────────────────────────
   const question = input.text;
+  // A retry of a turn that failed replaces that attempt: its rows are not replayed and its assistant row is overwritten. The answer keeps
+  // that row's id, and a first answer is stored under the id the browser is given now, so the message it holds names the stored row.
+  const failedTry = loaded.rows.find((r) => r.role === 'assistant' && r.client_turn_id === deps.clientTurnId);
+  rowId = failedTry?.id;
+  if (failedTry) {
+    const before = turnMeasureOf(failedTry.ui_parts);
+    attempt = (before?.attempt ?? 1) + 1;
+    priorAttemptsCost = (before?.prior_attempts_cost_usd ?? 0) + (before?.cost_usd ?? 0);
+  }
+  if (rowId) ui = { ...ui, id: rowId };
   // What the coach tapped, if anything: resolved against the reads this conversation has stored, and nothing else.
   const tapped = input.about === undefined ? undefined : aboutLine(reads, input.about);
   send({ type: 'message_start', conversation_id: conversationId, message_id: ui.id, resumed: false, started_at: startedAt, context: deps.screen ?? null, ...(tapped === undefined ? {} : { about: tapped?.about ?? null }) });
@@ -558,24 +631,28 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
     }
   }
 
-  // A retry of a turn that failed replaces that attempt: its rows are not replayed and its assistant row is overwritten.
-  rowId = loaded.rows.find((r) => r.role === 'assistant' && r.client_turn_id === deps.clientTurnId)?.id;
   // The coach's words are their own text block, after the result of any card they left: never inside a tool_result.
   const userMessage: ModelMessage = { role: 'user', content: declined.length > 0 ? [...declined, { type: 'text', text: input.text }] : input.text };
   const note = [deps.turnNote?.trim(), tapped?.line].filter(Boolean).join('\n');
-  const asked: ModelMessage[] = note ? [userMessage, { role: 'system', content: note }] : [userMessage];
-  state.messages = [...buildHistory(loaded, { withoutTurn: deps.clientTurnId }), ...asked];
+  const history = buildHistory(loaded, { withoutTurn: deps.clientTurnId });
+  // A why question runs deeper for this turn only: the effort rides on the turn's system message, and the turn after one carries
+  // the profile's own level back. Decided from the coach's words alone; stored with the turn and replayed as sent.
+  sentEffort = turnEffortFor({ why: isWhyQuestion(input.text), profile, features: state.features, history });
+  const asked: ModelMessage[] = withTurnEffort(note ? [userMessage, { role: 'system', content: note }] : [userMessage], sentEffort);
+  state.messages = [...history, ...asked];
   state.appended = [...asked];
 
   const stop = await runLoop(deps, toolContext, state, emit, signal);
+  const appended = (): ModelMessage[] => (effortDropped() ? withoutTurnEffort(state.appended) : state.appended);
 
   const store = async (status: 'complete' | 'failed', note: string | null, pending: PendingDecision | null, kind?: ChatErrorKind): Promise<boolean> => {
-    stamp();
+    stamp(stop.kind);
     if (!deps.store) return true;
     const failed = status === 'failed';
     try {
       const saved = await saveTurn(sb, loaded.mode, {
         id: rowId,
+        insertId: ui.id,
         conversation_id: conversationId,
         client_turn_id: deps.clientTurnId,
         content: failed ? '' : wordsOf(ui.parts),
@@ -584,11 +661,14 @@ async function runTurn(deps: TurnDeps, input: TurnInput, signal: AbortSignal, se
         ui_parts: failed ? [...ui.parts, { type: 'data-turn-incomplete', id: 'turn-verdict', data: { note: note ?? STOPPED_NOTE, ...(kind ? { kind } : {}) } }] : ui.parts,
         // A failed turn leaves only the question behind: nothing half-finished is ever replayed to the model. Its system message is
         // left out too: one may only stand last or before an assistant message, and the next thing stored will be another question.
-        model_messages: failed ? [userMessage] : state.appended,
+        // A turn that had to give up its per-message effort stores what its requests carried: the note without it.
+        model_messages: failed ? [userMessage] : appended(),
         pending,
+        ...costOf(),
       });
       messageId = saved.id;
-      if (saved.mode === 'legacy' && pending) return await saveResumeToLedger(sb, coachId, { appended: state.appended, pending });
+      effortStored = !failed && saved.mode === 'columns';
+      if (saved.mode === 'legacy' && pending) return await saveResumeToLedger(sb, coachId, { appended: appended(), pending });
       return true;
     } catch (err) {
       void logServerError(`chat/stream: turn not stored: ${err instanceof Error ? err.message : 'unknown'}`, { action: 'v3.chat.stream.persist' });

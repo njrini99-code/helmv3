@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 vi.mock('server-only', () => ({}));
 
@@ -37,8 +38,12 @@ describe('the registry’s tools as the model is given them', () => {
     }
   });
 
-  it('a player is offered no task', () => {
-    expect(toolsFor('player', player).filter((t) => t.kind === 'task')).toEqual([]);
+  // Changed on purpose (owner, 11 Dec 2026: a player's Ask may act, behind the player's own Confirm). It used to assert no task at
+  // all; a player is now offered exactly their own two, neither takes a player id, and no coach task.
+  it('a player is offered only their own two tasks, neither of which takes a player id', () => {
+    const tasks = toolsFor('player', player).filter((t) => t.kind === 'task');
+    expect(tasks.map((t) => t.name)).toEqual(['rsvp_event', 'acknowledge_announcement']);
+    for (const t of tasks) expect(JSON.stringify(z.toJSONSchema(t.input, { io: 'input', unrepresentable: 'any' }))).not.toMatch(/player/);
   });
 
   const prefix = (surface: ChatSurface, who: unknown, features = chatFeatures(surface)) => {
@@ -151,7 +156,10 @@ describe('the registry’s tools as the model is given them', () => {
       return { size: Math.round((JSON.stringify(tools) + JSON.stringify(request.system)).length / 4), deferred: Math.round(JSON.stringify((request.tools as Array<{ defer_loading?: boolean }>).filter((t) => t.defer_loading === true)).length / 4) };
     };
     const sizes = Object.fromEntries(surfaces.map(([surface, who]) => [surface, loaded(surface, who).size]));
-    for (const [surface] of surfaces) expect(sizes[surface]!).toBeLessThan(surface === 'player' ? 9_500 : 23_000);
+    // Changed 12 Dec 2026, on purpose: the player's ceiling 9,500 -> 10,000. The player was given explain_change (133) and
+    // its own two tasks, rsvp_event (114) and acknowledge_announcement (116), plus prompt rule 11 for them (owner, 11 Dec
+    // 2026); measured together 9,572. Each tool is under 600 (registry-size.test.ts). The coach ceiling is unchanged.
+    for (const [surface] of surfaces) expect(sizes[surface]!).toBeLessThan(surface === 'player' ? 10_000 : 23_000);
     for (const [surface, who] of surfaces) expect(loaded(surface, who).deferred).toBeLessThan(9_000);
     // Both sides measured the same way (deferred tools left out), so the difference is the code tool and `allowed_callers`
     // alone: above zero, or the comparison measures nothing, and under 600.
@@ -174,5 +182,11 @@ describe('the registry’s tools as the model is given them', () => {
     // With nothing deferred in the list, no search tool is sent even with the feature on.
     const loadedOnly = buildModelRequest({ tools: registry.filter((t) => !t.deferred), system: { stable: 'P', team: '' }, messages: [{ role: 'user', content: 'x' }] });
     expect((loadedOnly.tools as Array<{ name: string }>).map((t) => t.name)).not.toContain('tool_search_tool_bm25');
+  });
+  it('a tool with worked examples is sent them as input_examples; a tool without sends no such field', () => {
+    const registry = toolsFor('ask', coach as never);
+    const sent = buildModelRequest({ tools: registry, system: { stable: 'P', team: '' }, messages: [{ role: 'user', content: 'x' }] }).tools as Array<{ name: string; input_examples?: unknown[] }>;
+    expect(sent.find((t) => t.name === 'show_visual')?.input_examples).toEqual(registry.find((t) => t.name === 'show_visual')?.examples);
+    expect(sent.filter((t) => 'input_examples' in t).map((t) => t.name)).toEqual(registry.filter((t) => t.examples).map((t) => t.name));
   });
 });

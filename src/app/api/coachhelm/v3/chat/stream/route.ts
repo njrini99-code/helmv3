@@ -42,18 +42,19 @@ import { CHAT_MAX_STEPS, MissingModelKeyError, anthropicModelClient, callPromptT
 import { CHAT_STREAM_CONTENT_TYPE, encodeChatEvent, eventsForStoredParts, pendingDecisionKeys, type ChatErrorKind, type ChatEvent, type ChatScreenEcho } from '@/lib/coachhelm/v3/chat/engine/protocol';
 import { loadConversation, type LoadedConversation, type TurnRow } from '@/lib/coachhelm/v3/chat/engine/store';
 import { chatTurnResponse, type TurnInput, type TurnSummary } from '@/lib/coachhelm/v3/chat/engine/turn';
-import type { ChatSurface, ScreenLoaders } from '@/lib/coachhelm/v3/chat/engine/tool';
+import type { ChatSurface, PlayerChatContext, ScreenLoaders } from '@/lib/coachhelm/v3/chat/engine/tool';
 import { groundingCheck } from '@/lib/coachhelm/v3/chat/grounding';
 import { heldCommitFor } from '@/lib/coachhelm/v3/chat/held-runner';
 import { instructionBlocks } from '@/lib/coachhelm/v3/chat/instructions';
 import { titleFromAnswer, titleFromQuestion } from '@/lib/coachhelm/v3/chat/conversation-title';
 import { claimUserTurn, conversationIdForTurn, createConversation, isUniqueViolation, discardEmptyConversation, getConversation, retitleConversation, touchConversation } from '@/lib/coachhelm/v3/chat/persistence';
-import { runPlayerTurn } from '@/lib/coachhelm/v3/chat/player-turn';
+import { runPlayerDecision, runPlayerTurn } from '@/lib/coachhelm/v3/chat/player-turn';
 import { toolsFor } from '@/lib/coachhelm/v3/chat/registry';
 import { describeTurnError } from '@/lib/coachhelm/v3/chat/turn-error';
+import { matchVerified, verifiedHint, type VerifiedMatch } from '@/lib/coachhelm/v3/chat/verified-answers';
 import { sweepHeld } from '@/lib/coachhelm/v3/chat/undo-hold';
 import { reserveBudget, settleSpend, recordSpend, type BudgetReservation } from '@/lib/coachhelm/v3/llm/budget';
-import { buildChatLlmCallRow } from '@/lib/coachhelm/v3/llm/chat-call-row';
+import { buildChatLlmCallRow, ledgerMeasure } from '@/lib/coachhelm/v3/llm/chat-call-row';
 import { CHAT_SUGGESTIONS_TASK, estimateCostUsd } from '@/lib/coachhelm/v3/llm/types';
 import { writeChatLedgerRow } from '@/lib/coachhelm/v3/chat/ledger';
 import { suggestionsModel } from '@/lib/coachhelm/v3/chat/engine/suggestions';
@@ -173,6 +174,8 @@ const Body = z
      * conversation has stored and nothing else (`engine/about.ts`); a reference that names nothing stored is ignored, never an error.
      */
     about: z.unknown().optional(),
+    /** The message is a follow-up chip the coach tapped under the last answer: its position (0 first). Measurement only; the words are `message`. */
+    chip: z.number().int().min(0).max(9).optional(),
   })
   .transform((body, ctx): { conversation_id: string | null; client_turn_id: string; surface: ChatSurface; input: TurnInput; screen: unknown } => {
     const base = { conversation_id: body.conversation_id ?? null, client_turn_id: body.client_turn_id, surface: (body.surface ?? 'ask') as ChatSurface, screen: body.screen ?? null };
@@ -187,10 +190,21 @@ const Body = z
       ctx.addIssue({ code: 'custom', message: 'Send a message or a decision.' });
       return z.NEVER;
     }
-    return { ...base, input: { kind: 'message', text, ...(body.about === undefined || body.about === null ? {} : { about: body.about }) } };
+    return { ...base, input: { kind: 'message', text, ...(body.about === undefined || body.about === null ? {} : { about: body.about }), ...(body.chip === undefined ? {} : { chip: body.chip }) } };
   });
 
 /** The last user message of a previous-client thread, if that is what the thread ends in. A thread ending in the assistant was that client's approval resubmit, which this server no longer takes. */
+/**
+ * A player's request with the thread id their Ask gave them (`player-<id>`, minted by `player-turn.ts`) read as no conversation:
+ * a player's Ask stores none, and that id is not a conversation row's uuid, so the body check refused every follow-up question
+ * and every Confirm with a 400 (found 11 Dec 2026 building player actions). Anything else is passed on untouched.
+ */
+function withoutPlayerThread(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw;
+  const id = (raw as { conversation_id?: unknown }).conversation_id;
+  return typeof id === 'string' && id.startsWith('player-') ? { ...(raw as object), conversation_id: null } : raw;
+}
+
 function lastUserText(messages: unknown[] | undefined): string | null {
   const last = messages?.[messages.length - 1] as { role?: unknown; parts?: unknown } | undefined;
   if (!last || last.role !== 'user' || !Array.isArray(last.parts)) return null;
@@ -278,9 +292,12 @@ export async function POST(req: NextRequest) {
     // A player has no coach row: their own read-only Ask, on this route, with the role from the session. Only that denial comes here,
     // and the player turn confirms a player row and runs the team gate itself.
     if (err instanceof CoachContextError && err.reason === 'not_a_coach') {
-      const body = Body.safeParse(await req.json().catch(() => null));
-      if (!body.success || body.data.input.kind !== 'message') return refuse(400, 'Bad request', null);
-      return runPlayerTurn(supabase, { text: body.data.input.text, clientTurnId: body.data.client_turn_id, screen: body.data.screen }, req.signal, (who) => playerScreenLoaders(supabase, who));
+      const body = Body.safeParse(withoutPlayerThread(await req.json().catch(() => null)));
+      if (!body.success) return refuse(400, 'Bad request', null);
+      const loaders = (who: PlayerChatContext) => playerScreenLoaders(supabase, who);
+      // The player's answer to one of their own cards (owner, 11 Dec 2026): no model, their own ledger row, their own Confirm.
+      if (body.data.input.kind !== 'message') return runPlayerDecision(supabase, body.data.input, loaders);
+      return runPlayerTurn(supabase, { text: body.data.input.text, clientTurnId: body.data.client_turn_id, screen: body.data.screen }, req.signal, loaders);
     }
     if (err instanceof CoachContextError) return refuse(err.status, err.message, kindForStatus(err.status));
     await logServerError('chat/stream: context resolution failed', { action: 'v3.chat.stream.ctx' });
@@ -396,7 +413,7 @@ export async function POST(req: NextRequest) {
       // The question is stored by an insert on a unique key, and only the request that made the row goes on: the check for "already being
       // answered" above reads rows loaded before this, so on its own it let two sends of one turn both pass.
       if (input.kind === 'message') {
-        const won = await claimUserTurn(supabase, { conversation_id: conversationId, content: input.text, client_turn_id: clientTurnId });
+        const won = await claimUserTurn(supabase, { conversation_id: conversationId, content: input.text, client_turn_id: clientTurnId, ...(input.chip === undefined ? {} : { chip: input.chip }) });
         if (!won) {
           loaded = await loadConversation(supabase, conversationId);
           firstAnswer = !loaded.rows.some((r) => r.role === 'assistant' && r.status !== 'failed');
@@ -431,10 +448,14 @@ export async function POST(req: NextRequest) {
     // answered turn) the coach's standing notes go to the model as a system message after the coach's own, and are stored with the turn.
     // A decision request sends none: its turn already has its line.
     const blocks = instructionBlocks(surface, ctx);
+    // One tool list per surface, the same bytes on every request, so it is cached.
+    const tools = toolsFor(surface, ctx);
     // Clubhouse is the only coach UI (Fairway retired, 2026-11-14), so the screen the browser names is told to the model and `find_in_app`
     // (which answers with Clubhouse addresses) is offered to every team.
     let turnNote: string | null = null;
     let screenEcho: ChatScreenEcho | null = null;
+    // One of the questions coaches ask most, matched from the words alone: the turn is told to read the saved answer first.
+    let verified: VerifiedMatch | null = null;
     if (input.kind === 'message') {
       // Neither read throws; without the notes migration there are simply no notes and no tone.
       const [where, knows] = await Promise.all([turnContext(supabase, ctx, parsed.data.screen), readStandingNotes(supabase, ctx, isNewConversation ? null : convId)]);
@@ -443,12 +464,12 @@ export async function POST(req: NextRequest) {
       // still carries the notes.
       const firstTurn = !loaded.rows.some((r) => r.role === 'assistant' && r.status !== 'failed');
       const line = [where.line, toneSentence(knows)].filter(Boolean).join(' ');
-      turnNote = [firstTurn ? firstTurnNotes(knows) : null, line].filter(Boolean).join('\n\n');
+      // Only where the surface offers the read the sentence names.
+      verified = tools.some((t) => t.name === 'get_verified_answer') ? matchVerified(input.text, ctx.roster) : null;
+      turnNote = [firstTurn ? firstTurnNotes(knows) : null, line, verified ? verifiedHint(verified) : null].filter(Boolean).join('\n\n');
     }
     // The model this surface runs on. A coach's three surfaces share one, so a conversation never changes model between them.
     const profile = profileFor(surface);
-    // One tool list per surface, the same bytes on every request, so it is cached.
-    const tools = toolsFor(surface, ctx);
 
     // Opaque and server-generated, never derived from who the coach or their players are: safe as Sentry's conversation key.
     Sentry.setConversationId(convId);
@@ -466,7 +487,7 @@ export async function POST(req: NextRequest) {
           await linkProposalsToMessage(supabase, { coach_id: ctx.coach_id, message_id: summary.messageId, idempotency_keys: summary.proposalKeys }).catch(() => undefined);
         }
         if (summary.error) logModelError(summary.error, profile.ledgerId);
-        await recordTurn({ admin, ctx, conversationId: convId, summary, ledgerId: profile.ledgerId, settle: settleOnce });
+        await recordTurn({ admin, ctx, conversationId: convId, summary, ledgerId: profile.ledgerId, surface, settle: settleOnce, verifiedAnswer: verified?.id ?? null });
       });
     };
 
@@ -523,8 +544,8 @@ async function recordSuggestions(args: { admin: ReturnType<typeof createAdminCli
  * answer several times over. Carries model, latency, cost, cache use and the grounding check's result; no player name,
  * no prompt text, no database value.
  */
-async function recordTurn(args: { admin: ReturnType<typeof createAdminClient>; ctx: CoachChatContext; conversationId: string; summary: TurnSummary; ledgerId: string; settle: (cost_usd: number) => Promise<void> }): Promise<void> {
-  const { admin, ctx, conversationId, summary, ledgerId, settle } = args;
+async function recordTurn(args: { admin: ReturnType<typeof createAdminClient>; ctx: CoachChatContext; conversationId: string; summary: TurnSummary; ledgerId: string; surface: ChatSurface; settle: (cost_usd: number) => Promise<void>; verifiedAnswer?: string | null }): Promise<void> {
+  const { admin, ctx, conversationId, summary, ledgerId, surface, settle, verifiedAnswer = null } = args;
   const { usage } = summary;
   const input = promptTokens(usage);
   const cost = usage.calls.length === 0 ? 0 : input + usage.output > 0 ? turnCostUsd(usage) : turnCostEstimateUsd(ledgerId);
@@ -533,8 +554,13 @@ async function recordTurn(args: { admin: ReturnType<typeof createAdminClient>; c
   await settle(cost);
   if (usage.calls.length === 0) return;
   try {
-    await admin.from('golf_coachhelm_llm_calls').insert(
-      buildChatLlmCallRow({ coachId: ctx.coach_id, conversationId, modelId: ledgerId, promptTokens: input, completionTokens: usage.output, costUsd: cost, grounded: summary.grounded, unmatchedTokens: summary.unmatched, featuresDropped: summary.featuresDropped }),
+    // The measurement columns (cache tokens, first word, surface, stop) are the held migration 20261211120000's; without it the ledger
+    // writes the row without them (`chat/ledger.ts`) and the turn's own stored measure (`data-turn-measure`) still has them.
+    await writeChatLedgerRow(
+      admin,
+      buildChatLlmCallRow({ coachId: ctx.coach_id, conversationId, modelId: ledgerId, promptTokens: input, completionTokens: usage.output, costUsd: cost, grounded: summary.grounded, unmatchedTokens: summary.unmatched, featuresDropped: summary.featuresDropped, measure: ledgerMeasure(summary, surface), turnEffort: summary.turnEffort, verifiedAnswer }),
+      'coach_chat',
+      null,
     );
   } catch {
     // Never fail a coach's answer because accounting hiccuped.
@@ -555,7 +581,7 @@ async function recordTurn(args: { admin: ReturnType<typeof createAdminClient>; c
       action: 'v3.chat.stream.turn',
       featureArea: 'coachhelm',
       skipSentry: true,
-      extra: { conversationId, coachId: ctx.coach_id, status: summary.status, stop: summary.stop, firstTextMs: summary.firstTextMs, totalMs: summary.totalMs, calls: usage.calls, grounded: summary.grounded, unmatchedCount: summary.unmatched.length, refusalCategory: summary.refusalCategory, degraded: summary.degraded, featuresDropped: summary.featuresDropped, model: ledgerId, fallbackModel: summary.fallbackModel },
+      extra: { conversationId, coachId: ctx.coach_id, status: summary.status, stop: summary.stop, firstTextMs: summary.firstTextMs, totalMs: summary.totalMs, calls: usage.calls, grounded: summary.grounded, unmatchedCount: summary.unmatched.length, refusalCategory: summary.refusalCategory, degraded: summary.degraded, featuresDropped: summary.featuresDropped, model: ledgerId, fallbackModel: summary.fallbackModel, turnEffort: summary.turnEffort, verifiedAnswer },
     },
     'info',
   ).catch(() => undefined);

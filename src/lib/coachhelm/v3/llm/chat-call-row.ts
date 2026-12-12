@@ -76,6 +76,18 @@ export interface ChatLlmCallRow {
      * without part of its configuration and is not evidence that the configuration works.
      */
     features_dropped?: string[];
+    /**
+     * The per-message effort a stored turn carried (`src/lib/coachhelm/v3/chat/engine/effort.ts`): `high` on a "why"
+     * question, the profile's own level on the turn after one or after a compaction. Absent on every other turn, on a turn
+     * that was not stored, and on one whose effort the API refused. What raising effort costs is read by comparing rows with
+     * `turn_effort = 'high'` against the rest.
+     */
+    turn_effort?: string;
+    /**
+     * The verified question the coach's message matched (`src/lib/coachhelm/v3/chat/verified-answers.ts`), by its id: the turn was told to read
+     * the saved answer first. Absent when nothing matched. An id from the code's own catalogue, never the coach's words.
+     */
+    verified_answer?: string;
   } | null;
   verified: boolean;
   /**
@@ -87,6 +99,34 @@ export interface ChatLlmCallRow {
    * exists to stop.
    */
   fallback_to_template: false;
+  /**
+   * The measurement columns of the held migration 20261211120000 (`coachhelm_ask_measure`). Present only when the caller measured
+   * the turn; `chat/ledger.ts` writes the row without them where the database does not have them yet.
+   */
+  cache_read_tokens?: number;
+  cache_write_tokens?: number;
+  /** Milliseconds to the first word of the answer; null when it had none. */
+  first_text_ms?: number | null;
+  /** `ask`, `quick_chat`, `practice_helper` or `player`. */
+  surface?: string;
+  /** How the turn ended (`complete`, `awaiting_decision`, `refusal`, `truncated`, `aborted`, `error`, `none`). */
+  stop_reason?: string;
+}
+
+/** The ledger's measurement columns, by name: what `chat/ledger.ts` leaves out where the database does not have them. */
+export const LEDGER_MEASURE_COLUMNS = ['cache_read_tokens', 'cache_write_tokens', 'first_text_ms', 'surface', 'stop_reason'] as const;
+
+export interface LedgerMeasure {
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
+  firstTextMs: number | null;
+  surface: string;
+  stopReason: string;
+}
+
+/** A finished turn's measurement columns, from its summary (structural, so this folder need not import the chat engine). */
+export function ledgerMeasure(summary: { usage: { cacheRead: number; cacheWrite: number }; firstTextMs: number | null; stop: string }, surface: string): LedgerMeasure {
+  return { cacheReadTokens: summary.usage.cacheRead, cacheWriteTokens: summary.usage.cacheWrite, firstTextMs: summary.firstTextMs, surface, stopReason: summary.stop };
 }
 
 export function buildChatLlmCallRow(args: {
@@ -110,8 +150,19 @@ export function buildChatLlmCallRow(args: {
   citationStats?: Record<string, number>;
   /** The request feature groups the turn gave up after the API rejected them. Left out or empty on a turn that ran as configured. */
   featuresDropped?: readonly string[];
+  /** The turn's measurement columns. Left out, the row has none (the suggestions call, an older caller). */
+  measure?: LedgerMeasure;
+  /** The per-message effort the turn carried, when it carried one. */
+  turnEffort?: string | null;
+  /** The verified question the coach's message matched, by id, when one did. */
+  verifiedAnswer?: string | null;
 }): ChatLlmCallRow {
-  const dropped = args.featuresDropped && args.featuresDropped.length > 0 ? { features_dropped: [...args.featuresDropped] } : null;
+  const marks = {
+    ...(args.featuresDropped && args.featuresDropped.length > 0 ? { features_dropped: [...args.featuresDropped] } : {}),
+    ...(args.turnEffort ? { turn_effort: args.turnEffort } : {}),
+    ...(args.verifiedAnswer ? { verified_answer: args.verifiedAnswer } : {}),
+  };
+  const dropped = Object.keys(marks).length > 0 ? marks : null;
   return {
     task: 'coach_chat',
     coach_id: args.coachId,
@@ -139,5 +190,14 @@ export function buildChatLlmCallRow(args: {
         },
     verified: args.grounded,
     fallback_to_template: false,
+    ...(args.measure
+      ? {
+          cache_read_tokens: args.measure.cacheReadTokens,
+          cache_write_tokens: args.measure.cacheWriteTokens,
+          first_text_ms: args.measure.firstTextMs,
+          surface: args.measure.surface,
+          stop_reason: args.measure.stopReason,
+        }
+      : {}),
   };
 }

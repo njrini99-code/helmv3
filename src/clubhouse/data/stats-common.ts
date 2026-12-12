@@ -229,6 +229,21 @@ export function rate(rows: ChRoundCache[], made: keyof ChRoundCache, total: keyo
   return t > 0 ? (m / t) * 100 : null;
 }
 
+/** The counts `rate` pools: made over chances, over the same rows. For Ask, which says the attempts beside every rate; not drawn. */
+export function rateCount<U extends string>(rows: ChRoundCache[], made: keyof ChRoundCache, total: keyof ChRoundCache, unit: U, noun: string): { n: number; made: number; unit: U; noun: string } {
+  let m = 0;
+  let t = 0;
+  for (const r of rows) {
+    const a = r[made];
+    const b = r[total];
+    if (typeof a === 'number' && typeof b === 'number' && b > 0) {
+      m += a;
+      t += b;
+    }
+  }
+  return { n: t, made: m, unit, noun };
+}
+
 /**
  * The sample a rate rests on, in its floor's unit (A7): `round` counts the rounds with a chance at it (fairways, greens),
  * `chance` the chances themselves (scrambles, bunker shots).
@@ -569,12 +584,13 @@ export function sgAsCounted<T extends { id: string; sg: number | null; sgTracked
  * The season's rounds with the strokes gained policy already applied (S2, stats audit 2026-12-02): `loadSeasonRounds`, then
  * `sgPolicyAtSource`, so a screen outside Stats (Coach Home, Player Home, Roster, CoachHelm's season figures, Ask) draws the same strokes
  * gained Stats does for the same player. `sgEarly` is the measured read (`sgSourceFor` takes it); `sgUnknown` is true when that read
- * failed, so the figures keep their stored values and the screen can say "SG basis unknown" (S10).
+ * failed, so the figures keep their stored values and the screen can say "SG basis unknown" (S10). `teamId` scopes the read to one team
+ * (see `loadSeasonRounds`); the screens leave it out.
  */
 export async function loadSgRounds(
   supabase: Supabase,
   playerIds: string[],
-  opts: { surface: string; since?: string | null },
+  opts: { surface: string; since?: string | null; teamId?: string },
 ): Promise<{ rounds: ChRound[]; error: boolean; sgEarly: ChSgSourceRead | null; sgUnknown: boolean }> {
   return applySgPolicy(supabase, await loadSeasonRounds(supabase, playerIds, opts), opts.surface);
 }

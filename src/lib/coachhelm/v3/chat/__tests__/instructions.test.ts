@@ -65,13 +65,24 @@ describe('the policy block', () => {
     for (const name of mentioned) expect(names.has(name), name).toBe(true);
   });
 
-  it('the player\'s policy keeps teammates out and offers no task', () => {
+  // Changed on purpose (owner, 11 Dec 2026: a player's Ask may act, starting with RSVP and acknowledging an announcement, each
+  // behind the player's own Confirm). This used to assert "You cannot change anything" and no task at all; it now pins the two
+  // player tasks, that a card is not a done thing, and that every other change is still refused. No team read is named.
+  it('the player\'s policy keeps teammates out, offers only their own two tasks, and refuses every other change', async () => {
     const policy = rulesBlock('player');
     // Not even the name the player typed (a rerun answered "I can't compare you with <teammate> or any teammate").
     expect(policy).toMatch(/Do not write a teammate's name at all, even one the player typed: say "a teammate"\./);
     expect(policy).toMatch(/Never name, describe or guess at a teammate's results/);
-    expect(policy).toMatch(/You cannot change anything/);
-    expect(policy).not.toMatch(/Confirm|query_team_data|get_team_stats/);
+    expect(policy).toMatch(/call rsvp_event with the event id from get_schedule/);
+    expect(policy).toMatch(/call acknowledge_announcement/);
+    expect(policy).toMatch(/shows them a card to confirm and does nothing yet/);
+    expect(policy).toMatch(/never say it is done/);
+    expect(policy).toMatch(/For anything else they want created, sent or changed, say you cannot/);
+    expect(policy).not.toMatch(/query_team_data|get_team_stats/);
+    // The only tool names in the player's rules are tools a player really has.
+    const { toolsFor } = await import('../registry');
+    const names = new Set(toolsFor('player', { ...coach(), player_id: MAYA } as PlayerChatContext).map((t) => t.name));
+    for (const name of policy.match(/\b(?:get|summarise|show|find|rsvp|acknowledge)_[a-z_]+\b/g) ?? []) expect(names.has(name), name).toBe(true);
   });
 });
 
@@ -219,8 +230,9 @@ describe('how answers read', () => {
     expect(player).toMatch(/Write more only when they ask for more/);
   });
 
-  it('a Tour or level figure comes from a read made in the turn, never from memory', () => {
-    expect(rulesBlock('ask')).toMatch(/A Tour or level figure comes only from a read made in this turn, never from memory\. It is a reference point, not this team's result, so say which it is/);
+  it('a Tour figure comes from a read made in the turn, never from memory, and no division or level average is compared (owner, 11 Dec 2026)', () => {
+    expect(rulesBlock('ask')).toMatch(/A Tour figure comes only from a read made in this turn, never from memory\. It is a reference point, not this team's result, so say which it is\. Never compare with a college division or level average\./);
+    expect(rulesBlock('player')).toMatch(/beside the team average and the Tour from get_reference, never a division or level average/);
   });
 
   it('a name is written as it is stored, capitals included, even when it looks like ordinary words', () => {

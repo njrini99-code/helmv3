@@ -7,9 +7,12 @@
  *
  * Who may reach what is decided here and inside each tool, never by the model:
  *   a coach    every reader and every task, for their own team (the team is never an argument).
- *   a player   the readers below only. Each replaces any player id with the caller's own (`reader-kit.ts`), reads only
- *              the caller's rounds, and takes its figures from the player's own Stats page, which has no team column.
- *              No task, no team-wide read, no allowlisted table reader.
+ *   a player   the readers below, and their own two tasks (owner, 11 Dec 2026: reply to an event, acknowledge an
+ *              announcement; `tasks/player-tasks.ts`). Each reader replaces any player id with the caller's own
+ *              (`reader-kit.ts`), reads only the caller's rounds, and takes its figures from the player's own Stats page,
+ *              which has no team column. A player task takes no player id at all: the plan and the app's own action read
+ *              the player from the session, and the card waits for the player's own Confirm. No coach task, no team-wide
+ *              read, no allowlisted table reader.
  */
 import { findInApp, findInAppForPlayer } from './context/find-in-app';
 import { noteTools } from './context/notes';
@@ -18,6 +21,7 @@ import { getMyStats, getMySeason, getPlayerStats, getQualifiers, getRounds, getS
 import { getMyRounds } from './my-rounds';
 import { getMessages } from './message-reads';
 import { getRecruits } from './recruit-reads';
+import { explainChange } from './explain-change';
 import {
   askPracticeBrief,
   draftBoard,
@@ -43,6 +47,8 @@ import {
 import { strictInput } from './strict-input';
 import { taskTools } from './tasks';
 import { contextTaskTools } from './tasks/list';
+import { playerTaskTools } from './tasks/player-tasks';
+import { getVerifiedAnswer } from './verified-answers';
 
 export type { TaskProposal } from './tasks';
 
@@ -85,10 +91,11 @@ function strict(tool: ChatTool): ChatTool {
   return out;
 }
 
-/** A player's Ask: reads of their own data and a visual of them. */
+/** A player's Ask: reads of their own data, a visual of them, and their own replies (an event, an announcement). */
 function playerTools(): ChatTool[] {
-  // CONTEXT's reader (`context/find-in-app.ts`) is last, so everything before it keeps its place in the cached prefix.
-  return [getMyStats, getMyRounds, getRound, getShots, getMySeason, getMySchedule, getMyCoachHelm, getMyReference, SUMMARISE_PLAYER, showVisual, findInAppForPlayer];
+  // CONTEXT's reader (`context/find-in-app.ts`), then the player's tasks (11 Dec 2026), last, so everything before them keeps its
+  // place in the cached prefix. Loaded, not deferred: the player's profile sends no tool search.
+  return [getMyStats, getMyRounds, getRound, getShots, getMySeason, getMySchedule, getMyCoachHelm, getMyReference, SUMMARISE_PLAYER, showVisual, explainChange, findInAppForPlayer, ...playerTaskTools()];
 }
 
 function coachTools(surface: Exclude<ChatSurface, 'player'>, who: ToolContext['who']): ChatTool[] {
@@ -110,6 +117,8 @@ function coachTools(surface: Exclude<ChatSurface, 'player'>, who: ToolContext['w
     SUMMARISE_COACH,
     showVisual,
     findThread,
+    // Added 11 Dec 2026, after the older readers so their place in the cached prefix does not move.
+    explainChange,
     // CONTEXT's tools (`context/**`), after every reader of ours. The two note tools save the coach's own standing note at once: they are
     // reads on the contract (no card), and are not in TASK_TOOL_NAMES.
     findInApp,
@@ -119,8 +128,8 @@ function coachTools(surface: Exclude<ChatSurface, 'player'>, who: ToolContext['w
   const drafts: ChatTool[] = quickChat ? [askPracticeBrief, draftPracticePlan, draftBoard] : [writeArtifact, askPracticeBrief, draftPracticePlan, draftMessage, draftPoll, draftBoard];
   // CONTEXT's tasks (`tasks/list.ts`, in its own fixed order) come next, so every earlier definition keeps its bytes. The reads
   // added for actions (11 Dec 2026: Messages back, and recruits for update_recruit_stage) are last, for the same reason. Loaded,
-  // like every read.
-  return [...reads, ...drafts, ...taskTools({ quickChat }), ...contextTaskTools(), getMessages, getRecruits];
+  // like every read. The verified answers (11 Dec 2026) come after them, last, for the same reason.
+  return [...reads, ...drafts, ...taskTools({ quickChat }), ...contextTaskTools(), getMessages, getRecruits, getVerifiedAnswer];
 }
 
 export const toolsFor: ToolsFor = (surface: ChatSurface, who: ToolContext['who']): ChatTool[] => {
@@ -130,4 +139,4 @@ export const toolsFor: ToolsFor = (surface: ChatSurface, who: ToolContext['who']
 };
 
 /** The names of the tools that write, for anything that must tell a task from a read without the list in hand (the confirm gate's tests, the UI's card pairing). */
-export const TASK_TOOL_NAMES: readonly string[] = [...new Set([...taskTools({ quickChat: false }), ...taskTools({ quickChat: true })].map((t) => t.name).concat(['set_lineup', 'lock_lineup'], contextTaskTools().map((t) => t.name)))];
+export const TASK_TOOL_NAMES: readonly string[] = [...new Set([...taskTools({ quickChat: false }), ...taskTools({ quickChat: true })].map((t) => t.name).concat(['set_lineup', 'lock_lineup'], contextTaskTools().map((t) => t.name), playerTaskTools().map((t) => t.name)))];
