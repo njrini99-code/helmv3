@@ -1568,16 +1568,16 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 
 ### `src/clubhouse/screens/rounds/RoundsLibrary.tsx`
 
-- CTL-P011-049 93 `Link` "{name}: your history here" (link, href)
-- CTL-P011-050 248 `Button` "New round" (button, href)
-- CTL-P011-051 267 `Button` "New round" (button, href) CH-11301
-- CTL-P011-052 325 `button` "Discard the round at {course}" (button, onClick)
-- CTL-P011-053 331 `Link` "{Post|Continue}" (link, onClick, href)
-- CTL-P011-177 361 `button` "Actions for the round at {cours…" (button, onClick)
-- CTL-P011-054 400 `GroupHead` "{key} {length} {pluralWord} {a…" (href) CH-11203
-- CTL-P011-055 421 `RoundRow` "(no label)" (href) CH-11203
-- CTL-P011-056 452 `Button` "Keep it" (button, onClick) CH-11501
-- CTL-P011-057 456 `Button` "{Discarding…|Discard r…" (button, onClick) CH-11501
+- CTL-P011-049 94 `Link` "{name}: your history here" (link, href)
+- CTL-P011-050 249 `Button` "New round" (button, href)
+- CTL-P011-051 268 `Button` "New round" (button, href) CH-11301
+- CTL-P011-052 326 `button` "Discard the round at {course}" (button, onClick)
+- CTL-P011-053 332 `Link` "{Post|Continue}" (link, onClick, href)
+- CTL-P011-177 362 `button` "Actions for the round at {cours…" (button, onClick)
+- CTL-P011-054 401 `GroupHead` "{key} {length} {pluralWord} {a…" (href) CH-11203
+- CTL-P011-055 422 `RoundRow` "(no label)" (href) CH-11203
+- CTL-P011-056 453 `Button` "Keep it" (button, onClick) CH-11501
+- CTL-P011-057 457 `Button` "{Discarding…|Discard r…" (button, onClick) CH-11501
 
 ### `src/clubhouse/screens/rounds/TeamRounds.tsx`
 
@@ -3009,10 +3009,10 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P017-159 51 `IconButton` "One less" (button, onClick)
 - CTL-P017-160 54 `IconButton` "One more" (button, onClick)
 - CTL-P017-161 59 `Button` "{label} {+|}{points}" (button, onClick)
-- CTL-P017-162 240 `button` "{chips}{· {scoreText}|{· {score…" (button, onClick)
-- CTL-P017-163 252 `Button` "Clear" (button, onClick)
-- CTL-P017-114 257 `Button` "{Update {whoChip}|Save {whoChip…" (button, onClick)
-- CTL-P017-115 317 `Button` "{Save|Update}" (button, onClick)
+- CTL-P017-162 250 `button` "{chips}{· {scoreText}|{· {score…" (button, onClick)
+- CTL-P017-163 262 `Button` "Clear" (button, onClick)
+- CTL-P017-114 267 `Button` "{Update {whoChip}|Save {whoChip…" (button, onClick)
+- CTL-P017-115 327 `Button` "{Save|Update}" (button, onClick)
 
 ### `src/clubhouse/screens/practice/ScoreFormatField.tsx`
 
