@@ -20,6 +20,7 @@ import type { ToolEnvelope } from '../provenance';
 import { addUsage, buildModelRequest, groupToDrop, isModelApiError, isRejectedRequest, MODEL_CALL_MIN_MS, MODEL_CALL_TIMEOUT_MS, rejectionOf, withoutGroup, type ChatFeatures, type FeatureGroup, type ModelRejection, type ModelClient, type ModelMessage, type ModelProfile, type ModelResponse, type SearchResultBlock, type SystemPrompt, type ToolResultBlock, type ToolUseBlock, type UsageTotals } from './model';
 import { partialInput } from './draft';
 import { COMPUTED_PART, eventForPart, type ChatComputed, type ChatEvent, type ChatStep, type ChatStepSubject, type ChatToolOutcome, type ChatToolOutcomeKind } from './protocol';
+import { carriesTurnEffort } from './effort';
 import { countOfEnvelope, doneLabelOf, playersCovered, stepKindOf, subjectFields, subjectsDeclared, subjectsOfEnvelope, subjectsOfInput, withSubjects } from './steps';
 import { proposeTask, type TaskDeps } from './tasks';
 import type { ChatTool, ReadTool, TaskTool, ToolContext } from './tool';
@@ -409,7 +410,9 @@ async function callModel(deps: LoopDeps, state: LoopState, answerOnly: boolean):
     } catch (err) {
       if (deps.signal.aborted || !isRejectedRequest(err)) throw err;
       const why = rejectionOf(err);
-      const group = why.code ? null : groupToDrop(state.features, why.message);
+      // A request that carries no per-message effort (most turns) cannot have been refused for one: that group is not a candidate.
+      const carried = state.features.turnEffort && !carriesTurnEffort(state.messages) ? { ...state.features, turnEffort: false } : state.features;
+      const group = why.code ? null : groupToDrop(carried, why.message);
       if (!group) throw err;
       // The reason is in the message itself: off production the logger prints the message and nothing else.
       void logServerError(
