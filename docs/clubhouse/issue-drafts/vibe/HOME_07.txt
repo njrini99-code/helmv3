@@ -1,0 +1,68 @@
+TITLE: Clubhouse · Home (all widths): 149 `[data-ch-crh='on']` rules in home.css never match because no Home `<main>` carries the attribute, and three test files pin the dead values
+LABELS: clubhouse, kind:ui-ux, product:golfhelm, role:coach, role:player, severity:p2, source:claude, design-system, surface:home, needs-partner-decision
+
+## Screen
+Home, coach and player, phone and desk. Not visible as one wrong pixel; it is why Home's look keeps drifting from what the owner approved. Fixes for Home's phone and desk passes (lay-01, CRH sweep, owner pass) were written under a selector that never applies, so the screen paints with older rules while the tests report the newer ones as in place. Two layers of rules saying different things about the same card is a big part of the "patched, not designed" feel.
+
+## Production route and preview fixture
+- Route: `/golf/dashboard`
+- Fixture: `/clubhouse-preview/home`, `/clubhouse-preview/home-player`
+
+## Role, viewport, theme
+- Role: coach and player
+- Viewport: phone 402 × 874 WebKit and desk 1440 × 900 Chromium
+- Theme: both
+
+## Screenshots
+SCREENSHOTS_PENDING
+Pictures coming: the Mac session adds these on 12 Dec 2026.
+Shots to take (one line each: fixture URL, viewport, theme, what to outline in the 3 px red box):
+- `/clubhouse-preview/home`, phone, light: DevTools Elements panel with `<main class="ch-hm ch-hm--coach">` selected; outline the attribute list (no `data-ch-crh`).
+- Same, Styles pane for `.ch-hm-body`; outline the winning `gap: 24px` rule and the struck-out/absent `.ch-hm[data-ch-crh='on'] .ch-hm-body` rule.
+- `/clubhouse-preview/home-player`, desk, light: Styles pane for a `.ch-h-main` child; outline that no `.ch-h-main[data-ch-crh='on']` rule appears.
+What the screen looks like, in words, so the picture can be matched: the page looks normal; only DevTools shows that the attribute is on the outer `.ch-root` div, not on `main`, so compound selectors on `main` never match.
+
+## Steps to reproduce
+1. Open either Home fixture; inspect `main`.
+2. Note `class="ch-hm ch-hm--coach"` (or `ch-h-main …`) and no `data-ch-crh`.
+3. Search home.css for `[data-ch-crh='on']`: every hit is compounded onto `.ch-hm`, `.ch-h-main` or `.ch-hm--player`.
+
+## Actual
+- `data-ch-crh="on"` is set on `.ch-root` (shell/ClubhouseFrame.tsx:301), Roster mains and the Classes main, never on a Home `<main>` (HomePhone.tsx:92, PlayerHomePhone.tsx:65, CoachHome.tsx:60/190/204/227, PlayerHome.tsx:77/101/216, HomeSkeleton.tsx:104).
+- A test asserts the opposite of what the CSS needs: `src/clubhouse/__tests__/home.test.tsx:492` `expect(main.hasAttribute('data-ch-crh')).toBe(false)`.
+- home.css has 149 selectors with `[data-ch-crh='on']`, from line 4282 (the "one phone block for the lane") to 5542, all compound on Home's own classes, so all 149 are dead.
+- Examples of what the owner thinks is shipped but isn't: `.ch-hm[data-ch-crh='on'] .ch-hm-body { gap: 12px }` (4376) vs the live phone gap 24px (5634-5636); the rail-ring removal (4464-4468, see 06); `.ch-h-main[data-ch-crh='on'] .ch-dh-brief { max-width: 60ch }`; the team's-game 2×2 grid.
+- Tests that read the CSS as text and pass on the dead rules: `screens/home/__tests__/home-owner-pass.test.tsx` lines 20-76 (e.g. line 20 `toContain('gap: 12px')`), `screens/home/__tests__/crh-sweep.test.ts` lines 24-33, `screens/home/__tests__/home-crh.test.ts`; also referenced in `legs-change-tone.test.ts`, `home-desk-cuts.test.tsx`, `latest-round-motion.test.tsx`.
+
+## Expected
+One live set of Home rules. A rule in the stylesheet either applies on some screen or is deleted. A test that guards a look checks the computed style on the rendered screen (the gate) or at least that the selector can match the rendered DOM.
+
+## Measurements
+Derived from code: 149 dead selectors (`grep -c "\[data-ch-crh='on'\]" home.css`), spread across lines 4282-5542 of home.css (about 1,260 lines; not every line in that range is dead). Live vs dead value examples: body gap 24 vs 12 px; week margin-top live default vs 12 px.
+
+## Code location
+- `src/clubhouse/shell/ClubhouseFrame.tsx:301` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/shell/ClubhouseFrame.tsx#L301 — attribute is on the root div.
+- `src/clubhouse/styles/home.css:4278-4285` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/styles/home.css#L4278-L4285 — start of the dead block.
+- `src/clubhouse/styles/home.css:4376` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/styles/home.css#L4376 — dead gap 12.
+- `src/clubhouse/styles/home.css:5630-5642` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/styles/home.css#L5630-L5642 — live gap 24 and card rules.
+- `src/clubhouse/screens/home/HomePhone.tsx:92`, `PlayerHomePhone.tsx:65` — mains without the attribute.
+- `src/clubhouse/__tests__/home.test.tsx:492` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/__tests__/home.test.tsx#L492 — test forbids the attribute.
+- `src/clubhouse/screens/home/__tests__/home-owner-pass.test.tsx:20-76` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/screens/home/__tests__/home-owner-pass.test.tsx#L20-L76 — passes on dead CSS.
+- `src/clubhouse/screens/home/__tests__/crh-sweep.test.ts:24-33` — same.
+
+## Proposed fix (proposal)
+Needs a call on which layer is the design: (a) the dead CRH/owner-pass rules are what Nick approved, so put `data-ch-crh="on"` on the Home mains (and flip home.test.tsx:492), then re-review every screen because 149 rules switch on at once; or (b) the live rules are the design (likely, since the 20 Nov law-1 pass at 5630+ is newest), so delete the 149 dead rules and rewrite the three test files to assert the live selectors. Either way add a guard test: every `[data-ch-crh='on']` compound in home.css names a class whose rendered element carries the attribute.
+
+## Acceptance criteria and how to verify
+- [ ] `grep -c "\[data-ch-crh='on'\]" src/clubhouse/styles/home.css` is 0 (option b) or every one matches in the rendered DOM (option a).
+- [ ] home-owner-pass, crh-sweep and home-crh tests assert rules that apply.
+- [ ] Gate screenshots of both Homes unchanged (option b) or re-approved by Nick (option a).
+- Verify: `npm run test:file -- src/clubhouse/screens/home/__tests__/`, `npm run clubhouse:check`.
+
+## Severity
+p2 — no single broken screen, but it hides 149 rules of conflicting intent and makes every Home fix unreliable.
+
+## Related
+06-home-page-colour-halos-on-cards.md; 08-card-rhythm-differs-home-vs-stats.md; 12-dead-css-and-lab-tones.md. needs-partner-decision on which layer is canonical.
+
+Verified against main 2908308 by reading code; not rendered, not checked on a real iPhone.

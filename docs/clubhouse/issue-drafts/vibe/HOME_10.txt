@@ -1,0 +1,63 @@
+TITLE: Clubhouse · Stats, coach viewing a player (desk): three equal secondary buttons in the head (Message, Schedule 1:1, Sparkles "CoachHelm"), no primary, and the one write sits at the bottom of the page
+LABELS: clubhouse, kind:ui-ux, product:golfhelm, role:coach, severity:p3, source:claude, surface:stats, needs-partner-decision
+
+## Screen
+Coach desk, a player's Stats page (bento layout). The head carries three outlined buttons of identical weight, one of them a Sparkles icon labelled with the AI product's name. The coach's only write on the page, "Add focus area", is a small secondary button under the last card. UI_CONSTITUTION line 311 names "Sparkles for AI" as the thing that "says generated before the user reads a word", and the row of same-weight buttons fails the owner's "one primary action per screen".
+
+## Production route and preview fixture
+- Route: `/golf/dashboard/stats/[playerId]` (coach)
+- Fixture: `/clubhouse-preview/player`
+
+## Role, viewport, theme
+- Role: coach
+- Viewport: desk 1440 × 900 Chromium (the phone has no such head)
+- Theme: both
+
+## Screenshots
+SCREENSHOTS_PENDING
+Pictures coming: the Mac session adds these on 12 Dec 2026.
+Shots to take (one line each: fixture URL, viewport, theme, what to outline in the 3 px red box):
+- `/clubhouse-preview/player`, desk, light: the page head; outline the three buttons.
+- Same, scrolled to the bottom; outline "Add focus area" under Goals and focus areas.
+What the screen looks like, in words, so the picture can be matched: the player's avatar and name on the left, three outlined buttons of the same size on the right (speech bubble "Message", calendar "Schedule 1:1", sparkle "CoachHelm"); the only add action is a small outlined button at the foot of the page.
+
+## Steps to reproduce
+1. Open the coach player Stats fixture at desk width.
+2. Look at the head's buttons; note none is filled.
+3. Scroll to the bottom for Add focus area.
+
+## Actual
+- StatsPlayer.tsx 303-320: `Message` (MessageSquare), `Schedule 1:1` (CalendarPlus), `CoachHelm` (Sparkles), all `<Button>` with no variant, so `secondary` (ui/Button.tsx:103).
+- Add focus area: `size="sm"`, default secondary, under GoalsCard at the end of the Development section (StatsPlayerPhoneShs.tsx 248-252).
+- The older tabbed hero (StatsPlayer.tsx 381-402, print/tabbed path) had Add focus area as the one `variant="primary"` beside the same three; the bento head dropped it and kept the three.
+- Sparkles is used as the CoachHelm glyph in 9 tsx files outside tests; here it is the only icon in the head that names a product instead of an action.
+
+## Expected
+taste-memory (9 Dec): "one primary action per screen". UI_CONSTITUTION 311: "Name the actual action; real data with context". The head shows the coach's main job on this page as the one primary (Nick's call which: likely Add focus area or Message), the rest quieter (ghost or an overflow), and the AI entry named by what it does ("Ask about Ava's game") without a sparkle.
+
+## Measurements
+Derived from code: 3 same-weight buttons in the head, 0 primary on the page's first screen; the write is the last control on the page.
+
+## Code location
+- `src/clubhouse/screens/stats/StatsPlayer.tsx:303-320` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/screens/stats/StatsPlayer.tsx#L303-L320 — the head's three buttons.
+- `src/clubhouse/ui/Button.tsx:103` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/ui/Button.tsx#L103 — default secondary.
+- `src/clubhouse/screens/stats/StatsPlayerPhoneShs.tsx:248-252` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/screens/stats/StatsPlayerPhoneShs.tsx#L248-L252 — Add focus area at the foot.
+- `src/clubhouse/screens/stats/StatsPlayer.tsx:381-402` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/screens/stats/StatsPlayer.tsx#L381-L402 — older hero that had a primary.
+- Test that should catch it: none for the bento head. Add to the coach Stats test: the desk head renders exactly one `.ch-btn--primary` and no Sparkles svg.
+
+## Proposed fix (proposal)
+Put one primary in the bento head (proposal: Add focus area, the page's write, as the old hero had it), make Message and Schedule 1:1 ghost or move them under a "More" menu, and relabel CoachHelm by its action with a non-sparkle icon (or none).
+
+## Acceptance criteria and how to verify
+- [ ] Desk coach player Stats head shows exactly one primary button.
+- [ ] No Sparkles icon in the head.
+- [ ] The write is reachable without scrolling.
+- Verify: `npm run clubhouse:check`; shots above.
+
+## Severity
+p3 — coach desk only, but it is the first thing on every player's Stats page.
+
+## Related
+09-decorative-icons-on-some-cards.md; UI_CONSTITUTION 311; taste-memory 9 Dec. needs a Nick call on which action is primary.
+
+Verified against main 2908308 by reading code; not rendered, not checked on a real iPhone.

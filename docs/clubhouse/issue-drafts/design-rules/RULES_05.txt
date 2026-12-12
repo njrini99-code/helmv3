@@ -1,0 +1,61 @@
+TITLE: Clubhouse · Design rules: colour is closed to five meanings (green gain, amber loss, red error, champagne attention, green brand), so strokes-gained legs, practice types and stats areas can never get a colour of their own
+LABELS: clubhouse, kind:ui-ux, product:golfhelm, role:coach, role:player, severity:p2, source:claude, design-system, surface:docs, needs-partner-decision
+
+## The rule today
+- `design/refresh/DESIGN_LANGUAGE.md:44`: "Gain means better and loss means worse, in every chart and stat: green for gains, amber for losses, ink for a change within noise."
+- `DESIGN_LANGUAGE.md:45`: "**Red is for errors only** [...] `RED_TOKENS` in `scripts/clubhouse/check.mjs` flags any other red."
+- `DESIGN_LANGUAGE.md:48`: "**Attention** is champagne [...] Nothing else should use it."
+- `DESIGN_LANGUAGE.md:27` (law 3): "Never a coloured border, a tinted fill or a gradient to separate a card." `:50`: "No pale mint highlight fills."
+- `docs/design/UI_CONSTITUTION.md:119`: "One accent, used sparingly."
+
+https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/design/refresh/DESIGN_LANGUAGE.md#L40-L50
+
+Enforced: `scripts/clubhouse/check.mjs:40-44` (`RED_TOKENS`) and `:199-201`, `:217-221` (any red outside an error, destructive, flag or penalty context fails); CONS-20 at `check.mjs:45-49` (a gain or loss tone paints only with `--ch-chart-gain` / `--ch-chart-loss`); `src/clubhouse/styles/__tests__/raw-colour.test.ts` (literals may only fall).
+
+https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/scripts/clubhouse/check.mjs#L40-L49
+
+## What it produces on screen
+Every chart and stat in Clubhouse can be only green, amber or ink. Strokes gained by leg (`src/clubhouse/screens/stats/LegBars.tsx:17-23`: "a gain grows to the right in green, a loss to the left in gold") cannot tell Off the tee from Approach from Putting except by label; the same four legs appear on Home, Stats, Player and CoachHelm with no colour that follows them between screens. The same holds for practice types (range, short game, putting, on course) and the Stats areas. The palette works out to ivory, linen, one green and one amber on every screen, which with law 1's cards everywhere reads as one beige UI.
+
+The rules already allow categorical colour where the owner asked: class-year colours (`DESIGN_LANGUAGE.md:325-334`, `--ch-yr-sr/jr/so/fr`), five Classes tones (`:336`) and Practice group colours (`:351`), all justified as "identity, not a second card style". So the system can hold categories; it just has none for the golf data itself.
+
+Related vibe-coded findings: "Section icons swapped and reused" (`/home/claude/vibe/vibe/COPY_02`) and "Bell panel rows: same mint icon tile" (`vibe/SHELL_06`): with no category colour, icons and tiles are the only way to tell kinds apart, and they all come out mint.
+
+## Screenshots
+SCREENSHOTS_PENDING
+Pictures coming: the Mac session adds these on 12 Dec 2026.
+Shots to take:
+- `/clubhouse-preview/stats`, phone 402×874 WebKit, light: the strokes-gained-by-leg card and the four area summary cards.
+- `/clubhouse-preview/player`, phone, light: the "Your game" legs.
+- `/clubhouse-preview/stats`, desk 1440×900 Chromium, light and dark.
+- Apple reference: Health > Summary and Browse (each category has its own colour: Activity orange, Heart pink-red, Sleep cyan/indigo, Respiratory blue, Nutrition green; the colour is on the category title and icon, not the card), Fitness (Move red, Exercise green, Stand cyan, carried from the rings into every chart and the Trends arrows), side by side.
+
+## Why it limits the design (the Apple comparison)
+Apple separates two colour jobs that Clubhouse merges:
+1. **Semantic colour** (good, bad, error, attention): Stocks' green and red, a destructive red.
+2. **Category colour** (which thing this is): Health's per-category hues, Fitness's three ring colours, Calendar's calendar colours, Reminders' list colours. A category colour follows the thing everywhere (ring, chart, trend arrow, icon) so a glance says "this is Exercise" before a word is read.
+HIG Color: "Use color to help people... distinguish between elements" and "consider using color to identify... categories" while never relying on colour alone. The Clubhouse rules forbid job 2, so the four legs of strokes gained, the most important breakdown in golf analytics, have no visual identity.
+
+## Proposed replacement wording (proposal)
+For `DESIGN_LANGUAGE.md` §3, after the gain/loss rule:
+
+> **Two colour jobs, never mixed.** *Meaning* colours say better or worse and stay as they are: green gain, amber loss, ink for noise, red for errors and destructive actions, champagne for attention. *Category* colours say which thing: a fixed hue per strokes-gained leg (Off the tee, Approach, Around the green, Putting) and per practice type, defined as tokens with a light and dark value, carried on the category's title, icon, legend key, line and dot on every screen. A category colour is never a card fill, a card edge or a gain/loss signal: a leg's bar still grows green or amber; its label, key and line wear the leg's hue. Every category colour passes 3:1 as a mark and 4.5:1 as text on the card, and is always paired with its name (WCAG 1.4.1).
+
+Keep: red never means "under par", no coloured card edges, no tinted card fills.
+
+## What changes in code if adopted
+- `src/clubhouse/styles/tokens.css`: `--ch-cat-ott`, `--ch-cat-app`, `--ch-cat-arg`, `--ch-cat-putt` (and practice types), light and dark, OKLCH-spaced, with ink variants; generated table rows in `DESIGN_LANGUAGE.md` §3.
+- `scripts/clubhouse/check.mjs`: CONS-20 stays; add a rule that a `--ch-cat-*` token never paints `background` of a card selector.
+- `src/clubhouse/screens/stats/LegBars.tsx` and the legs on Home, Player and CoachHelm: label, key and line in the category hue.
+- `src/clubhouse/styles/__tests__/chart-mark-contrast.test.ts` (or the generator): category tokens at 3:1 mark / 4.5:1 text on `--ch-card-bg` in both themes; a colour-blind simulation check on the legs chart.
+
+## Acceptance criteria
+- [ ] Owner picks: keep five closed meanings, or add category colours for the four legs (and practice types).
+- [ ] If adopted: four leg tokens with light and dark values pass 3:1 mark and 4.5:1 text on the card; they are distinguishable under deuteranopia and protanopia simulation, and every use carries the leg's name.
+- [ ] The same leg wears the same hue on Home, Stats, Player and CoachHelm.
+- [ ] No red appears outside errors, destructive actions, the pin flag and penalty stakes (RED_TOKENS unchanged).
+
+## Severity
+p2: colour is the cheapest way to break the beige sameness, and the data most worth telling apart (the four legs) has no identity today.
+
+Read from main 2908308; a judgement on design rules, owner decides.

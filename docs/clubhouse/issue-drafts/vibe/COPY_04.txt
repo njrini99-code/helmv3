@@ -1,0 +1,66 @@
+TITLE: Clubhouse · Menus (coach + player, both): almost every menu and action-list row carries a decorative leading icon (110 of 135 rows), so menus read as icon lists instead of words
+LABELS: clubhouse, kind:ui-ux, product:golfhelm, role:coach, role:player, severity:p3, source:claude, design-system, surface:icons, needs-partner-decision
+
+## Screen
+The account menu, Roster's player row menu, the player peek, Team Hub's new-item list, Calendar, Tournaments and Messages bubble actions. An icon on every menu row is on our own constitution's "what reads as dated now" list (macOS 27 dropped most menu icons). It adds a column of 15 px glyphs that mostly repeat the label ("Message" + speech bubble, "View stats" + bar chart, "Sign out" + door arrow) and forces the icon set to stretch for abstract actions (a lightbulb for "Send a suggestion", sparkles for "View insights").
+
+## Production route and preview fixture
+- Route: `/golf/dashboard` (sidebar account menu), `/golf/dashboard/roster` (row menu), any player name (peek), `/golf/dashboard/team-hub`, `/golf/dashboard/calendar`, `/golf/dashboard/tournaments`, `/golf/dashboard/messages`
+- Fixture: `/clubhouse-preview/home` (open the account menu at the sidebar foot), `/clubhouse-preview/roster` (open a row's ellipsis menu), `/clubhouse-preview/hub`, `/clubhouse-preview/calendar?event=e3`
+
+## Role, viewport, theme
+- Role: coach (all of the above) and player (account menu, Messages, Calendar)
+- Viewport: desk 1440 × 900 Chromium mainly (popover menus); phone 402 × 874 WebKit for action sheets that reuse the same items
+- Theme: both
+
+## Screenshots
+SCREENSHOTS_PENDING
+Pictures coming: the Mac session adds these on 12 Dec 2026.
+Shots to take (one line each: fixture URL, viewport, theme, what to outline in the 3 px red box):
+- `/clubhouse-preview/home`, desk, light: the open account menu (Settings, What's new, Help, Report a problem, Send a suggestion, Sign out, each with an icon)
+- `/clubhouse-preview/roster`, desk, light: a player row menu open (View insights, View stats, Message, Mark available, Mark injured, Mark away, Mark inactive, Remove from team, each with an icon)
+- `/clubhouse-preview/roster`, desk, light: the player peek (Message, View stats, Plan 1:1, CoachHelm)
+What the screen looks like, in words, so the picture can be matched: a white-ish popover with a left column of small line icons, one per row, and the row label to the right; nine rows on the Roster menu, every one iconed, the destructive "Remove from team" in red with a user-minus icon.
+
+## Steps to reproduce
+1. Open `/clubhouse-preview/roster` at desk and open any row's menu.
+2. Open the sidebar account menu on `/clubhouse-preview/home`.
+
+## Actual
+- `ui/Menu.tsx:300` renders `it.icon` at 15 px on any row that has one, and callers give one to nearly every row.
+- 110 menu-style item objects with `{ label, icon }` vs 25 with a label and no icon (grep of `{ label: '…', icon:` vs `{ label: '…', onSelect|href|danger|checked` across 27 files).
+- Account menu: 6 of 6 rows iconed (Settings, What's new = Sparkles, Help = LifeBuoy, Report a problem = MessageSquareWarning, Send a suggestion = Lightbulb, Sign out = LogOut).
+- Roster row menu: 9 of 9 rows iconed, including Bandage for "Mark injured" and Plane for "Mark away".
+- Team Hub new-item list: three of four rows use the same Plus, so the icon does not even distinguish them.
+
+## Expected
+Menus are words. Keep a leading glyph only where it carries meaning the label cannot (a checkmark for the selected option, a team crest in the team switcher, the destructive row's tone). UI Constitution line 461 ("an icon on every menu row" is dated) and Art. VI. Apple's own menus (macOS 27) dropped most icons; iOS context menus keep them right-aligned and only where SF Symbols has a precise one.
+
+## Measurements
+- 110 of 135 menu item literals carry an icon (81 %), derived by grep across src/clubhouse, tests excluded.
+- Icon size 15 px in menus (`ui/Menu.tsx:300`), stroke 1.5 px by `iconStroke`.
+
+## Code location
+- `src/clubhouse/ui/Menu.tsx:21`, `:300` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/ui/Menu.tsx#L290-L304 — renders any icon given
+- `src/clubhouse/shell/Sidebar.tsx:165-176` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/shell/Sidebar.tsx#L165-L176 — account menu, all rows iconed
+- `src/clubhouse/screens/roster/Roster.tsx:395-415` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/screens/roster/Roster.tsx#L395-L415 — row menu, all rows iconed
+- `src/clubhouse/ui/PlayerPeek.tsx:41-45` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/ui/PlayerPeek.tsx#L40-L45 — peek actions
+- `src/clubhouse/screens/hub/TeamHub.tsx:551-559` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/screens/hub/TeamHub.tsx#L551-L559 — three Plus icons in one list
+- Other callers: `screens/calendar/{Calendar,inspector,peek}.tsx`, `screens/tournaments/{TournamentsHome,EventDesk,LiveRound,track-actions}.tsx`, `screens/messages/overlays/bubble-actions.tsx`, `screens/messages/inbox/ConvRow.tsx`, `screens/coachhelm/{read/ReadPage,chat/History,plan/PlanCard}.tsx`, `screens/rounds/{RoundsLibrary,track/RoundTracking}.tsx`, `screens/practice/builder/Builder.tsx`, `live/PlayerLane.tsx`
+- Test that should catch it: new case in `src/clubhouse/ui/__tests__/` (e.g. `menu-icons.test.ts`) that ratchets the count of `icon:` keys in MenuItem literals down
+
+## Proposed fix (proposal)
+Remove `icon` from MenuItem literals across the callers above; keep it only for (a) the team switcher's crest, (b) checked/selected rows, (c) rows in a phone action sheet where the design draws an icon column (if any). Consider making `icon` on `MenuItem` require a `reason` comment or deleting the prop and adding a narrower `lead` for the crest case.
+
+## Acceptance criteria and how to verify
+- [ ] Account menu, Roster row menu and player peek render label-only rows
+- [ ] Menu icon count ratchet in place and passing
+- Verify: `npm run clubhouse:check`, `npm run test:file -- src/clubhouse/ui/__tests__/menu-icons.test.ts`, `/clubhouse-preview/roster` and `/clubhouse-preview/home` at 1440 × 900
+
+## Severity
+p3 — seen in every menu, low risk to change, needs an owner yes because it is a look change.
+
+## Related
+issue 01 (Sparkles, Lightbulb in the account menu); UI Constitution line 461.
+
+Verified against main 2908308 by reading code; not rendered, not checked on a real iPhone.

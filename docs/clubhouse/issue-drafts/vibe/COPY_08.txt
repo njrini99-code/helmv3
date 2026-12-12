@@ -1,0 +1,78 @@
+TITLE: Clubhouse · CoachHelm, Stats, Settings, What's new (coach + player, both): the one thing CoachHelm produces is called a "read", an "insight", a "signal" and a "pattern", sometimes on the same screen
+LABELS: clubhouse, kind:ui-ux, product:golfhelm, role:coach, role:player, severity:p2, source:claude, surface:copy, needs-partner-decision
+
+## Screen
+CoachHelm's output (a finding about a player's game). The Deep dive's hero says "CoachHelm has 3 reads on Jonah's game" and the list right under it is headed "Jonah's insights", counting the same items. The CoachHelm-off notice tells one coach "no insights are being shown" and another "turn it back on … to see signals again". Settings has "Signal controls" for "minInsightConfidence". Roster's menu says "View insights" and the Stats button for the same destination says "CoachHelm". A noun that drifts like this is how generated copy gives itself away: each screen was named in isolation.
+
+## Production route and preview fixture
+- Route: `/golf/dashboard/coachhelm` (Deep dive, Team board, player file), `/golf/dashboard/settings` (CoachHelm, Notifications), `/golf/dashboard/whats-new`, `/golf/dashboard/roster`, `/golf/dashboard/stats?player=…`
+- Fixture: `/clubhouse-preview/coachhelm-views?view=deep-dive&state=engine`, `/clubhouse-preview/coachhelm-coach-player?view=deep-dive`, `/clubhouse-preview/coachhelm-views?view=deep-dive&state=off`, `/clubhouse-preview/settings?section=coachhelm`, `/clubhouse-preview/settings?section=notifications`, `/clubhouse-preview/whats-new`, `/clubhouse-preview/roster` (row menu), `/clubhouse-preview/player?state=readsfailed`
+
+## Role, viewport, theme
+- Role: coach (Deep dive of a player, Team board, Settings, What's new, Roster) and player (own Deep dive, Settings)
+- Viewport: phone 402 × 874 WebKit and desk 1440 × 900 Chromium
+- Theme: both (copy only)
+
+## Screenshots
+SCREENSHOTS_PENDING
+Pictures coming: the Mac session adds these on 12 Dec 2026.
+Shots to take (one line each: fixture URL, viewport, theme, what to outline in the 3 px red box):
+- `/clubhouse-preview/coachhelm-coach-player?view=deep-dive`, desk, light: the hero line "CoachHelm has N reads on Jonah's game" and the list head "Jonah's insights" in one box
+- `/clubhouse-preview/settings?section=coachhelm`, desk, light: "Signal controls" card and the turn-off modal text "Insights, predictions and patterns stop appearing"
+- `/clubhouse-preview/whats-new`, desk, light: the filter "Insights / Patterns / Focus areas"
+- `/clubhouse-preview/coachhelm-team`, desk, light: the "Re-check reads" control
+What the screen looks like, in words, so the picture can be matched: the Deep dive opens with a one-line hero sentence counting "reads", then a card list titled with the player's name and "insights"; each item has buttons "Good read", "Not this", "Show later".
+
+## Steps to reproduce
+1. Open `/clubhouse-preview/coachhelm-coach-player?view=deep-dive`; read the hero line, then the list head.
+2. Open `/clubhouse-preview/settings?section=coachhelm` and `?section=notifications`.
+3. Open `/clubhouse-preview/whats-new`.
+
+## Actual
+Same object, different nouns (exact strings):
+- "read": "CoachHelm has {n} reads on {whose} game" (DeepDive hero), "Good read", "Not this: say why this read is off", "Show later: hide this read for N rounds" (Corrections), "Re-check reads", "no new reads" (Recheck), "CoachHelm's reads didn't load" (Game detail), "Aggressive shows more reads, Silent shows none." (Intent sheet), "This read is no longer open" (Read page)
+- "insight": "Your insights" / "{first}'s insights" (DeepDive list, same count as the hero's reads), "No insight to open yet", "CoachHelm writes an insight when a pattern … is clear enough", "Insight dismissed.", "Couldn't dismiss the insight", "View insights" (Roster menu), "Round reviews, goals and insights from CoachHelm" (Notifications), "no insights are being shown" (Off notice, global)
+- "signal": "shows their signals here" (CoachHelm no-team), "Turn it back on in Settings to see signals again" (Off notice, team/you), "Signal controls" (Settings)
+- "pattern": "New insights, validated patterns and focus areas" (What's new), "Insights, predictions and patterns stop appearing" (turn-off modal), What's new filter "Patterns"
+- Stats player's button to the same place is labelled "CoachHelm", Roster's is "View insights".
+
+## Expected
+One noun for CoachHelm's unit of output, used everywhere, plus at most one more for a genuinely different object (What's new "patterns" may be a team-level object; if so define it once). UI Constitution line 413 "Voice is constant"; the brief's tell list "inconsistent terminology for the same thing"; DESIGN_RULES copy rules. "Read" is the more distinctive, golf-coach word and already drives the actions (Good read / Not this), so the proposal is "read" everywhere a single finding is meant; "Signal controls" becomes something literal ("How sure CoachHelm must be"). Needs a partner decision because it renames a product concept.
+
+## Measurements
+- In user-facing string literals (grep, comments excluded): "insight(s)" 64, "signal(s)" 46 (most are non-CoachHelm, e.g. "No signal" for network; CoachHelm uses listed above), "pattern(s)" 21, "focus area(s)" 20, and the noun "read(s)" across Corrections, Recheck, DeepDive, Game detail, Read page.
+- Same screen, two names: Deep dive hero ("reads") and list head ("insights") count the same `d.counts.insights` value.
+- Same notice component, two names: CoachHelmOffNotice says "insights" for one cause and "signals" for the other.
+
+## Code location
+- `src/clubhouse/screens/coachhelm/views/DeepDive.tsx:70`, `:83`, `:632-638` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/screens/coachhelm/views/DeepDive.tsx#L66-L86 — list head "insights" vs hero "reads" (https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/screens/coachhelm/views/DeepDive.tsx#L632-L638)
+- `src/clubhouse/screens/coachhelm/views/DeepDive.tsx:748-756` — "No insight to open yet", "CoachHelm writes an insight when a pattern …"
+- `src/clubhouse/screens/coachhelm/CoachHelmOffNotice.tsx:21-23` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/screens/coachhelm/CoachHelmOffNotice.tsx#L20-L24 — "insights" vs "signals"
+- `src/clubhouse/routes/coachhelm.tsx:245` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/routes/coachhelm.tsx#L245 — "signals"
+- `src/clubhouse/screens/settings/CoachHelm.tsx:210`, `:378-380` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/screens/settings/CoachHelm.tsx#L210 — "Signal controls"; modal "Insights, predictions and patterns"
+- `src/clubhouse/screens/settings/Notifications.tsx:223` — "insights from CoachHelm"
+- `src/clubhouse/screens/whats-new/WhatsNew.tsx:27`, `:151`, `:155` — https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/screens/whats-new/WhatsNew.tsx#L27 — Insights / Patterns / Focus areas
+- `src/clubhouse/screens/coachhelm/Corrections.tsx:30-39` — "Good read", "this read"
+- `src/clubhouse/screens/coachhelm/Recheck.tsx:26`, `:102` — "Re-check reads"
+- `src/clubhouse/screens/coachhelm/parts.tsx:192`, `:243` — "Insight dismissed.", "Couldn't dismiss the insight"
+- `src/clubhouse/screens/roster/Roster.tsx:395`, `src/clubhouse/screens/stats/StatsPlayer.tsx:316`, `:394` — "View insights" vs "CoachHelm" for one destination
+- `src/clubhouse/screens/stats/GameDetail.tsx:1004` — "CoachHelm's reads didn't load"
+- Test that should catch it: new `src/clubhouse/__tests__/coachhelm-terms.test.ts` banning /\binsights?\b/i and /\bsignals?\b/ in CoachHelm-facing literals (allow-list network "No signal"), modelled on `phone-desktop-words.test.ts`
+
+## Proposed fix (proposal)
+1. Owner picks the noun (proposal: "read"). Write it into docs/clubhouse/DESIGN_RULES.md copy section.
+2. Replace in the files above; DeepDive `list` → "Your reads" / "{first}'s reads"; Off notice both branches "… so CoachHelm's reads aren't shown" / "… to see its reads again"; Roster menu "Open in CoachHelm" (matches the Stats button); Settings card "How sure CoachHelm must be".
+3. If What's new "patterns" and "focus areas" are distinct objects, keep them but define them once (a one-line definition in the What's new head), and stop using "insights" as the umbrella.
+
+## Acceptance criteria and how to verify
+- [ ] One noun for a single CoachHelm finding across CoachHelm, Stats, Roster, Settings, What's new
+- [ ] Deep dive hero and list head use the same noun
+- Verify: `npm run clubhouse:check`, `npm run test:file -- src/clubhouse/__tests__/coachhelm-terms.test.ts`, fixtures above
+
+## Severity
+p2 — CoachHelm is the headline feature; its core noun changing between hero and list is visible on first open.
+
+## Related
+issue 01 (CoachHelm glyphs); docs/design/UI_CONSTITUTION.md:413.
+
+Verified against main 2908308 by reading code; not rendered, not checked on a real iPhone.

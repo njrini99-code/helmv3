@@ -1,0 +1,65 @@
+TITLE: Clubhouse · Design rules: five design documents give opposite answers on push timing, overshoot, the large title, chart reveals, card depth and the desk title, so no designer can make a call
+LABELS: clubhouse, kind:ui-ux, product:golfhelm, role:coach, role:player, severity:p2, source:claude, design-system, surface:docs, needs-partner-decision
+
+## The rule today
+Clubhouse design is defined in at least five places: `design/refresh/DESIGN_LANGUAGE.md` (368 lines, "the one source", line 3), `docs/clubhouse/DESIGN_RULES.md` ("Code and tests outrank it", line 5), `docs/design/UI_CONSTITUTION.md` (735 lines), `DESIGN.md` and `docs/design/taste-memory.md`, plus component comments that restate rules. They disagree:
+
+| Topic | One says | Another says |
+|---|---|---|
+| Push to detail | `DESIGN_LANGUAGE.md:274`: "462ms, `--ch-ease-spring-smooth`" | `DESIGN_RULES.md:32`: "over 520 ms on the one curve"; `DESIGN_LANGUAGE.md:154` (generated): `--ch-motion-page` 520ms |
+| Overshoot | `DESIGN_LANGUAGE.md:276`: segmented thumb "`--ch-ease-spring` (slight overshoot)" | `DESIGN_RULES.md:32`: "Nothing a tap opens overshoots", springs "all bounce 0" |
+| Large title on scroll | `DESIGN_LANGUAGE.md:277`: "Title scales to 86% and fades" | `DESIGN_LANGUAGE.md:238`: "fades to 10% [...] and never scales (the 14% shrink is gone)" |
+| Chart reveal | `DESIGN_LANGUAGE.md:278`: "360ms once, when first scrolled into view" | `DESIGN_RULES.md:32`: "no first-paint draw-ins [...] anything else is drawn in place"; `no-first-paint-draw-ins.test.ts` |
+| Reduce Motion | `DESIGN_LANGUAGE.md:281`: "every duration above goes to 0 [...] add the 120ms crossfade exception" | same line: `CH_FADE_MS` "180ms today"; `DESIGN_RULES.md:32`: "a 180 ms fade" |
+| Elevations | Law 3, `DESIGN_LANGUAGE.md:27`: "Three elevations and no others" | `DESIGN_LANGUAGE.md:208`: "Four named elevations are the only depth" |
+| Lit edges | `DESIGN_LANGUAGE.md:208`: "No lit inset rim" | `DESIGN.md:57-60`: "lit faces [...] so their depth remains visible"; `src/clubhouse/ui/Surface.tsx:10`: "a lit top edge" |
+| Desk page title | Law 1, `DESIGN_LANGUAGE.md:25`: "the 40px desk title" (generated table `:173`: 700, 40/46) | Law 2, `DESIGN_LANGUAGE.md:26`: "The desk page title is the 30px large title" |
+| Section | `DESIGN_LANGUAGE.md:288`: on desktop "the Section is itself a card" | `src/clubhouse/ui/Section.tsx:7-11`: "flush, not so card heavy [...] the body sits flush below, with no card" |
+| Type roles | `DESIGN_LANGUAGE.md:248` and `DESIGN_RULES.md:33`: "Nine roles" | generated table `DESIGN_LANGUAGE.md:171-185`: thirteen roles |
+| Scale size | `UI_CONSTITUTION.md:100`: "About 5–7 text styles" | nine, or thirteen, roles on twelve steps |
+| Grouping | `UI_CONSTITUTION.md:123,306`: "space, then fill, then a hairline, then a shadow"; "Group with space first" | law 1: every group in a shadowed card |
+
+https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/design/refresh/DESIGN_LANGUAGE.md#L262-L283
+https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/design/refresh/DESIGN_LANGUAGE.md#L23-L29
+https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/docs/clubhouse/DESIGN_RULES.md#L1-L5
+https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/ui/Section.tsx#L7-L11
+
+## What it produces on screen
+Authors pick whichever document they read first, then stack fixes: the vibe-coded findings "Stacked restyles overwrite each other" (`/home/claude/vibe/vibe/DS_08`), "Card titles use five sizes" (`vibe/DS_02`), "Desk page heads hand-rolled per tab" (`vibe/SHELL_02`) and "CoachHelm player views: the Ledger strip still takes the cards away" (`vibe/ASK_05`, built from `Section.tsx`'s comment) are what conflicting rules look like on screen. The desk title alone has three answers (30, 40, and whatever each tab hand-rolled).
+
+## Screenshots
+SCREENSHOTS_PENDING
+Pictures coming: the Mac session adds these on 12 Dec 2026.
+Shots to take:
+- `/clubhouse-preview/home`, `/clubhouse-preview/stats`, `/clubhouse-preview/roster`, desk 1440×900 Chromium, light: the page head of each, to show the title size each tab chose.
+- A phone 402×874 WebKit recording of a push and a large-title scroll on `/clubhouse-preview/roster` (to show which spec won: 520 ms, no scale).
+- Apple reference: HIG's single page per topic (Typography, Motion, Materials): one source per subject, linked from the others.
+
+## Why it limits the design (the Apple comparison)
+Apple's HIG has one page per subject and components link to it; it states principles and defaults once. A designer with contradictory sources cannot make a call, because any choice breaks one of them; an agent picks one at random. The owner's direction ("you're in charge [...] the product designer") needs one design system a designer can own and change.
+
+## Proposed replacement wording (proposal)
+Add to the top of `DESIGN_LANGUAGE.md`:
+
+> **Order of authority.** For Clubhouse look and feel: (1) `tokens.css` and the shared components hold values; (2) this file holds the laws and the generated tables and is the only design prose; (3) `UI_CONSTITUTION.md` holds cross-product standards (contrast, targets, sizes, performance) and craft guidance; (4) `DESIGN_RULES.md` holds owner decisions (D-numbers) and process, and links here for anything visual; (5) component comments describe the component and never restate a law. A rule stated in two places is a bug: keep it here, link to it there.
+
+Then fix each row of the table in one pass (520 ms push, bounce 0 thumb, fade-only large title, one chart-reveal rule per `06-motion-drawn-in-place-no-entrance.md`, 180 ms Reduce Motion crossfade, four elevations, no lit rims and remove "lit faces" from `DESIGN.md` and `Surface.tsx`, one desk title size, one Section definition, role count from the generated table).
+
+## What changes in code if adopted
+- `design/refresh/DESIGN_LANGUAGE.md` §2, §8 (regenerate the motion table from `--ch-motion-*`), §6; `DESIGN.md` Elevation; `docs/clubhouse/DESIGN_RULES.md` motion and type bullets reduced to links; comments in `src/clubhouse/ui/Section.tsx` and `src/clubhouse/ui/Surface.tsx`.
+- `scripts/clubhouse/design-language.mjs`: generate the §8 table from tokens so it cannot drift.
+- `scripts/clubhouse/check.mjs`: flag a millisecond value or a px size in design prose outside a generated block.
+
+## Acceptance criteria
+- [ ] One order of authority at the top of DESIGN_LANGUAGE.md, linked from DESIGN_RULES.md, DESIGN.md and the constitution.
+- [ ] Every row of the table above resolved to one answer, in one PR, with the owner's pick where the docs disagree on a call (desk title 30 or 40).
+- [ ] DESIGN_LANGUAGE §8 is generated; no hand-typed duration remains in it.
+- [ ] No component comment restates a law (spot-check Surface, Section, GroupList, Segmented).
+
+## Severity
+p2: contradictions are a direct cause of the inconsistency findings in the vibe-coded audit, and they block any designer, human or agent, from owning the system.
+
+## Related
+- DOCS (other-session draft): elevations, push time, tap target and the orientation table; this issue covers overshoot, the large title, chart reveals and card depth.
+
+Read from main 2908308; a judgement on design rules, owner decides.

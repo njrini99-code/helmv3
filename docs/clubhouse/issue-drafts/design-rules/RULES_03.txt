@@ -1,0 +1,65 @@
+TITLE: Clubhouse · Design rules: one font for display, body and data, nine roles, a 12-size whitelist and a 700 weight cap ban the type contrast Apple builds hierarchy with
+LABELS: clubhouse, kind:ui-ux, product:golfhelm, role:coach, role:player, severity:p2, source:claude, design-system, surface:docs, surface:typography, needs-partner-decision
+
+## The rule today
+- `design/refresh/DESIGN_LANGUAGE.md:248`: "Instrument Sans only (`--ch-font-sans`). [...] Nine roles [...] Secondary text is weight 500 for contrast on ivory. Meta is never larger than body. Weights are 400, 500, 600 and 700 only."
+- `docs/clubhouse/DESIGN_RULES.md:30`: "Instrument Sans for display, body and data; JetBrains Mono for keyboard hints only."
+- `docs/clubhouse/DESIGN_RULES.md:33`: "Type is nine roles [...] Sizes sit on 12 steps [...]: 11, 12, 13, 14, 15, 16, 17, 20, 22, 28, 30 and 34 px [...] weights on 400, 500, 600 and 700. Big figures of 40px and up are free. Pick the nearest step, never a half pixel."
+- Banned list `DESIGN_LANGUAGE.md:307`: "A type token other than the nine roles in a new rule."
+
+https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/design/refresh/DESIGN_LANGUAGE.md#L246-L252
+https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/docs/clubhouse/DESIGN_RULES.md#L30-L33
+
+Enforced: `src/clubhouse/__tests__/look-feel-pass-css.test.ts:49-63` fails any font size up to 36px off `[11, 12, 13, 14, 15, 16, 17, 20, 22, 28, 30, 34]`; `src/clubhouse/__tests__/legacy-type-roles.test.ts` (no older named role may come back); `npm run clubhouse:css` `raw-type` ratchet. Font load: `src/clubhouse/lib/fonts.ts:11-17` loads Instrument Sans with its `wdth` axis, used today only as `'wdth' 96` in `base.css:169` and the sign-in pages.
+
+https://github.com/njrini99-code/helmv3/blob/290830854a6c5ecb12b74a5c5b7b24c8455ac5e1/src/clubhouse/__tests__/look-feel-pass-css.test.ts#L49-L63
+
+## What it produces on screen
+- The page title, card titles, row text and every figure are the same face at near-identical weights: large title 700, title, headline, display and hero figure all 600 (`src/clubhouse/styles/tokens.css:439-456`, phone `:1608-1612`). The jump from headline (600) to body (400/500) is the only weight contrast on most screens.
+- The ladder is crowded at the bottom (11, 12, 13, 14, 15, 16, 17: seven sizes 1px apart) and empty in the middle: nothing allowed between 22 and 28, or 28 and 34, and nothing between 34 and 40. A designer who wants a 24 or 26 figure for a supporting tile, or an 18 lead-in, fails the test and must pick a neighbour. Meanwhile "nine roles" (`:248`) has grown to thirteen in the generated table (`DESIGN_LANGUAGE.md:171-185`: display, display-xl, subhead and detail were added to fit the steps), so the rule is both too tight and not followed.
+- The `wdth` axis the app pays to load is unused in product type, so there is no condensed numeral for dense data and no wide display for a hero.
+
+Related vibe-coded finding: "All tabs: card titles use five sizes from 14 to 22px" (`/home/claude/vibe/vibe/DS_02`): the spread there is in the small sizes; the missing contrast is in weight and in the large sizes.
+
+## Screenshots
+SCREENSHOTS_PENDING
+Pictures coming: the Mac session adds these on 12 Dec 2026.
+Shots to take:
+- `/clubhouse-preview/player`, phone 402×874 WebKit, light: outline the title, a card head, a row and the hero figure; label each weight.
+- `/clubhouse-preview/stats`, desk 1440×900 Chromium, light, the same.
+- Grayscale copies of both (UI_CONSTITUTION XIV.3).
+- Apple reference: Health > Summary and Fitness > Summary at the same size (SF Pro Display 34 bold title, SF Pro Rounded bold figures, footnote-size coloured category titles, regular body), plus Stocks (a large semibold price, tabular, over a regular caption) for side-by-side.
+
+## Why it limits the design (the Apple comparison)
+- **Apple uses two optical sizes and a rounded variant.** SF Pro has Display (20pt and up) and Text (under 20pt) optical sizes, chosen automatically; Fitness, Activity and Health figures use **SF Pro Rounded** at bold/heavy. HIG Typography: "Use font weight to communicate hierarchy... Avoid light weights" for small text; heavy weights are for large figures.
+- **Apple's scale is spread, with big steps at the top.** iOS text styles: Large Title 34, Title 1 28, Title 2 22, Title 3 20, Headline 17, Body 17, Callout 16, Subhead 15, Footnote 13, Caption 1 12, Caption 2 11 (eleven styles; the navigation large title is 34 bold). Data apps then use free display sizes for figures (Weather's temperature, Stocks' price, Fitness's ring totals).
+- **Apple combines weight and size.** Health's highlight: footnote 13 semibold coloured title, a ~34 bold rounded figure, a 15 regular unit. The constitution's own "Hierarchy from one or two of size, weight and colour" (`docs/design/UI_CONSTITUTION.md:104`) is guidance; the DESIGN_LANGUAGE rules leave mostly size.
+The constraint is not "one family" by itself (Apple uses one family too); it is one optical treatment, a 600 ceiling for display in practice, a 700 hard cap, and a whitelist that forbids the large sizes hierarchy needs.
+
+## Proposed replacement wording (proposal)
+For `DESIGN_LANGUAGE.md` §6:
+
+> Instrument Sans is the one family, used at two optical treatments: **Text** (under 20px: width 100, tracking from the table) and **Display** (20px and up: tighter tracking, `wdth` 92 to 100 by role). Figures use **Display Figures**: tabular, `wdth` 88 to 96 so dense tables fit, weights up to 800 at 28px and up.
+>
+> Roles are the iOS text styles: large title 34/700, title 1 28, title 2 22/700 (section headers), title 3 20, headline 17/600, body 17, callout 16, subhead 15, footnote 13, caption 12 and 11, plus two figure roles (hero, row). Each role carries its size, weight, leading and tracking; a rule reads a role. Above 22px, a size off the roles is allowed for a figure or a display heading when the PR says why; under 22px, roles only. Weights 400 to 800; 300 and lighter never under 28px. Hierarchy uses size and weight together; colour is the third lever, used sparingly.
+
+Hard standards kept: no text under 11px, body 17 on phone, inputs 16px, Dynamic Type through `--ch-type-k`, measure and wrap rules (UI_CONSTITUTION III).
+
+## What changes in code if adopted
+- `src/clubhouse/styles/tokens.css`: role tokens rewritten to the iOS set (most exist under other names); add `--ch-wdth-text`, `--ch-wdth-display`, `--ch-wdth-figure`; allow 800 in figure roles.
+- `src/clubhouse/__tests__/look-feel-pass-css.test.ts:49-63`: the whitelist applies under 22px only; at 22px and up, a raw size must sit in a figure or display selector.
+- `look-feel-pass-css.test.ts:37-46` weights: allow 800 (the test already accepts it; the doc forbids it).
+- `scripts/clubhouse/design-language.mjs`: regenerate the type table; drop "nine roles" wording from `DESIGN_RULES.md:33` and `DESIGN_LANGUAGE.md:248,307`.
+- Screens to revisit: Home hero, Player season figures, Stats summary figures, scorecards (condensed figures).
+
+## Acceptance criteria
+- [ ] Owner picks: keep the 12 steps / 700 cap, or adopt the iOS roles with Display Figures.
+- [ ] Type roles match the iOS text styles by name, size and weight; the generated table and §6 agree (no "nine" vs thirteen).
+- [ ] At least one hero figure uses the figure role at 700 to 800 with `wdth` under 100; a grayscale screenshot still shows the hierarchy.
+- [ ] No text under 11px; XXL Text Size screenshots of Home and Stats wrap without clipping.
+- [ ] `look-feel-pass-css.test.ts` updated in the same PR, with the reason in the test comment.
+
+## Severity
+p2: type is most of what the UI paints (UI_CONSTITUTION III); flat type is a large part of why screens look templated.
+
+Read from main 2908308; a judgement on design rules, owner decides.

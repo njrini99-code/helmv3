@@ -57,3 +57,19 @@ Delete this folder once every draft is filed.
 
 [CONSTITUTION_CHECK.md](CONSTITUTION_CHECK.md) is the article-by-article table
 behind the `CONST_*` drafts.
+
+## Vibe-coded look and design rules (second batch)
+
+[`vibe/`](vibe/) holds 65 drafts on what makes Clubhouse look generated on
+phone and desk, plus `vibe/TRACKING.txt`, which opens with the Apple-level
+point of view and lists every draft by area.
+[`design-rules/`](design-rules/) holds 10 drafts on rules that limit the
+design (all `needs-partner-decision`) and `KEEP.txt`, the rules to keep, which
+is a note and not an issue.
+
+These drafts use the same `TITLE:` and `LABELS:` lines and a
+`SCREENSHOTS_PENDING` marker under a Screenshots section that lists each shot
+(fixture, viewport, theme, what to outline). Replace the marker and the list
+with the pictures. References like `vibe/HOME_01` point to other drafts in
+this batch; replace them with issue numbers when filing. File
+`vibe/TRACKING.txt` last.
