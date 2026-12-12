@@ -13,6 +13,7 @@ Held items: none
 
 - `tokens.css`: `--ch-sample-paper` (the raised step, `--ch-bg-elevated`, light
   and dark), `--ch-sample-ink`, `--ch-sample-rule`, `--ch-sample-fill` (a step
-  up at night) and `--ch-sample-corner` (2px), for Plan format's practice-sheet
+  up at night), `--ch-sample-edge` (one separator hairline) and
+  `--ch-radius-sample` (2px, a shape outside the radius steps), for Plan format's practice-sheet
   drawing. `--ch-sample-paper` was read with a `#fff` fallback and defined
   nowhere, so it leaves the token-refs baseline.

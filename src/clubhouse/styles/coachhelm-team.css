@@ -1228,10 +1228,9 @@
 .ch-htb .lv .t i {
   position:absolute;
   inset:0 auto 0 0;
-  background:var(--ch-chart-gain-fill);
 }
 .ch-htb .lv .t i.na {
-  background:var(--ch-chart-flat);
+  --ch-bar-fill:var(--ch-chart-flat);
 }
 .ch-htb .lv .t u {
   position:absolute;

@@ -42,9 +42,9 @@ describe('Plan format’s sample sheet is paper (#2897)', () => {
     expect(decl(rule('.ch-cpv .smp')!, 'border-radius')).toBe('var(--ch-radius-xs)');
     expect(decl(rule('.ch-cpv .smp')!, 'overflow')).toBe('hidden');
     for (const s of ['.ch-cpv-sheet .thb', '.ch-cpv .smp .sbx span', '.ch-cpv .smp .stb', '.ch-cpv .smp .sh1 i', '.ch-cpv .smp .sh2', '.ch-cpv .smp .stb i']) {
-      expect(decl(rule(s)!, 'border-radius'), s).toBe('var(--ch-sample-corner)');
+      expect(decl(rule(s)!, 'border-radius'), s).toBe('var(--ch-radius-sample)');
     }
-    expect(tokens).toMatch(/--ch-sample-corner: 2px;/);
+    expect(tokens).toMatch(/--ch-radius-sample: 2px;/);
   });
 
   it('no literal colour in the drawing: the paper, ink, rules and fills are named tokens', () => {
