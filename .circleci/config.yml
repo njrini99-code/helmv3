@@ -294,7 +294,17 @@ jobs:
             xcodebuild -resolvePackageDependencies \
               -project ios/App/App.xcodeproj \
               -scheme App
-            cat ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+            # Capacitor 9 points every package at node_modules, including the
+            # core Capacitor package (Capacitor 8 pulled capacitor-swift-pm
+            # from GitHub). With no remote package there is nothing to pin, so
+            # Xcode writes no Package.resolved, and that is a success. The old
+            # unconditional `cat` failed this step on every build after #2817.
+            RESOLVED=ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+            if [ -f "$RESOLVED" ]; then
+              cat "$RESOLVED"
+            else
+              echo "No Package.resolved: every Swift package is local, nothing to pin."
+            fi
       - run:
           name: xcodebuild compile (no signing, simulator SDK)
           command: |
