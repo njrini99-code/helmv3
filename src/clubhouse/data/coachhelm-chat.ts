@@ -92,12 +92,11 @@ type ThreadRead = { kind: 'found'; thread: ChAskThread } | { kind: 'missing' } |
  * The coach's own thumbs on one chat's answers (RLS: a rater reads only their own rows). A read that fails draws the thumbs empty,
  * which costs nothing but a rating the coach can give again; the table not being there yet (the held migration) is not logged.
  */
-async function readRatings(sb: Supabase, conversationId: string): Promise<Record<string, AnswerRatingValue>> {
+async function readRatings(sb: Supabase, conversationId: string): Promise<Record<string, AnswerRatingValue> | null> {
   const res = await fromUntyped(sb, 'golf_coachhelm_chat_feedback').select('message_id, rating, reason').eq('conversation_id', conversationId).limit(500);
   if (res.error) {
     if (!feedbackTableMissing(res.error)) log('ratings', res.error);
-    // eslint-disable-next-line helm/no-empty-collection-on-error -- display only: empty thumbs grant nothing, and the failure is logged above.
-    return {};
+    return null;
   }
   const out: Record<string, AnswerRatingValue> = {};
   for (const row of (res.data ?? []) as Array<{ message_id?: unknown; rating?: unknown; reason?: unknown }>) {
@@ -156,7 +155,8 @@ async function readThread(sb: Supabase, id: string): Promise<ThreadRead> {
       title: conversationTitle(conv.data.title),
       messages: restoreUIMessages(rows, { steps: true }),
       earlier: hasEarlier && oldest ? { before: oldest.created_at } : null,
-      ratings,
+      // A failed ratings read draws the thumbs empty (display only, logged in readRatings).
+      ratings: ratings ?? {},
     },
   };
 }
