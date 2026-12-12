@@ -2647,17 +2647,17 @@ snapshot in [CLICKABLES.md](../history/CLICKABLES.md).
 - CTL-P016-013 193 `Button` "Manage lineup" (button, href)
 - CTL-P016-014 200 `Button` "{label}" (button, href)
 - CTL-P016-015 204 `Button` "{label}" (button, onClick)
-- CTL-P016-016 241 `TourCrumb` "Tournaments (ledger)" (href)
-- CTL-P016-017 283 `Button` "Follow live" (button, href)
-- CTL-P016-018 309 `Button` "Enter holes" (button, onClick)
-- CTL-P016-019 335 `Button` "Compare {short}" (button, href)
-- CTL-P016-020 339 `Button` "{name}" (button, href)
-- CTL-P016-021 380 `button` "{TAB_LABEL}" (button, onClick, role=tab)
-- CTL-P016-022 410 `button` "{All rounds|{R{r}|Round {r}}}" (button, onClick)
-- CTL-P016-023 417 `button` "{Team|Players}" (button, onClick)
-- CTL-P016-024 450 `Button` "Import results" (button, onClick) CH-16320
-- CTL-P016-025 467 `button` "{label}" (button, onClick)
-- CTL-P016-026 472 `button` "Show the rounds" (button, onClick)
+- CTL-P016-016 247 `TourCrumb` "Tournaments (ledger)" (href)
+- CTL-P016-017 289 `Button` "Follow live" (button, href)
+- CTL-P016-018 323 `Button` "Enter holes" (button, onClick)
+- CTL-P016-019 349 `Button` "Compare {short}" (button, href)
+- CTL-P016-020 353 `Button` "{name}" (button, href)
+- CTL-P016-021 394 `button` "{TAB_LABEL}" (button, onClick, role=tab)
+- CTL-P016-022 424 `button` "{All rounds|{R{r}|Round {r}}}" (button, onClick)
+- CTL-P016-023 431 `button` "{Team|Players}" (button, onClick)
+- CTL-P016-024 464 `Button` "Import results" (button, onClick) CH-16320
+- CTL-P016-025 481 `button` "{label}" (button, onClick)
+- CTL-P016-026 486 `button` "Show the rounds" (button, onClick)
 
 ### `src/clubhouse/screens/tournaments/EventForm.tsx`
 
