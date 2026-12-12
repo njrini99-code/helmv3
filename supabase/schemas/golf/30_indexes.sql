@@ -10,6 +10,14 @@ CREATE UNIQUE INDEX "golf_coachhelm_chat_messages_conv_turn_uniq" ON "public"."g
 
 COMMENT ON INDEX "public"."golf_coachhelm_chat_messages_conv_turn_uniq" IS 'Idempotency arbiter for the user-turn upsert. Deliberately NOT partial: PostgREST on_conflict cannot express an index predicate, and a partial index made every idempotent send fail. Null client_turn_id rows stay unconstrained because Postgres treats NULLs as distinct.';
 
+CREATE INDEX "golf_coachhelm_ask_digests_coach_finished_idx" ON "public"."golf_coachhelm_ask_digests" USING "btree" ("coach_id", "finished_at" DESC);
+
+CREATE INDEX "golf_coachhelm_ask_digests_created_idx" ON "public"."golf_coachhelm_ask_digests" USING "btree" ("created_at");
+
+CREATE INDEX "golf_coachhelm_ask_digests_pending_idx" ON "public"."golf_coachhelm_ask_digests" USING "btree" ("wording_batch_id") WHERE ("wording" = 'pending'::"text");
+
+CREATE INDEX "golf_coachhelm_ask_digests_team_idx" ON "public"."golf_coachhelm_ask_digests" USING "btree" ("team_id");
+
 CREATE INDEX "golf_coachhelm_llm_budget_date_idx" ON "public"."golf_coachhelm_llm_budget" USING "btree" ("date" DESC);
 
 CREATE INDEX "golf_coachhelm_llm_calls_coach_task_idx" ON "public"."golf_coachhelm_llm_calls" USING "btree" ("coach_id", "task", "created_at" DESC);

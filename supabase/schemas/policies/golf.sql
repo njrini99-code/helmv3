@@ -1255,6 +1255,8 @@ CREATE POLICY "ipf_player_update_own" ON "public"."golf_insight_player_feedback"
    FROM "public"."golf_players" "gp"
   WHERE (("gp"."id" = "golf_insight_player_feedback"."player_id") AND ("gp"."user_id" = ( SELECT "auth"."uid"() AS "uid"))))));
 
+CREATE POLICY "golf_coachhelm_ask_digests_select_own" ON "public"."golf_coachhelm_ask_digests" FOR SELECT TO "authenticated" USING ((("coach_id" = ( SELECT "public"."current_coach_id"() AS "current_coach_id")) AND "public"."is_team_coach"("team_id")));
+
 CREATE POLICY "llm_budget_coach_read" ON "public"."golf_coachhelm_llm_budget" FOR SELECT TO "authenticated" USING (("coach_id" = "public"."current_coach_id"()));
 
 CREATE POLICY "llm_calls_coach_read" ON "public"."golf_coachhelm_llm_calls" FOR SELECT TO "authenticated" USING (("coach_id" = "public"."current_coach_id"()));
